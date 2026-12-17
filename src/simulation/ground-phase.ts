@@ -1,7 +1,14 @@
 import type { CampaignState } from "../model/campaign.js";
 import type { GeoPoint } from "../model/types.js";
-import { applyLoss as applyFormationLoss } from "../deployment/ledger.js";
-import { DeploymentError } from "../deployment/types.js";
+import { groundContactCandidates } from './ground-contacts.js';
+import { assessEngagementIntelligence } from "../intelligence/assessment.js";
+import { validGeoPoint, applyLoss } from "./ground-loss.js";
+import { IntelligenceError, type EngagementIntelligenceOutcome } from "../intelligence/types.js";
+import { applyReport } from "../intelligence/operations.js";
+import {
+  assertDecisionTime, assertReconOccupancy, isOngoing, toTrialIntelError,
+  type GroundPhaseConstraints,
+} from "./phase-constraints.js";
 import { TrialError } from "./errors.js";
 import type {
   EngagementInput,
@@ -34,20 +41,6 @@ export function assertWithinWindow(
   }
 }
 
-function validGeoPoint(point: GeoPoint | undefined): point is GeoPoint {
-  return (
-    !!point &&
-    typeof point.lon === "number" &&
-    typeof point.lat === "number" &&
-    Number.isFinite(point.lon) &&
-    Number.isFinite(point.lat) &&
-    point.lon >= -180 &&
-    point.lon <= 180 &&
-    point.lat >= -90 &&
-    point.lat <= 90
-  );
-}
-
 function consumeShare(shareId: string, shareIndex: Map<string, FrozenAirShare>, phase: "3B"): void {
   const share = shareIndex.get(shareId);
   if (!share) {
@@ -70,57 +63,12 @@ function consumeShare(shareId: string, shareIndex: Map<string, FrozenAirShare>, 
   share.consumedPhase = phase;
 }
 
-function applyLoss(
-  unitId: string,
-  loss: LossInput | undefined,
-  candidate: CampaignState,
-  lossId: string,
-  hour: number,
-): { personnel: number; equipment: Record<string, number> } {
-  const delta = { personnel: 0, equipment: {} as Record<string, number> };
-  if (!loss) return delta;
-  const unit = candidate.units[unitId];
-  if (!unit) {
-    throw new TrialError("UNKNOWN_UNIT", "3B", `战损引用未知单位：${unitId}`);
-  }
-  const personnel = loss.personnel ?? 0;
-  if (!Number.isInteger(personnel) || personnel < 0) {
-    throw new TrialError("INVALID_LOSS", "3B", `单位 ${unitId} 人员损失无效`);
-  }
-  const equipment: Record<string, number> = {};
-  for (const [model, rawCount] of Object.entries(loss.equipment ?? {})) {
-    if (!Number.isInteger(rawCount) || rawCount < 0) {
-      throw new TrialError("INVALID_LOSS", "3B", `单位 ${unitId} 装备损失无效`);
-    }
-    equipment[model] = rawCount;
-  }
-  try {
-    const applied = applyFormationLoss(candidate, {
-      id: lossId,
-      unitId,
-      personnel,
-      equipment,
-      hour,
-      source: "3B",
-    });
-    Object.assign(candidate, applied.state);
-    const record = applied.record;
-    delta.personnel = record.personnel;
-    delta.equipment = { ...record.equipment };
-    return delta;
-  } catch (error) {
-    if (error instanceof DeploymentError) {
-      throw new TrialError("INVALID_LOSS", "3B", `单位 ${unitId} 损失无效：${error.message}`);
-    }
-    throw error;
-  }
-}
-
 export function runGroundPhase(
   candidate: CampaignState,
   referee: RefereeInput,
   window: TimeWindow,
   shareIndex: Map<string, FrozenAirShare>,
+  constraints: GroundPhaseConstraints = {},
 ): GroundPhaseOutcome {
   const ground = (referee as Partial<RefereeInput>).ground as Partial<GroundInput> | undefined;
   if (
@@ -140,6 +88,19 @@ export function runGroundPhase(
     if (!movement.unitId || !candidate.units[movement.unitId]) {
       throw new TrialError("UNKNOWN_UNIT", "3B", "机动引用未知单位");
     }
+    assertDecisionTime(
+      movement.startHour as number,
+      isOngoing(movement as { alreadyInProgress?: boolean; ongoing?: boolean }),
+      constraints,
+      "3B",
+    );
+    assertReconOccupancy(
+      candidate,
+      [movement.unitId],
+      movement.startHour as number,
+      movement.endHour as number,
+      constraints,
+    );
     if (movedUnits.has(movement.unitId)) {
       throw new TrialError("DUPLICATE_MOVEMENT", "3B", "同一单位在本轮重复机动");
     }
@@ -189,6 +150,19 @@ export function runGroundPhase(
     ) {
       throw new TrialError("UNKNOWN_UNIT", "3B", "交战引用未知单位");
     }
+    assertDecisionTime(
+      engagement.startHour as number,
+      isOngoing(engagement as { alreadyInProgress?: boolean; ongoing?: boolean }),
+      constraints,
+      "3B",
+    );
+    assertReconOccupancy(
+      candidate,
+      [engagement.attackerUnit, engagement.defenderUnit],
+      engagement.startHour as number,
+      engagement.endHour as number,
+      constraints,
+    );
     const attacker = candidate.units[engagement.attackerUnit]!;
     const defender = candidate.units[engagement.defenderUnit]!;
     if (attacker.side === defender.side || engagement.startHour === engagement.endHour) {
@@ -218,6 +192,21 @@ export function runGroundPhase(
       if (shareIndex.get(shareId)?.theater !== engagement.theater)
         throw new TrialError("INVALID_REFEREE_INPUT", "3B", "近援份额与战斗战区不符", { shareId });
       consumedShareIds.push(shareId);
+    }
+    let intelligenceOutcome: EngagementIntelligenceOutcome | undefined;
+    if (engagement.intelligence) {
+      try {
+        intelligenceOutcome = assessEngagementIntelligence(candidate, {
+          id: engagement.id,
+          startHour: engagement.startHour as number,
+          attackerUnit: engagement.attackerUnit,
+          defenderUnit: engagement.defenderUnit,
+          intelligence: engagement.intelligence,
+        });
+      } catch (error) {
+        if (error instanceof IntelligenceError) throw toTrialIntelError(error);
+        throw error;
+      }
     }
     const lossPrefix = `${candidate.campaignId}:H${window.startHour}:${engagement.id}`;
     const attackerDelta = applyLoss(
@@ -258,11 +247,27 @@ export function runGroundPhase(
       shareIds: [...shareIds],
       startHour: engagement.startHour as number,
       endHour: engagement.endHour as number,
+      ...(intelligenceOutcome ? { intelligence: intelligenceOutcome } : {}),
     });
+  }
+
+  const reportsApplied: string[] = [];
+  for (const draft of ground.observations ?? []) {
+    const source = draft.source ?? { type: "natural", phase: "3B" };
+    try {
+      const report = applyReport(candidate, draft, source);
+      reportsApplied.push(report.id);
+    } catch (error) {
+      if (error instanceof IntelligenceError) {
+        throw new TrialError("INVALID_REFEREE_INPUT", "3B", "3B 自然观察报告无效");
+      }
+      throw error;
+    }
   }
 
   return {
     window: { ...window },
+    contactCandidates: groundContactCandidates(candidate, window.endHour, ground.closingCorridors),
     movements: movementsOut,
     engagements: engagementsOut,
     consumedShareIds,
@@ -271,5 +276,6 @@ export function runGroundPhase(
       personnel: loss.personnel,
       equipment: { ...loss.equipment },
     })),
+    ...(reportsApplied.length > 0 ? { reportsApplied } : {}),
   };
 }

@@ -156,7 +156,7 @@ function paint(c, g, selected) {
     }
     caption(ranks[sym.echelon] ?? "", -16);
     if (label) caption(sym.label ?? u.id, 19);
-    if (stats) caption(`${u.personnel} P`, 33);
+    if (stats && Number.isFinite(u.personnel)) caption(`${u.personnel} P`, 33);
   }
   c.restore();
 }

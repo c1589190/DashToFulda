@@ -9,6 +9,8 @@ import {
   type GmSignature,
 } from "../simulation/signing.js";
 import type { RefereeInput, TrialResult } from "../simulation/types.js";
+import type { ReconPublication } from "../reconnaissance/types.js";
+import { verifyCommitReconBinding } from "./recon-binding.js";
 import { digestOf } from "./digest.js";
 import { CommitError, SigningError } from "./errors.js";
 import { writeJsonAtomic } from "./io.js";
@@ -38,6 +40,7 @@ export interface CommitOptions {
   signature: GmSignature;
   frozenOrders: FrozenOrders;
   refereeInput: RefereeInput;
+  reconPublication?: ReconPublication;
   logger?: Logger;
   faultInjector?: (stage: CommitFaultStage) => void;
   now?: () => string;
@@ -154,6 +157,7 @@ export function commitTrial(options: CommitOptions): CommitOutcome {
     if (computeResultDigest(result) !== signature.digest) {
       throw new CommitError("INPUT_MISMATCH", "签署摘要与试算结果不一致");
     }
+    verifyCommitReconBinding({ saveDir, result, frozenOrders, publication: options.reconPublication });
 
     const committedAt = now();
     const commitTag = signature.digest.slice(0, 12);
@@ -177,6 +181,8 @@ export function commitTrial(options: CommitOptions): CommitOutcome {
       openingDigest: result.openingDigest,
       ordersDigest: result.ordersDigest,
       refereeDigest: result.refereeDigest,
+      ...(result.reconDigest ? { reconDigest: result.reconDigest } : {}),
+      ...(options.reconPublication ? { reconPublication: options.reconPublication } : {}),
       frozenOrders,
       refereeInput,
       phases: storedPhases,

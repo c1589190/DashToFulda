@@ -23,10 +23,16 @@ function isNonNegativeInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0;
 }
 
+export interface AirPhaseConstraints {
+  reconConsumedEffectiveSorties?: Partial<Record<Side, number>>;
+  reconShareIds?: string[];
+}
+
 export function runAirPhase(
   referee: RefereeInput,
   state: CampaignState,
   window: TimeWindow,
+  constraints: AirPhaseConstraints = {},
 ): AirPhaseOutcome {
   const air = (referee as Partial<RefereeInput>).air as Partial<AirInput> | undefined;
   if (!air || typeof air !== "object" || !air.adjudication || typeof air.adjudication !== "object") {
@@ -71,6 +77,24 @@ export function runAirPhase(
   }
 
   const openingCoefficients = freezeOpeningCoefficients(state.airbases);
+  const reconConsumedSorties: Record<Side, number> = {
+    red: constraints.reconConsumedEffectiveSorties?.red ?? 0,
+    blue: constraints.reconConsumedEffectiveSorties?.blue ?? 0,
+  };
+  const openingAvailableSorties: Record<Side, number> = {
+    red: availableSorties.red,
+    blue: availableSorties.blue,
+  };
+  const reconShareIds = new Set(constraints.reconShareIds ?? []);
+  for (const side of ["red", "blue"] as const) {
+    if (!isNonNegativeInteger(reconConsumedSorties[side])) {
+      throw new TrialError("INVALID_REFEREE_INPUT", "3A", "侦察已消耗架次无效");
+    }
+    if (reconConsumedSorties[side] > availableSorties[side]) {
+      throw new TrialError("SORTIE_CAPACITY_EXCEEDED", "3A", "侦察已消耗架次超过可用资源");
+    }
+    availableSorties[side] -= reconConsumedSorties[side];
+  }
   const seen = new Set<string>();
   const shares: FrozenAirShare[] = [];
   const allocated: Record<Side, number> = { red: 0, blue: 0 };
@@ -84,6 +108,14 @@ export function runAirPhase(
       throw new TrialError("DUPLICATE_SHARE_ID", "3A", `空中份额编号重复：${share.shareId}`, {
         shareId: share.shareId,
       });
+    }
+    if (reconShareIds.has(share.shareId)) {
+      throw new TrialError(
+        "DUPLICATE_ALLOCATION",
+        "3A",
+        `空中份额 ${share.shareId} 已在前置侦察核销`,
+        { shareId: share.shareId, conflictPhase: "recon" },
+      );
     }
     seen.add(share.shareId);
     if (typeof share.side !== "string" || !isSide(share.side)) {
@@ -158,5 +190,8 @@ export function runAirPhase(
       blue: availableSorties.blue - allocated.blue,
     },
     shares,
+    openingAvailableSorties,
+    reconConsumedSorties,
+    reconShareIds: [...reconShareIds],
   };
 }

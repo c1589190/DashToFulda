@@ -9,7 +9,7 @@ import {
 } from "../logging/index.js";
 import { loadPublishedCampaign, loadPublishedChain, initializeStore } from "../storage/campaign-store.js";
 import { digestOf } from "../storage/digest.js";
-import { loadScenario } from "../scenario/index.js";
+import { loadDemoScenario } from './scenario.js';
 
 function summarizeSave(saveDir: string): {
   finalHour: number;
@@ -37,7 +37,7 @@ function main(): void {
   const sink = new RotatingFileSink({ dir: logsDir, baseName: "demo" });
   const debug = process.env.DASHTOFULDA_LOG_DEBUG === "1";
   const logger = new Logger({ sink, level: debug ? "debug" : "info", debug });
-  const scenario = loadScenario(resolve(root, "assets"));
+  const scenario = loadDemoScenario(resolve(root, "assets"));
 
   const officialDir = resolve(runtimeDir, "official");
   initializeStore(officialDir, structuredClone(scenario.openingState), logger);

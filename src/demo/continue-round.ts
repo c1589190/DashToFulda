@@ -6,7 +6,7 @@ import {
 } from "../logging/index.js";
 import { loadPublishedChain } from "../storage/campaign-store.js";
 import { digestOf } from "../storage/digest.js";
-import { loadScenario } from "../scenario/index.js";
+import { loadDemoScenario } from './scenario.js';
 
 async function main(): Promise<void> {
   const [saveArg, roundIndexArg = "1", assetsArg] = process.argv.slice(2);
@@ -16,7 +16,7 @@ async function main(): Promise<void> {
   const saveDir = resolve(process.cwd(), saveArg);
   const assetsDir = resolve(process.cwd(), assetsArg ?? "assets");
   const roundIndex = Number.parseInt(roundIndexArg, 10);
-  const scenario = loadScenario(assetsDir);
+  const scenario = loadDemoScenario(assetsDir);
   const round = scenario.rounds[roundIndex];
   if (!round) {
     throw new Error(`未知轮次索引：${roundIndexArg}`);

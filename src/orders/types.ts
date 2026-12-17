@@ -70,6 +70,8 @@ export interface FrozenOrders {
   campaignId: string;
   turn: number;
   decisions: Record<SeatId, FrozenSeatDecision>;
+  /** 绑定的已发布前置侦察摘要；旧流程或未启用时缺省。 */
+  reconDigest?: string;
   digest: string;
 }
 

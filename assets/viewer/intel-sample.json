@@ -1,0 +1,114 @@
+{
+  "campaignId": "intel-example",
+  "hour": 8,
+  "key": "sample",
+  "view": "gm",
+  "units": [
+    {
+      "id": "S1",
+      "name": "红方机械化团",
+      "side": "red",
+      "location": { "lon": 9.94, "lat": 50.61 },
+      "symbol": { "arm": "mechanized", "echelon": "regiment", "label": "红 01" }
+    },
+    {
+      "id": "S2",
+      "name": "蓝方装甲骑兵",
+      "side": "blue",
+      "location": { "lon": 9.61, "lat": 50.54 },
+      "symbol": { "arm": "cavalry", "echelon": "regiment", "label": "蓝 02" }
+    }
+  ],
+  "contacts": [
+    {
+      "id": "BL-017",
+      "side": "blue",
+      "seats": ["blue:fulda", "blue:hq"],
+      "designation": "疑似机械化集群",
+      "suspectedArm": "机械化",
+      "size": "营至团级",
+      "movement": "曾向西移动，后续动向未确认",
+      "description": "观察分队报告多批履带车辆通过。两份报告对规模判断不一致，已失去接触。",
+      "identification": "partial",
+      "confidence": "medium",
+      "status": "stale",
+      "stale": true,
+      "lastObservedHour": 6,
+      "estimatedPosition": { "lon": 10.04, "lat": 50.69, "errorRadiusKm": 2 },
+      "possibleActivityArea": { "kind": "circle", "center": { "lon": 10.04, "lat": 50.69 }, "radiusKm": 12 },
+      "history": [
+        {
+          "atHour": 4,
+          "change": "首次发现",
+          "estimatedPosition": { "lon": 10.14, "lat": 50.7 },
+          "description": "车辆活动迹象"
+        },
+        {
+          "atHour": 6,
+          "change": "补充观察",
+          "estimatedPosition": { "lon": 10.04, "lat": 50.69 },
+          "description": "确认有履带车辆"
+        }
+      ]
+    },
+    {
+      "id": "RD-003",
+      "side": "red",
+      "seats": ["red:fulda"],
+      "designation": "蓝 02",
+      "suspectedArm": "装甲骑兵",
+      "size": "团",
+      "movement": "向北移动",
+      "description": "本轮保持接触，已确认番号及动向。",
+      "identification": "full",
+      "confidence": "high",
+      "status": "active",
+      "lastObservedHour": 8,
+      "estimatedPosition": { "lon": 9.61, "lat": 50.54, "errorRadiusKm": 0 },
+      "history": [{ "atHour": 8, "change": "确认身份与动向" }]
+    },
+    {
+      "id": "BL-019",
+      "side": "blue",
+      "seats": ["blue:fulda"],
+      "description": "道路附近发现零星活动，性质不明。",
+      "identification": "signs",
+      "confidence": "low",
+      "status": "active",
+      "lastObservedHour": 8,
+      "possibleActivityArea": {
+        "kind": "polygon",
+        "points": [
+          { "lon": 9.9, "lat": 50.42 },
+          { "lon": 10.11, "lat": 50.47 },
+          { "lon": 10.02, "lat": 50.38 }
+        ]
+      },
+      "history": []
+    }
+  ],
+  "links": [
+    { "side": "blue", "intelUnitId": "BL-017", "targetUnitIds": ["S1"], "kind": "true" },
+    { "side": "red", "intelUnitId": "RD-003", "targetUnitIds": ["S2"], "kind": "true" }
+  ],
+  "reports": [
+    {
+      "side": "blue",
+      "hour": 6,
+      "unit": "BL-017",
+      "id": "R-17",
+      "description": "确认有履带车辆",
+      "seats": ["blue:fulda", "blue:hq"],
+      "source": "recon"
+    }
+  ],
+  "tasks": [
+    {
+      "seat": "blue:fulda",
+      "taskId": "观察 01",
+      "status": "partial",
+      "coveredFraction": 0.48,
+      "actualCoverage": [{ "kind": "circle", "center": { "lon": 9.85, "lat": 50.65 }, "radiusKm": 9 }]
+    }
+  ]
+}

@@ -11,6 +11,12 @@ import { TrialError } from "./errors.js";
 import { transitionFacilities } from "./facilities.js";
 import { runGroundPhase } from "./ground-phase.js";
 import { runStrikePhase } from "./strike-phase.js";
+import { resolveTrialRecon } from "./trial-recon.js";
+import { logCombatIntel, recordAirEvent, recordGroundEvents, recordStrikeEvents } from "./trial-events.js";
+import type {
+  ReconPublication,
+  ReconTrialConstraints,
+} from "../reconnaissance/index.js";
 import type {
   AirPhaseOutcome,
   FrozenAirShare,
@@ -29,6 +35,10 @@ export const ROUND_HOURS = 4;
 export interface RunTrialOptions {
   trialId?: string;
   logger?: Logger;
+  /** 已发布且经 GM 签署的本轮前置侦察节点。 */
+  reconPublication?: ReconPublication;
+  /** 没有新一轮侦察时继承的跨轮在途占用。 */
+  reconConstraints?: ReconTrialConstraints;
 }
 
 function asTrialError(error: unknown, phase: TrialPhase | "summary"): TrialError {
@@ -93,7 +103,15 @@ export function runTrial(
     }
 
     const window: TimeWindow = { startHour: openingHour, endHour: openingHour + ROUND_HOURS };
-    const working = cloneCampaignState(openingState);
+    const resolved = resolveTrialRecon(
+      openingState,
+      frozenOrders,
+      openingHour,
+      options.reconPublication,
+      options.reconConstraints,
+    );
+    const working = resolved.working;
+    const reconciler = resolved.constraints;
     const events: TrialEvent[] = [];
 
     const runPhase = <P extends TrialPhase>(
@@ -160,66 +178,39 @@ export function runTrial(
     });
 
     const phase3A = runPhase("3A", () => {
-      const outcome = runAirPhase(referee, working, window);
-      events.push({
-        type: "air",
-        phase: "3A",
-        startHour: window.startHour,
-        endHour: window.endHour,
-        summary: {
-          superiorityFulda: outcome.superiority.fulda,
-          superiorityNorthag: outcome.superiority.northag,
-          redBalance: outcome.balance.red,
-          blueBalance: outcome.balance.blue,
-        },
+      const outcome = runAirPhase(referee, working, window, {
+        ...(reconciler
+          ? {
+              reconConsumedEffectiveSorties: reconciler.reconConsumedEffectiveSorties,
+              reconShareIds: reconciler.reconShareIds,
+            }
+          : {}),
       });
+      recordAirEvent(events, outcome, window);
       return outcome;
     });
     const shareIndex = new Map<string, FrozenAirShare>();
     for (const share of phase3A.outcome.shares) shareIndex.set(share.shareId, share);
 
     const phase3B = runPhase("3B", () => {
-      const outcome = runGroundPhase(working, referee, window, shareIndex);
-      for (const movement of outcome.movements) {
-        events.push({
-          type: "movement",
-          phase: "3B",
-          startHour: movement.startHour,
-          endHour: movement.endHour,
-          summary: { unitId: movement.unitId, toLon: movement.to.lon, toLat: movement.to.lat },
-        });
-      }
-      for (const engagement of outcome.engagements) {
-        events.push({
-          type: "engagement",
-          phase: "3B",
-          startHour: engagement.startHour,
-          endHour: engagement.endHour,
-          summary: {
-            engagementId: engagement.id,
-            theater: engagement.theater,
-            shareCount: engagement.shareIds.length,
-          },
-        });
-      }
+      const outcome = runGroundPhase(working, referee, window, shareIndex, {
+        ...(reconciler?.decisionEffectiveHour !== undefined
+          ? { decisionEffectiveHour: reconciler.decisionEffectiveHour }
+          : {}),
+        ...(reconciler ? { reconOccupancy: reconciler.reconOccupancy } : {}),
+      });
+      recordGroundEvents(events, outcome);
+      logCombatIntel(logger, logBase, outcome);
       return outcome;
     });
 
     const phase3C = runPhase("3C", () => {
-      const outcome = runStrikePhase(working, referee, window, shareIndex);
-      for (const damage of outcome.facilityDamages) {
-        events.push({
-          type: "facility",
-          phase: "3C",
-          startHour: window.startHour,
-          endHour: window.endHour,
-          summary: {
-            airbaseId: damage.airbaseId,
-            status: damage.status,
-            repairHours: damage.repairHours,
-          },
-        });
-      }
+      const outcome = runStrikePhase(working, referee, window, shareIndex, {
+        ...(reconciler?.decisionEffectiveHour !== undefined
+          ? { decisionEffectiveHour: reconciler.decisionEffectiveHour }
+          : {}),
+      });
+      recordStrikeEvents(events, outcome, window);
       return outcome;
     });
 
@@ -247,6 +238,7 @@ export function runTrial(
       openingDigest: digestOf(openingState),
       ordersDigest: frozenOrders.digest,
       refereeDigest: digestOf(referee),
+      ...(options.reconPublication ? { reconDigest: options.reconPublication.signature.digest } : {}),
       phases: [phase3A, phase3B, phase3C],
       candidateState: working,
       events,

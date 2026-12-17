@@ -1,6 +1,7 @@
 import type { CampaignState } from "../model/campaign.js";
 import type { FrozenOrders } from "../orders/index.js";
 import type { GmSignature } from "../simulation/signing.js";
+import type { ReconPublication } from "../reconnaissance/types.js";
 import type {
   PhaseOutcomeByPhase,
   RefereeInput,
@@ -53,6 +54,8 @@ export interface RoundHistoryFile {
   openingDigest: string;
   ordersDigest: string;
   refereeDigest: string;
+  reconDigest?: string;
+  reconPublication?: ReconPublication;
   frozenOrders: FrozenOrders;
   refereeInput: RefereeInput;
   phases: StoredPhaseResult[];

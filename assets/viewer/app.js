@@ -1,3 +1,4 @@
+import { installIntel } from './intel.js';
 import { battleUnits } from "./battles.js";
 import { workspace } from "./workspace.js";
 import { national } from "./overview.js";
@@ -376,6 +377,7 @@ async function init() {
   )
     throw Error("地图图层范围与地形不一致");
   map = await national(canvas, data.terrain.grid, vectors);
+  installIntel(data.terrain.grid, vectors, () => node.hour);
   controls();
   render(data.nodes.length - 1);
   el("current-time").textContent = data.currentLabel;

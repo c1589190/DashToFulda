@@ -39,6 +39,7 @@ export interface DigestableTrial {
   openingDigest: string;
   ordersDigest: string;
   refereeDigest: string;
+  reconDigest?: string;
   phases: ReadonlyArray<{
     phase: TrialPhase;
     window: TimeWindow;
@@ -62,6 +63,7 @@ export function computeResultDigest(result: DigestableTrial): string {
     openingDigest: result.openingDigest,
     ordersDigest: result.ordersDigest,
     refereeDigest: result.refereeDigest,
+    ...(result.reconDigest ? { reconDigest: result.reconDigest } : {}),
     phases,
     candidateState: result.candidateState,
     events: result.events,

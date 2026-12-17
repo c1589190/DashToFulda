@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { buildViewerProjection } from "../review/projection.js";
+import { intelligenceFrame } from './intelligence.js';
 import { publishedOrbat } from "./orbat.js";
 import { buildSampleOrbatViewData } from "../orbat/viewer-server.js";
 import { TerrainRaster } from "../terrain/raster.js";
@@ -30,6 +31,11 @@ const STATIC_FILES: Record<string, { file: string; contentType: string }> = {
       { file: `../orbat/${name}.js`, contentType: "text/javascript; charset=utf-8" },
     ]),
   ),
+  ...Object.fromEntries(['intel', 'intel-map', 'intel-editor', 'intel-draft', 'intel-detail'].map(name => [
+    `/${name}.js`, {file:`${name}.js`,contentType:'text/javascript; charset=utf-8'},
+  ])),
+  '/intel.css': {file:'intel.css', contentType:'text/css; charset=utf-8'},
+  '/intel-sample.json': {file:'intel-sample.json', contentType:'application/json'},
   "/orbat/details.js": { file: "orbat/details.js", contentType: "text/javascript; charset=utf-8" },
   "/formation-window.js": { file: "formation-window.js", contentType: "text/javascript; charset=utf-8" },
   "/formation-window.css": { file: "formation-window.css", contentType: "text/css; charset=utf-8" },
@@ -109,6 +115,15 @@ export function createViewerServer(options: ViewerServerOptions): Server {
       return;
     }
 
+    if (pathname === '/api/intelligence') {
+      try {
+        const frame = intelligenceFrame(saveDir, url.searchParams.get('node') ?? '', url.searchParams.get('view') ?? '');
+        sendJson(res, frame ? 200 : 404, frame ?? {errorCode:'UNKNOWN_INTEL_VIEW'});
+      } catch {
+        sendJson(res, 503, {errorCode:'INTELLIGENCE_UNAVAILABLE'});
+      }
+      return;
+    }
     if (pathname === "/api/orbat") {
       try {
         if (url.searchParams.get("source") === "sample") {

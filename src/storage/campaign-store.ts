@@ -6,14 +6,10 @@ import { digestOf } from "./digest.js";
 import { CommitError } from "./errors.js";
 import { readJsonFile, writeJsonAtomic } from "./io.js";
 import { hydrateState, serializeStateForStorage, writeStateResources, type StateResourceBundle } from "./resources.js";
+import { findReconRecovery } from "./recon-store.js";
 import { computeResultDigest } from "../simulation/signing.js";
-import type {
-  CurrentPointer,
-  LoadedCampaign,
-  RecoveryReport,
-  RoundHistoryFile,
-  StateSnapshotFile,
-} from "./types.js";
+import { verifyHistoryReconBinding } from "./recon-binding.js";
+import type { CurrentPointer, LoadedCampaign, RecoveryReport, RoundHistoryFile, StateSnapshotFile } from "./types.js";
 
 const POINTER = "current.json";
 const OPENING = "opening.json";
@@ -192,7 +188,12 @@ export function loadPublishedCampaign(
   ) {
     throw new CommitError("STORAGE_READ_ERROR", "当前状态缺少战局身份或时钟不一致");
   }
-  const recovery = findRecovery(saveDir, pointer);
+  const baseRecovery = findRecovery(saveDir, pointer);
+  const reconRecovery = findReconRecovery(saveDir);
+  const recovery: RecoveryReport = {
+    orphanFiles: [...new Set([...baseRecovery.orphanFiles, ...reconRecovery.orphanFiles])].sort(),
+    tempFiles: [...new Set([...baseRecovery.tempFiles, ...reconRecovery.tempFiles])].sort(),
+  };
   if (options.log !== false) {
     if (recovery.orphanFiles.length > 0 || recovery.tempFiles.length > 0) {
       options.logger?.warn("store.recovered", {
@@ -244,6 +245,7 @@ export function parseRoundHistory(
     throw new CommitError("STORAGE_READ_ERROR", "轮次历史字段无效");
   }
   history.stateAfter = hydrateState(saveDir, history.stateAfter);
+  verifyHistoryReconBinding(history);
   const expected = computeResultDigest({
     campaignId: history.campaignId,
     openingHour: history.openingHour,
@@ -252,6 +254,7 @@ export function parseRoundHistory(
     openingDigest: history.openingDigest,
     ordersDigest: history.ordersDigest,
     refereeDigest: history.refereeDigest,
+    ...(history.reconDigest ? { reconDigest: history.reconDigest } : {}),
     phases: history.phases,
     candidateState: history.stateAfter,
     events: history.events,

@@ -14,6 +14,18 @@ import {
   type TransferInstruction,
 } from "../orders/index.js";
 import type { RefereeInput } from "../simulation/types.js";
+import type {
+  ReconConfirmation,
+  ReconRefereeInput,
+  ReconRequestCandidate,
+  ReconRequestInput,
+  ReconRules,
+  ReconSupportApproval,
+} from "../reconnaissance/types.js";
+import {
+  confirmReconCandidate,
+  prepareReconCandidate,
+} from "../reconnaissance/index.js";
 
 export interface ScenarioMeta {
   schemaVersion: number;
@@ -24,6 +36,7 @@ export interface ScenarioMeta {
   hoursPerRound: number;
   seats: SeatId[];
   terrainSample: string;
+  reconRules?: ReconRules;
   files: {
     formations: string;
     openingState: string;
@@ -45,10 +58,24 @@ export interface ScenarioOrderSubmission {
   confirmedBy: Actor;
 }
 
+export interface ScenarioReconSubmission extends Omit<ReconRequestInput, "preparedBy" | "turn" | "campaignId"> {
+  id: string;
+  preparedBy: Actor;
+  confirmedBy: Actor;
+}
+
+export interface ScenarioReconRound {
+  orderSubmissions: ScenarioReconSubmission[];
+  referee: ReconRefereeInput;
+  supportApprovals?: ReconSupportApproval[];
+  rules?: ReconRules;
+}
+
 export interface ScenarioRound {
   turn: number;
   orderSubmissions: ScenarioOrderSubmission[];
   referee: RefereeInput;
+  recon?: ScenarioReconRound;
 }
 
 export interface LoadedScenario {
@@ -77,6 +104,14 @@ export function loadScenario(assetsDir = resolve(process.cwd(), "assets")): Load
     formations: structuredClone(formations),
   };
   const rounds = meta.files.rounds.map((file) => readJson<ScenarioRound>(resolve(scenarioDir, file)));
+  if (meta.reconRules) {
+    for (const round of rounds) {
+      if (round.recon) {
+        round.recon.rules = round.recon.rules ?? structuredClone(meta.reconRules);
+        round.recon.referee.rules = round.recon.referee.rules ?? structuredClone(meta.reconRules);
+      }
+    }
+  }
   return {
     meta,
     formations,
@@ -84,6 +119,7 @@ export function loadScenario(assetsDir = resolve(process.cwd(), "assets")): Load
     rounds,
     scenarioDir,
     terrainMetadataPath: resolve(process.cwd(), meta.terrainSample),
+    ...(meta.reconRules ? { reconRules: structuredClone(meta.reconRules) } : {}),
   };
 }
 
@@ -112,6 +148,54 @@ export function materializeScenarioOrders(
     );
     candidates.push(candidate);
     const confirmed = confirmCandidate(
+      candidate,
+      {
+        candidateId: candidate.id,
+        confirmedBy: submission.confirmedBy,
+        decision: "confirm",
+      },
+      logger,
+    );
+    confirmations.push(confirmed.confirmation);
+  }
+  return { candidates, confirmations };
+}
+
+export function materializeScenarioReconOrders(
+  round: ScenarioRound,
+  state: CampaignState,
+  logger?: Logger,
+  rulesOverride?: ReconRules,
+): { candidates: ReconRequestCandidate[]; confirmations: ReconConfirmation[] } {
+  if (!round.recon) return { candidates: [], confirmations: [] };
+  const rules = rulesOverride ?? round.recon.rules ?? round.recon.referee.rules;
+  const candidates: ReconRequestCandidate[] = [];
+  const confirmations: ReconConfirmation[] = [];
+  for (const submission of round.recon.orderSubmissions) {
+    const candidate = prepareReconCandidate(
+      state,
+      {
+        id: submission.id,
+        campaignId: state.campaignId,
+        turn: round.turn,
+        seat: submission.seat,
+        ...(submission.kind ? { kind: submission.kind } : {}),
+        ...(submission.purpose ? { purpose: submission.purpose } : {}),
+        ...(submission.area ? { area: submission.area } : {}),
+        ...(submission.locationText ? { locationText: submission.locationText } : {}),
+        ...(submission.method ? { method: submission.method } : {}),
+        ...(submission.force ? { force: submission.force } : {}),
+        ...(submission.priority !== undefined ? { priority: submission.priority } : {}),
+        ...(submission.constraints ? { constraints: submission.constraints } : {}),
+        ...(submission.feedbackScope ? { feedbackScope: submission.feedbackScope } : {}),
+        ...(submission.version !== undefined ? { version: submission.version } : {}),
+      },
+      submission.preparedBy,
+      rules,
+      logger,
+    );
+    candidates.push(candidate);
+    const confirmed = confirmReconCandidate(
       candidate,
       {
         candidateId: candidate.id,

@@ -19,7 +19,23 @@ export function freezeOpeningCoefficients(
   for (const id of Object.keys(airbases).sort()) {
     const airbase = airbases[id];
     if (airbase) {
-      output[id] = airbaseCoefficient(airbase);
+      const group = airbase.mainBases;
+      if (!group) {
+        output[id] = airbaseCoefficient(airbase);
+        continue;
+      }
+      const seen = new Set<string>();
+      let total = 0, usable = 0;
+      for (const {baseId, weight} of group) {
+        const member = airbases[baseId];
+        if (!member || member.side !== airbase.side || seen.has(baseId) || !Number.isFinite(weight) || weight <= 0) {
+          throw new Error('航空牌主用机场组无效');
+        }
+        seen.add(baseId);
+        total += weight;
+        if (member.status === 'normal') usable += weight;
+      }
+      output[id] = total ? 0.1 + 0.9 * (usable / total) : 1;
     }
   }
   return output;

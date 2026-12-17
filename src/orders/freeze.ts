@@ -24,6 +24,8 @@ export interface FreezeInput {
   confirmations: OrderConfirmation[];
   tree: FormationTree;
   assignments: CommandAssignments;
+  /** 正式命令绑定已发布的前置侦察版本。 */
+  reconDigest?: string;
 }
 
 function validateCandidateBase(candidate: OrderCandidate, input: FreezeInput): void {
@@ -219,7 +221,12 @@ export function freezeOrders(input: FreezeInput, logger?: Logger): FrozenOrders 
       }
       decisions[seat] = decision;
     }
-    const payload = { campaignId: input.campaignId, turn: input.turn, decisions };
+    const payload = {
+      campaignId: input.campaignId,
+      turn: input.turn,
+      decisions,
+      ...(input.reconDigest ? { reconDigest: input.reconDigest } : {}),
+    };
     const frozen: FrozenOrders = { ...payload, digest: digestOf(payload) };
     deepFreeze(frozen);
     const counts: Record<string, number> = { seats: SEAT_IDS.length, hold: 0, command: 0 };
@@ -249,6 +256,7 @@ export function verifyFrozenOrders(frozen: FrozenOrders): void {
     campaignId: frozen.campaignId,
     turn: frozen.turn,
     decisions: frozen.decisions,
+    ...(frozen.reconDigest ? { reconDigest: frozen.reconDigest } : {}),
   };
   if (digestOf(payload) !== frozen.digest) {
     throw new OrderError("FROZEN_ORDERS_MODIFIED", "冻结原令摘要不一致");

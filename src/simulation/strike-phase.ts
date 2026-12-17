@@ -2,6 +2,9 @@ import type { CampaignState } from "../model/campaign.js";
 import { isSide } from "../model/types.js";
 import { TrialError } from "./errors.js";
 import { assertWithinWindow } from "./ground-phase.js";
+import { assertDecisionTime } from "./phase-constraints.js";
+import { applyReport } from "../intelligence/operations.js";
+import { IntelligenceError } from "../intelligence/types.js";
 import type {
   FacilityDamage,
   FrozenAirShare,
@@ -40,11 +43,16 @@ function consumeStrikeShare(
   return share;
 }
 
+export interface StrikePhaseConstraints {
+  decisionEffectiveHour?: number;
+}
+
 export function runStrikePhase(
   state: CampaignState,
   referee: RefereeInput,
   window: TimeWindow,
   shareIndex: Map<string, FrozenAirShare>,
+  constraints: StrikePhaseConstraints = {},
 ): StrikePhaseOutcome {
   const rawStrikes = (referee as Partial<RefereeInput>).strikes;
   if (!Array.isArray(rawStrikes)) {
@@ -54,6 +62,7 @@ export function runStrikePhase(
   const strikesOut: StrikePhaseOutcome["strikes"] = [];
   const facilityDamages: FacilityDamage[] = [];
   const consumedShareIds: string[] = [];
+  const reportsApplied: string[] = [];
 
   for (const raw of rawStrikes) {
     const strike = raw as Partial<StrikeInput>;
@@ -62,6 +71,12 @@ export function runStrikePhase(
     }
     strikeIds.add(strike.id);
     assertWithinWindow(strike.startHour, strike.endHour, window, "3C");
+    assertDecisionTime(
+      strike.startHour as number,
+      strike.alreadyInProgress === true || strike.ongoing === true,
+      constraints,
+      "3C",
+    );
     if (!strike.side || !isSide(strike.side)) {
       throw new TrialError("INVALID_STRIKE", "3C", "空袭阵营无效");
     }
@@ -106,6 +121,22 @@ export function runStrikePhase(
       endHour: strike.endHour as number,
       effectiveSorties,
     });
+    for (const draft of strike.reports ?? []) {
+      const source = draft.source ?? {
+        type: "strike" as const,
+        phase: "3C",
+        strikeId: strike.id,
+      };
+      try {
+        const report = applyReport(state, draft, source);
+        reportsApplied.push(report.id);
+      } catch (error) {
+        if (error instanceof IntelligenceError) {
+          throw new TrialError("INVALID_REFEREE_INPUT", "3C", "3C 战果报告无效");
+        }
+        throw error;
+      }
+    }
   }
 
   return {
@@ -113,5 +144,6 @@ export function runStrikePhase(
     strikes: strikesOut,
     consumedShareIds,
     facilityDamages,
+    ...(reportsApplied.length > 0 ? { reportsApplied } : {}),
   };
 }

@@ -3,6 +3,8 @@ import type { CommandRelations } from "../formations/command-links.js";
 import type { FormationDocument } from "../formations/tree.js";
 import type { DeploymentDocument, LossLedger } from "../deployment/types.js";
 import type { GeoPoint, Side } from "./types.js";
+import type { IntelligenceState } from "../intelligence/types.js";
+import type { ReconCampaignState } from "../reconnaissance/types.js";
 
 export interface UnitLosses {
   personnel: number;
@@ -37,6 +39,8 @@ export interface AirbaseState {
   side: Side;
   location: GeoPoint;
   status: AirbaseStatus;
+  /** 可选的航空牌主用机场组。空数组表示无基地组，旧存档省略时沿用单场系数。 */
+  mainBases?: Array<{ baseId: string; weight: number }>;
   repairHoursRemaining: number;
 }
 
@@ -55,6 +59,10 @@ export interface CampaignState {
   deployments?: DeploymentDocument;
   /** 可选：统一损失账（直属损失或部署级未分配聚合损失）。 */
   lossLedger?: LossLedger;
+  /** 可选：分方情报与私有对应关系；旧快照缺省视为无情报。 */
+  intelligence?: IntelligenceState;
+  /** 可选：跨轮在途侦察占用；正式快照只保留恢复所需字段。 */
+  recon?: ReconCampaignState;
   units: Record<string, OperationalUnit>;
   airbases: Record<string, AirbaseState>;
 }

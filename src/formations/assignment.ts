@@ -1,19 +1,39 @@
-import { isSeatId, type SeatId } from "../model/types.js";
-import type { FormationTree } from "./tree.js";
-import { validateFormationTree } from "./tree.js";
+import { isSeatId, seatSide, type SeatId } from "../model/types.js";
+import type { FormationTree } from "./model.js";
+import { validateFormationTree } from "./validate.js";
 
 export type CommandAssignments = Record<string, SeatId>;
 
+export type AssignmentErrorCode =
+  | "UNKNOWN_ASSIGNMENT_NODE"
+  | "INVALID_SEAT"
+  | "DUPLICATE_ASSIGNMENT"
+  | "ILLEGAL_CROSS_SIDE_ASSIGNMENT"
+  | "INVALID_ASSIGNMENT";
+
 export class AssignmentError extends Error {
-  readonly code: "UNKNOWN_ASSIGNMENT_NODE" | "INVALID_SEAT";
-  constructor(code: "UNKNOWN_ASSIGNMENT_NODE" | "INVALID_SEAT", message: string) {
+  readonly code: AssignmentErrorCode;
+  constructor(code: AssignmentErrorCode, message: string) {
     super(message);
     this.name = "AssignmentError";
     this.code = code;
   }
 }
 
-/** 边界变更：临时指挥配属独立于 parent_id 永久隶属。 */
+function nodeSide(tree: FormationTree, nodeId: string): "red" | "blue" | undefined {
+  const nodes = validateFormationTree(tree);
+  let cursor: string | null | undefined = nodeId;
+  const seen = new Set<string>();
+  while (cursor && !seen.has(cursor)) {
+    seen.add(cursor);
+    const node = nodes.get(cursor);
+    if (node?.side) return node.side;
+    cursor = node?.parent_id ?? null;
+  }
+  return undefined;
+}
+
+/** 临时指挥配属独立于 parent_id 永久隶属；同一节点重复配给同一席位被拒绝。 */
 export function applyTemporaryAssignment(
   tree: FormationTree,
   assignments: CommandAssignments,
@@ -27,7 +47,50 @@ export function applyTemporaryAssignment(
   if (!isSeatId(seat)) {
     throw new AssignmentError("INVALID_SEAT", `指挥席无效：${seat}`);
   }
+  const side = nodeSide(tree, nodeId);
+  if (side && seatSide(seat) !== side) {
+    throw new AssignmentError(
+      "ILLEGAL_CROSS_SIDE_ASSIGNMENT",
+      `不能将 ${side} 方节点配属给 ${seat} 席位`,
+    );
+  }
+  if (assignments[nodeId] === seat) {
+    throw new AssignmentError("DUPLICATE_ASSIGNMENT", `节点 ${nodeId} 已配属给 ${seat}`);
+  }
   return { ...assignments, [nodeId]: seat };
+}
+
+export function releaseTemporaryAssignment(
+  assignments: CommandAssignments,
+  nodeId: string,
+): CommandAssignments {
+  if (!Object.prototype.hasOwnProperty.call(assignments, nodeId)) {
+    return { ...assignments };
+  }
+  const next = { ...assignments };
+  delete next[nodeId];
+  return next;
+}
+
+export function effectiveAssignmentNode(
+  tree: FormationTree,
+  assignments: CommandAssignments,
+  nodeId: string,
+): { assignmentNodeId: string; seat: SeatId } | null {
+  const nodes = validateFormationTree(tree);
+  if (!nodes.has(nodeId)) return null;
+  let cursor: string | null | undefined = nodeId;
+  const seen = new Set<string>();
+  while (cursor) {
+    if (seen.has(cursor)) break;
+    seen.add(cursor);
+    const assigned = assignments[cursor];
+    if (assigned) return { assignmentNodeId: cursor, seat: assigned };
+    const node = nodes.get(cursor);
+    if (!node) return null;
+    cursor = node.parent_id;
+  }
+  return null;
 }
 
 export function effectiveSeat(
@@ -35,19 +98,7 @@ export function effectiveSeat(
   assignments: CommandAssignments,
   nodeId: string,
 ): SeatId | null {
-  const nodes = validateFormationTree(tree);
-  let cursor: string | null | undefined = nodeId;
-  const seen = new Set<string>();
-  while (cursor) {
-    if (seen.has(cursor)) break;
-    seen.add(cursor);
-    const assigned = assignments[cursor];
-    if (assigned) return assigned;
-    const node = nodes.get(cursor);
-    if (!node) return null;
-    cursor = node.parent_id;
-  }
-  return null;
+  return effectiveAssignmentNode(tree, assignments, nodeId)?.seat ?? null;
 }
 
 export function canCommand(
@@ -69,4 +120,13 @@ export function commandableNodes(
     .filter((node) => effectiveSeat(tree, assignments, node.id) === seat)
     .map((node) => node.id)
     .sort();
+}
+
+/** 列出当前显式临时配属（不包含从上级继承的配属）。 */
+export function listTemporaryAssignments(
+  assignments: CommandAssignments,
+): Array<{ nodeId: string; seat: SeatId }> {
+  return Object.entries(assignments)
+    .map(([nodeId, seat]) => ({ nodeId, seat }))
+    .sort((left, right) => left.nodeId.localeCompare(right.nodeId));
 }

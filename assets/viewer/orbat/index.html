@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DashToFulda 图形化编制图</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script>
+      window.__orbatErrors = [];
+      window.addEventListener("error", function (event) {
+        window.__orbatErrors.push(String(event.message || event.error || "error"));
+      });
+      window.addEventListener("unhandledrejection", function (event) {
+        window.__orbatErrors.push(String(event.reason || "unhandledrejection"));
+      });
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="title-block">
+        <h1>DashToFulda · 图形化编制图</h1>
+        <p id="notice" class="notice">正在加载合成师级验收样例…</p>
+      </div>
+      <div class="toolbar" role="toolbar" aria-label="编制图工具栏">
+        <button type="button" data-level="brigade">展开至旅</button>
+        <button type="button" data-level="battalion">展开至营</button>
+        <button type="button" data-level="company">展开至连</button>
+        <button type="button" data-level="platoon">展开至排</button>
+        <button type="button" id="expand-all">全部展开</button>
+        <button type="button" id="collapse-all">全部折叠</button>
+        <button type="button" id="fit">适应窗口</button>
+        <button type="button" id="export-svg">导出 SVG</button>
+        <button type="button" id="locate-selected">地图定位</button>
+      </div>
+    </header>
+    <main class="workspace">
+      <section class="graph-column">
+        <div class="search-row">
+          <input id="search-input" type="search" placeholder="搜索单位名称、简称、代号或 ID…" autocomplete="off" />
+          <div id="search-results" class="search-results" hidden></div>
+          <span id="view-status" class="view-status">等待加载</span>
+        </div>
+        <div id="orbat-view" class="orbat-host"></div>
+      </section>
+      <aside class="side-column">
+        <section id="details" class="panel"></section>
+        <section class="panel locate-panel">
+          <h2>地图定位请求</h2>
+          <p class="hint">点击兵牌上的 ⌖ 或工具栏“地图定位”会触发 <code>onLocate(nodeId)</code>，本页只记录请求，不直接操作主地图。</p>
+          <ul id="locate-log" class="locate-log"></ul>
+        </section>
+      </aside>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

@@ -1,8 +1,7 @@
 import type { Logger } from "../logging/logger.js";
 import type { EquipmentCatalog } from "../formations/equipment.js";
-import { canonicalEquipmentKey, resolveEquipmentId } from "../formations/equipment.js";
 import { validateFormationTree } from "../formations/validate.js";
-import type { FormationTree, Quantity } from "../formations/model.js";
+import type { FormationTree } from "../formations/model.js";
 import type { GeoPoint, Side } from "../model/types.js";
 import {
   DeploymentError,
@@ -13,14 +12,21 @@ import {
   type LossRecord,
   type UnitSymbolLike,
 } from "./types.js";
-import { ensureDeploymentDocument, findDeploymentEntity, includedNodeIds } from "./deployments.js";
 import {
-  cumulativeLossesForDeployment,
-  deploymentStrength,
-  equipmentTotals,
-} from "./strength.js";
+  effectiveDeploymentForNode,
+  ensureDeploymentDocument,
+  findDeploymentEntity,
+  includedNodeIds,
+} from "./deployments.js";
 import { validateDeployments } from "./validate.js";
 import { syncUnitProjection } from "./projection.js";
+import {
+  applyDirectLossPlan,
+  normalizeLossAmounts,
+  validateAggregateLoss,
+  validateDirectLoss,
+} from "./loss-validation.js";
+import { validateOperationalConsistency } from "./consistency.js";
 
 export interface LossRequest {
   id?: string;
@@ -39,40 +45,13 @@ export interface LossRequest {
 export interface ApplyLossOptions {
   catalog?: EquipmentCatalog;
   logger?: Logger;
+  /** 关键状态变更默认执行全局一致性校验；测试可显式关闭以测量原始路径。 */
+  validateConsistency?: boolean;
 }
 
 export interface ApplyLossResult<T> {
   state: T;
   record: LossRecord;
-}
-
-function findDirectEquipmentKey(
-  direct: Record<string, Quantity>,
-  requestedKey: string,
-  catalog: EquipmentCatalog | undefined,
-): string | null {
-  if (Object.prototype.hasOwnProperty.call(direct, requestedKey)) return requestedKey;
-  const canonical = resolveEquipmentId(catalog, requestedKey) ?? requestedKey;
-  if (Object.prototype.hasOwnProperty.call(direct, canonical)) return canonical;
-  for (const key of Object.keys(direct)) {
-    if ((resolveEquipmentId(catalog, key) ?? key) === canonical) return key;
-  }
-  return null;
-}
-
-function checkNonNegativeLoss(request: LossRequest): { personnel: number; equipment: Record<string, number> } {
-  const personnel = request.personnel ?? 0;
-  if (!Number.isInteger(personnel) || personnel < 0) {
-    throw new DeploymentError("INVALID_LOSS", "人员损失必须是非负整数");
-  }
-  const equipment: Record<string, number> = {};
-  for (const [key, raw] of Object.entries(request.equipment ?? {})) {
-    if (!Number.isInteger(raw) || raw < 0) {
-      throw new DeploymentError("INVALID_LOSS", `装备 ${key} 损失必须是非负整数`);
-    }
-    equipment[key] = raw;
-  }
-  return { personnel, equipment };
 }
 
 function nextLossId(records: LossRecord[], requested?: string): string {
@@ -88,87 +67,23 @@ function nextLossId(records: LossRecord[], requested?: string): string {
   return `loss-${index}`;
 }
 
-function applyDirectLoss(
-  working: DeploymentStateView & { formations: FormationTree },
-  nodeId: string,
-  request: { personnel: number; equipment: Record<string, number> },
-  catalog: EquipmentCatalog | undefined,
-): void {
-  const nodes = validateFormationTree(working.formations);
-  const node = nodes.get(nodeId);
-  if (!node) throw new DeploymentError("UNKNOWN_FORMATION_NODE", `编制节点不存在：${nodeId}`);
-  if (request.personnel > 0) {
-    const current = node.direct.personnel;
-    if (current.status !== "known" && current.status !== "estimated") {
-      throw new DeploymentError("LOSS_EXCEEDS_AVAILABLE", `节点 ${nodeId} 人数为未知或歧义，不能直接扣损`);
-    }
-    const value = current.value ?? 0;
-    if (request.personnel > value) {
-      throw new DeploymentError("LOSS_EXCEEDS_AVAILABLE", `节点 ${nodeId} 人员损失超过现有余额`);
-    }
-    current.value = value - request.personnel;
-  }
-  for (const [rawKey, count] of Object.entries(request.equipment)) {
-    if (count === 0) continue;
-    const key = findDirectEquipmentKey(node.direct.equipment ?? {}, rawKey, catalog);
-    if (!key) {
-      throw new DeploymentError("LOSS_EXCEEDS_AVAILABLE", `节点 ${nodeId} 没有装备 ${rawKey} 可供扣减`);
-    }
-    const quantity = node.direct.equipment![key]!;
-    if (quantity.status !== "known" && quantity.status !== "estimated") {
-      throw new DeploymentError("LOSS_EXCEEDS_AVAILABLE", `节点 ${nodeId} 装备 ${rawKey} 数量未知，不能直接扣损`);
-    }
-    const value = quantity.value ?? 0;
-    if (count > value) {
-      throw new DeploymentError("LOSS_EXCEEDS_AVAILABLE", `节点 ${nodeId} 装备 ${rawKey} 损失超过余额`);
-    }
-    quantity.value = value - count;
-  }
-}
-
-function applyAggregateLoss(
-  working: DeploymentStateView,
-  entityId: string,
-  request: { personnel: number; equipment: Record<string, number> },
-  catalog: EquipmentCatalog | undefined,
-): { targetNodeId: string; targetDeploymentId: string; equipment: Record<string, number> } {
-  const doc = ensureDeploymentDocument(working);
-  const entity = findDeploymentEntity(doc, entityId);
-  if (!entity) throw new DeploymentError("UNKNOWN_DEPLOYMENT", `部署实体不存在：${entityId}`, entityId);
-  const summary = deploymentStrength(working, entity.id, { ...(catalog ? { catalog } : {}) });
-  if (request.personnel > summary.personnel.total) {
-    throw new DeploymentError("LOSS_EXCEEDS_AVAILABLE", `部署 ${entity.id} 人员损失超过当前作战兵力`);
-  }
-  const normalizedEquipment: Record<string, number> = {};
-  for (const [rawKey, count] of Object.entries(request.equipment)) {
-    const canonical = canonicalEquipmentKey(catalog, rawKey);
-    if (count > 0) {
-      const available = summary.equipment[canonical]?.total ?? summary.equipment[rawKey]?.total ?? 0;
-      if (count > available) {
-        throw new DeploymentError(
-          "LOSS_EXCEEDS_AVAILABLE",
-          `部署 ${entity.id} 装备 ${rawKey} 损失超过当前余额`,
-        );
-      }
-    }
-    normalizedEquipment[canonical] = (normalizedEquipment[canonical] ?? 0) + count;
-  }
+function recordMeta(request: LossRequest): Pick<LossRecord, "hour" | "source" | "note"> {
   return {
-    targetNodeId: entity.formationNodeId,
-    targetDeploymentId: entity.id,
-    equipment: normalizedEquipment,
+    ...(request.hour !== undefined ? { hour: request.hour } : {}),
+    ...(request.source ? { source: request.source } : {}),
+    ...(request.note ? { note: request.note } : {}),
   };
 }
 
-/** 应用一次损失：单节点部署直接扣减直属，多节点部署记录聚合未分配损失。 */
+/** 应用一次损失：单节点/明确节点直接扣减直属，多节点部署记录聚合未分配损失；全字段校验后一次提交。 */
 export function applyLoss<T extends DeploymentStateView & { formations: FormationTree }>(
   state: T,
   request: LossRequest,
   options: ApplyLossOptions = {},
 ): ApplyLossResult<T> {
-  const amounts = checkNonNegativeLoss(request);
+  const amounts = normalizeLossAmounts(request, options.catalog);
   const working = structuredClone(state);
-  const nodes = validateFormationTree(working.formations);
+  const tree = validateFormationTree(working.formations);
   const ledger: LossLedger = working.lossLedger
     ? structuredClone(working.lossLedger)
     : { schemaVersion: 1, records: [] };
@@ -176,25 +91,22 @@ export function applyLoss<T extends DeploymentStateView & { formations: Formatio
   let record: LossRecord;
 
   if (request.formationNodeId) {
-    if (!nodes.has(request.formationNodeId)) {
+    if (!tree.has(request.formationNodeId)) {
       throw new DeploymentError("UNKNOWN_FORMATION_NODE", `编制节点不存在：${request.formationNodeId}`);
     }
-    applyDirectLoss(working, request.formationNodeId, amounts, options.catalog);
     const doc = ensureDeploymentDocument(working);
-    const deployment = doc.entities.find((entity) => entity.formationNodeId === request.formationNodeId) ??
-      [...doc.entities].reverse().find((entity) => includedNodeIds(working.formations, doc, entity.id).includes(request.formationNodeId!));
+    validateDeployments(working.formations, doc, options.logger);
+    const plan = validateDirectLoss(working, doc, request.formationNodeId, amounts, options.catalog);
+    applyDirectLossPlan(plan);
+    const deployment = effectiveDeploymentForNode(working.formations, doc, request.formationNodeId)?.deployment;
     record = {
       id,
       allocation: "direct",
       targetNodeId: request.formationNodeId,
       ...(deployment ? { targetDeploymentId: deployment.id } : {}),
       personnel: amounts.personnel,
-      equipment: Object.fromEntries(
-        Object.entries(amounts.equipment).map(([key, count]) => [canonicalEquipmentKey(options.catalog, key), count]),
-      ),
-      ...(request.hour !== undefined ? { hour: request.hour } : {}),
-      ...(request.source ? { source: request.source } : {}),
-      ...(request.note ? { note: request.note } : {}),
+      equipment: amounts.equipment,
+      ...recordMeta(request),
     };
   } else {
     const targetId = request.deploymentId ?? request.unitId;
@@ -205,32 +117,28 @@ export function applyLoss<T extends DeploymentStateView & { formations: Formatio
     if (!entity) throw new DeploymentError("UNKNOWN_LOSS_TARGET", `损失目标不存在：${targetId}`);
     const included = includedNodeIds(working.formations, doc, entity.id);
     if (included.length === 1) {
-      applyDirectLoss(working, included[0]!, amounts, options.catalog);
+      const nodeId = included[0]!;
+      const plan = validateDirectLoss(working, doc, nodeId, amounts, options.catalog);
+      applyDirectLossPlan(plan);
       record = {
         id,
         allocation: "direct",
-        targetNodeId: included[0]!,
+        targetNodeId: nodeId,
         targetDeploymentId: entity.id,
         personnel: amounts.personnel,
-        equipment: Object.fromEntries(
-          Object.entries(amounts.equipment).map(([key, count]) => [canonicalEquipmentKey(options.catalog, key), count]),
-        ),
-        ...(request.hour !== undefined ? { hour: request.hour } : {}),
-        ...(request.source ? { source: request.source } : {}),
-        ...(request.note ? { note: request.note } : {}),
+        equipment: amounts.equipment,
+        ...recordMeta(request),
       };
     } else {
-      const aggregate = applyAggregateLoss(working, entity.id, amounts, options.catalog);
+      validateAggregateLoss(working, entity, amounts, options.catalog);
       record = {
         id,
         allocation: "aggregate",
-        targetNodeId: aggregate.targetNodeId,
-        targetDeploymentId: aggregate.targetDeploymentId,
+        targetNodeId: entity.formationNodeId,
+        targetDeploymentId: entity.id,
         personnel: amounts.personnel,
-        equipment: aggregate.equipment,
-        ...(request.hour !== undefined ? { hour: request.hour } : {}),
-        ...(request.source ? { source: request.source } : {}),
-        ...(request.note ? { note: request.note } : {}),
+        equipment: amounts.equipment,
+        ...recordMeta(request),
       };
     }
   }
@@ -238,6 +146,11 @@ export function applyLoss<T extends DeploymentStateView & { formations: Formatio
   ledger.records.push(record);
   working.lossLedger = ledger;
   const synced = syncUnitProjection(working, options);
+  if (options.validateConsistency !== false) {
+    validateOperationalConsistency(synced, {
+      ...(options.catalog ? { catalog: options.catalog } : {}),
+    });
+  }
   options.logger?.info("formation.loss_applied", {
     operation: "formation",
     result: "ok",

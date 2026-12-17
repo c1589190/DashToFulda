@@ -16,6 +16,8 @@ export interface UnitSymbol {
 }
 
 export interface OperationalUnit {
+  /** 地图作战半径，属于单位持久元数据；部署投影刷新时保留。 */
+  combatRadiusKm?: number;
   symbol?: UnitSymbol;
   id: string;
   name: string;

@@ -46,11 +46,7 @@ function validGeoPoint(point: GeoPoint | undefined): point is GeoPoint {
   );
 }
 
-function consumeShare(
-  shareId: string,
-  shareIndex: Map<string, FrozenAirShare>,
-  phase: "3B",
-): void {
+function consumeShare(shareId: string, shareIndex: Map<string, FrozenAirShare>, phase: "3B"): void {
   const share = shareIndex.get(shareId);
   if (!share) {
     throw new TrialError("UNKNOWN_SHARE", phase, `未知空中份额：${shareId}`, { shareId });
@@ -64,12 +60,9 @@ function consumeShare(
     );
   }
   if (share.mission !== "close-support") {
-    throw new TrialError(
-      "SHARE_MISSION_MISMATCH",
-      phase,
-      `空中份额 ${shareId} 任务类型不适用于 3B 近距支援`,
-      { shareId },
-    );
+    throw new TrialError("SHARE_MISSION_MISMATCH", phase, `空中份额 ${shareId} 任务类型不适用于 3B 近距支援`, {
+      shareId,
+    });
   }
   share.consumed = true;
   share.consumedPhase = phase;
@@ -158,7 +151,8 @@ export function runGroundPhase(
   const consumedShareIds: string[] = [];
   const losses = new Map<string, { personnel: number; equipment: Record<string, number> }>();
 
-  for (const raw of ground.engagements) {
+  const busyUntil = new Map<string, number>();
+  for (const raw of [...ground.engagements].sort((a, b) => a.startHour - b.startHour)) {
     const engagement = raw as Partial<EngagementInput>;
     if (!engagement.id || engagementIds.has(engagement.id)) {
       throw new TrialError("DUPLICATE_ENGAGEMENT", "3B", "交战编号重复或缺失");
@@ -176,21 +170,38 @@ export function runGroundPhase(
     ) {
       throw new TrialError("UNKNOWN_UNIT", "3B", "交战引用未知单位");
     }
+    const attacker = candidate.units[engagement.attackerUnit]!;
+    const defender = candidate.units[engagement.defenderUnit]!;
+    if (attacker.side === defender.side || engagement.startHour === engagement.endHour) {
+      throw new TrialError("INVALID_REFEREE_INPUT", "3B", "交战须由对立双方在有效时间段内进行");
+    }
+    const site = engagement.site;
+    if (
+      site !== undefined &&
+      (!validGeoPoint(site) || typeof site.name !== "string" || !site.name.trim() || site.name.length > 64)
+    ) {
+      throw new TrialError("INVALID_REFEREE_INPUT", "3B", "交战地点无效");
+    }
+    const combatants = [attacker, defender].map((unit) => {
+      if ((busyUntil.get(unit.id) ?? -Infinity) > engagement.startHour! || unit.personnel <= 0) {
+        throw new TrialError("INVALID_REFEREE_INPUT", "3B", "参战单位时段重叠或已无人员");
+      }
+      busyUntil.set(unit.id, engagement.endHour!);
+      return {
+        unitId: unit.id,
+        side: unit.side,
+        before: { personnel: unit.personnel, equipment: { ...unit.equipment } },
+      };
+    });
     const shareIds = Array.isArray(engagement.shareIds) ? engagement.shareIds : [];
     for (const shareId of shareIds) {
       consumeShare(shareId, shareIndex, "3B");
+      if (shareIndex.get(shareId)?.theater !== engagement.theater)
+        throw new TrialError("INVALID_REFEREE_INPUT", "3B", "近援份额与战斗战区不符", { shareId });
       consumedShareIds.push(shareId);
     }
-    const attackerDelta = applyLoss(
-      engagement.attackerUnit,
-      engagement.attackerLoss,
-      candidate,
-    );
-    const defenderDelta = applyLoss(
-      engagement.defenderUnit,
-      engagement.defenderLoss,
-      candidate,
-    );
+    const attackerDelta = applyLoss(engagement.attackerUnit, engagement.attackerLoss, candidate);
+    const defenderDelta = applyLoss(engagement.defenderUnit, engagement.defenderLoss, candidate);
     for (const [unitId, delta] of [
       [engagement.attackerUnit, attackerDelta] as const,
       [engagement.defenderUnit, defenderDelta] as const,
@@ -206,6 +217,8 @@ export function runGroundPhase(
       losses.set(unitId, existing);
     }
     engagementsOut.push({
+      ...(site ? { site: { name: site.name, lat: site.lat, lon: site.lon } } : {}),
+      combatants: combatants.map((unit, i) => ({ ...unit, loss: i === 0 ? attackerDelta : defenderDelta })),
       id: engagement.id,
       theater: engagement.theater as "fulda" | "northag",
       attackerUnit: engagement.attackerUnit,

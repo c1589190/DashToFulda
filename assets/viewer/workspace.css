@@ -43,6 +43,60 @@ aside,
   margin: 0;
   border-bottom: 1px solid #ffffff12;
 }
+.battle {
+  border: 1px solid var(--line);
+  background: #12222268;
+  margin: 12px 0;
+  padding: 10px;
+}
+.battle button {
+  float: right;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+.comparison {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  font-size: 12px;
+  margin: 8px 0;
+  font-variant-numeric: tabular-nums;
+}
+.comparison span:first-child {
+  color: #9fcff4;
+}
+.comparison span:last-child {
+  text-align: right;
+  color: #f5ab9e;
+}
+.comparison > div {
+  height: 6px;
+  grid-column: 1/-1;
+  background: #596661;
+  margin-top: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.comparison > div.measured {
+  background: #c47668;
+}
+.comparison > div > div {
+  background: #71abd1;
+  height: 100%;
+}
+.decision {
+  display: block;
+  text-align: left;
+  width: 100%;
+  padding: 7px 8px;
+  margin: 5px 0;
+  white-space: normal;
+  font-size: 12px;
+}
+#journal summary {
+  cursor: pointer;
+  color: var(--gold);
+}
 #journal {
   left: 14px;
   width: min(413px, 94vw);
@@ -54,7 +108,7 @@ aside,
 }
 #detail {
   top: 62px;
-  left: 14px;
+  left: auto;
   height: min(530px, calc(100% - 80px));
 }
 main {

@@ -1,0 +1,78 @@
+function add(parent, tag, text = "") {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.append(el);
+  return el;
+}
+const sides = ["blue", "red"];
+const equipment = { tank: "坦克", ifv: "步战车" };
+function compare(box, title, measure) {
+  const [blue, red] = sides.map(measure);
+  const row = add(box, "div");
+  row.className = "comparison";
+  add(row, "span", `蓝 ${blue ?? "未知"}`);
+  add(row, "span", title);
+  add(row, "span", `红 ${red ?? "未知"}`);
+  const track = add(row, "div");
+  if (blue == null || red == null || blue + red === 0) return;
+  track.className = "measured";
+  add(track, "div").style.width = `${(100 * blue) / (blue + red)}%`;
+}
+function sorties(entries, side) {
+  return entries.filter((x) => x.side === side).reduce((a, x) => a + x.effectiveSorties, 0);
+}
+export function airBalance(box, t) {
+  add(box, "small", "左蓝右红 · 条长为本项占比，数字为有效架次");
+  for (const [mission, title] of [
+    ["cap", "制空"],
+    ["close-support", "近援"],
+    ["independent-strike", "独立空袭"],
+  ])
+    compare(box, title, (side) =>
+      sorties(
+        t.shares.filter((s) => s.mission === mission),
+        side,
+      ),
+    );
+  compare(box, "剩余架次", (side) => t.budgets.find((b) => b.side === side)?.balance);
+}
+export function strikeBalance(box, t) {
+  compare(box, "执行空袭架次", (side) => sorties(t.strikes, side));
+  compare(box, "空袭任务数", (side) => t.strikes.filter((s) => s.side === side).length);
+}
+export function battles(box, t, name, time, locate) {
+  add(box, "small", `${t.engagements.length} 场交战 · 单项数量占比 · 兵力取各场开战时点`);
+  for (const e of t.engagements) {
+    const card = add(box, "article");
+    card.className = "battle";
+    card.dataset.id = e.id;
+    const title = add(card, "div");
+    if (e.site) {
+      const b = add(title, "button", "地图定位");
+      b.onclick = () => locate(e.site);
+      b.title = `${e.site.lon}°E ${e.site.lat}°N`;
+    }
+    add(title, "b", e.site?.name ?? `${e.theater === "fulda" ? "富尔达" : "北德"} · 地点未留档`);
+    add(card, "small", `${e.id} · ${time(e)}`);
+    add(card, "p", `攻 ${name(e.attackerUnit)} → 守 ${name(e.defenderUnit)}`);
+    if (e.combatants) {
+      const force = (side) => e.combatants.find((u) => u.side === side);
+      compare(card, "人员", (side) => force(side).before.personnel);
+      for (const key of new Set(e.combatants.flatMap((u) => Object.keys(u.before.equipment))))
+        compare(card, equipment[key] ?? key, (side) => force(side).before.equipment[key]);
+    } else add(card, "small", "旧记录未保存逐场兵力及战损");
+    const support = t.shares.filter((s) => e.shareIds.includes(s.shareId));
+    compare(card, "近援有效架次", (side) => sorties(support, side));
+    add(card, "small", `支援份额 ${e.shareIds.join("、") || "无"}`);
+    for (const u of e.combatants ?? []) {
+      const losses = Object.entries(u.loss.equipment)
+        .map(([k, v]) => `${equipment[k] ?? k} −${v}`)
+        .join(" ");
+      add(
+        card,
+        "p",
+        `${u.side === "blue" ? "蓝" : "红"}　人员 ${u.before.personnel} → ${u.before.personnel - u.loss.personnel}（−${u.loss.personnel}） ${losses}`,
+      );
+    }
+  }
+}

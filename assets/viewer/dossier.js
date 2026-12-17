@@ -40,7 +40,41 @@ export function directory(box, n, select) {
   add(box, "p", `GM 主持 · ${n.trace?.gm ? (n.trace.signed ? "签署摘要匹配" : "签署摘要异常") : "无签署记录"}`);
   add(box, "small", "仅列已发布记录。选择指挥部可查看驻地和配属。");
 }
-export function dossier(box, n, u, select) {
+const intents = {
+  "move-north": "向富尔达北侧机动",
+  pressure: "保持压迫",
+  delay: "组织迟滞防御",
+  secure: "守住要点",
+  advance: "向富尔达推进",
+  contact: "维持接触",
+  redeploy: "调整部署",
+  defend: "继续固守",
+};
+function decisions(box, seat, nodes, n, visit) {
+  add(box, "h3", "历轮决策 · 公开摘要");
+  if (n === nodes[0]) add(box, "small", "开局尚无已发布决策");
+  for (let i = nodes.indexOf(n); i > 0; i--) {
+    const step = nodes[i],
+      record = step.trace?.confirmations.find((x) => x.seat === seat);
+    const title = record
+      ? (intents[record.publicIntent] ??
+        { command: "下达命令 · 意图未留档", request: "提出请求", hold: "维持现状", transfer: "调拨" }[
+          record.kind
+        ] ??
+        "未知")
+      : "未留档";
+    const row = add(box, "button", `第 ${i} 轮　${nodes[i - 1].label} → ${step.label}　${title}`);
+    row.className = "decision";
+    row.onclick = () => visit(i);
+    if (record?.units.length)
+      add(
+        row,
+        "small",
+        record.units.map((id) => step.state.units.find((u) => u.id === id)?.name ?? id).join("、"),
+      );
+  }
+}
+export function dossier(box, n, u, select, nodes, visit) {
   box.replaceChildren();
   box.scrollTop = 0;
   const units = n.state.units,
@@ -55,11 +89,13 @@ export function dossier(box, n, u, select) {
     );
     return;
   }
+  if (u.combatRadiusKm) add(box, "p", `作战半径 ${u.combatRadiusKm} km · 合成示意`);
   const parent = units.find((v) => v.formation.nodeId === f.parentId);
   if (parent) link(box, parent, select, `建制上级　${parent.name}`);
   else add(box, "p", `建制上级　${f.parent ?? "无"}`);
   if (hq(u)) {
     add(box, "p", `${label(f.seat)}　${confirmation(n, f.seat)}`);
+    decisions(box, f.seat, nodes, n, visit);
     add(box, "small", "合成驻地 · GA 起草者未留档 · 下表仅计指挥部直属兵力");
   } else {
     const command = units.find((v) => hq(v) && v.formation.seat === f.seat);

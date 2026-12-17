@@ -2,7 +2,7 @@
   "turn": 4,
   "orderSubmissions": [
     {
-      "id": "r1-red-fulda",
+      "id": "r1-red-fulda", "publicIntent":"advance",
       "campaignId": "fulda-synthetic-1980",
       "seat": "red:fulda",
       "kind": "command",
@@ -12,7 +12,7 @@
       "confirmedBy": { "id": "dm-red-fulda", "role": "dm", "seat": "red:fulda" }
     },
     {
-      "id": "r1-red-northag",
+      "id": "r1-red-northag", "publicIntent":"contact",
       "campaignId": "fulda-synthetic-1980",
       "seat": "red:northag",
       "kind": "command",
@@ -32,7 +32,7 @@
       "confirmedBy": { "id": "dm-red-hq", "role": "dm", "seat": "red:hq" }
     },
     {
-      "id": "r1-blue-fulda",
+      "id": "r1-blue-fulda", "publicIntent":"redeploy",
       "campaignId": "fulda-synthetic-1980",
       "seat": "blue:fulda",
       "kind": "command",
@@ -42,7 +42,7 @@
       "confirmedBy": { "id": "dm-blue-fulda", "role": "dm", "seat": "blue:fulda" }
     },
     {
-      "id": "r1-blue-northag",
+      "id": "r1-blue-northag", "publicIntent":"defend",
       "campaignId": "fulda-synthetic-1980",
       "seat": "blue:northag",
       "kind": "command",
@@ -147,6 +147,7 @@
       "engagements": [
         {
           "id": "eng-r1-a",
+          "site":{"name":"富尔达东郊","lon":9.74,"lat":50.56},
           "theater": "fulda",
           "attackerUnit": "red-1st-armor",
           "defenderUnit": "blue-11acr",
@@ -158,6 +159,7 @@
         },
         {
           "id": "eng-r1-b",
+          "site":{"name":"赫尔姆施泰特东北","lon":11.01,"lat":52.29},
           "theater": "northag",
           "attackerUnit": "blue-northag-bde",
           "defenderUnit": "red-northag-regiment",

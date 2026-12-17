@@ -14,6 +14,7 @@ export interface UnitSymbol {
 }
 
 export interface OperationalUnit {
+  combatRadiusKm?: number;
   symbol?: UnitSymbol;
   id: string;
   name: string;

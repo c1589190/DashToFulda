@@ -27,11 +27,12 @@ let map,
   elevation,
   slope,
   selected,
+  battleSite,
   zoom = 1,
   offsetX = 0,
   offsetY = 0;
 function redraw() {
-  if (node) map.draw(node, layers, selected, zoom, offsetX, offsetY);
+  if (node) map.draw(node, layers, selected, zoom, offsetX, offsetY, battleSite);
 }
 function fit() {
   const w = stage.clientWidth,
@@ -57,12 +58,22 @@ function center(item) {
   const { fullWidth, fullHeight } = projection.terrain.grid;
   const ratio = Math.min(stage.clientWidth / fullWidth, stage.clientHeight / fullHeight);
   zoom = Math.max(zoom, Math.min(128, 2.5 / ratio));
+  if (item.combatRadiusKm) {
+    const pixels =
+      (projection.terrain.grid.worldPixels * item.combatRadiusKm) /
+      (2 * Math.PI * 6371 * Math.cos((item.location.lat * Math.PI) / 180));
+    zoom = Math.max(
+      1,
+      Math.min(zoom, (Math.min(stage.clientWidth, stage.clientHeight) * 0.37) / (pixels * ratio)),
+    );
+  }
   const [x, y] = map.xy(item.location);
   offsetX = (fullWidth / 2 - x) * ratio * zoom;
   offsetY = (fullHeight / 2 - y) * ratio * zoom;
   fit();
 }
 function focusOn(item, move) {
+  battleSite = null;
   selected = item?.id;
   windows.inspect(item);
   notifySelection();
@@ -98,6 +109,8 @@ function row(box, item, subtitle, value) {
   box.append(button);
 }
 function render(index) {
+  if (battleSite) el("terrain-query").textContent = "点选地图查看高程与坡度";
+  battleSite = null;
   node = projection.nodes[index];
   const { units, airbases } = node.state,
     objects = [...units, ...airbases];
@@ -190,7 +203,17 @@ function controls() {
   };
   for (const id of ["reports", "roster"])
     el(id).onclick = () => showPanel(el(id).getAttribute("aria-pressed") === "true" ? null : id);
-  windows = workspace(focusOn);
+  windows = workspace(
+    focusOn,
+    projection.nodes,
+    (site) => {
+      focusOn(null);
+      battleSite = site;
+      center({ location: site });
+      el("terrain-query").textContent = `交战位置 · ${site.name}　${coords(site)}`;
+    },
+    render,
+  );
 
   el("close").onclick = () => showPanel();
   if (innerWidth <= 910) showPanel();
@@ -267,8 +290,10 @@ function controls() {
       x = e.clientX - r.x,
       y = e.clientY - r.y;
     const items = map.hit(x, y);
-    if (items?.length > 1) windows.stack(items);
-    else focusOn(items?.[0]);
+    if (items?.length > 1) {
+      focusOn(null);
+      windows.stack(items);
+    } else focusOn(items?.[0]);
     const [px, py] = map.point(x, y);
     const { grid: g, elevation: dem, slope: sl } = projection.terrain;
     const lon = ((px + g.tileX * 256) / g.worldPixels) * 360 - 180;

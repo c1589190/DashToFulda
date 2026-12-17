@@ -41,7 +41,12 @@ export interface LossInput {
   equipment?: Record<string, number>;
 }
 
+export interface BattleForce {
+  personnel: number;
+  equipment: Record<string, number>;
+}
 export interface EngagementInput {
+  site?: GeoPoint & { name: string };
   id: string;
   theater: Theater;
   attackerUnit: string;
@@ -110,6 +115,8 @@ export interface GroundPhaseOutcome {
     endHour: number;
   }>;
   engagements: Array<{
+    site?: EngagementInput["site"];
+    combatants?: Array<{ unitId: string; side: Side; before: BattleForce; loss: BattleForce }>;
     id: string;
     theater: Theater;
     attackerUnit: string;

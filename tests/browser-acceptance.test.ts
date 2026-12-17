@@ -166,6 +166,10 @@ test("4.4 浏览器切换 H+0/H+4/H+8 核对状态差异、离线点查与只读
     assert.match(replay[0]!, /10 × 0.5 → 5/);
     assert.match(replay[1]!, /单位档案[\s\S]*DM 已确认[\s\S]*标准[\s\S]*当前直接配属[\s\S]*第11装甲骑兵团/);
     assert.match(replay[2]!, /尚未进行试算/);
+    assert.match(replay[1]!, /调整部署[\s\S]*组织迟滞防御/);
+    assert.match(replay[0]!, /富尔达东郊[\s\S]*赫尔姆施泰特东北/);
+    const radius = await browser.evaluate<string>(`document.getElementById('map').dataset.radiusKm`);
+    assert.equal(radius, "18");
     assert.equal(replay[3], "true");
     assert.match(replay[4]!, /蓝方战役总指挥部[\s\S]*建制下级[\s\S]*蓝方北德指挥部/);
     assert.match(replay[5]!, /第11装甲骑兵团/);
@@ -209,6 +213,18 @@ test("4.4 浏览器切换 H+0/H+4/H+8 核对状态差异、离线点查与只读
     })()`);
     assert.deepEqual(workbench.slice(0, 5), ["历史复盘 · H+0", "当前战局", "true", "blue-3ad", "true"]);
     assert.match(workbench[5]!, /蓝方战役总指挥部[\s\S]*DM 已确认/);
+    const records = await browser.evaluate<string[]>(`(() => {
+      const get=id=>document.getElementById(id);
+      get('journal').querySelectorAll('.battle button')[1].click();
+      const position=get('terrain-query').innerText;
+      get('state-list').querySelector('[data-id="blue-central-hq"]').click();
+      get('detail').querySelectorAll('.decision')[1].click();
+      return [position,get('detail').innerText,String(get('journal').querySelectorAll('.battle .comparison').length),get('map').dataset.radiusKm??'none'];
+    })()`);
+    assert.match(records[0]!, /赫尔姆施泰特东北/);
+    assert.match(records[1]!, /组织迟滞防御/);
+    assert.doesNotMatch(records[1]!, /调整部署/);
+    assert.deepEqual(records.slice(2), ["8", "none"]);
     // 页面只发本地请求，浏览器阅读前后存档不变。
     assert.deepEqual(listFilesRecursive(saveDir), beforeFiles);
     assert.deepEqual(hashFiles(saveDir), beforeHash);

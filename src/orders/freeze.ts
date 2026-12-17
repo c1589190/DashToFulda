@@ -1,6 +1,7 @@
 import { performance } from "node:perf_hooks";
 import type { Logger } from "../logging/logger.js";
 import type { SeatId } from "../model/types.js";
+import { PUBLIC_INTENTS } from "./types.js";
 import { isSeatId, SEAT_IDS, seatRegion, seatSide } from "../model/types.js";
 import type { CommandAssignments } from "../formations/assignment.js";
 import { canCommand } from "../formations/assignment.js";
@@ -25,10 +26,7 @@ export interface FreezeInput {
   assignments: CommandAssignments;
 }
 
-function validateCandidateBase(
-  candidate: OrderCandidate,
-  input: FreezeInput,
-): void {
+function validateCandidateBase(candidate: OrderCandidate, input: FreezeInput): void {
   if (!candidate.id || candidate.campaignId !== input.campaignId) {
     throw new OrderError("CAMPAIGN_MISMATCH", "候选命令不属于当前战局", {
       candidateId: candidate.id,
@@ -41,10 +39,7 @@ function validateCandidateBase(
       seat: candidate.seat,
     });
   }
-  if (
-    candidate.expiresAtHour !== undefined &&
-    candidate.expiresAtHour <= input.turn
-  ) {
+  if (candidate.expiresAtHour !== undefined && candidate.expiresAtHour <= input.turn) {
     throw new OrderError("ORDER_EXPIRED", "命令已过期", {
       candidateId: candidate.id,
       seat: candidate.seat,
@@ -69,11 +64,7 @@ function validateCandidateBase(
   }
 }
 
-function validateAuthority(
-  decision: FrozenSeatDecision,
-  input: FreezeInput,
-  nodes: Map<string, unknown>,
-): void {
+function validateAuthority(decision: FrozenSeatDecision, input: FreezeInput, nodes: Map<string, unknown>): void {
   if (decision.kind === "hold") return;
   if (decision.units.length === 0 && decision.kind !== "transfer") {
     throw new OrderError("INVALID_ORDER", "命令缺少受令单位", {
@@ -118,12 +109,7 @@ function validateAuthority(
   }
 }
 
-function rejectWithLog(
-  error: OrderError,
-  input: FreezeInput,
-  logger: Logger | undefined,
-  started: number,
-): never {
+function rejectWithLog(error: OrderError, input: FreezeInput, logger: Logger | undefined, started: number): never {
   logger?.warn("orders.freeze_rejected", {
     operation: "orders",
     result: "rejected",
@@ -172,12 +158,7 @@ export function freezeOrders(input: FreezeInput, logger?: Logger): FrozenOrders 
           candidateId: candidate.id,
         });
       }
-      if (
-        actor.role !== "dm" ||
-        !actor.seat ||
-        actor.seat !== candidate.seat ||
-        !isSeatId(actor.seat)
-      ) {
+      if (actor.role !== "dm" || !actor.seat || actor.seat !== candidate.seat || !isSeatId(actor.seat)) {
         throw new OrderError("UNAUTHORIZED_CONFIRMATION", "只有本席 DM 可以确认命令", {
           seat: candidate.seat,
           candidateId: candidate.id,
@@ -198,6 +179,11 @@ export function freezeOrders(input: FreezeInput, logger?: Logger): FrozenOrders 
         seat: candidate.seat,
         candidateId: candidate.id,
         kind: candidate.kind,
+        ...(candidate.kind === "command" &&
+        candidate.publicIntent &&
+        PUBLIC_INTENTS.includes(candidate.publicIntent)
+          ? { publicIntent: candidate.publicIntent }
+          : {}),
         units: [...candidate.units],
         confirmedBy: { id: actor.id, role: "dm", seat: actor.seat },
         ...(candidate.text !== undefined ? { text: candidate.text } : {}),

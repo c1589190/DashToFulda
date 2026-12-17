@@ -99,11 +99,20 @@ test("4.2 只读复盘服务提供分层设色投影、地形点查与兵牌定�
         const x = pixel.col + grid.crop.col,
           y = pixel.row + grid.crop.row;
         assert.ok(x >= 0 && x < grid.fullWidth && y >= 0 && y < grid.fullHeight, unit.id);
-        if (unit.symbol.arm !== "headquarters")
+        if (unit.formation.seat.endsWith(":northag")) assert.ok(unit.location.lat > 52, unit.id);
+        else if (unit.symbol.arm !== "headquarters")
           assert.ok(pixel.col >= 0 && pixel.col < 320 && pixel.row >= 0 && pixel.row < 256, unit.id);
       }
       for (const airbase of node.state.airbases) {
         const pixel = lonLatToSamplePixel(projection.terrain, airbase.location.lon, airbase.location.lat);
+        if (airbase.id === "blue-northag-ab") {
+          assert.ok(
+            airbase.location.lat > 52 &&
+              pixel.row + grid.crop.row >= 0 &&
+              pixel.col + grid.crop.col < grid.fullWidth,
+          );
+          continue;
+        }
         assert.equal(pixel.col >= 0 && pixel.col < 320, true, airbase.id);
         assert.equal(pixel.row >= 0 && pixel.row < 256, true, airbase.id);
       }

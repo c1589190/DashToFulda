@@ -45,6 +45,7 @@
     },
     "red-1st-armor": {
       "symbol": {"arm":"armor","echelon":"battalion","label":"1 ARM"},
+      "combatRadiusKm": 10,
       "id": "red-1st-armor",
       "name": "红方合成第1装甲营",
       "side": "red",
@@ -56,6 +57,7 @@
     },
     "red-2nd-mech": {
       "symbol": {"arm":"mechanized","echelon":"battalion","label":"2 MECH"},
+      "combatRadiusKm": 10,
       "id": "red-2nd-mech",
       "name": "红方合成第2机步营",
       "side": "red",
@@ -67,17 +69,19 @@
     },
     "red-northag-regiment": {
       "symbol": {"arm":"infantry","echelon":"regiment","label":"N REG"},
+      "combatRadiusKm": 16,
       "id": "red-northag-regiment",
       "name": "红方北德合成团",
       "side": "red",
       "formationNodeId": "red-northag-regiment",
-      "location": { "lon": 9.42, "lat": 50.72 },
+      "location": { "lon": 11.04, "lat": 52.31 },
       "personnel": 80,
       "equipment": { "tank": 4, "ifv": 8 },
       "losses": { "personnel": 0, "equipment": {} }
     },
     "blue-11acr": {
       "symbol": {"arm":"cavalry","echelon":"regiment","label":"11 ACR"},
+      "combatRadiusKm": 18,
       "id": "blue-11acr",
       "name": "蓝方合成第11装甲骑兵团",
       "side": "blue",
@@ -89,6 +93,7 @@
     },
     "blue-3ad": {
       "symbol": {"arm":"armor","echelon":"division","label":"3 AD"},
+      "combatRadiusKm": 30,
       "id": "blue-3ad",
       "name": "蓝方合成第3装甲师",
       "side": "blue",
@@ -100,11 +105,12 @@
     },
     "blue-northag-bde": {
       "symbol": {"arm":"infantry","echelon":"brigade","label":"N BDE"},
+      "combatRadiusKm": 20,
       "id": "blue-northag-bde",
       "name": "蓝方北德合成旅",
       "side": "blue",
       "formationNodeId": "blue-northag-bde",
-      "location": { "lon": 9.78, "lat": 50.69 },
+      "location": { "lon": 10.88, "lat": 52.24 },
       "personnel": 90,
       "equipment": { "tank": 5, "ifv": 9 },
       "losses": { "personnel": 0, "equipment": {} }
@@ -123,7 +129,7 @@
       "id": "blue-northag-ab",
       "name": "蓝方北德机场",
       "side": "blue",
-      "location": { "lon": 9.55, "lat": 50.72 },
+      "location": { "lon": 9.69, "lat": 52.46 },
       "status": "normal",
       "repairHoursRemaining": 0
     },

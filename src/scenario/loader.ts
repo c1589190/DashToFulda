@@ -36,6 +36,7 @@ export interface ScenarioOrderSubmission {
   campaignId: string;
   seat: SeatId;
   kind: OrderKind;
+  publicIntent?: import("../orders/types.js").PublicIntent;
   units: string[];
   text?: string;
   expiresAtHour?: number;
@@ -66,12 +67,8 @@ function readJson<T>(path: string): T {
 export function loadScenario(assetsDir = resolve(process.cwd(), "assets")): LoadedScenario {
   const scenarioDir = resolve(assetsDir, "scenario");
   const meta = readJson<ScenarioMeta>(resolve(scenarioDir, "scenario.json"));
-  const formations = readJson<FormationDocument>(
-    resolve(scenarioDir, meta.files.formations),
-  );
-  const rawState = readJson<Omit<CampaignState, "formations">>(
-    resolve(scenarioDir, meta.files.openingState),
-  );
+  const formations = readJson<FormationDocument>(resolve(scenarioDir, meta.files.formations));
+  const rawState = readJson<Omit<CampaignState, "formations">>(resolve(scenarioDir, meta.files.openingState));
   if (rawState.campaignId !== meta.campaignId) {
     throw new Error("Scenario opening state campaignId mismatch");
   }
@@ -79,9 +76,7 @@ export function loadScenario(assetsDir = resolve(process.cwd(), "assets")): Load
     ...structuredClone(rawState),
     formations: structuredClone(formations),
   };
-  const rounds = meta.files.rounds.map((file) =>
-    readJson<ScenarioRound>(resolve(scenarioDir, file)),
-  );
+  const rounds = meta.files.rounds.map((file) => readJson<ScenarioRound>(resolve(scenarioDir, file)));
   return {
     meta,
     formations,
@@ -106,11 +101,10 @@ export function materializeScenarioOrders(
         turn: round.turn,
         seat: submission.seat,
         kind: submission.kind,
+        ...(submission.publicIntent ? { publicIntent: submission.publicIntent } : {}),
         units: [...submission.units],
         ...(submission.text !== undefined ? { text: submission.text } : {}),
-        ...(submission.expiresAtHour !== undefined
-          ? { expiresAtHour: submission.expiresAtHour }
-          : {}),
+        ...(submission.expiresAtHour !== undefined ? { expiresAtHour: submission.expiresAtHour } : {}),
         ...(submission.transfer ? { transfer: { ...submission.transfer } } : {}),
       },
       submission.preparedBy,

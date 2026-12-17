@@ -15,7 +15,20 @@ export interface TransferInstruction {
   toSeat: SeatId;
 }
 
+export const PUBLIC_INTENTS = [
+  "move-north",
+  "pressure",
+  "delay",
+  "secure",
+  "advance",
+  "contact",
+  "redeploy",
+  "defend",
+] as const;
+export type PublicIntent = (typeof PUBLIC_INTENTS)[number];
+
 export interface OrderCandidate {
+  publicIntent?: PublicIntent;
   id: string;
   campaignId: string;
   turn: number;
@@ -43,6 +56,7 @@ export interface ConfirmedOrder {
 }
 
 export interface FrozenSeatDecision {
+  publicIntent?: PublicIntent;
   seat: SeatId;
   candidateId: string;
   kind: OrderKind;
@@ -83,11 +97,7 @@ export class OrderError extends Error {
   readonly seat?: SeatId;
   readonly candidateId?: string;
 
-  constructor(
-    code: OrderErrorCode,
-    message: string,
-    details: { seat?: SeatId; candidateId?: string } = {},
-  ) {
+  constructor(code: OrderErrorCode, message: string, details: { seat?: SeatId; candidateId?: string } = {}) {
     super(message);
     this.name = "OrderError";
     this.code = code;

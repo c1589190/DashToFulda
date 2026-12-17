@@ -1,3 +1,4 @@
+import { PUBLIC_INTENTS } from "../orders/types.js";
 import type { RoundHistoryFile } from "../storage/types.js";
 import type { CampaignState } from "../model/campaign.js";
 import { effectiveSeat } from "../formations/assignment.js";
@@ -34,10 +35,15 @@ export function projectTrace(history: RoundHistoryFile) {
     to: history.closingHour,
     trial: history.trialId,
     seats: Object.keys(history.frozenOrders.decisions).length,
-    confirmations: Object.values(history.frozenOrders.decisions).map(({ seat, confirmedBy }) => ({
-      seat,
-      dm: confirmedBy.role === "dm" && confirmedBy.seat === seat,
-    })),
+    confirmations: Object.values(history.frozenOrders.decisions).map(
+      ({ seat, confirmedBy, kind, units, publicIntent }) => ({
+        kind,
+        units: units.filter((id) => Object.hasOwn(history.stateAfter.units, id)),
+        ...(kind === "command" && publicIntent && PUBLIC_INTENTS.includes(publicIntent) ? { publicIntent } : {}),
+        seat,
+        dm: confirmedBy.role === "dm" && confirmedBy.seat === seat,
+      }),
+    ),
     gm: history.signature.role === "gm",
     signed: history.signature.digest === history.digest,
     superiority: { fulda: air.superiority.fulda, northag: air.superiority.northag },
@@ -61,7 +67,18 @@ export function projectTrace(history: RoundHistoryFile) {
     ),
     moves: ground.movements.map(({ unitId, startHour, endHour }) => ({ unitId, startHour, endHour })),
     engagements: ground.engagements.map(
-      ({ id, theater, attackerUnit, defenderUnit, startHour, endHour, shareIds }) => ({
+      ({ id, theater, attackerUnit, defenderUnit, startHour, endHour, shareIds, site, combatants }) => ({
+        ...(site ? { site: { name: site.name, lon: site.lon, lat: site.lat } } : {}),
+        ...(combatants
+          ? {
+              combatants: combatants.map(({ unitId, side, before, loss }) => ({
+                unitId,
+                side,
+                before: { personnel: before.personnel, equipment: { ...before.equipment } },
+                loss: { personnel: loss.personnel, equipment: { ...loss.equipment } },
+              })),
+            }
+          : {}),
         id,
         theater,
         attackerUnit,

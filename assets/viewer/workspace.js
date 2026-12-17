@@ -1,8 +1,8 @@
 import { directory, dossier } from "./dossier.js";
+import { airBalance, strikeBalance, battles } from "./battles.js";
 import { shortName } from "./cartography.js";
 const get = (id) => document.getElementById(id);
 const side = { red: "红方", blue: "蓝方", contested: "争夺中", draw: "平局" };
-const area = { fulda: "富尔达", northag: "北德", hq: "总部" };
 const mission = { cap: "制空", "close-support": "近援", "independent-strike": "空袭" };
 const add = (box, tag, text) => {
   const e = document.createElement(tag);
@@ -59,7 +59,7 @@ function create(id, title) {
   if (button) button.onclick = () => toggle(win.hidden);
   return { box, win, toggle };
 }
-function journal(box, n) {
+function journal(box, n, locate) {
   const t = n.trace;
   if (!t) {
     add(box, "p", n.hour ? "本轮缺少完整的阶段记录。" : "开局状态，尚未进行试算。");
@@ -79,6 +79,7 @@ function journal(box, n) {
   );
   section("3A　制空与航空份额", "合成输入提供制空与总量。有效架次按期初机场系数折算，向下取整。");
   line(`富尔达 ${side[t.superiority.fulda]}　北德 ${side[t.superiority.northag]}`);
+  airBalance(box, t);
   for (const b of t.budgets) line(`${side[b.side]}可用 ${b.available} − 已分配 ${b.allocated} = 余 ${b.balance}`);
   for (const s of t.shares) {
     const p = line(
@@ -91,17 +92,19 @@ function journal(box, n) {
     const diff = n.changesFromPrevious.unitMoves.find((x) => x.unitId === m.unitId);
     line(`${time(m)}　${name(m.unitId)} 位移 ${diff?.distanceKm ?? 0} km`);
   }
-  for (const e of t.engagements) {
-    const p = line(`${time(e)}　${area[e.theater]} · ${name(e.attackerUnit)} → ${name(e.defenderUnit)}`);
-    add(p, "small", `支援份额 ${e.shareIds.join("、") || "无"}`);
-  }
+  battles(box, t, name, time, locate);
+  const summary = add(box, "details", "");
+  add(summary, "summary", "全轮损失合计");
   for (const l of n.changesFromPrevious.losses)
-    line(
+    add(
+      summary,
+      "p",
       `${name(l.unitId)}　人员 −${l.personnelDelta}　${Object.entries(l.equipmentDelta)
         .map(([k, v]) => `${k} −${v}`)
         .join(" ")}`,
     );
   section("3C　独立空袭与设施", "引擎检查重复核销。设施损伤来自合成输入，新伤下一轮影响架次。");
+  strikeBalance(box, t);
   for (const s of t.strikes) {
     const p = line(`${time(s)}　${side[s.side]} → ${name(s.targetAirbaseId)} · ${s.effectiveSorties} 架次`);
     add(p, "small", s.shareIds.join("、"));
@@ -112,7 +115,7 @@ function journal(box, n) {
   section("回合终局检查", "地面单位由现代德国境内移至境外，以存活单位首次到达时刻判定。");
   line(v ? `H+${v.hour} · ${side[v.winner]} · ${v.unitIds.map(name).join("、")}` : "未触发越境胜利，战役继续。");
 }
-export function workspace(select) {
+export function workspace(select, nodes, locate, visit) {
   movable(document.querySelector("aside"));
   const log = create("journal", "推演日志"),
     command = create("command", "决策席位 · 已发布记录"),
@@ -131,9 +134,10 @@ export function workspace(select) {
       return;
     }
     focusId = u.id;
-    dossier(detail.box, current, u, select);
+    dossier(detail.box, current, u, select, nodes, visit);
     if (open) detail.toggle(true);
   }
+  detail.win.querySelector(".heading button").onclick = () => select(null);
   return {
     raisePanel() {
       document.querySelector("aside").style.zIndex = ++topLayer;
@@ -155,7 +159,7 @@ export function workspace(select) {
       current = n;
       for (const w of [log, command, detail]) w.win.querySelector("b").textContent = n.label;
       log.box.replaceChildren();
-      journal(log.box, n);
+      journal(log.box, n, locate);
       log.box.scrollTop = 0;
       const phases = get("phases");
       phases.replaceChildren();

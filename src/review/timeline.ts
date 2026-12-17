@@ -4,6 +4,7 @@ import { loadPublishedChain } from "../storage/campaign-store.js";
 
 import { projectTrace, unitDetails } from "./details.js";
 export interface PublicUnit {
+  combatRadiusKm?: number;
   symbol?: import("../model/campaign.js").UnitSymbol;
   formation: ReturnType<typeof unitDetails>;
   id: string;
@@ -98,6 +99,9 @@ export function projectPublicState(state: CampaignState): PublicState {
       .map((unit) => ({
         ...(unit.symbol
           ? { symbol: { arm: unit.symbol.arm, echelon: unit.symbol.echelon, label: unit.symbol.label } }
+          : {}),
+        ...(unit.combatRadiusKm && unit.combatRadiusKm > 0 && Number.isFinite(unit.combatRadiusKm)
+          ? { combatRadiusKm: unit.combatRadiusKm }
           : {}),
         formation: unitDetails(state, unit.formationNodeId),
         id: unit.id,

@@ -2,7 +2,7 @@
   "turn": 0,
   "orderSubmissions": [
     {
-      "id": "r0-red-fulda",
+      "id": "r0-red-fulda", "publicIntent":"move-north",
       "campaignId": "fulda-synthetic-1980",
       "seat": "red:fulda",
       "kind": "command",
@@ -12,7 +12,7 @@
       "confirmedBy": { "id": "dm-red-fulda", "role": "dm", "seat": "red:fulda" }
     },
     {
-      "id": "r0-red-northag",
+      "id": "r0-red-northag", "publicIntent":"pressure",
       "campaignId": "fulda-synthetic-1980",
       "seat": "red:northag",
       "kind": "command",
@@ -32,7 +32,7 @@
       "confirmedBy": { "id": "dm-red-hq", "role": "dm", "seat": "red:hq" }
     },
     {
-      "id": "r0-blue-fulda",
+      "id": "r0-blue-fulda", "publicIntent":"delay",
       "campaignId": "fulda-synthetic-1980",
       "seat": "blue:fulda",
       "kind": "command",
@@ -42,7 +42,7 @@
       "confirmedBy": { "id": "dm-blue-fulda", "role": "dm", "seat": "blue:fulda" }
     },
     {
-      "id": "r0-blue-northag",
+      "id": "r0-blue-northag", "publicIntent":"secure",
       "campaignId": "fulda-synthetic-1980",
       "seat": "blue:northag",
       "kind": "command",
@@ -84,7 +84,7 @@
         {
           "shareId": "r0-red-cas",
           "side": "red",
-          "theater": "fulda",
+          "theater": "northag",
           "mission": "close-support",
           "sorties": 8,
           "baseId": "red-werra-ab"
@@ -131,7 +131,7 @@
         },
         {
           "unitId": "blue-northag-bde",
-          "to": { "lon": 9.8, "lat": 50.7 },
+          "to": { "lon": 10.94, "lat": 52.26 },
           "startHour": 0.25,
           "endHour": 2
         }
@@ -139,6 +139,7 @@
       "engagements": [
         {
           "id": "eng-r0-a",
+          "site":{"name":"富尔达东北 · 彼得斯贝格方向","lon":9.79,"lat":50.59},
           "theater": "fulda",
           "attackerUnit": "red-2nd-mech",
           "defenderUnit": "blue-11acr",
@@ -150,6 +151,7 @@
         },
         {
           "id": "eng-r0-b",
+          "site":{"name":"赫尔姆施泰特北侧","lon":10.99,"lat":52.27},
           "theater": "northag",
           "attackerUnit": "red-northag-regiment",
           "defenderUnit": "blue-northag-bde",

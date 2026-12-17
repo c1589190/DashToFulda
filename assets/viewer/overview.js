@@ -79,7 +79,7 @@ export async function national(canvas, g, vectors) {
     const [x, y] = xy(location);
     return [left + x * scale, top + y * scale];
   }
-  function draw(n, layers, selected, zoom, dx, dy) {
+  function draw(n, layers, selected, zoom, dx, dy, site) {
     const w = canvas.parentElement.clientWidth,
       h = canvas.parentElement.clientHeight,
       dpr = Math.min(devicePixelRatio, 2);
@@ -133,6 +133,34 @@ export async function national(canvas, g, vectors) {
         c.fillRect(x - 2, y - 2, 4, 4);
       }
     }
+    const unit = layers.units && n.state.units.find((u) => u.id === selected);
+    canvas.removeAttribute("data-radius-km");
+    if (unit?.combatRadiusKm) {
+      canvas.dataset.radiusKm = unit.combatRadiusKm;
+      const rad = Math.PI / 180,
+        lat = unit.location.lat * rad,
+        angle = unit.combatRadiusKm / 6371;
+      const color = unit.side === "blue" ? "#1a517c" : "#963c2e";
+      c.save();
+      c.beginPath();
+      for (let i = 0; i <= 128; i++) {
+        const az = (i * Math.PI) / 64;
+        const phi = Math.asin(Math.sin(lat) * Math.cos(angle) + Math.cos(lat) * Math.sin(angle) * Math.cos(az));
+        const delta = Math.atan2(
+          Math.sin(az) * Math.sin(angle) * Math.cos(lat),
+          Math.cos(angle) - Math.sin(lat) * Math.sin(phi),
+        );
+        c.lineTo(...screen({ lat: phi / rad, lon: unit.location.lon + delta / rad }));
+      }
+      c.closePath();
+      c.fillStyle = color + "1c";
+      c.fill();
+      c.strokeStyle = color;
+      c.lineWidth = 1.6;
+      c.setLineDash([7, 4]);
+      c.stroke();
+      c.restore();
+    }
     hits = counters(
       c,
       [...(layers.units ? n.state.units : []), ...(layers.airports ? n.state.airbases : [])],
@@ -167,6 +195,21 @@ export async function national(canvas, g, vectors) {
         c.strokeText(name, x + 5, y + 4);
         c.fillText(name, x + 5, y + 4);
       }
+    }
+    if (site) {
+      const [x, y] = screen(site);
+      c.save();
+      c.translate(x, y);
+      c.strokeStyle = "#512d19";
+      c.lineWidth = 3;
+      c.beginPath();
+      c.arc(0, 0, 12, 0, 2 * Math.PI);
+      c.moveTo(-7, -7);
+      c.lineTo(7, 7);
+      c.moveTo(7, -7);
+      c.lineTo(-7, 7);
+      c.stroke();
+      c.restore();
     }
     canvas.setAttribute(
       "aria-label",

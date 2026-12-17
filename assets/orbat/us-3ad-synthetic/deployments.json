@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "blue-3ad-main",
+      "name": "第3装甲师主力",
+      "side": "blue",
+      "kind": "headquarters",
+      "formationNodeId": "us-3ad",
+      "location": {
+        "lon": 9.52,
+        "lat": 50.43
+      },
+      "hq": {
+        "echelon": "division",
+        "type": "headquarters",
+        "seatId": "blue:fulda",
+        "note": "师主力集中部署；排除独立部署的第2旅与第3旅第1坦克营"
+      },
+      "source": "explicit"
+    },
+    {
+      "id": "blue-3ad-2bde",
+      "name": "第2旅",
+      "side": "blue",
+      "kind": "detachment",
+      "formationNodeId": "us-3ad-2bde",
+      "location": {
+        "lon": 9.7,
+        "lat": 50.55
+      },
+      "source": "explicit"
+    },
+    {
+      "id": "blue-3ad-3bde-1bn",
+      "name": "第3旅第1坦克营",
+      "side": "blue",
+      "kind": "detachment",
+      "formationNodeId": "us-3ad-3bde-1bn",
+      "location": {
+        "lon": 9.85,
+        "lat": 50.61
+      },
+      "source": "explicit"
+    }
+  ],
+  "metadata": {
+    "synthetic": true,
+    "note": "演示整师集中部署、旅独立部署与营独立部署及嵌套去重。"
+  }
+}

@@ -1,0 +1,519 @@
+{
+  "version": 1,
+  "source": "DashToFulda 合成编制模板库（us-army 风格，非历史实数）",
+  "templates": {
+    "us-tank-platoon": {
+      "id": "us-tank-platoon",
+      "name": "美军坦克排（合成模板）",
+      "version": 1,
+      "source": {
+        "kind": "estimate",
+        "note": "合成模板估算，不代表1980年真实美军编制实数"
+      },
+      "tree": {
+        "root_id": "tank-platoon-root",
+        "nodes": [
+          {
+            "id": "tank-platoon-root",
+            "parent_id": null,
+            "name": "坦克排",
+            "echelon": "platoon",
+            "branch": "armor",
+            "type": "armor",
+            "direct": {
+              "personnel": {
+                "status": "estimated",
+                "value": 16,
+                "basis": "合成验收模板估算（非历史实数）"
+              },
+              "equipment": {
+                "m1-tank": {
+                  "status": "estimated",
+                  "value": 4,
+                  "basis": "合成验收模板估算（非历史实数）"
+                }
+              }
+            },
+            "source": {
+              "kind": "estimate",
+              "note": "合成模板估算，不代表1980年真实美军编制实数"
+            }
+          }
+        ]
+      }
+    },
+    "us-tank-company": {
+      "id": "us-tank-company",
+      "name": "美军坦克连（合成模板）",
+      "version": 1,
+      "source": {
+        "kind": "estimate",
+        "note": "合成模板估算，不代表1980年真实美军编制实数"
+      },
+      "tree": {
+        "root_id": "tank-company-root",
+        "nodes": [
+          {
+            "id": "tank-company-root",
+            "parent_id": null,
+            "name": "坦克连",
+            "echelon": "company",
+            "branch": "armor",
+            "type": "armor",
+            "direct": {
+              "personnel": {
+                "status": "estimated",
+                "value": 0,
+                "basis": "合成验收模板估算（非历史实数）"
+              },
+              "equipment": {}
+            },
+            "source": {
+              "kind": "estimate",
+              "note": "合成模板估算，不代表1980年真实美军编制实数"
+            }
+          },
+          {
+            "id": "tank-company-hq",
+            "parent_id": "tank-company-root",
+            "name": "连部",
+            "echelon": "section",
+            "branch": "headquarters",
+            "type": "headquarters",
+            "direct": {
+              "personnel": {
+                "status": "estimated",
+                "value": 8,
+                "basis": "合成验收模板估算（非历史实数）"
+              },
+              "equipment": {
+                "m1-tank": {
+                  "status": "estimated",
+                  "value": 2,
+                  "basis": "合成验收模板估算（非历史实数）"
+                },
+                "m577-command": {
+                  "status": "estimated",
+                  "value": 1,
+                  "basis": "合成验收模板估算（非历史实数）"
+                }
+              }
+            },
+            "source": {
+              "kind": "estimate",
+              "note": "合成模板估算，不代表1980年真实美军编制实数"
+            }
+          },
+          {
+            "id": "tank-company-p1",
+            "parent_id": "tank-company-root",
+            "name": "第1坦克排",
+            "echelon": "platoon",
+            "branch": "armor",
+            "type": "armor",
+            "direct": {
+              "personnel": {
+                "status": "estimated",
+                "value": 16,
+                "basis": "合成验收模板估算（非历史实数）"
+              },
+              "equipment": {
+                "m1-tank": {
+                  "status": "estimated",
+                  "value": 4,
+                  "basis": "合成验收模板估算（非历史实数）"
+                }
+              }
+            },
+            "source": {
+              "kind": "estimate",
+              "note": "合成模板估算，不代表1980年真实美军编制实数"
+            }
+          },
+          {
+            "id": "tank-company-p2",
+            "parent_id": "tank-company-root",
+            "name": "第2坦克排",
+            "echelon": "platoon",
+            "branch": "armor",
+            "type": "armor",
+            "direct": {
+              "personnel": {
+                "status": "estimated",
+                "value": 16,
+                "basis": "合成验收模板估算（非历史实数）"
+              },
+              "equipment": {
+                "m1-tank": {
+                  "status": "estimated",
+                  "value": 4,
+                  "basis": "合成验收模板估算（非历史实数）"
+                }
+              }
+            },
+            "source": {
+              "kind": "estimate",
+              "note": "合成模板估算，不代表1980年真实美军编制实数"
+            }
+          },
+          {
+            "id": "tank-company-p3",
+            "parent_id": "tank-company-root",
+            "name": "第3坦克排",
+            "echelon": "platoon",
+            "branch": "armor",
+            "type": "armor",
+            "direct": {
+              "personnel": {
+                "status": "estimated",
+                "value": 16,
+                "basis": "合成验收模板估算（非历史实数）"
+              },
+              "equipment": {
+                "m1-tank": {
+                  "status": "estimated",
+                  "value": 4,
+                  "basis": "合成验收模板估算（非历史实数）"
+                }
+              }
+            },
+            "source": {
+              "kind": "estimate",
+              "note": "合成模板估算，不代表1980年真实美军编制实数"
+            }
+          }
+        ]
+      }
+    },
+    "us-mech-platoon": {
+      "id": "us-mech-platoon",
+      "name": "美军机步排（合成模板）",
+      "version": 1,
+      "source": {
+        "kind": "estimate",
+        "note": "合成模板估算，不代表1980年真实美军编制实数"
+      },
+      "tree": {
+        "root_id": "mech-platoon-root",
+        "nodes": [
+          {
+            "id": "mech-platoon-root",
+            "parent_id": null,
+            "name": "机械化步兵排",
+            "echelon": "platoon",
+            "branch": "mechanizedInfantry",
+            "type": "mechanizedInfantry",
+            "direct": {
+              "personnel": {
+                "status": "estimated",
+                "value": 32,
+                "basis": "合成验收模板估算（非历史实数）"
+              },
+              "equipment": {
+                "m2-ifv": {
+                  "status": "estimated",
+                  "value": 4,
+                  "basis": "合成验收模板估算（非历史实数）"
+                },
+                "dragon-missile": {
+                  "status": "estimated",
+                  "value": 2,
+                  "basis": "合成验收模板估算（非历史实数）"
+                }
+              }
+            },
+            "source": {
+              "kind": "estimate",
+              "note": "合成模板估算，不代表1980年真实美军编制实数"
+            }
+          }
+        ]
+      }
+    },
+    "us-mech-company": {
+      "id": "us-mech-company",
+      "name": "美军机步连（合成模板）",
+      "version": 1,
+      "source": {
+        "kind": "estimate",
+        "note": "合成模板估算，不代表1980年真实美军编制实数"
+      },
+      "tree": {
+        "root_id": "mech-company-root",
+        "nodes": [
+          {
+            "id": "mech-company-root",
+            "parent_id": null,
+            "name": "机械化步兵连",
+            "echelon": "company",
+            "branch": "mechanizedInfantry",
+            "type": "mechanizedInfantry",
+            "direct": {
+              "personnel": {
+                "status": "estimated",
+                "value": 0,
+                "basis": "合成验收模板估算（非历史实数）"
+              },
+              "equipment": {}
+            },
+            "source": {
+              "kind": "estimate",
+              "note": "合成模板估算，不代表1980年真实美军编制实数"
+            }
+          },
+          {
+            "id": "mech-company-hq",
+            "parent_id": "mech-company-root",
+            "name": "连部",
+            "echelon": "section",
+            "branch": "headquarters",
+            "type": "headquarters",
+            "direct": {
+              "personnel": {
+                "status": "estimated",
+                "value": 8,
+                "basis": "合成验收模板估算（非历史实数）"
+              },
+              "equipment": {
+                "m2-ifv": {
+                  "status": "estimated",
+                  "value": 1,
+                  "basis": "合成验收模板估算（非历史实数）"
+                },
+                "m577-command": {
+                  "status": "estimated",
+                  "value": 1,
+                  "basis": "合成验收模板估算（非历史实数）"
+                }
+              }
+            },
+            "source": {
+              "kind": "estimate",
+              "note": "合成模板估算，不代表1980年真实美军编制实数"
+            }
+          },
+          {
+            "id": "mech-company-p1",
+            "parent_id": "mech-company-root",
+            "name": "第1机步排",
+            "echelon": "platoon",
+            "branch": "mechanizedInfantry",
+            "type": "mechanizedInfantry",
+            "direct": {
+              "personnel": {
+                "status": "estimated",
+                "value": 32,
+                "basis": "合成验收模板估算（非历史实数）"
+              },
+              "equipment": {
+                "m2-ifv": {
+                  "status": "estimated",
+                  "value": 4,
+                  "basis": "合成验收模板估算（非历史实数）"
+                },
+                "dragon-missile": {
+                  "status": "estimated",
+                  "value": 2,
+                  "basis": "合成验收模板估算（非历史实数）"
+                }
+              }
+            },
+            "source": {
+              "kind": "estimate",
+              "note": "合成模板估算，不代表1980年真实美军编制实数"
+            }
+          },
+          {
+            "id": "mech-company-p2",
+            "parent_id": "mech-company-root",
+            "name": "第2机步排",
+            "echelon": "platoon",
+            "branch": "mechanizedInfantry",
+            "type": "mechanizedInfantry",
+            "direct": {
+              "personnel": {
+                "status": "estimated",
+                "value": 32,
+                "basis": "合成验收模板估算（非历史实数）"
+              },
+              "equipment": {
+                "m2-ifv": {
+                  "status": "estimated",
+                  "value": 4,
+                  "basis": "合成验收模板估算（非历史实数）"
+                },
+                "dragon-missile": {
+                  "status": "estimated",
+                  "value": 2,
+                  "basis": "合成验收模板估算（非历史实数）"
+                }
+              }
+            },
+            "source": {
+              "kind": "estimate",
+              "note": "合成模板估算，不代表1980年真实美军编制实数"
+            }
+          },
+          {
+            "id": "mech-company-p3",
+            "parent_id": "mech-company-root",
+            "name": "第3机步排",
+            "echelon": "platoon",
+            "branch": "mechanizedInfantry",
+            "type": "mechanizedInfantry",
+            "direct": {
+              "personnel": {
+                "status": "estimated",
+                "value": 32,
+                "basis": "合成验收模板估算（非历史实数）"
+              },
+              "equipment": {
+                "m2-ifv": {
+                  "status": "estimated",
+                  "value": 4,
+                  "basis": "合成验收模板估算（非历史实数）"
+                },
+                "dragon-missile": {
+                  "status": "estimated",
+                  "value": 2,
+                  "basis": "合成验收模板估算（非历史实数）"
+                }
+              }
+            },
+            "source": {
+              "kind": "estimate",
+              "note": "合成模板估算，不代表1980年真实美军编制实数"
+            }
+          }
+        ]
+      }
+    },
+    "us-artillery-battery": {
+      "id": "us-artillery-battery",
+      "name": "美军炮兵连（合成模板）",
+      "version": 1,
+      "source": {
+        "kind": "estimate",
+        "note": "合成模板估算，不代表1980年真实美军编制实数"
+      },
+      "tree": {
+        "root_id": "artillery-battery-root",
+        "nodes": [
+          {
+            "id": "artillery-battery-root",
+            "parent_id": null,
+            "name": "炮兵连",
+            "echelon": "company",
+            "branch": "artillery",
+            "type": "artillery",
+            "direct": {
+              "personnel": {
+                "status": "estimated",
+                "value": 0,
+                "basis": "合成验收模板估算（非历史实数）"
+              },
+              "equipment": {}
+            },
+            "source": {
+              "kind": "estimate",
+              "note": "合成模板估算，不代表1980年真实美军编制实数"
+            }
+          },
+          {
+            "id": "artillery-battery-hq",
+            "parent_id": "artillery-battery-root",
+            "name": "炮兵连部",
+            "echelon": "section",
+            "branch": "headquarters",
+            "type": "headquarters",
+            "direct": {
+              "personnel": {
+                "status": "estimated",
+                "value": 10,
+                "basis": "合成验收模板估算（非历史实数）"
+              },
+              "equipment": {
+                "m577-command": {
+                  "status": "estimated",
+                  "value": 1,
+                  "basis": "合成验收模板估算（非历史实数）"
+                },
+                "m35-truck": {
+                  "status": "estimated",
+                  "value": 1,
+                  "basis": "合成验收模板估算（非历史实数）"
+                }
+              }
+            },
+            "source": {
+              "kind": "estimate",
+              "note": "合成模板估算，不代表1980年真实美军编制实数"
+            }
+          },
+          {
+            "id": "artillery-battery-p1",
+            "parent_id": "artillery-battery-root",
+            "name": "第1炮兵排",
+            "echelon": "platoon",
+            "branch": "artillery",
+            "type": "artillery",
+            "direct": {
+              "personnel": {
+                "status": "estimated",
+                "value": 24,
+                "basis": "合成验收模板估算（非历史实数）"
+              },
+              "equipment": {
+                "m109-howitzer": {
+                  "status": "estimated",
+                  "value": 3,
+                  "basis": "合成验收模板估算（非历史实数）"
+                },
+                "m548-cargo": {
+                  "status": "estimated",
+                  "value": 1,
+                  "basis": "合成验收模板估算（非历史实数）"
+                }
+              }
+            },
+            "source": {
+              "kind": "estimate",
+              "note": "合成模板估算，不代表1980年真实美军编制实数"
+            }
+          },
+          {
+            "id": "artillery-battery-p2",
+            "parent_id": "artillery-battery-root",
+            "name": "第2炮兵排",
+            "echelon": "platoon",
+            "branch": "artillery",
+            "type": "artillery",
+            "direct": {
+              "personnel": {
+                "status": "estimated",
+                "value": 24,
+                "basis": "合成验收模板估算（非历史实数）"
+              },
+              "equipment": {
+                "m109-howitzer": {
+                  "status": "estimated",
+                  "value": 3,
+                  "basis": "合成验收模板估算（非历史实数）"
+                },
+                "m548-cargo": {
+                  "status": "estimated",
+                  "value": 1,
+                  "basis": "合成验收模板估算（非历史实数）"
+                }
+              }
+            },
+            "source": {
+              "kind": "estimate",
+              "note": "合成模板估算，不代表1980年真实美军编制实数"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

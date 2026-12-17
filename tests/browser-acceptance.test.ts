@@ -239,6 +239,12 @@ test("4.4 浏览器切换 H+0/H+4/H+8 核对状态差异、离线点查与只读
       `document.querySelector('#state-list [data-id="blue-11acr"]').click();document.querySelector('#detail .open-formation').click()`,
     );
     await browser.waitFor(`document.querySelector('#formation .attributes')?.dataset.nodeId==='blue-11acr'`);
+    assert.deepEqual(
+      await browser.evaluate(
+        `Array.from(document.querySelectorAll('#formation .orbat-node'),n=>n.dataset.nodeId)`,
+      ),
+      ["blue-11acr"],
+    );
     const personnel = `document.querySelector('#formation [data-section="direct"] [data-personnel-total]')?.dataset.personnelTotal`;
     assert.equal(await browser.evaluate(personnel), "134");
     await browser.evaluate(`document.querySelector('#latest').click()`);
@@ -250,8 +256,19 @@ test("4.4 浏览器切换 H+0/H+4/H+8 核对状态差异、离线点查与只读
       ),
       true,
     );
+    await browser.evaluate(`document.querySelector('#formation-toggle').click()`);
+    assert.equal(await browser.evaluate(`document.querySelectorAll('#formation tbody tr').length`), 12);
+    assert.equal(await browser.evaluate(`document.querySelectorAll('#formation .orbat-node').length`), 0);
+    await browser.evaluate(`document.querySelector('#formation [data-id="blue-central-hq"] button').click()`);
+    await browser.waitFor(`document.querySelector('#formation .attributes').dataset.nodeId==='blue-central-hq'`);
+    assert.deepEqual(
+      await browser.evaluate(
+        `Array.from(document.querySelectorAll('#formation .orbat-node'),n=>n.dataset.nodeId).sort()`,
+      ),
+      ["blue-11acr", "blue-3ad", "blue-central-hq"],
+    );
     await browser.evaluate(
-      `document.querySelector('#formation-toggle').click();document.querySelector('#formation [data-mode="sample"]').click()`,
+      `document.querySelector('#formation [data-mode="table"]').click();document.querySelector('#formation [data-mode="sample"]').click()`,
     );
     await browser.waitFor(`document.querySelector('#formation .attributes')?.dataset.nodeId==='us-3ad'`);
     const expanded = await browser.evaluate<number>(`(() => {

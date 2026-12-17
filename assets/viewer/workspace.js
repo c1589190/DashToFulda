@@ -121,7 +121,7 @@ export function workspace(select, nodes, locate, visit) {
   const log = create("journal", "推演日志"),
     command = create("command", "决策席位 · 已发布记录"),
     detail = create("detail", "单位档案");
-  const formation = formationWindow(create("formation", "编制图"));
+  const formation = formationWindow(create("formation", "单位总表"), nodes);
   let current, focusId;
   function showCommand() {
     directory(command.box, current, (unit, move) => {

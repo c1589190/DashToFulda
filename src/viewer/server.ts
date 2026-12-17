@@ -116,7 +116,8 @@ export function createViewerServer(options: ViewerServerOptions): Server {
           sendJson(res, 200, sample);
         } else {
           const hour = queryNumber(url, "hour");
-          const data = hour === undefined ? null : publishedOrbat(saveDir, hour);
+          const root = url.searchParams.get('root');
+          const data = hour === undefined || !root ? null : publishedOrbat(saveDir, hour, root);
           if (data) sendJson(res, 200, data);
           else sendJson(res, 404, { errorCode: "UNKNOWN_NODE" });
         }

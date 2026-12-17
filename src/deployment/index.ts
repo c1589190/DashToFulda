@@ -7,5 +7,7 @@ export * from "./ledger.js";
 export * from "./state-ops.js";
 export * from "./headquarters.js";
 export * from "./queries.js";
+export * from "./consistency.js";
+export * from "./accounting.js";
 export * from "../formations/assignment.js";
 export * from "../formations/command-links.js";

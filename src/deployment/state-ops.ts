@@ -19,6 +19,9 @@ import {
 import { validateDeployments } from "./validate.js";
 import { syncUnitProjection } from "./projection.js";
 import { echelonInfo } from "../formations/echelon.js";
+import type { EquipmentCatalog } from "../formations/equipment.js";
+import { assertSplitConservesLoss } from "./accounting.js";
+import { validateOperationalConsistency } from "./consistency.js";
 
 export interface DeployNodeInput {
   id?: string;
@@ -33,6 +36,8 @@ export interface DeployNodeInput {
 
 export interface DeployNodeOptions {
   logger?: Logger;
+  catalog?: EquipmentCatalog;
+  validateConsistency?: boolean;
 }
 
 function sideOfNodeOrAncestors(tree: FormationTree, nodeId: string): Side | undefined {
@@ -84,6 +89,8 @@ export function deployFormationNode<T extends DeploymentStateView & { formations
     if (doc.entities.some((entity) => entity.formationNodeId === input.nodeId)) {
       throw new DeploymentError("DUPLICATE_DEPLOYMENT", `节点 ${input.nodeId} 已存在部署实体`);
     }
+    validateDeployments(state.formations, doc, logger);
+    assertSplitConservesLoss(state, doc, input.nodeId, options.catalog);
     const side = input.side ?? node.side ?? sideOfNodeOrAncestors(state.formations, input.nodeId);
     if (!side) throw new DeploymentError("INVALID_DEPLOYMENT", `无法确定部署节点 ${input.nodeId} 的阵营`);
     const kind = input.kind ?? "detachment";
@@ -109,7 +116,15 @@ export function deployFormationNode<T extends DeploymentStateView & { formations
     };
     doc.entities.push(entity);
     validateDeployments(state.formations, doc, logger);
-    const next = syncUnitProjection({ ...state, deployments: doc }, { logger });
+    const next = syncUnitProjection(
+      { ...state, deployments: doc },
+      { logger, ...(options.catalog ? { catalog: options.catalog } : {}) },
+    );
+    if (options.validateConsistency !== false) {
+      validateOperationalConsistency(next, {
+        ...(options.catalog ? { catalog: options.catalog } : {}),
+      });
+    }
     logger?.info("deployment.detached", {
       operation: "deployment",
       result: "ok",
@@ -163,7 +178,15 @@ export function reattachFormation<T extends DeploymentStateView & { formations: 
     };
     const units = { ...(state.units ?? {}) };
     delete units[entity.id];
-    const next = syncUnitProjection({ ...state, deployments: nextDoc, units }, { logger });
+    const next = syncUnitProjection(
+      { ...state, deployments: nextDoc, units },
+      { logger, ...(options.catalog ? { catalog: options.catalog } : {}) },
+    );
+    if (options.validateConsistency !== false) {
+      validateOperationalConsistency(next, {
+        ...(options.catalog ? { catalog: options.catalog } : {}),
+      });
+    }
     logger?.info("deployment.reattached", {
       operation: "deployment",
       result: "ok",
@@ -198,7 +221,15 @@ export function moveDeployment<T extends DeploymentStateView & { formations: For
   if (!entity) throw new DeploymentError("UNKNOWN_DEPLOYMENT", `部署实体不存在：${deploymentIdOrNodeId}`);
   entity.location = { ...location };
   validateDeployments(state.formations, doc, options.logger);
-  const next = syncUnitProjection({ ...state, deployments: doc }, { logger: options.logger });
+  const next = syncUnitProjection(
+    { ...state, deployments: doc },
+    { logger: options.logger, ...(options.catalog ? { catalog: options.catalog } : {}) },
+  );
+  if (options.validateConsistency !== false) {
+    validateOperationalConsistency(next, {
+      ...(options.catalog ? { catalog: options.catalog } : {}),
+    });
+  }
   options.logger?.info("deployment.moved", {
     operation: "deployment",
     result: "ok",

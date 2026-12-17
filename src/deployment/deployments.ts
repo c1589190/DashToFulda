@@ -57,19 +57,16 @@ export function resolveDeployments(state: DeploymentStateView, logger?: Logger):
   return doc.entities;
 }
 
-/** 一个部署实体包含的永久编制节点：根子树减去更下层独立部署实体锚定的子树。 */
-export function includedNodeIds(
+function collectSubtreeExcludingAnchors(
   tree: FormationTree,
-  doc: DeploymentDocument | undefined,
-  deploymentId: string,
+  entities: DeploymentEntity[],
+  rootNodeId: string,
+  skipRootAnchor: boolean,
 ): string[] {
-  const entities = doc?.entities ?? [];
-  const entity = entities.find((item) => item.id === deploymentId);
-  if (!entity) throw new DeploymentError("UNKNOWN_DEPLOYMENT", `部署实体不存在：${deploymentId}`, deploymentId);
   validateFormationTree(tree);
   const anchors = new Map(entities.map((item) => [item.formationNodeId, item.id]));
   const result: string[] = [];
-  const stack = [entity.formationNodeId];
+  const stack = [rootNodeId];
   const children = new Map<string, string[]>();
   for (const node of tree.nodes) {
     if (node.parent_id) {
@@ -80,9 +77,8 @@ export function includedNodeIds(
   }
   while (stack.length) {
     const current = stack.pop()!;
-    if (current !== entity.formationNodeId) {
-      const other = anchors.get(current);
-      if (other && other !== deploymentId) continue;
+    if (current !== rootNodeId || skipRootAnchor) {
+      if (anchors.has(current)) continue;
     }
     result.push(current);
     for (const childId of children.get(current) ?? []) stack.push(childId);
@@ -90,6 +86,34 @@ export function includedNodeIds(
   // 保持编制树顺序，便于稳定汇总与测试。
   const order = new Map(tree.nodes.map((node, index) => [node.id, index]));
   return result.sort((left, right) => (order.get(left) ?? 0) - (order.get(right) ?? 0));
+}
+
+/** 一个部署实体包含的永久编制节点：根子树减去更下层独立部署实体锚定的子树。 */
+export function includedNodeIds(
+  tree: FormationTree,
+  doc: DeploymentDocument | undefined,
+  deploymentId: string,
+): string[] {
+  const entities = doc?.entities ?? [];
+  const entity = entities.find((item) => item.id === deploymentId);
+  if (!entity) throw new DeploymentError("UNKNOWN_DEPLOYMENT", `部署实体不存在：${deploymentId}`, deploymentId);
+  return collectSubtreeExcludingAnchors(tree, entities, entity.formationNodeId, false);
+}
+
+/** 任意编制节点当前可计入作战兵力的节点：其子树排除所有下层独立部署实体锚定子树。 */
+export function includedNodeIdsForSubtree(
+  tree: FormationTree,
+  doc: DeploymentDocument | undefined,
+  nodeId: string,
+): string[] {
+  const nodes = validateFormationTree(tree);
+  if (!nodes.has(nodeId)) {
+    throw new DeploymentError("UNKNOWN_FORMATION_NODE", `编制节点不存在：${nodeId}`);
+  }
+  const entities = doc?.entities ?? [];
+  const own = entities.find((item) => item.formationNodeId === nodeId);
+  if (own) return collectSubtreeExcludingAnchors(tree, entities, nodeId, false);
+  return collectSubtreeExcludingAnchors(tree, entities, nodeId, true);
 }
 
 /** 节点当前继承或自属的最近部署实体。 */

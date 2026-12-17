@@ -60,8 +60,9 @@ export interface UnitSymbolLike {
   label: string;
 }
 
-/** 兼容旧版 CampaignState.units 的最小结构。 */
+/** 兼容旧版 CampaignState.units 的最小结构；投影外的扩展元数据（如作战半径）原样保留。 */
 export interface LegacyUnitLike {
+  combatRadiusKm?: number;
   id: string;
   name: string;
   side: Side;
@@ -128,15 +129,34 @@ export type DeploymentErrorCode =
   | "INVALID_LOSS"
   | "DUPLICATE_LOSS"
   | "LOSS_EXCEEDS_AVAILABLE"
-  | "UNKNOWN_LOSS_TARGET";
+  | "UNKNOWN_LOSS_TARGET"
+  | "UNRESOLVED_AGGREGATE_LOSS"
+  | "INCONSISTENT_OPERATIONAL_STATE";
+
+export interface OperationalConsistencyIssue {
+  code: string;
+  message: string;
+  entityId?: string;
+  nodeId?: string;
+  item?: string;
+}
 
 export class DeploymentError extends Error {
   readonly code: DeploymentErrorCode;
   readonly entityId?: string;
-  constructor(code: DeploymentErrorCode, message: string, entityId?: string) {
+  readonly details?: Record<string, unknown>;
+  readonly issues?: OperationalConsistencyIssue[];
+  constructor(
+    code: DeploymentErrorCode,
+    message: string,
+    entityId?: string,
+    extra: { details?: Record<string, unknown>; issues?: OperationalConsistencyIssue[] } = {},
+  ) {
     super(message);
     this.name = "DeploymentError";
     this.code = code;
     this.entityId = entityId;
+    if (extra.details) this.details = extra.details;
+    if (extra.issues) this.issues = extra.issues;
   }
 }

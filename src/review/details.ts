@@ -1,0 +1,79 @@
+import type { RoundHistoryFile } from "../storage/types.js";
+import type { CampaignState } from "../model/campaign.js";
+import { effectiveSeat } from "../formations/assignment.js";
+
+export function unitDetails(state: CampaignState, nodeId: string) {
+  const tree = state.formations;
+  const actual = tree.nodes.find((n) => n.id === nodeId);
+  const ideal = tree.ideal?.nodes.find((n) => n.id === nodeId);
+  return {
+    seat: effectiveSeat(tree, state.commandAssignments, nodeId),
+    parent: tree.nodes.find((n) => n.id === actual?.parent_id)?.name ?? null,
+    children: tree.nodes.filter((n) => n.parent_id === nodeId).map((n) => n.name),
+    template: ideal
+      ? {
+          personnel: ideal.direct.personnel.value ?? null,
+          equipment: Object.fromEntries(
+            Object.entries(ideal.direct.equipment ?? {}).map(([key, q]) => [key, q.value ?? null]),
+          ),
+        }
+      : null,
+  };
+}
+
+// Expose only the numeric and identifying fields required by the referee review.
+export function projectTrace(history: RoundHistoryFile) {
+  const air = history.phases.find((p) => p.phase === "3A")?.outcome;
+  const ground = history.phases.find((p) => p.phase === "3B")?.outcome;
+  const strike = history.phases.find((p) => p.phase === "3C")?.outcome;
+  if (!air || !ground || !strike) return null;
+  return {
+    from: history.openingHour,
+    to: history.closingHour,
+    trial: history.trialId,
+    seats: Object.keys(history.frozenOrders.decisions).length,
+    signed: history.signature.digest === history.digest,
+    superiority: { fulda: air.superiority.fulda, northag: air.superiority.northag },
+    budgets: (["blue", "red"] as const).map((side) => ({
+      side,
+      available: air.availableSorties[side],
+      allocated: air.allocatedEffectiveSorties[side],
+      balance: air.balance[side],
+    })),
+    shares: air.shares.map(
+      ({ shareId, side, baseId, mission, sorties, coefficient, effectiveSorties, consumedPhase }) => ({
+        shareId,
+        side,
+        baseId,
+        mission,
+        sorties,
+        coefficient,
+        effectiveSorties,
+        consumedPhase,
+      }),
+    ),
+    moves: ground.movements.map(({ unitId, startHour, endHour }) => ({ unitId, startHour, endHour })),
+    engagements: ground.engagements.map(
+      ({ id, theater, attackerUnit, defenderUnit, startHour, endHour, shareIds }) => ({
+        id,
+        theater,
+        attackerUnit,
+        defenderUnit,
+        startHour,
+        endHour,
+        shareIds,
+      }),
+    ),
+    strikes: strike.strikes.map(
+      ({ id, side, targetAirbaseId, effectiveSorties, shareIds, startHour, endHour }) => ({
+        id,
+        side,
+        targetAirbaseId,
+        effectiveSorties,
+        shareIds,
+        startHour,
+        endHour,
+      }),
+    ),
+  };
+}

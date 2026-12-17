@@ -6,7 +6,9 @@ import type {
 import type { GeoPoint, Side } from "../model/types.js";
 import { loadPublishedChain } from "../storage/campaign-store.js";
 
+import {projectTrace,unitDetails} from './details.js';
 export interface PublicUnit {
+  formation:ReturnType<typeof unitDetails>;
   id: string;
   name: string;
   side: Side;
@@ -29,6 +31,7 @@ export interface PublicAirbase {
 }
 
 export interface PublicState {
+  victory?:NonNullable<CampaignState['victory']>;
   campaignId: string;
   hour: number;
   units: PublicUnit[];
@@ -69,6 +72,7 @@ export interface NodeChanges {
 }
 
 export interface TimelineNode {
+  trace?:ReturnType<typeof projectTrace>;
   hour: number;
   label: string;
   kind: "opening" | "commit";
@@ -92,8 +96,10 @@ export function projectPublicState(state: CampaignState): PublicState {
   return {
     campaignId: state.campaignId,
     hour: state.hour,
+    ...(state.victory?{victory:structuredClone(state.victory)}:{}),
     units: Object.values(state.units)
       .map((unit) => ({
+        formation:unitDetails(state,unit.formationNodeId),
         id: unit.id,
         name: unit.name,
         side: unit.side,
@@ -246,6 +252,7 @@ export function buildTimeline(saveDir: string): Timeline {
       hour: state.hour,
       label: formatHour(state.hour),
       kind: "commit",
+      trace:projectTrace(round.history),
       digest: round.history.digest,
       state,
       changesFromPrevious: null,

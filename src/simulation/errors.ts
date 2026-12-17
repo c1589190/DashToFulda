@@ -1,6 +1,7 @@
 import type { AnyTrialPhase, TrialPhase } from "./types.js";
 
 export type TrialErrorCode =
+  | "CAMPAIGN_ENDED"
   | "INVALID_REFEREE_INPUT"
   | "MISSING_AIR_ADJUDICATION"
   | "STALE_OPENING"

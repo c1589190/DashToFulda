@@ -1,0 +1,147 @@
+aside,
+.floating {
+  position: absolute;
+  top: 66px;
+  right: 14px;
+  bottom: auto;
+  width: min(338px, 94vw);
+  height: min(650px, calc(100% - 180px));
+  max-height: calc(100% - 18px);
+  max-width: 98%;
+  border: 1px solid #768275;
+  background: var(--panel);
+  box-shadow: 0 5px 24px #12232255;
+  border-radius: 7px;
+  overflow: hidden;
+  resize: both;
+  min-width: min(275px, 92vw);
+  min-height: 155px;
+  display: flex;
+  flex-direction: column;
+  z-index: 5;
+}
+.heading {
+  touch-action: none;
+  cursor: move;
+  user-select: none;
+  flex: none;
+}
+.heading button {
+  margin-left: auto;
+  padding: 2px 6px;
+  font-size: 17px;
+}
+.contents {
+  overflow: auto;
+  padding: 0 15px 16px;
+  scrollbar-width: thin;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.contents p {
+  padding: 6px 0;
+  margin: 0;
+  border-bottom: 1px solid #ffffff12;
+}
+#journal {
+  left: 14px;
+  width: min(413px, 94vw);
+}
+#command {
+  top: 88px;
+  left: 30px;
+  height: min(420px, 75%);
+}
+#detail {
+  top: 115px;
+  left: 60px;
+  height: min(360px, 68%);
+}
+.seats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 18px 0;
+}
+.seats button {
+  padding: 6px 2px;
+  font-size: 12px;
+  border: 2px solid #ec9588;
+  color: #ffafa4;
+  border-radius: 0;
+  position: relative;
+  font-weight: 700;
+}
+.seats .blue {
+  border-color: #84bdeb;
+  color: #a2d6ff;
+}
+.seats button:before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  bottom: -9px;
+  height: 8px;
+  border-left: 2px solid currentColor;
+}
+.seats button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--gold);
+}
+table {
+  width: 100%;
+  text-align: right;
+  border-collapse: collapse;
+  margin: 12px 0;
+}
+td {
+  border-bottom: 1px solid var(--line);
+  padding: 5px 0;
+}
+td:first-child {
+  text-align: left;
+}
+tr:first-child {
+  color: var(--gold);
+}
+#verdict {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 65px;
+  background: var(--bar);
+  padding: 8px 18px;
+  color: var(--gold);
+}
+@media (max-width: 910px) {
+  .session {
+    display: none;
+  }
+  nav {
+    overflow: auto;
+  }
+  header {
+    gap: 4px;
+  }
+  #detail,
+  #command,
+  #journal {
+    left: 6px;
+  }
+}
+@media (max-width: 630px) {
+  header strong {
+    font-size: 0;
+    gap: 0;
+  }
+  nav {
+    margin: 0;
+  }
+  nav button {
+    padding: 5px;
+    font-size: 12px;
+  }
+  .floating,
+  aside {
+    top: 56px;
+  }
+}

@@ -71,8 +71,7 @@ export function atlas(canvas, meta, elev, vectors) {
   function xy({ lon, lat }) {
     return [
       ((g.worldPixels * (lon + 180)) / 360 - g.originPixelX) * scale,
-      ((g.worldPixels * (1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI)) / 2 - g.originPixelY) *
-        scale,
+      ((g.worldPixels * (1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI)) / 2 - g.originPixelY) * scale,
     ];
   }
   function stroke(path, color, width) {
@@ -117,7 +116,7 @@ export function atlas(canvas, meta, elev, vectors) {
     const nearAirport =
       !airport &&
       hits.find((hit) => hit.item.status && Math.abs(hit.x - x) < 53 && Math.abs(hit.y - anchorY) < 42);
-    const y = nearAirport ? nearAirport.y - 44 : anchorY;
+    const y = nearAirport ? nearAirport.y - 62 : anchorY;
     if (nearAirport) {
       c.beginPath();
       c.moveTo(x, anchorY);
@@ -146,16 +145,41 @@ export function atlas(canvas, meta, elev, vectors) {
       dot(x + 11, y - 10, 5, item.status === "normal" ? "#81dd9a" : "#ff983d", "#273433");
       label(shortName(item), x, y + 25, 14, color);
     } else {
-      c.fillStyle = color;
-      c.fillRect(x - w, y - h, 2 * w, 2 * h);
-      c.strokeStyle = "#fff6db";
-      c.lineWidth = 2;
-      c.strokeRect(x - w, y - h, 2 * w, 2 * h);
-      c.fillStyle = "#fff";
-      c.font = "bold 14px sans-serif";
-      c.textAlign = "center";
-      c.textBaseline = "middle";
-      c.fillText(shortName(item), x, y, 57);
+      const armored = /装甲|机步/.test(item.name);
+      const mechanized = item.name.includes("机步");
+      const cavalry = item.name.includes("骑兵");
+      const rank = item.name.endsWith("师")
+        ? "XX"
+        : item.name.endsWith("旅")
+          ? "X"
+          : item.name.endsWith("团")
+            ? "III"
+            : "II";
+      c.save();
+      c.translate(x, y);
+      c.fillStyle = item.side === "red" ? "#ffb5a0" : "#a4daf6";
+      c.shadowBlur = 4;
+      c.shadowColor = "#17222988";
+      c.fillRect(-25, -14, 50, 28);
+      c.shadowBlur = 0;
+      c.strokeStyle = color;
+      c.lineWidth = 2.4;
+      c.strokeRect(-25, -14, 50, 28);
+      c.beginPath();
+      if (armored) c.ellipse(0, 0, 17, 8, 0, 0, 2 * Math.PI);
+      if (mechanized || cavalry) {
+        c.moveTo(-25, 14);
+        c.lineTo(25, -14);
+      }
+      if (mechanized) {
+        c.moveTo(-25, -14);
+        c.lineTo(25, 14);
+      }
+      c.stroke();
+      if (!armored) label(rank === "X" ? "旅" : "团", 0, 0, 14, color);
+      label(rank, 0, -21, 13, color);
+      label(shortName(item), 0, 24, 14, color);
+      c.restore();
     }
   }
   function draw(node, layers, selected) {
@@ -200,7 +224,6 @@ export function atlas(canvas, meta, elev, vectors) {
   return {
     draw,
     xy: (item) => xy(item).map((v) => v * 2),
-    hit: (px, py) =>
-      hits.findLast(({ x, y, w, h }) => Math.abs(px / 2 - x) < w && Math.abs(py / 2 - y) < h)?.item,
+    hit: (px, py) => hits.findLast(({ x, y, w, h }) => Math.abs(px / 2 - x) < w && Math.abs(py / 2 - y) < h)?.item,
   };
 }

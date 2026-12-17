@@ -1,3 +1,5 @@
+import { workspace } from "./workspace.js";
+import { national } from "./overview.js";
 import { atlas, shortName } from "./cartography.js";
 const el = (id) => document.getElementById(id);
 const canvas = el("map"),
@@ -19,6 +21,9 @@ const make = (tag, text) => {
   return element;
 };
 let map,
+  windows,
+  overview,
+  local,
   projection,
   node,
   elevation,
@@ -61,21 +66,9 @@ function center(item) {
   fit();
 }
 function focusOn(item, move) {
-  const box = el("focus");
-  box.hidden = !item;
   selected = item?.id;
-  if (item) {
-    box.replaceChildren(
-      make("b", item.name),
-      make(
-        "div",
-        item.personnel != null ? `人员 ${item.personnel} · ${equipment(item.equipment)}` : airStatus(item),
-      ),
-      make("small", `${item.id} · ${coords(item.location)}`),
-    );
-    if (move) center(item);
-    el("scroll").scrollTop = 0;
-  }
+  windows.inspect(item);
+  if (item && move) center(item);
   redraw();
 }
 function group(box, title) {
@@ -146,10 +139,17 @@ function render(index) {
         `修复 ${f.repairHoursBefore} → ${f.repairHoursAfter} h`,
       );
   }
-  focusOn(get(selected));
+  windows.update(node);
+  const v = node.state.victory;
+  el("verdict").hidden = !v;
+  if (v)
+    el("verdict").textContent =
+      `H+${v.hour} 越境 · ${{ red: "红方胜利", blue: "蓝方胜利", draw: "平局" }[v.winner]}`;
+  redraw();
 }
 function showPanel(id) {
   panel.hidden = !id;
+  if (id) windows.raisePanel();
   for (const key of ["reports", "roster"]) el(key).setAttribute("aria-pressed", key === id);
   if (!id) return;
   el("panel-title").textContent = el(id).textContent;
@@ -160,6 +160,21 @@ function showPanel(id) {
 function controls() {
   for (const id of ["reports", "roster"])
     el(id).onclick = () => showPanel(el(id).getAttribute("aria-pressed") === "true" ? null : id);
+  windows = workspace(focusOn);
+  el("country").onclick = () => {
+    const full = map === local;
+    canvas.width = full ? 2048 : 1920;
+    canvas.height = full ? 2688 : 1536;
+    map = full ? overview : atlas(canvas, projection.terrain, elevation, localVectors);
+    if (!full) local = map;
+    el("country").setAttribute("aria-pressed", full);
+    el("country").textContent = full ? "富尔达局部" : "德国全图";
+    el("terrain-query").textContent = full
+      ? "现代德国国界 · 方框为富尔达局部 · 滚轮缩放"
+      : "点选地图查询高程与坡度";
+    el("reset").click();
+    redraw();
+  };
   el("close").onclick = () => showPanel();
   if (innerWidth <= 910) showPanel();
   for (const [key, title, color] of [
@@ -235,8 +250,16 @@ function controls() {
       x = (e.clientX - r.x) / r.width,
       y = (e.clientY - r.y) / r.height;
     const item = map.hit(x * canvas.width, y * canvas.height);
-    if (item && panel.hidden) showPanel("roster");
     focusOn(item);
+    if (map === overview) {
+      const g = projection.terrain.grid;
+      const lon = ((x * g.fullWidth + g.tileX * 256) / g.worldPixels) * 360 - 180;
+      const lat =
+        (Math.atan(Math.sinh(Math.PI * (1 - (2 * (y * g.fullHeight + g.tileY * 256)) / g.worldPixels))) * 180) /
+        Math.PI;
+      el("terrain-query").textContent = `德国全图　${lon.toFixed(3)}°E ${lat.toFixed(3)}°N · 富尔达局部可查高程`;
+      return;
+    }
     const { grid: g, elevation: dem, slope: sl } = projection.terrain;
     const col = Math.floor(x * g.width),
       row = Math.floor(y * g.height),
@@ -259,6 +282,7 @@ async function get(path, binary = false) {
   if (!res.ok) throw Error("无法读取复盘数据，请检查演示存档与地图文件");
   return binary ? res.arrayBuffer() : res.json();
 }
+let localVectors;
 async function init() {
   const [data, dem, sl, vectors] = await Promise.all([
     get("/api/projection"),
@@ -275,7 +299,9 @@ async function init() {
     )
   )
     throw Error("地图图层范围与地形不一致");
-  map = atlas(canvas, data.terrain, elevation, vectors);
+  localVectors = vectors;
+  overview = await national(canvas, data.terrain.grid);
+  local = map = atlas(canvas, data.terrain, elevation, vectors);
   controls();
   render(data.nodes.length - 1);
   el("current-time").textContent = data.currentLabel;

@@ -133,6 +133,26 @@ test("4.4 浏览器切换 H+0/H+4/H+8 核对状态差异、离线点查与只读
     }
 
     // 地图点击真实像元，页面本地读取二进制栅格并显示与源核验点一致的值。
+    const replay = await browser.evaluate<string[]>(`(() => {
+      const byId = id => document.getElementById(id);
+      byId('journal-toggle').click();
+      const log = byId('journal').innerText;
+      byId('command-toggle').click();
+      document.querySelector('#command .blue:nth-child(2)').click();
+      document.querySelector('#command .row').click();
+      const detail = byId('detail').innerText;
+      document.querySelector('#timeline [data-hour="0"]').click();
+      const opening = byId('journal').innerText;
+      byId('country').click();
+      const width = byId('map').width;
+      byId('country').click();
+      return [log,detail,opening,String(width)];
+    })()`);
+    assert.match(replay[0]!, /3A[\s\S]*3B[\s\S]*3C/);
+    assert.match(replay[0]!, /10 × 0.5 → 5/);
+    assert.match(replay[1]!, /编制档案[\s\S]*标准/);
+    assert.match(replay[2]!, /尚未进行试算/);
+    assert.equal(replay[3], "2048");
     assert.ok(verifyPoint);
     await browser.evaluate(`(() => {
       const canvas = document.getElementById('map');

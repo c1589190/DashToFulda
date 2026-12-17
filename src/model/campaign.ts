@@ -30,6 +30,7 @@ export interface AirbaseState {
 }
 
 export interface CampaignState {
+  victory?: {hour:number;unitIds:string[];winner:Side|'draw'};
   campaignId: string;
   /** 正式游戏时钟，以 H+0 起算的小时数表示。 */
   hour: number;

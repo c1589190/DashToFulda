@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>富尔达 · 战役复盘 | DashToFulda</title>
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/workspace.css" />
   </head>
   <body>
     <header>
@@ -12,6 +13,9 @@
       <nav>
         <button id="reports" aria-pressed="true">回合简报</button
         ><button id="roster" aria-pressed="false">兵力与机场</button>
+        <button id="command-toggle" aria-pressed="false">指挥部</button>
+        <button id="journal-toggle" aria-pressed="false">推演日志</button>
+        <button id="country" aria-pressed="false">德国全图</button>
       </nav>
       <span class="session">只读复盘　正式时间 <b id="current-time">—</b></span>
     </header>
@@ -37,6 +41,7 @@
           <button id="next" aria-label="下一节点">›</button>
         </div>
         <output id="terrain-query">点选地图查看高程与坡度 · 滚轮缩放 · 拖动平移</output>
+        <output id="verdict" hidden></output>
         <div id="loading">读取战局与地形…</div>
       </section>
       <aside>
@@ -45,7 +50,6 @@
           <b id="selected-time">—</b><button id="close" aria-label="收起面板">×</button>
         </div>
         <div id="scroll">
-          <div id="focus" hidden></div>
           <div id="diff"></div>
           <div id="state-list" hidden></div>
         </div>

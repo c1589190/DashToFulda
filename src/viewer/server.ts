@@ -22,6 +22,13 @@ export interface RunningViewer {
 
 const STATIC_FILES: Record<string, { file: string; contentType: string }> = {
   "/": { file: "index.html", contentType: "text/html; charset=utf-8" },
+  "/workspace.js": { file: "workspace.js", contentType: "text/javascript; charset=utf-8" },
+  "/overview.js": { file: "overview.js", contentType: "text/javascript; charset=utf-8" },
+  "/workspace.css": { file: "workspace.css", contentType: "text/css; charset=utf-8" },
+  "/germany.json": { file: "germany.json", contentType: "application/json" },
+  "/overview.webp": { file: "overview.webp", contentType: "image/webp" },
+  "/roads.webp": { file: "roads.webp", contentType: "image/webp" },
+  "/rivers.webp": { file: "rivers.webp", contentType: "image/webp" },
   "/layers.json": { file: "layers.json", contentType: "application/json" },
   "/cartography.js": { file: "cartography.js", contentType: "text/javascript; charset=utf-8" },
   "/app.js": { file: "app.js", contentType: "text/javascript; charset=utf-8" },

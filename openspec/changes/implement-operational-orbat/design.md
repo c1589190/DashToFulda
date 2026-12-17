@@ -34,23 +34,26 @@
 
 - **Formation**：`state.formations`，永久组织树，节点 `parent_id` 不被部署或临时指挥改变。
 - **CommandAssignment**：`state.commandAssignments` 保持 `Record<nodeId, SeatId>` 兼容 `effectiveSeat/canCommand`；新增可选的临时指挥链接（`state.commandRelations`）用于单元到单元的临时作战隶属，校验同阵营、非自身/后代/祖先、重复和循环。`applyTemporaryAssignment` 保持签名；新增 `assignTemporaryCommand`、`releaseTemporaryAssignment`、`effectiveCommandChain` 等；非法跨阵营、重复和循环返回稳定错误码并记录 `deployment.validation_failed`。历史恢复沿用 `stateAfter` 中的配属与链接快照。
-- **Deployment**：`state.deployments` 保存显式独立部署实体列表，每个实体引用 `formationNodeId` 根节点、位置、阵营、类型（formation/detachment/headquarters）和名称。未显式部署的下级继承最近祖先实体的部署。一个实体的包含节点 = 其根子树减去更下层其他部署实体根的子树；因此独立部署的下级不会在上级实体兵力中重复计入，永久编制查询仍能看到全部下级。归建删除对应部署实体；多级嵌套独立部署保持各自实体。旧战役状态没有 `deployments` 时，从 `state.units` 按 `formationNodeId` 合成部署视图，不写回旧存档。
+- **Deployment**：`state.deployments` 保存显式独立部署实体列表，每个实体引用 `formationNodeId` 根节点、位置、阵营、类型（formation/detachment/headquarters）和名称。未显式部署的下级继承最近祖先实体的部署。一个实体的包含节点 = 其根子树减去更下层其他部署实体根的子树；因此独立部署的下级不会在上级实体兵力中重复计入。任意层级节点查询当前作战兵力时，无论该层是否自身锚定部署实体，都必须排除其永久子树内的全部独立部署子树；永久编制查询仍能看到全部下级。归建删除对应部署实体；多级嵌套独立部署保持各自实体。旧战役状态没有 `deployments` 时，从 `state.units` 按 `formationNodeId` 合成部署视图，不写回旧存档。
 - **MapRepresentation**：地图实体 ID 稳定为 `map:<deploymentId>`，只由部署实体派生，不参与持久化。地图显示聚合由主 Agent 负责。
 
 ### 4. 指挥部
 
 部署实体 `kind="headquarters"` 时附带 `headquarters` 信息：`echelon`、`type`、`seatId?`、`commandScope?`。指挥部自身直属兵力取 `formationNodeId` 的直接数量；所辖单位按显式 `commandScope`、临时指挥链接和永久下属/当前配属查询。查询接口明确返回 `organicStrength` 与 `commandedUnits`/`commandedStrength`，两者不混同。
 
-### 5. 权威兵力与损失账
+### 5. 权威兵力、损失账与守恒约束
 
 编制树 `direct` 为唯一权威直属数量，`units` 降级为部署实体的兼容投影，由同步函数在损失/机动/部署变化后更新。`state.lossLedger` 记录损失事件：
 
-- 目标明确到单一编制节点（旧示例单位一一对应，或裁判给出 `formationNodeId`）时，直接扣减该节点直属已知/估算数量并记录 `allocation: "direct"`；不得扣成负数，未知数量不能直接吸收损失。
-- 目标为多节点部署实体（如师/旅级合成损失）且未指定受损下属节点时，记录 `allocation: "aggregate"` 的部署级损失，不向排/连分摊，不冒充真实裁定；当前可用数量按编制汇总减去对应聚合损失计算，仍保留累计损失与完整性。
-- 同一 `lossId` 重复提交被拒绝；提交幂等由既有签署与指针机制保证，试算失败只改副本。历史快照包含当时的编制树、部署、配属、损失账与 `units` 投影，恢复时自洽。
-- 旧战役状态直接扣减单节点直属，保证现有两轮演示与时间线数值不变。
+- **统一可用量校验**：`applyLoss` 在写入前一次性校验全部字段——损失为非负整数；明确节点的直属库存足够；所属有效部署/编制范围实际可用余额足够（已计入既有聚合损失与直属扣减）；未知/歧义数量的相关项不能确认时拒绝；装备别名按目录先合并到稳定 ID 再核对。任意项失败整笔回滚，不修改原状态；同一损失事件 ID 以 `DUPLICATE_LOSS` 拒绝重复扣账；同一聚合记录在汇总/累计损失中只计一次。
+- **直属损失**：目标明确到单一编制节点（旧示例单位一一对应、裁判给出 `formationNodeId`、或单节点部署）时，直接扣减该节点直属已知/估算数量并记录 `allocation: "direct"`；不得扣成负数，未知/歧义数量不能直接吸收损失。
+- **聚合损失**：目标为多节点部署实体（如师/旅级合成损失）且未指定受损下属节点时，记录 `allocation: "aggregate"` 的部署级损失，不向排/连分摊，不冒充真实裁定；当前可用数量按编制汇总减去对应聚合损失计算，仍保留累计损失与完整性。
+- **拆分守恒（策略 A）**：存在未分配聚合损失且拆分无法可靠确定拟拆出子树实际剩余兵力时，拒绝拆分并抛出 `UNRESOLVED_AGGREGATE_LOSS`；错误至少说明涉及部署实体、拟拆出节点、未分配人员损失、未分配装备损失与原因，失败不修改状态。具体判定：聚合记录作用于当前父部署且锚定在父部署或拆分节点的严格祖先时拒绝；损失明确锚定在拟拆出节点自身或其内部、已独立部署实体内部的损失（不影响其他部署）、或明确直属战损时允许正常拆分。归建保留损失记录并按合并后的部署集合只扣一次；再次拆分同一锚点让损失随锚点移动且不重复。不得按比例平摊，不得静默消除损失。
+- **全局一致性校验**：新增 `validateOperationalConsistency(state)`（失败抛 `INCONSISTENT_OPERATIONAL_STATE`，错误携带 `issues`）与 `checkOperationalConsistency(state)`（返回报告）。覆盖部署实体 ID/锚点唯一与引用存在、节点不被多个实体占有、损失账合法且 ID 唯一、聚合损失归属唯一不重复记账、未分配损失不超库存且不在不完整数量上强扣、`units` 投影与权威数据一致、直属/聚合/实际余额可相互解释、临时配属与指挥链接合法；报告分别给出已部署、未部署预备部队、合计与永久编制总量。关键状态变更（拆分、归建、移动、损失）默认在提交前校验；供存档恢复后由集成方调用，普通查询不重复全量计算。
+- 跨回合战斗损失事件 ID 纳入战役、回合（窗口起始小时）、交战编号、受损单位与角色；同一回合重复提交由签署摘要与幂等提交保证不重复扣损。历史快照包含当时的编制树、部署、配属、损失账与 `units` 投影，恢复时自洽。
+- 旧战役状态直接扣减单节点直属，保证现有两轮演示与时间线数值不变。投影重算字段为 id/name/side/formationNodeId/location/personnel/equipment/losses/symbol（缺失时推导）；`combatRadiusKm` 及其他单位持久扩展字段从既有 `units` 记录深拷贝保留。旧存档不自动迁移；若旧版已写入不一致状态，校验接口可诊断，新操作在边界拒绝继续破坏守恒。
 
-`units` 投影与部署/编制同步后，读取接口始终从编制树和损失账重新计算当前作战兵力，避免两套账。
+`units` 投影与部署/编制同步后，读取接口始终从编制树和损失账重新计算当前作战兵力，避免两套账；详情/编制图视图直接复用 `currentOperationalStrength`，与领域查询一致。
 
 ### 6. 历史存档与外部资源
 
@@ -82,15 +85,17 @@
 
 ### 10. 共享模块最小改动与兼容
 
-- `src/simulation/ground-phase.ts`：机动同步更新部署位置；损失改走统一损失账，保留既有 `TrialError` 与失败回滚语义。
+- `src/simulation/ground-phase.ts`：机动同步更新部署位置；损失改走统一损失账并使用含战役/回合/交战/单位/角色的事件 ID，保留既有 `TrialError` 与失败回滚语义。
 - `src/storage/campaign-store.ts` / `commit.ts` / `types.ts`：读取时还原资源引用；写入时按阈值外置编制文档并写资源文件；历史摘要仍覆盖还原后的完整状态。旧存档无引用不受影响。
 - `src/review/details.ts` / `timeline.ts`：补充编制/部署详情读取，保持只读投影不暴露私令；旧字段保持。
 - `src/scenario/loader.ts`：保持现有两轮合成场景不变，可选扩展资源加载。
 - `src/formations/assignment.ts`：保留原函数与返回类型，补充错误码和校验，不删除既有授权能力。
+- `src/model/campaign.ts`：新增可选 `combatRadiusKm` 与部署/损失可选字段，保持旧字段兼容；`syncUnitProjection` 保留既有单位对象上的 `combatRadiusKm` 与其他扩展元数据。
 
 ## Risks / Trade-offs
 
-- 师级损失若只给出整师/旅/营级数字，无法知道具体哪个排受损；本设计记录部署级聚合损失并在界面标明未分配，不伪造分配到排。后续若裁判提供明确 `formationNodeId` 可直接扣减。
+- 师级损失若只给出整师/旅/营级数字，无法知道具体哪个排受损；本设计记录部署级聚合损失并在界面标明未分配，不伪造分配到排。未分配期间拆分受影响子树会被 `UNRESOLVED_AGGREGATE_LOSS` 拒绝，保证不凭空增兵；后续若裁判提供明确 `formationNodeId` 可直接扣减，或扩展可追踪归属机制。
+- 上一版可能写出“聚合损失后拆分”或“聚合+直属超额扣损”的不一致旧存档；本轮不静默改写旧文件，提供一致性校验识别，并在新的写操作边界阻止继续破坏守恒。
 - 编制文档外置为内容寻址引用后，旧测试对小型快照的形状保持不变；大型快照必须依赖 `resources/formations/` 文件，加载缺少资源时明确失败而不是回退旧数据。
 - 兼容导出到 Army_Editor 时，未知扩展字段无法保证被上游编辑器保留；通过 `custom` 命名空间尽量保存并提供丢失报告，不声称与上游网页逐像素或逐字段无损。
 - 浏览器 SVG 布局在 400+ 节点全部展开时尺寸较大，使用按需折叠与重排；性能测试记录真实环境数据，不为追求数字牺牲正确性。
@@ -98,4 +103,4 @@
 
 ## Migration / Compatibility
 
-旧 `assets/scenario/` 两轮演示数据、`assets/samples/formation-tree.json`、旧存档与历史文件均可直接读取；`FormationNode` 新字段可缺省。旧单位损失继续映射到单节点直属并同步 `units` 投影，时间线期望值保持。新字段持久化时带 `schemaVersion: 2` 与引用摘要。共享 API 只做向后兼容的增补；若主工作台需要编制图或部署查询，见 `docs/orbat-integration.md`。
+旧 `assets/scenario/` 两轮演示数据、`assets/samples/formation-tree.json`、旧存档与历史文件均可直接读取；`FormationNode` 新字段可缺省。旧单位损失继续映射到单节点直属并同步 `units` 投影，时间线期望值保持。新字段持久化时带 `schemaVersion: 2` 与引用摘要。共享 API 只做向后兼容的增补；若主工作台需要编制图或部署查询，见 `docs/orbat-integration.md`。主分支推进后，完整师级战役测试使用合法红蓝对立阵营参战单位，投影保留 `combatRadiusKm` 等扩展字段，跨回合损失事件 ID 已区分回合；主地图实际作战半径与界面集成仍由主 Agent 合并后处理。

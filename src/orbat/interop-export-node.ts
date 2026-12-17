@@ -195,4 +195,3 @@ export function catalogToUpstream(catalog: EquipmentCatalog | undefined): Record
   }
   return equip;
 }
-

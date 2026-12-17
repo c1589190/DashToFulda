@@ -87,4 +87,3 @@ export function toStrength(
     unallocatedLoss,
   };
 }
-

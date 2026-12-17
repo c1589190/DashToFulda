@@ -127,4 +127,3 @@ export function parseNestedTree(input: unknown, parentId: string | null, path: s
   }
   return { rootId: id, nodes };
 }
-

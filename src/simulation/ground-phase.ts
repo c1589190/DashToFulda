@@ -200,18 +200,19 @@ export function runGroundPhase(
       consumeShare(shareId, shareIndex, "3B");
       consumedShareIds.push(shareId);
     }
+    const lossPrefix = `${candidate.campaignId}:H${window.startHour}:${engagement.id}`;
     const attackerDelta = applyLoss(
       engagement.attackerUnit,
       engagement.attackerLoss,
       candidate,
-      `${engagement.id}:${engagement.attackerUnit}:attacker`,
+      `${lossPrefix}:${engagement.attackerUnit}:attacker`,
       engagement.endHour as number,
     );
     const defenderDelta = applyLoss(
       engagement.defenderUnit,
       engagement.defenderLoss,
       candidate,
-      `${engagement.id}:${engagement.defenderUnit}:defender`,
+      `${lossPrefix}:${engagement.defenderUnit}:defender`,
       engagement.endHour as number,
     );
     for (const [unitId, delta] of [

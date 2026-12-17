@@ -14,12 +14,11 @@ import { buildTimeline } from "../src/review/timeline.js";
 import { getDeploymentStrength, getPermanentFormationStrength } from "../src/deployment/index.js";
 import { getDirectStrength } from "../src/deployment/index.js";
 import { digestOf } from "../src/storage/digest.js";
-import { buildSampleState, buildSyntheticUsArmoredDivision } from "../src/orbat/sample-division.js";
-import { loadSampleResources } from "../src/orbat/sample-builder.js";
 import type { FormationDocument } from "../src/formations/index.js";
 import type { ScenarioRound, ScenarioOrderSubmission } from "../src/scenario/index.js";
 import type { RefereeInput } from "../src/simulation/types.js";
 import { hashFiles, listFilesRecursive, makeTempDir } from "./helpers.js";
+import { buildOpposingSampleState } from "./opposing-fixture.js";
 
 const campaignId = "us-3ad-synthetic-1980";
 
@@ -90,7 +89,7 @@ function round1(): ScenarioRound {
           {
             id: "eng-r0-integration",
             theater: "fulda",
-            attackerUnit: "blue-3ad-2bde",
+            attackerUnit: "red-opfor",
             defenderUnit: "blue-3ad-main",
             shareIds: [],
             startHour: 2,
@@ -121,9 +120,7 @@ function round2(turn = 4): ScenarioRound {
 
 test("B4/存档 完整师级战役：聚合损失、重复提交、失败回滚、历史恢复与外置资源去重", () => {
   const assetsDir = resolve(process.cwd(), "assets");
-  const resources = loadSampleResources(assetsDir);
-  const document = buildSyntheticUsArmoredDivision({ assetsDir }).document;
-  const initialState = buildSampleState({ document });
+  const { document, state: initialState, resources } = buildOpposingSampleState(assetsDir);
   const saveDir = makeTempDir("operational-history");
   initializeStore(saveDir, structuredClone(initialState), undefined, resources);
 
@@ -225,7 +222,7 @@ test("B4/存档 完整师级战役：聚合损失、重复提交、失败回滚�
   const badEngagement = {
     id: "eng-bad",
     theater: "fulda" as const,
-    attackerUnit: "blue-3ad-2bde",
+    attackerUnit: "red-opfor",
     defenderUnit: "blue-3ad-main",
     shareIds: [],
     startHour: 5,

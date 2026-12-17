@@ -154,4 +154,3 @@ export function mergeQuantities(existing: Quantity, incoming: Quantity, label: s
   void label;
   return existing.status === "known" || existing.status === "estimated" ? existing : existing;
 }
-

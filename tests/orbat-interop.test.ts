@@ -279,4 +279,3 @@ test("D1 mil-org 往返保留结构、证据状态、来源、模板与标准编
   assert.equal(restoredAgain.nodes[0]!.direct.personnel.status, "estimated");
   assert.equal(restoredAgain.nodes[0]!.direct.equipment?.["m1-tank"]?.value, 10);
 });
-

@@ -65,3 +65,11 @@
 #### Scenario: 性能测量输出
 - **WHEN** 运行性能测量脚本
 - **THEN** 输出包含规模、耗时与环境的可解析报告，并覆盖真实生成的完整师级样例
+
+### Requirement: 编制图作战兵力与领域查询一致
+
+编制图视图（`OrbatViewData`）中每个节点的当前作战/永久/直属统计 MUST 复用部署模块的权威领域查询，不得另行计算或重复计入独立部署子树。节点发生聚合/直属损失或嵌套独立部署后，视图 `operational` 与 `permanent` 数值 MUST 与 `getCurrentOperationalStrength`/`getPermanentFormationStrength` 一致。
+
+#### Scenario: 中间层级与嵌套部署后的视图统计
+- **WHEN** 旅下营与营下连独立部署，并分别发生直属和聚合损失后生成编制图视图
+- **THEN** 每个节点的 `operational.personnel.total` 与领域查询一致，中间层级不包含独立部署下级，`permanent` 仍包含全部永久下级；选中详情显示的当前/永久/直属口径与领域查询一致

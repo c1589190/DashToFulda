@@ -215,4 +215,3 @@ export function baseContext(
   void format;
   return { context, catalog: baseCatalog, ...(templates ? { templates } : {}) };
 }
-

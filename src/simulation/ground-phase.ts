@@ -1,5 +1,7 @@
 import type { CampaignState } from "../model/campaign.js";
 import type { GeoPoint } from "../model/types.js";
+import { applyLoss as applyFormationLoss } from "../deployment/ledger.js";
+import { DeploymentError } from "../deployment/types.js";
 import { TrialError } from "./errors.js";
 import type {
   EngagementInput,
@@ -79,6 +81,8 @@ function applyLoss(
   unitId: string,
   loss: LossInput | undefined,
   candidate: CampaignState,
+  lossId: string,
+  hour: number,
 ): { personnel: number; equipment: Record<string, number> } {
   const delta = { personnel: 0, equipment: {} as Record<string, number> };
   if (!loss) return delta;
@@ -87,25 +91,36 @@ function applyLoss(
     throw new TrialError("UNKNOWN_UNIT", "3B", `战损引用未知单位：${unitId}`);
   }
   const personnel = loss.personnel ?? 0;
-  if (!Number.isInteger(personnel) || personnel < 0 || personnel > unit.personnel) {
+  if (!Number.isInteger(personnel) || personnel < 0) {
     throw new TrialError("INVALID_LOSS", "3B", `单位 ${unitId} 人员损失无效`);
   }
-  unit.personnel -= personnel;
-  unit.losses.personnel += personnel;
-  delta.personnel += personnel;
+  const equipment: Record<string, number> = {};
   for (const [model, rawCount] of Object.entries(loss.equipment ?? {})) {
     if (!Number.isInteger(rawCount) || rawCount < 0) {
       throw new TrialError("INVALID_LOSS", "3B", `单位 ${unitId} 装备损失无效`);
     }
-    const current = unit.equipment[model] ?? 0;
-    if (rawCount > current) {
-      throw new TrialError("INVALID_LOSS", "3B", `单位 ${unitId} 的 ${model} 损失超过余额`);
-    }
-    unit.equipment[model] = current - rawCount;
-    unit.losses.equipment[model] = (unit.losses.equipment[model] ?? 0) + rawCount;
-    delta.equipment[model] = (delta.equipment[model] ?? 0) + rawCount;
+    equipment[model] = rawCount;
   }
-  return delta;
+  try {
+    const applied = applyFormationLoss(candidate, {
+      id: lossId,
+      unitId,
+      personnel,
+      equipment,
+      hour,
+      source: "3B",
+    });
+    Object.assign(candidate, applied.state);
+    const record = applied.record;
+    delta.personnel = record.personnel;
+    delta.equipment = { ...record.equipment };
+    return delta;
+  } catch (error) {
+    if (error instanceof DeploymentError) {
+      throw new TrialError("INVALID_LOSS", "3B", `单位 ${unitId} 损失无效：${error.message}`);
+    }
+    throw error;
+  }
 }
 
 export function runGroundPhase(
@@ -143,6 +158,10 @@ export function runGroundPhase(
     const from = { ...unit.location };
     const to = { lon: movement.to.lon, lat: movement.to.lat };
     unit.location = to;
+    const deployment = candidate.deployments?.entities.find(
+      (entity) => entity.id === unit.id || entity.formationNodeId === unit.formationNodeId,
+    );
+    if (deployment) deployment.location = { ...to };
     movedUnits.add(unit.id);
     movementsOut.push({
       unitId: unit.id,
@@ -185,11 +204,15 @@ export function runGroundPhase(
       engagement.attackerUnit,
       engagement.attackerLoss,
       candidate,
+      `${engagement.id}:${engagement.attackerUnit}:attacker`,
+      engagement.endHour as number,
     );
     const defenderDelta = applyLoss(
       engagement.defenderUnit,
       engagement.defenderLoss,
       candidate,
+      `${engagement.id}:${engagement.defenderUnit}:defender`,
+      engagement.endHour as number,
     );
     for (const [unitId, delta] of [
       [engagement.attackerUnit, attackerDelta] as const,

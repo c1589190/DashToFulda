@@ -24,6 +24,7 @@ import {
   type GmSigner,
 } from "../simulation/signing.js";
 import type { RefereeInput, TrialResult } from "../simulation/types.js";
+import type { StateResourceBundle } from "../storage/resources.js";
 
 export interface ExecuteRoundOptions {
   saveDir: string;
@@ -33,6 +34,7 @@ export interface ExecuteRoundOptions {
   trialId?: string;
   now?: () => string;
   faultInjector?: (stage: CommitFaultStage) => void;
+  resources?: StateResourceBundle;
 }
 
 export interface ExecuteRoundOutcome {
@@ -83,6 +85,7 @@ export function executeScenarioRound(
     logger,
     ...(options.faultInjector ? { faultInjector: options.faultInjector } : {}),
     ...(options.now ? { now: options.now } : {}),
+    ...(options.resources ? { resources: options.resources } : {}),
   });
   logger?.info("round.completed", {
     operation: "round",

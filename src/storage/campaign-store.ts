@@ -5,6 +5,7 @@ import { cloneCampaignState, type CampaignState } from "../model/campaign.js";
 import { digestOf } from "./digest.js";
 import { CommitError } from "./errors.js";
 import { readJsonFile, writeJsonAtomic } from "./io.js";
+import { hydrateState, serializeStateForStorage, writeStateResources, type StateResourceBundle } from "./resources.js";
 import { computeResultDigest } from "../simulation/signing.js";
 import type {
   CurrentPointer,
@@ -99,6 +100,7 @@ export function readStateSnapshotFile(
   ) {
     throw new CommitError("STORAGE_READ_ERROR", "状态快照字段无效");
   }
+  snapshot.state = hydrateState(saveDir, snapshot.state);
   return snapshot;
 }
 
@@ -106,13 +108,15 @@ export function initializeStore(
   saveDir: string,
   initialState: CampaignState,
   logger?: Logger,
+  resources?: StateResourceBundle,
 ): CurrentPointer {
+  writeStateResources(saveDir, resources);
   const opening: StateSnapshotFile = {
     schemaVersion: 1,
     kind: "opening",
     campaignId: initialState.campaignId,
     hour: initialState.hour,
-    state: cloneCampaignState(initialState),
+    state: serializeStateForStorage(saveDir, cloneCampaignState(initialState)),
   };
   writeJsonAtomic(join(saveDir, OPENING), opening);
   const pointer: CurrentPointer = {
@@ -239,6 +243,7 @@ export function parseRoundHistory(
   ) {
     throw new CommitError("STORAGE_READ_ERROR", "轮次历史字段无效");
   }
+  history.stateAfter = hydrateState(saveDir, history.stateAfter);
   const expected = computeResultDigest({
     campaignId: history.campaignId,
     openingHour: history.openingHour,

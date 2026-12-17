@@ -1,0 +1,213 @@
+import type { Logger } from "../logging/logger.js";
+import { validateFormationTree } from "../formations/validate.js";
+import type { FormationTree } from "../formations/model.js";
+import type { GeoPoint, Side } from "../model/types.js";
+import {
+  DeploymentError,
+  type DeploymentDocument,
+  type DeploymentEntity,
+  type DeploymentKind,
+  type DeploymentStateView,
+  type HeadquartersInfo,
+  type LegacyUnitLike,
+} from "./types.js";
+import {
+  ensureDeploymentDocument,
+  findDeploymentEntity,
+  resolveDeployments,
+} from "./deployments.js";
+import { validateDeployments } from "./validate.js";
+import { syncUnitProjection } from "./projection.js";
+import { echelonInfo } from "../formations/echelon.js";
+
+export interface DeployNodeInput {
+  id?: string;
+  nodeId: string;
+  name?: string;
+  location: GeoPoint;
+  kind?: DeploymentKind;
+  hq?: HeadquartersInfo;
+  side?: Side;
+  metadata?: Record<string, unknown>;
+}
+
+export interface DeployNodeOptions {
+  logger?: Logger;
+}
+
+function sideOfNodeOrAncestors(tree: FormationTree, nodeId: string): Side | undefined {
+  const nodes = validateFormationTree(tree);
+  let cursor: string | null | undefined = nodeId;
+  const seen = new Set<string>();
+  while (cursor && !seen.has(cursor)) {
+    seen.add(cursor);
+    const node = nodes.get(cursor);
+    if (node?.side) return node.side;
+    cursor = node?.parent_id ?? null;
+  }
+  return undefined;
+}
+
+function inferName(tree: FormationTree, nodeId: string): string {
+  const node = tree.nodes.find((item) => item.id === nodeId);
+  return node?.name ?? node?.short_name ?? node?.callsign ?? nodeId;
+}
+
+function inferHq(tree: FormationTree, nodeId: string, input: HeadquartersInfo | undefined): HeadquartersInfo | undefined {
+  if (input) return input;
+  const node = tree.nodes.find((item) => item.id === nodeId);
+  if (!node) return undefined;
+  if (node.type === "headquarters" || node.branch === "headquarters") {
+    return {
+      echelon: node.echelon ?? "brigade",
+      type: "headquarters",
+      ...(node.short_name ? { note: node.short_name } : {}),
+    };
+  }
+  return undefined;
+}
+
+/** 新增独立部署实体（整师集中部署或任意下级脱离部署）。 */
+export function deployFormationNode<T extends DeploymentStateView & { formations: FormationTree }>(
+  state: T,
+  input: DeployNodeInput,
+  options: DeployNodeOptions = {},
+): T {
+  const logger = options.logger;
+  try {
+    const nodes = validateFormationTree(state.formations);
+    const node = nodes.get(input.nodeId);
+    if (!node) {
+      throw new DeploymentError("UNKNOWN_FORMATION_NODE", `编制节点不存在：${input.nodeId}`);
+    }
+    const doc = ensureDeploymentDocument(state);
+    if (doc.entities.some((entity) => entity.formationNodeId === input.nodeId)) {
+      throw new DeploymentError("DUPLICATE_DEPLOYMENT", `节点 ${input.nodeId} 已存在部署实体`);
+    }
+    const side = input.side ?? node.side ?? sideOfNodeOrAncestors(state.formations, input.nodeId);
+    if (!side) throw new DeploymentError("INVALID_DEPLOYMENT", `无法确定部署节点 ${input.nodeId} 的阵营`);
+    const kind = input.kind ?? "detachment";
+    const hq = kind === "headquarters" ? inferHq(state.formations, input.nodeId, input.hq) : input.hq;
+    if (kind === "headquarters" && !hq) {
+      throw new DeploymentError("INVALID_DEPLOYMENT", `指挥部部署 ${input.nodeId} 缺少 hq 信息`);
+    }
+    if (hq && !echelonInfo(hq.echelon)) {
+      throw new DeploymentError("INVALID_DEPLOYMENT", `指挥部级别无效：${hq.echelon}`);
+    }
+    let id = input.id ?? `dep-${input.nodeId}`;
+    while (doc.entities.some((entity) => entity.id === id)) id = `${id}-${doc.entities.length + 1}`;
+    const entity: DeploymentEntity = {
+      id,
+      name: input.name ?? inferName(state.formations, input.nodeId),
+      side,
+      kind,
+      formationNodeId: input.nodeId,
+      location: { ...input.location },
+      ...(hq ? { hq } : {}),
+      ...(input.metadata ? { metadata: structuredClone(input.metadata) } : {}),
+      source: "explicit",
+    };
+    doc.entities.push(entity);
+    validateDeployments(state.formations, doc, logger);
+    const next = syncUnitProjection({ ...state, deployments: doc }, { logger });
+    logger?.info("deployment.detached", {
+      operation: "deployment",
+      result: "ok",
+      ...(state.campaignId ? { campaignId: state.campaignId } : {}),
+      ...(state.hour !== undefined ? { gameHour: state.hour } : {}),
+      counts: {
+        entities: doc.entities.length,
+        kind: entity.kind,
+      },
+      debug: { unitId: entity.id },
+    });
+    return next as T;
+  } catch (error) {
+    if (error instanceof DeploymentError) {
+      logger?.warn("deployment.validation_failed", {
+        operation: "deployment",
+        result: "failed",
+        errorCode: error.code,
+        counts: { entities: state.deployments?.entities.length ?? 0, officialStateChanged: false },
+      });
+    }
+    throw error;
+  }
+}
+
+export function deployHeadquarters<T extends DeploymentStateView & { formations: FormationTree }>(
+  state: T,
+  input: Omit<DeployNodeInput, "kind"> & { hq: HeadquartersInfo },
+  options: DeployNodeOptions = {},
+): T {
+  return deployFormationNode(state, { ...input, kind: "headquarters" }, options);
+}
+
+/** 解除独立部署并归建；更深层嵌套的独立部署实体保持存在。 */
+export function reattachFormation<T extends DeploymentStateView & { formations: FormationTree; units?: Record<string, LegacyUnitLike> }>(
+  state: T,
+  deploymentIdOrNodeId: string,
+  options: DeployNodeOptions = {},
+): T {
+  const logger = options.logger;
+  try {
+    const doc = ensureDeploymentDocument(state);
+    validateDeployments(state.formations, doc, logger);
+    const entity = findDeploymentEntity(doc, deploymentIdOrNodeId);
+    if (!entity) {
+      throw new DeploymentError("UNKNOWN_DEPLOYMENT", `部署实体不存在：${deploymentIdOrNodeId}`);
+    }
+    const nextDoc: DeploymentDocument = {
+      ...doc,
+      entities: doc.entities.filter((item) => item.id !== entity.id),
+    };
+    const units = { ...(state.units ?? {}) };
+    delete units[entity.id];
+    const next = syncUnitProjection({ ...state, deployments: nextDoc, units }, { logger });
+    logger?.info("deployment.reattached", {
+      operation: "deployment",
+      result: "ok",
+      ...(state.campaignId ? { campaignId: state.campaignId } : {}),
+      ...(state.hour !== undefined ? { gameHour: state.hour } : {}),
+      counts: { entities: nextDoc.entities.length },
+      debug: { unitId: entity.id },
+    });
+    return next as T;
+  } catch (error) {
+    if (error instanceof DeploymentError) {
+      logger?.warn("deployment.validation_failed", {
+        operation: "deployment",
+        result: "failed",
+        errorCode: error.code,
+        counts: { entities: state.deployments?.entities.length ?? 0, officialStateChanged: false },
+      });
+    }
+    throw error;
+  }
+}
+
+export function moveDeployment<T extends DeploymentStateView & { formations: FormationTree }>(
+  state: T,
+  deploymentIdOrNodeId: string,
+  location: GeoPoint,
+  options: DeployNodeOptions = {},
+): T {
+  const doc = ensureDeploymentDocument(state);
+  validateDeployments(state.formations, doc, options.logger);
+  const entity = findDeploymentEntity(doc, deploymentIdOrNodeId);
+  if (!entity) throw new DeploymentError("UNKNOWN_DEPLOYMENT", `部署实体不存在：${deploymentIdOrNodeId}`);
+  entity.location = { ...location };
+  validateDeployments(state.formations, doc, options.logger);
+  const next = syncUnitProjection({ ...state, deployments: doc }, { logger: options.logger });
+  options.logger?.info("deployment.moved", {
+    operation: "deployment",
+    result: "ok",
+    counts: { entities: doc.entities.length },
+    debug: { unitId: entity.id },
+  });
+  return next as T;
+}
+
+export function listDeploymentEntities(state: DeploymentStateView, logger?: Logger): DeploymentEntity[] {
+  return resolveDeployments(state, logger);
+}

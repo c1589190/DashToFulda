@@ -12,6 +12,7 @@ import type { RefereeInput, TrialResult } from "../simulation/types.js";
 import { digestOf } from "./digest.js";
 import { CommitError, SigningError } from "./errors.js";
 import { writeJsonAtomic } from "./io.js";
+import { serializeStateForStorage, writeStateResources, type StateResourceBundle } from "./resources.js";
 import {
   STORE_PATHS,
   loadPublishedCampaign,
@@ -40,6 +41,7 @@ export interface CommitOptions {
   logger?: Logger;
   faultInjector?: (stage: CommitFaultStage) => void;
   now?: () => string;
+  resources?: StateResourceBundle;
 }
 
 export interface CommitDiagnostic {
@@ -162,6 +164,8 @@ export function commitTrial(options: CommitOptions): CommitOutcome {
       window: phase.window,
       outcome: phase.outcome,
     })) as StoredPhaseResult[];
+    writeStateResources(saveDir, options.resources);
+    const storedState = serializeStateForStorage(saveDir, result.candidateState);
     const history: RoundHistoryFile = {
       schemaVersion: 1,
       campaignId: result.campaignId,
@@ -177,7 +181,7 @@ export function commitTrial(options: CommitOptions): CommitOutcome {
       refereeInput,
       phases: storedPhases,
       events: result.events,
-      stateAfter: result.candidateState,
+      stateAfter: storedState,
       committedAt,
     };
     writeJsonAtomic(join(saveDir, historyPath), history);
@@ -188,7 +192,7 @@ export function commitTrial(options: CommitOptions): CommitOutcome {
       kind: "state",
       campaignId: result.campaignId,
       hour: result.closingHour,
-      state: result.candidateState,
+      state: storedState,
     };
     writeJsonAtomic(join(saveDir, statePath), snapshot);
     options.faultInjector?.("after-state");

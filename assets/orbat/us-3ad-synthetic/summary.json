@@ -1,0 +1,23 @@
+{
+  "documentId": "us-3ad-synthetic-1980",
+  "synthetic": true,
+  "notice": "合成验收样例：按 1980 年代美军装甲师组织风格构造的美军第3装甲师风格编制，细化到排；全部数值为合成估算，不代表真实第 3 装甲师战斗序列或历史实数。",
+  "nodes": 426,
+  "idealNodes": 426,
+  "maxDepth": 4,
+  "byEchelon": {
+    "division": 1,
+    "company": 85,
+    "platoon": 256,
+    "brigade": 5,
+    "battalion": 19,
+    "section": 60
+  },
+  "equipmentEntries": 678,
+  "equipmentCatalogItems": 28,
+  "personnel": 6704,
+  "personnelComplete": true,
+  "equipmentKinds": 23,
+  "equipmentTotal": 1824,
+  "generation": "npm run orbat:sample (scripts/generate-orbat-sample.mjs)"
+}

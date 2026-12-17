@@ -11,10 +11,16 @@
     "build": "rm -rf dist && tsc -p tsconfig.json",
     "test": "npm run build && node --test dist/tests/*.test.js",
     "demo": "npm run build && node dist/src/demo/run-demo.js",
-    "viewer": "npm run build && node dist/src/viewer/run-viewer.js"
+    "viewer": "npm run build && node dist/src/viewer/run-viewer.js",
+    "orbat:sample": "npm run build && node scripts/generate-orbat-sample.mjs",
+    "orbat:viewer": "npm run build && node dist/src/orbat/viewer-server.js",
+    "orbat:benchmark": "npm run build && node dist/src/orbat/benchmark.js"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "milsymbol": "^3.0.6"
   }
 }

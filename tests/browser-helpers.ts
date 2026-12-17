@@ -8,6 +8,7 @@ export interface BrowserSession {
   executable: string;
   evaluate<T>(expression: string): Promise<T>;
   waitFor(expression: string, timeoutMs?: number): Promise<void>;
+  getExceptions(): string[];
   close(): Promise<void>;
 }
 
@@ -108,6 +109,7 @@ export async function launchChromium(
     child.kill("SIGKILL");
     throw new Error("Chromium page target missing");
   }
+  const exceptions: string[] = [];
   const socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise<void>((resolve, reject) => {
     socket.addEventListener("open", () => resolve(), { once: true });
@@ -129,9 +131,17 @@ export async function launchChromium(
         : Buffer.from(event.data as ArrayBuffer).toString("utf8");
     const message = JSON.parse(text) as {
       id?: number;
+      method?: string;
+      params?: unknown;
       result?: unknown;
       error?: { message: string };
     };
+    if (!message.id && message.method === "Runtime.exceptionThrown") {
+      const details = (message.params as { exceptionDetails?: { text?: string } } | undefined)
+        ?.exceptionDetails;
+      exceptions.push(details?.text ?? "Runtime.exceptionThrown");
+      return;
+    }
     if (message.id && pending.has(message.id)) {
       const item = pending.get(message.id)!;
       pending.delete(message.id);
@@ -181,6 +191,7 @@ export async function launchChromium(
     executable,
     evaluate,
     waitFor,
+    getExceptions: () => [...exceptions],
     close: async () => {
       try {
         socket.close();

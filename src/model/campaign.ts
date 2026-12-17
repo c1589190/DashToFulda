@@ -1,5 +1,7 @@
 import type { CommandAssignments } from "../formations/assignment.js";
+import type { CommandRelations } from "../formations/command-links.js";
 import type { FormationDocument } from "../formations/tree.js";
+import type { DeploymentDocument, LossLedger } from "../deployment/types.js";
 import type { GeoPoint, Side } from "./types.js";
 
 export interface UnitLosses {
@@ -14,6 +16,7 @@ export interface UnitSymbol {
 }
 
 export interface OperationalUnit {
+  /** 地图作战半径，属于单位持久元数据；部署投影刷新时保留。 */
   combatRadiusKm?: number;
   symbol?: UnitSymbol;
   id: string;
@@ -42,8 +45,16 @@ export interface CampaignState {
   campaignId: string;
   /** 正式游戏时钟，以 H+0 起算的小时数表示。 */
   hour: number;
+  /** 状态结构版本；旧快照缺省按 1 读取，新写入为 2。 */
+  dataVersion?: number;
   formations: FormationDocument;
   commandAssignments: CommandAssignments;
+  /** 可选：临时单元间指挥链接，不改变永久 parent_id。 */
+  commandRelations?: CommandRelations;
+  /** 可选：显式独立部署实体；缺省时由旧 units 推导。 */
+  deployments?: DeploymentDocument;
+  /** 可选：统一损失账（直属损失或部署级未分配聚合损失）。 */
+  lossLedger?: LossLedger;
   units: Record<string, OperationalUnit>;
   airbases: Record<string, AirbaseState>;
 }

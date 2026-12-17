@@ -235,6 +235,37 @@ test("4.4 浏览器切换 H+0/H+4/H+8 核对状态差异、离线点查与只读
     assert.match(records[1]!, /组织迟滞防御/);
     assert.doesNotMatch(records[1]!, /调整部署/);
     assert.deepEqual(records.slice(2), ["8", "none"]);
+    await browser.evaluate(
+      `document.querySelector('#state-list [data-id="blue-11acr"]').click();document.querySelector('#detail .open-formation').click()`,
+    );
+    await browser.waitFor(`document.querySelector('#formation .attributes')?.dataset.nodeId==='blue-11acr'`);
+    const personnel = `document.querySelector('#formation [data-section="direct"] [data-personnel-total]')?.dataset.personnelTotal`;
+    assert.equal(await browser.evaluate(personnel), "134");
+    await browser.evaluate(`document.querySelector('#latest').click()`);
+    await browser.waitFor(`${personnel}==='126'`);
+    await browser.evaluate(`document.querySelector('#formation button[data-action="locate"]').click()`);
+    assert.equal(
+      await browser.evaluate(
+        `document.querySelector('#formation').hidden && document.querySelector('#map').dataset.radiusKm==='18'`,
+      ),
+      true,
+    );
+    await browser.evaluate(
+      `document.querySelector('#formation-toggle').click();document.querySelector('#formation [data-mode="sample"]').click()`,
+    );
+    await browser.waitFor(`document.querySelector('#formation .attributes')?.dataset.nodeId==='us-3ad'`);
+    const expanded = await browser.evaluate<number>(`(() => {
+      const select=document.querySelector('#formation select');select.value='platoon';select.dispatchEvent(new Event('change'));
+      return document.querySelectorAll('#formation .orbat-node').length;
+    })()`);
+    assert.equal(expanded, 426);
+    await browser.evaluate(`document.querySelector('#formation button[data-action="locate"]').click()`);
+    assert.equal(
+      await browser.evaluate(
+        `!document.querySelector('#sample-pin').hidden && document.querySelector('#terrain-query').innerText.includes('样例驻地')`,
+      ),
+      true,
+    );
     // 页面只发本地请求，浏览器阅读前后存档不变。
     assert.deepEqual(listFilesRecursive(saveDir), beforeFiles);
     assert.deepEqual(hashFiles(saveDir), beforeHash);

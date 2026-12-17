@@ -6,6 +6,7 @@
     <title>DashToFulda · 战役推演工作台</title>
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/workspace.css" />
+    <link rel="stylesheet" href="/formation-window.css" />
   </head>
   <body>
     <header>
@@ -13,6 +14,7 @@
       <nav>
         <button id="reports" aria-pressed="true">回合简报</button
         ><button id="roster" aria-pressed="false">兵力与机场</button>
+        <button id="formation-toggle" aria-pressed="false">编制图</button>
         <button id="command-toggle" aria-pressed="false">决策席位</button>
         <button id="journal-toggle" aria-pressed="false">推演日志</button>
       </nav>
@@ -27,6 +29,22 @@
     <main>
       <section id="stage" aria-label="战役地图">
         <canvas id="map" style="width: 100%; height: 100%" aria-label="德国战区，可拖移和滚轮缩放"></canvas>
+        <span
+          id="sample-pin"
+          hidden
+          style="
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            color: #ffda78;
+            background: #192729;
+            border: 1px solid;
+            padding: 3px 7px;
+            pointer-events: none;
+          "
+          >⌖ 样例</span
+        >
         <div class="dock layers" id="layers">
           <button id="layer-switch" aria-expanded="true">图层</button>
           <div id="toggles"></div>

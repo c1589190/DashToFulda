@@ -33,6 +33,10 @@ let map,
   offsetX = 0,
   offsetY = 0;
 function redraw() {
+  if (!el("sample-pin").hidden) {
+    el("sample-pin").hidden = true;
+    el("terrain-query").textContent = "点选地图查看高程与坡度";
+  }
   if (node) map.draw(node, layers, selected, zoom, offsetX, offsetY, battleSite);
 }
 function fit() {
@@ -195,7 +199,16 @@ function notifySelection() {
 function controls() {
   window.addEventListener("campaign:locate", (e) => {
     if (e.detail?.hour !== node?.hour) return;
-    const u = node.state.units.find((v) => v.formation.nodeId === e.detail.nodeId);
+    const { sample, deploymentId, nodeId } = e.detail;
+    if (sample) {
+      focusOn(null);
+      showPanel();
+      center(sample);
+      el("terrain-query").textContent = `合成样例驻地 · ${sample.name}　${coords(sample.location)}`;
+      el("sample-pin").hidden = false;
+      return;
+    }
+    const u = node.state.units.find((v) => (deploymentId ? v.id === deploymentId : v.formation.nodeId === nodeId));
     if (u) focusOn(u, true);
   });
   el("latest").onclick = () => render(projection.nodes.length - 1);

@@ -1,3 +1,4 @@
+import { formationWindow } from "./formation-window.js";
 import { directory, dossier } from "./dossier.js";
 import { airBalance, strikeBalance, battles } from "./battles.js";
 import { shortName } from "./cartography.js";
@@ -120,6 +121,7 @@ export function workspace(select, nodes, locate, visit) {
   const log = create("journal", "推演日志"),
     command = create("command", "决策席位 · 已发布记录"),
     detail = create("detail", "单位档案");
+  const formation = formationWindow(create("formation", "编制图"));
   let current, focusId;
   function showCommand() {
     directory(command.box, current, (unit, move) => {
@@ -135,6 +137,13 @@ export function workspace(select, nodes, locate, visit) {
     }
     focusId = u.id;
     dossier(detail.box, current, u, select, nodes, visit);
+    if (u.formation) {
+      const b = document.createElement("button");
+      b.textContent = "查看编制图";
+      b.className = "open-formation";
+      b.onclick = () => formation.open(u.formation.nodeId);
+      detail.box.querySelector("h3").before(b);
+    }
     if (open) detail.toggle(true);
   }
   detail.win.querySelector(".heading button").onclick = () => select(null);

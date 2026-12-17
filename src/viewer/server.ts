@@ -2,6 +2,8 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { buildViewerProjection } from "../review/projection.js";
+import { publishedOrbat } from "./orbat.js";
+import { buildSampleOrbatViewData } from "../orbat/viewer-server.js";
 import { TerrainRaster } from "../terrain/raster.js";
 
 export interface ViewerServerOptions {
@@ -22,6 +24,15 @@ export interface RunningViewer {
 
 const STATIC_FILES: Record<string, { file: string; contentType: string }> = {
   "/": { file: "index.html", contentType: "text/html; charset=utf-8" },
+  ...Object.fromEntries(
+    ["orbat-view", "orbat-view-model", "orbat-view-interactions", "orbat-view-render"].map((name) => [
+      `/orbat/${name}.js`,
+      { file: `../orbat/${name}.js`, contentType: "text/javascript; charset=utf-8" },
+    ]),
+  ),
+  "/orbat/details.js": { file: "orbat/details.js", contentType: "text/javascript; charset=utf-8" },
+  "/formation-window.js": { file: "formation-window.js", contentType: "text/javascript; charset=utf-8" },
+  "/formation-window.css": { file: "formation-window.css", contentType: "text/css; charset=utf-8" },
   "/battles.js": { file: "battles.js", contentType: "text/javascript; charset=utf-8" },
   "/dossier.js": { file: "dossier.js", contentType: "text/javascript; charset=utf-8" },
   "/workspace.js": { file: "workspace.js", contentType: "text/javascript; charset=utf-8" },
@@ -37,11 +48,7 @@ const STATIC_FILES: Record<string, { file: string; contentType: string }> = {
   "/style.css": { file: "style.css", contentType: "text/css; charset=utf-8" },
 };
 
-function sendJson(
-  res: ServerResponse,
-  status: number,
-  payload: unknown,
-): void {
+function sendJson(res: ServerResponse, status: number, payload: unknown): void {
   const body = JSON.stringify(payload);
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
@@ -60,15 +67,9 @@ function queryNumber(url: URL, key: string): number | undefined {
 
 export function createViewerServer(options: ViewerServerOptions): Server {
   const saveDir = resolve(options.saveDir);
-  const terrainDir = resolve(
-    options.terrainDir ?? resolve(process.cwd(), "assets", "terrain"),
-  );
-  const scenarioDir = resolve(
-    options.scenarioDir ?? resolve(process.cwd(), "assets", "scenario"),
-  );
-  const viewerAssetsDir = resolve(
-    options.viewerAssetsDir ?? resolve(process.cwd(), "assets", "viewer"),
-  );
+  const terrainDir = resolve(options.terrainDir ?? resolve(process.cwd(), "assets", "terrain"));
+  const scenarioDir = resolve(options.scenarioDir ?? resolve(process.cwd(), "assets", "scenario"));
+  const viewerAssetsDir = resolve(options.viewerAssetsDir ?? resolve(process.cwd(), "assets", "viewer"));
   const raster = TerrainRaster.loadFromDirectory(terrainDir);
   const staticBodies = new Map<string, { body: Buffer; contentType: string }>();
   for (const [route, spec] of Object.entries(STATIC_FILES)) {
@@ -82,6 +83,7 @@ export function createViewerServer(options: ViewerServerOptions): Server {
     });
   }
 
+  let sample: ReturnType<typeof buildSampleOrbatViewData> | undefined;
   return createServer((req: IncomingMessage, res: ServerResponse) => {
     const method = req.method ?? "GET";
     if (method !== "GET") {
@@ -107,6 +109,22 @@ export function createViewerServer(options: ViewerServerOptions): Server {
       return;
     }
 
+    if (pathname === "/api/orbat") {
+      try {
+        if (url.searchParams.get("source") === "sample") {
+          sample ??= buildSampleOrbatViewData({ assetsDir: resolve(viewerAssetsDir, "..") });
+          sendJson(res, 200, sample);
+        } else {
+          const hour = queryNumber(url, "hour");
+          const data = hour === undefined ? null : publishedOrbat(saveDir, hour);
+          if (data) sendJson(res, 200, data);
+          else sendJson(res, 404, { errorCode: "UNKNOWN_NODE" });
+        }
+      } catch {
+        sendJson(res, 503, { errorCode: "ORBAT_UNAVAILABLE" });
+      }
+      return;
+    }
     if (pathname === "/api/projection") {
       try {
         const projection = buildViewerProjection({
@@ -125,10 +143,7 @@ export function createViewerServer(options: ViewerServerOptions): Server {
     }
 
     if (pathname === "/api/terrain/elevation.bin" || pathname === "/api/terrain/slope.bin") {
-      const buffer =
-        pathname === "/api/terrain/elevation.bin"
-          ? raster.rawElevation()
-          : raster.rawSlope();
+      const buffer = pathname === "/api/terrain/elevation.bin" ? raster.rawElevation() : raster.rawSlope();
       res.writeHead(200, {
         "Content-Type": "application/octet-stream",
         "Content-Length": buffer.length,
@@ -144,12 +159,7 @@ export function createViewerServer(options: ViewerServerOptions): Server {
       const lon = queryNumber(url, "lon");
       const lat = queryNumber(url, "lat");
       if (col !== undefined || row !== undefined) {
-        if (
-          col === undefined ||
-          row === undefined ||
-          Number.isNaN(col) ||
-          Number.isNaN(row)
-        ) {
+        if (col === undefined || row === undefined || Number.isNaN(col) || Number.isNaN(row)) {
           sendJson(res, 400, {
             ok: false,
             errorCode: "INVALID_COORDINATE",
@@ -161,12 +171,7 @@ export function createViewerServer(options: ViewerServerOptions): Server {
         return;
       }
       if (lon !== undefined || lat !== undefined) {
-        if (
-          lon === undefined ||
-          lat === undefined ||
-          Number.isNaN(lon) ||
-          Number.isNaN(lat)
-        ) {
+        if (lon === undefined || lat === undefined || Number.isNaN(lon) || Number.isNaN(lat)) {
           sendJson(res, 400, {
             ok: false,
             errorCode: "INVALID_COORDINATE",
@@ -189,17 +194,14 @@ export function createViewerServer(options: ViewerServerOptions): Server {
   });
 }
 
-export function listenViewerServer(
-  options: ViewerServerOptions,
-): Promise<RunningViewer> {
+export function listenViewerServer(options: ViewerServerOptions): Promise<RunningViewer> {
   const host = options.host ?? "127.0.0.1";
   const server = createViewerServer(options);
   return new Promise((resolvePromise, reject) => {
     server.once("error", reject);
     server.listen(options.port ?? 4173, host, () => {
       const address = server.address();
-      const port =
-        typeof address === "object" && address ? address.port : options.port ?? 4173;
+      const port = typeof address === "object" && address ? address.port : (options.port ?? 4173);
       resolvePromise({
         server,
         port,

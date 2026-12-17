@@ -17,36 +17,13 @@ import {
   ensureDeploymentDocument,
   findDeploymentEntity,
   includedNodeIds,
+  includedNodeIdsForSubtree,
 } from "./deployments.js";
 import { validateDeployments } from "./validate.js";
+import { canonicalEquipmentMap, collectAggregateLoss, emptyLossEffect } from "./accounting.js";
 
 export interface StrengthOptions {
   catalog?: EquipmentCatalog;
-}
-
-function emptyLossEffect(): LossEffect {
-  return { personnel: 0, equipment: {}, records: [] };
-}
-
-function aggregateLossForNodes(
-  state: DeploymentStateView,
-  nodeIds: readonly string[],
-  deploymentId?: string,
-): LossEffect {
-  const included = new Set(nodeIds);
-  const effect = emptyLossEffect();
-  for (const record of state.lossLedger?.records ?? []) {
-    if (record.allocation !== "aggregate") continue;
-    const matchesNode = included.has(record.targetNodeId);
-    const matchesDeployment = deploymentId !== undefined && record.targetDeploymentId === deploymentId;
-    if (!matchesNode && !matchesDeployment) continue;
-    effect.personnel += record.personnel;
-    for (const [key, count] of Object.entries(record.equipment ?? {})) {
-      effect.equipment[key] = (effect.equipment[key] ?? 0) + count;
-    }
-    effect.records.push(structuredClone(record));
-  }
-  return effect;
 }
 
 function applyLossToAggregate(aggregate: AggregateQuantity, loss: number): void {
@@ -70,7 +47,9 @@ export function summarizeNodeSet(
 ): StrengthSummary {
   const summary: NodeSummary = summarizeNodeIds(state.formations, nodeIds, options);
   const unallocatedLoss =
-    options.subtractAggregate === false ? emptyLossEffect() : aggregateLossForNodes(state, nodeIds, options.deploymentId);
+    options.subtractAggregate === false
+      ? emptyLossEffect()
+      : collectAggregateLoss(state, nodeIds, options.deploymentId, options.catalog);
   if (unallocatedLoss.personnel > 0) {
     applyLossToAggregate(summary.personnel, unallocatedLoss.personnel);
   }
@@ -209,21 +188,8 @@ export function currentOperationalStrength(
     const { deploymentId: _ignored, ...summary } = deploymentStrength(state, anchor.id, options);
     return summary;
   }
-  const summary = summarizeNode(state.formations, nodeId, options);
-  const unallocatedLoss = aggregateLossForNodes(state, summary.includedNodeIds);
-  if (unallocatedLoss.personnel > 0) applyLossToAggregate(summary.personnel, unallocatedLoss.personnel);
-  for (const [key, loss] of Object.entries(unallocatedLoss.equipment)) {
-    const aggregate = summary.equipment[key];
-    if (aggregate) applyLossToAggregate(aggregate, loss);
-  }
-  return {
-    personnel: summary.personnel,
-    equipment: summary.equipment,
-    complete: summary.personnel.complete && Object.values(summary.equipment).every((item) => item.complete),
-    includedNodeIds: summary.includedNodeIds,
-    unallocatedLoss,
-    ...(summary.direct ? { direct: summary.direct } : {}),
-  };
+  const selectedNodeIds = includedNodeIdsForSubtree(state.formations, doc, nodeId);
+  return summarizeNodeSet(state, selectedNodeIds, options);
 }
 
 export function equipmentTotals(summary: { equipment: Record<string, AggregateQuantity> }): Record<string, number> {
@@ -240,10 +206,11 @@ export function cumulativeLossesForDeployment(
   deploymentId: string,
   nodeIds?: readonly string[],
 ): { personnel: number; equipment: Record<string, number> } {
-  const included = new Set(nodeIds ?? []);
-  const personnel: number = 0;
+  const doc = ensureDeploymentDocument(state);
+  const ids = nodeIds ?? includedNodeIds(state.formations, doc, deploymentId);
+  const included = new Set(ids);
   const equipment: Record<string, number> = {};
-  let totalPersonnel = personnel;
+  let totalPersonnel = 0;
   for (const record of state.lossLedger?.records ?? []) {
     const allocationMatch =
       record.allocation === "aggregate"
@@ -255,7 +222,7 @@ export function cumulativeLossesForDeployment(
       equipment[key] = (equipment[key] ?? 0) + count;
     }
   }
-  return { personnel: totalPersonnel, equipment };
+  return { personnel: totalPersonnel, equipment: canonicalEquipmentMap(equipment) };
 }
 
 export function effectiveLocationForNode(

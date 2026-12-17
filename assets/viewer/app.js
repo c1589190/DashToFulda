@@ -1,6 +1,6 @@
 import { workspace } from "./workspace.js";
 import { national } from "./overview.js";
-import { atlas, shortName } from "./cartography.js";
+import { shortName } from "./cartography.js";
 const el = (id) => document.getElementById(id);
 const canvas = el("map"),
   stage = el("stage"),
@@ -22,8 +22,6 @@ const make = (tag, text) => {
 };
 let map,
   windows,
-  overview,
-  local,
   projection,
   node,
   elevation,
@@ -33,42 +31,45 @@ let map,
   offsetX = 0,
   offsetY = 0;
 function redraw() {
-  map.draw(node, layers, selected);
+  if (node) map.draw(node, layers, selected, zoom, offsetX, offsetY);
 }
 function fit() {
   const w = stage.clientWidth,
     h = stage.clientHeight;
-  const ratio = Math.min(w / canvas.width, h / canvas.height) * zoom;
-  const width = canvas.width * ratio,
-    height = canvas.height * ratio;
+  const { fullWidth, fullHeight } = projection.terrain.grid;
+  const ratio = Math.min(w / fullWidth, h / fullHeight) * zoom;
+  const width = fullWidth * ratio,
+    height = fullHeight * ratio;
   const clip = (v, max) => Math.max(-max, Math.min(max, v));
-  offsetX = clip(offsetX, Math.max(0, (width - w) / 2));
-  offsetY = clip(offsetY, Math.max(0, (height - h) / 2));
-  Object.assign(canvas.style, {
-    width: `${width}px`,
-    height: `${height}px`,
-    left: `${(w - width) / 2 + offsetX}px`,
-    top: `${(h - height) / 2 + offsetY}px`,
-  });
+  // Keep the pointer anchored even while the theater is narrower than the viewport.
+  offsetX = clip(offsetX, width / 2);
+  offsetY = clip(offsetY, height / 2);
+  redraw();
 }
 function changeZoom(factor, x = 0, y = 0) {
-  const next = Math.max(1, Math.min(4, zoom * factor));
+  const next = Math.max(1, Math.min(128, zoom * factor));
   offsetX = x + ((offsetX - x) * next) / zoom;
   offsetY = y + ((offsetY - y) * next) / zoom;
   zoom = next;
   fit();
 }
 function center(item) {
-  const [x, y] = map.xy(item.location),
-    scale = canvas.getBoundingClientRect().width / canvas.width;
-  offsetX = (canvas.width / 2 - x) * scale;
-  offsetY = (canvas.height / 2 - y) * scale;
+  const { fullWidth, fullHeight } = projection.terrain.grid;
+  const ratio = Math.min(stage.clientWidth / fullWidth, stage.clientHeight / fullHeight);
+  zoom = Math.max(zoom, Math.min(128, 2.5 / ratio));
+  const [x, y] = map.xy(item.location);
+  offsetX = (fullWidth / 2 - x) * ratio * zoom;
+  offsetY = (fullHeight / 2 - y) * ratio * zoom;
   fit();
 }
 function focusOn(item, move) {
   selected = item?.id;
   windows.inspect(item);
-  if (item && move) center(item);
+  if (item && move) {
+    const layer = item.status ? "airports" : "units";
+    if (!layers[layer]) el(layer).click();
+    center(item);
+  }
   redraw();
 }
 function group(box, title) {
@@ -161,20 +162,7 @@ function controls() {
   for (const id of ["reports", "roster"])
     el(id).onclick = () => showPanel(el(id).getAttribute("aria-pressed") === "true" ? null : id);
   windows = workspace(focusOn);
-  el("country").onclick = () => {
-    const full = map === local;
-    canvas.width = full ? 2048 : 1920;
-    canvas.height = full ? 2688 : 1536;
-    map = full ? overview : atlas(canvas, projection.terrain, elevation, localVectors);
-    if (!full) local = map;
-    el("country").setAttribute("aria-pressed", full);
-    el("country").textContent = full ? "富尔达局部" : "德国全图";
-    el("terrain-query").textContent = full
-      ? "现代德国国界 · 方框为富尔达局部 · 滚轮缩放"
-      : "点选地图查询高程与坡度";
-    el("reset").click();
-    redraw();
-  };
+
   el("close").onclick = () => showPanel();
   if (innerWidth <= 910) showPanel();
   for (const [key, title, color] of [
@@ -247,22 +235,17 @@ function controls() {
   canvas.onclick = (e) => {
     if (moved) return;
     const r = canvas.getBoundingClientRect(),
-      x = (e.clientX - r.x) / r.width,
-      y = (e.clientY - r.y) / r.height;
-    const item = map.hit(x * canvas.width, y * canvas.height);
-    focusOn(item);
-    if (map === overview) {
-      const g = projection.terrain.grid;
-      const lon = ((x * g.fullWidth + g.tileX * 256) / g.worldPixels) * 360 - 180;
-      const lat =
-        (Math.atan(Math.sinh(Math.PI * (1 - (2 * (y * g.fullHeight + g.tileY * 256)) / g.worldPixels))) * 180) /
-        Math.PI;
-      el("terrain-query").textContent = `德国全图　${lon.toFixed(3)}°E ${lat.toFixed(3)}°N · 富尔达局部可查高程`;
-      return;
-    }
+      x = e.clientX - r.x,
+      y = e.clientY - r.y;
+    const items = map.hit(x, y);
+    if (items?.length > 1) windows.stack(items);
+    else focusOn(items?.[0]);
+    const [px, py] = map.point(x, y);
     const { grid: g, elevation: dem, slope: sl } = projection.terrain;
-    const col = Math.floor(x * g.width),
-      row = Math.floor(y * g.height),
+    const lon = ((px + g.tileX * 256) / g.worldPixels) * 360 - 180;
+    const lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * (py + g.tileY * 256)) / g.worldPixels))) * 180) / Math.PI;
+    const col = Math.floor(px - g.crop.col),
+      row = Math.floor(py - g.crop.row),
       i = row * g.width + col;
     el("terrain-query").textContent =
       col < 0 ||
@@ -271,7 +254,7 @@ function controls() {
       row >= g.height ||
       elevation[i] === dem.nodata ||
       slope[i] === sl.nodata
-        ? "无地形数据"
+        ? `${lon.toFixed(3)}°E ${lat.toFixed(3)}°N · 无精确地形数据`
         : `栅格 (${col}, ${row})　高程 ${elevation[i]} 米　坡度 ${(slope[i] * sl.scale).toFixed(2)}°`;
   };
   new ResizeObserver(fit).observe(stage);
@@ -282,7 +265,7 @@ async function get(path, binary = false) {
   if (!res.ok) throw Error("无法读取复盘数据，请检查演示存档与地图文件");
   return binary ? res.arrayBuffer() : res.json();
 }
-let localVectors;
+
 async function init() {
   const [data, dem, sl, vectors] = await Promise.all([
     get("/api/projection"),
@@ -299,9 +282,7 @@ async function init() {
     )
   )
     throw Error("地图图层范围与地形不一致");
-  localVectors = vectors;
-  overview = await national(canvas, data.terrain.grid);
-  local = map = atlas(canvas, data.terrain, elevation, vectors);
+  map = await national(canvas, data.terrain.grid, vectors);
   controls();
   render(data.nodes.length - 1);
   el("current-time").textContent = data.currentLabel;

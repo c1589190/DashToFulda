@@ -4,12 +4,18 @@
     {
       "id": "fulda-theater",
       "parent_id": null,
-      "name": "合成富尔达战役编制根",
+      "name": "合成德国战役编制根",
       "direct": { "personnel": { "status": "known", "value": 0 }, "equipment": {} }
     },
+    {"id":"blue-command","parent_id":"fulda-theater","name":"蓝方战役总指挥部","direct":{"personnel":{"status":"known","value":60},"equipment":{}}},
+    {"id":"red-command","parent_id":"fulda-theater","name":"红方战役总指挥部","direct":{"personnel":{"status":"known","value":60},"equipment":{}}},
+    {"id":"blue-north-hq","parent_id":"blue-command","name":"蓝方北德指挥部","direct":{"personnel":{"status":"known","value":40},"equipment":{}}},
+    {"id":"red-north-hq","parent_id":"red-command","name":"红方北德指挥部","direct":{"personnel":{"status":"known","value":40},"equipment":{}}},
+    {"id":"blue-central-hq","parent_id":"blue-command","name":"蓝方富尔达指挥部","direct":{"personnel":{"status":"known","value":32},"equipment":{}}},
+    {"id":"red-central-hq","parent_id":"red-command","name":"红方富尔达指挥部","direct":{"personnel":{"status":"known","value":32},"equipment":{}}},
     {
       "id": "red-1st-armor",
-      "parent_id": "fulda-theater",
+      "parent_id": "red-central-hq",
       "name": "红方合成第1装甲营",
       "direct": {
         "personnel": { "status": "known", "value": 120 },
@@ -21,7 +27,7 @@
     },
     {
       "id": "red-2nd-mech",
-      "parent_id": "fulda-theater",
+      "parent_id": "red-central-hq",
       "name": "红方合成第2机步营",
       "direct": {
         "personnel": { "status": "known", "value": 100 },
@@ -33,7 +39,7 @@
     },
     {
       "id": "red-northag-regiment",
-      "parent_id": "fulda-theater",
+      "parent_id": "red-north-hq",
       "name": "红方北德合成团",
       "direct": {
         "personnel": { "status": "known", "value": 80 },
@@ -45,7 +51,7 @@
     },
     {
       "id": "blue-11acr",
-      "parent_id": "fulda-theater",
+      "parent_id": "blue-central-hq",
       "name": "蓝方合成第11装甲骑兵团",
       "direct": {
         "personnel": { "status": "known", "value": 140 },
@@ -57,7 +63,7 @@
     },
     {
       "id": "blue-3ad",
-      "parent_id": "fulda-theater",
+      "parent_id": "blue-central-hq",
       "name": "蓝方合成第3装甲师",
       "direct": {
         "personnel": { "status": "known", "value": 130 },
@@ -69,7 +75,7 @@
     },
     {
       "id": "blue-northag-bde",
-      "parent_id": "fulda-theater",
+      "parent_id": "blue-north-hq",
       "name": "蓝方北德合成旅",
       "direct": {
         "personnel": { "status": "known", "value": 90 },

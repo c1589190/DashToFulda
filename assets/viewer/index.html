@@ -9,25 +9,24 @@
   </head>
   <body>
     <header>
-      <strong><i></i>DashToFulda</strong><span class="title">富尔达 · 1980</span>
+      <strong><i></i>DashToFulda</strong><span class="title">德国战区 · 1980</span>
       <nav>
         <button id="reports" aria-pressed="true">回合简报</button
         ><button id="roster" aria-pressed="false">兵力与机场</button>
         <button id="command-toggle" aria-pressed="false">指挥部</button>
         <button id="journal-toggle" aria-pressed="false">推演日志</button>
-        <button id="country" aria-pressed="false">德国全图</button>
       </nav>
       <span class="session">只读复盘　正式时间 <b id="current-time">—</b></span>
     </header>
     <main>
       <section id="stage" aria-label="战役地图">
-        <canvas id="map" width="1920" height="1536" aria-label="富尔达地形图，可拖移和滚轮缩放"></canvas>
+        <canvas id="map" style="width:100%;height:100%" aria-label="德国战区，可拖移和滚轮缩放"></canvas>
         <div class="dock layers" id="layers">
           <button id="layer-switch" aria-expanded="true">图层</button>
           <div id="toggles"></div>
         </div>
         <div class="dock zoom">
-          <button id="out" aria-label="缩小">−</button><button id="reset" title="重置视野">全图</button
+          <button id="out" aria-label="缩小">−</button><button id="reset" title="重置视野">复位</button
           ><button id="in" aria-label="放大">＋</button>
         </div>
         <div id="legend" class="dock">

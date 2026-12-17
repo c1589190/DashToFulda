@@ -68,33 +68,39 @@ test("4.2 只读复盘服务提供分层设色投影、地形点查与兵牌定�
     );
     const expectedTimeline = buildTimeline(saveDir);
     assert.deepEqual(projection.nodes, expectedTimeline.nodes);
-    assert.deepEqual(
-      Object.keys(projection.terrain).sort(),
-      [
-        "attribution",
-        "bounds",
-        "colorRamp",
-        "cropMethod",
-        "description",
-        "elevation",
-        "grid",
-        "license",
-        "name",
-        "nodataPolicy",
-        "registration",
-        "slope",
-        "verifyPoints",
-      ],
-    );
+    assert.deepEqual(Object.keys(projection.terrain).sort(), [
+      "attribution",
+      "bounds",
+      "colorRamp",
+      "cropMethod",
+      "description",
+      "elevation",
+      "grid",
+      "license",
+      "name",
+      "nodataPolicy",
+      "registration",
+      "slope",
+      "verifyPoints",
+    ]);
     assert.equal(projection.terrain.colorRamp.levels.length >= 5, true);
     assert.equal(projection.terrain.colorRamp.rgb.length, projection.terrain.colorRamp.levels.length);
 
-    // 兵牌与机场定位均在离线样例栅格内，且 H0/H4 位移可见。
+    // 战区单位允许部署在精确点查栅格外，仍须落在德国战区图内。
     for (const node of projection.nodes) {
+      const grid = projection.terrain.grid;
+      const commands = node.state.units.filter(
+        (u: { symbol: { arm: string } }) => u.symbol.arm === "headquarters",
+      );
+      assert.equal(commands.length, 6);
+      assert.equal(new Set(commands.map((u: { formation: { seat: string } }) => u.formation.seat)).size, 6);
       for (const unit of node.state.units) {
         const pixel = lonLatToSamplePixel(projection.terrain, unit.location.lon, unit.location.lat);
-        assert.equal(pixel.col >= 0 && pixel.col < 320, true, unit.id);
-        assert.equal(pixel.row >= 0 && pixel.row < 256, true, unit.id);
+        const x = pixel.col + grid.crop.col,
+          y = pixel.row + grid.crop.row;
+        assert.ok(x >= 0 && x < grid.fullWidth && y >= 0 && y < grid.fullHeight, unit.id);
+        if (unit.symbol.arm !== "headquarters")
+          assert.ok(pixel.col >= 0 && pixel.col < 320 && pixel.row >= 0 && pixel.row < 256, unit.id);
       }
       for (const airbase of node.state.airbases) {
         const pixel = lonLatToSamplePixel(projection.terrain, airbase.location.lon, airbase.location.lat);
@@ -102,12 +108,8 @@ test("4.2 只读复盘服务提供分层设色投影、地形点查与兵牌定�
         assert.equal(pixel.row >= 0 && pixel.row < 256, true, airbase.id);
       }
     }
-    const h0Unit = projection.nodes[0].state.units.find(
-      (unit: { id: string }) => unit.id === "blue-11acr",
-    );
-    const h4Unit = projection.nodes[1].state.units.find(
-      (unit: { id: string }) => unit.id === "blue-11acr",
-    );
+    const h0Unit = projection.nodes[0].state.units.find((unit: { id: string }) => unit.id === "blue-11acr");
+    const h4Unit = projection.nodes[1].state.units.find((unit: { id: string }) => unit.id === "blue-11acr");
     assert.notDeepEqual(
       lonLatToSamplePixel(projection.terrain, h0Unit.location.lon, h0Unit.location.lat),
       lonLatToSamplePixel(projection.terrain, h4Unit.location.lon, h4Unit.location.lat),
@@ -115,23 +117,21 @@ test("4.2 只读复盘服务提供分层设色投影、地形点查与兵牌定�
 
     // 离线点查值与样例核验点一致，越界/无数据不以 0 代替。
     for (const point of projection.terrain.verifyPoints.slice(0, 6)) {
-      const byPixel = await fetch(
-        `${running.url}api/terrain/point?col=${point.col}&row=${point.row}`,
-      ).then((res) => res.json());
+      const byPixel = await fetch(`${running.url}api/terrain/point?col=${point.col}&row=${point.row}`).then(
+        (res) => res.json(),
+      );
       assert.equal(byPixel.ok, true);
       assert.equal(byPixel.elevationMeters, point.elevationMeters);
       assert.equal(byPixel.slopeHundredthsDegree, point.slopeHundredthsDegree);
-      const byGeo = await fetch(
-        `${running.url}api/terrain/point?lon=${point.lon}&lat=${point.lat}`,
-      ).then((res) => res.json());
+      const byGeo = await fetch(`${running.url}api/terrain/point?lon=${point.lon}&lat=${point.lat}`).then((res) =>
+        res.json(),
+      );
       assert.equal(byGeo.ok, true);
       assert.equal(byGeo.col, point.col);
       assert.equal(byGeo.row, point.row);
       assert.equal(byGeo.elevationMeters, point.elevationMeters);
     }
-    const outside = await fetch(
-      `${running.url}api/terrain/point?col=9999&row=-1`,
-    ).then((res) => res.json());
+    const outside = await fetch(`${running.url}api/terrain/point?col=9999&row=-1`).then((res) => res.json());
     assert.equal(outside.ok, false);
     assert.equal(outside.errorCode, "OUT_OF_BOUNDS");
     assert.equal(Object.prototype.hasOwnProperty.call(outside, "elevationMeters"), false);
@@ -146,20 +146,14 @@ test("4.2 只读复盘服务提供分层设色投影、地形点查与兵牌定�
       return out;
     };
     const elevBuffer = toBuffer(
-      await fetch(`${running.url}api/terrain/elevation.bin`).then((res) =>
-        res.arrayBuffer(),
-      ),
+      await fetch(`${running.url}api/terrain/elevation.bin`).then((res) => res.arrayBuffer()),
     );
     const slopeBuffer = toBuffer(
-      await fetch(`${running.url}api/terrain/slope.bin`).then((res) =>
-        res.arrayBuffer(),
-      ),
+      await fetch(`${running.url}api/terrain/slope.bin`).then((res) => res.arrayBuffer()),
     );
     assert.equal(elevBuffer.length, 320 * 256 * 2);
     assert.equal(slopeBuffer.length, 320 * 256 * 2);
-    const localMetadata = JSON.parse(
-      readFileSync(join(terrainDir, "metadata.json"), "utf8"),
-    );
+    const localMetadata = JSON.parse(readFileSync(join(terrainDir, "metadata.json"), "utf8"));
     assert.equal(sha256Hex(elevBuffer), localMetadata.elevation.sha256);
     assert.equal(sha256Hex(slopeBuffer), localMetadata.slope.sha256);
   } finally {

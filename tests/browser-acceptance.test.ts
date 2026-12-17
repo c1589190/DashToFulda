@@ -91,8 +91,7 @@ test("4.4 浏览器切换 H+0/H+4/H+8 核对状态差异、离线点查与只读
       assert.equal(snap.selected, `H+${hour}`);
       assert.equal(snap.activeHour, hour);
       assert.equal(snap.buttons.length, 3);
-      assert.equal(snap.canvas.width, 1920);
-      assert.equal(snap.canvas.height, 1536);
+      assert.ok(snap.canvas.width > 0 && snap.canvas.height > 0);
       assert.equal(snap.canvas.dataLength > 10000, true);
       assert.equal(snap.notices.includes("合成裁判数据"), true);
       assert.equal(snap.notices.includes("真实地形样例"), true);
@@ -133,6 +132,16 @@ test("4.4 浏览器切换 H+0/H+4/H+8 核对状态差异、离线点查与只读
     }
 
     // 地图点击真实像元，页面本地读取二进制栅格并显示与源核验点一致的值。
+    const anchorError = await browser.evaluate<number>(`(() => {
+      const canvas=document.getElementById('map'), r=canvas.getBoundingClientRect();
+      const x=Math.round(r.left+r.width/2+45),y=Math.round(r.top+r.height/2-40);
+      function point(){const [l,t,s]=canvas.dataset.view.split(',').map(Number);return [(x-r.left-l)/s,(y-r.top-t)/s]}
+      const a=point();
+      canvas.dispatchEvent(new WheelEvent('wheel',{clientX:x,clientY:y,deltaY:-100}));
+      const b=point();document.getElementById('reset').click();
+      return Math.hypot(a[0]-b[0],a[1]-b[1]);
+    })()`);
+    assert.ok(anchorError < 1e-6);
     const replay = await browser.evaluate<string[]>(`(() => {
       const byId = id => document.getElementById(id);
       byId('journal-toggle').click();
@@ -143,24 +152,34 @@ test("4.4 浏览器切换 H+0/H+4/H+8 核对状态差异、离线点查与只读
       const detail = byId('detail').innerText;
       document.querySelector('#timeline [data-hour="0"]').click();
       const opening = byId('journal').innerText;
-      byId('country').click();
-      const width = byId('map').width;
-      byId('country').click();
-      return [log,detail,opening,String(width)];
+      byId('reset').click();
+      const canvas=byId('map');
+      const compressed=canvas.getAttribute('aria-label').includes('、');
+      document.querySelector('#state-list [data-id="blue-command"]').click();
+      const r=canvas.getBoundingClientRect();
+      canvas.dispatchEvent(new MouseEvent('click',{clientX:r.left+r.width/2,clientY:r.top+r.height/2}));
+      const hq=byId('detail').innerText;
+      document.querySelector('#state-list [data-id="blue-11acr"]').click();
+      for(let i=0;i<4;i++)byId('in').click();
+      return [log,detail,opening,String(!byId('country')&&compressed),hq,canvas.getAttribute('aria-label')];
     })()`);
     assert.match(replay[0]!, /3A[\s\S]*3B[\s\S]*3C/);
     assert.match(replay[0]!, /10 × 0.5 → 5/);
     assert.match(replay[1]!, /编制档案[\s\S]*标准/);
     assert.match(replay[2]!, /尚未进行试算/);
-    assert.equal(replay[3], "2048");
+    assert.equal(replay[3], "true");
+    assert.match(replay[4]!, /蓝方战役总指挥部[\s\S]*查看当前配属/);
+    assert.match(replay[5]!, /第11装甲骑兵团/);
+    assert.doesNotMatch(replay[5]!, /、/);
     assert.ok(verifyPoint);
     await browser.evaluate(`(() => {
       const canvas = document.getElementById('map');
       const rect = canvas.getBoundingClientRect();
       const col = ${verifyPoint.col};
       const row = ${verifyPoint.row};
-      const clientX = rect.left + ((col + 0.5) / 320) * rect.width;
-      const clientY = rect.top + ((row + 0.5) / 256) * rect.height;
+      const [left,top,scale]=canvas.dataset.view.split(',').map(Number);
+      const clientX=rect.left+left+(col+0.5+${metadata.grid.crop.col})*scale;
+      const clientY=rect.top+top+(row+0.5+${metadata.grid.crop.row})*scale;
       canvas.dispatchEvent(new MouseEvent('click', { clientX, clientY, bubbles: true }));
     })()`);
     await browser.waitFor(

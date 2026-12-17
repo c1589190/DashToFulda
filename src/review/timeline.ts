@@ -1,14 +1,11 @@
-import type {
-  AirbaseState,
-  AirbaseStatus,
-  CampaignState,
-} from "../model/campaign.js";
+import type { AirbaseState, AirbaseStatus, CampaignState } from "../model/campaign.js";
 import type { GeoPoint, Side } from "../model/types.js";
 import { loadPublishedChain } from "../storage/campaign-store.js";
 
-import {projectTrace,unitDetails} from './details.js';
+import { projectTrace, unitDetails } from "./details.js";
 export interface PublicUnit {
-  formation:ReturnType<typeof unitDetails>;
+  symbol?: import("../model/campaign.js").UnitSymbol;
+  formation: ReturnType<typeof unitDetails>;
   id: string;
   name: string;
   side: Side;
@@ -31,7 +28,7 @@ export interface PublicAirbase {
 }
 
 export interface PublicState {
-  victory?:NonNullable<CampaignState['victory']>;
+  victory?: NonNullable<CampaignState["victory"]>;
   campaignId: string;
   hour: number;
   units: PublicUnit[];
@@ -72,7 +69,7 @@ export interface NodeChanges {
 }
 
 export interface TimelineNode {
-  trace?:ReturnType<typeof projectTrace>;
+  trace?: ReturnType<typeof projectTrace>;
   hour: number;
   label: string;
   kind: "opening" | "commit";
@@ -96,10 +93,13 @@ export function projectPublicState(state: CampaignState): PublicState {
   return {
     campaignId: state.campaignId,
     hour: state.hour,
-    ...(state.victory?{victory:structuredClone(state.victory)}:{}),
+    ...(state.victory ? { victory: structuredClone(state.victory) } : {}),
     units: Object.values(state.units)
       .map((unit) => ({
-        formation:unitDetails(state,unit.formationNodeId),
+        ...(unit.symbol
+          ? { symbol: { arm: unit.symbol.arm, echelon: unit.symbol.echelon, label: unit.symbol.label } }
+          : {}),
+        formation: unitDetails(state, unit.formationNodeId),
         id: unit.id,
         name: unit.name,
         side: unit.side,
@@ -131,9 +131,7 @@ function haversineKm(a: GeoPoint, b: GeoPoint): number {
   const dLon = toRad(b.lon - a.lon);
   const lat1 = toRad(a.lat);
   const lat2 = toRad(b.lat);
-  const h =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
   return 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
@@ -147,10 +145,7 @@ function diffUnitLosses(
   to: { personnel: number; equipment: Record<string, number> },
 ): { personnelDelta: number; equipmentDelta: Record<string, number> } {
   const equipmentDelta: Record<string, number> = {};
-  const models = new Set([
-    ...Object.keys(from.equipment),
-    ...Object.keys(to.equipment),
-  ]);
+  const models = new Set([...Object.keys(from.equipment), ...Object.keys(to.equipment)]);
   for (const model of [...models].sort()) {
     const delta = (to.equipment[model] ?? 0) - (from.equipment[model] ?? 0);
     if (delta !== 0) equipmentDelta[model] = delta;
@@ -161,10 +156,7 @@ function diffUnitLosses(
   };
 }
 
-export function computeNodeChanges(
-  from: PublicState,
-  to: PublicState,
-): NodeChanges {
+export function computeNodeChanges(from: PublicState, to: PublicState): NodeChanges {
   const fromUnits = new Map(from.units.map((unit) => [unit.id, unit]));
   const unitMoves: UnitMoveChange[] = [];
   const losses: UnitLossChange[] = [];
@@ -185,10 +177,7 @@ export function computeNodeChanges(
       });
     }
     const delta = diffUnitLosses(previous.losses, unit.losses);
-    if (
-      delta.personnelDelta !== 0 ||
-      Object.keys(delta.equipmentDelta).length > 0
-    ) {
+    if (delta.personnelDelta !== 0 || Object.keys(delta.equipmentDelta).length > 0) {
       losses.push({
         unitId: unit.id,
         name: unit.name,
@@ -199,17 +188,12 @@ export function computeNodeChanges(
     }
   }
 
-  const fromAirbases = new Map(
-    from.airbases.map((airbase) => [airbase.id, airbase]),
-  );
+  const fromAirbases = new Map(from.airbases.map((airbase) => [airbase.id, airbase]));
   const facilityChanges: FacilityChange[] = [];
   for (const airbase of to.airbases) {
     const previous = fromAirbases.get(airbase.id);
     if (!previous) continue;
-    if (
-      previous.status !== airbase.status ||
-      previous.repairHoursRemaining !== airbase.repairHoursRemaining
-    ) {
+    if (previous.status !== airbase.status || previous.repairHoursRemaining !== airbase.repairHoursRemaining) {
       facilityChanges.push({
         airbaseId: airbase.id,
         name: airbase.name,
@@ -225,9 +209,7 @@ export function computeNodeChanges(
     toHour: to.hour,
     unitMoves: unitMoves.sort((a, b) => a.unitId.localeCompare(b.unitId)),
     losses: losses.sort((a, b) => a.unitId.localeCompare(b.unitId)),
-    facilityChanges: facilityChanges.sort((a, b) =>
-      a.airbaseId.localeCompare(b.airbaseId),
-    ),
+    facilityChanges: facilityChanges.sort((a, b) => a.airbaseId.localeCompare(b.airbaseId)),
   };
 }
 
@@ -252,7 +234,7 @@ export function buildTimeline(saveDir: string): Timeline {
       hour: state.hour,
       label: formatHour(state.hour),
       kind: "commit",
-      trace:projectTrace(round.history),
+      trace: projectTrace(round.history),
       digest: round.history.digest,
       state,
       changesFromPrevious: null,

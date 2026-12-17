@@ -144,7 +144,12 @@ export function workspace(select) {
         };
       }
     add(box, "h3", seatLabel(seat));
-    const members = current.state.units.filter((u) => u.formation.seat === seat);
+    const hq = current.state.units.find((u) => u.formation.seat === seat && u.symbol?.arm === "headquarters");
+    if (hq) {
+      const b = add(box, "button", `定位 ${hq.name} · ${hq.location.lon}°E ${hq.location.lat}°N`);
+      b.onclick = () => select(hq, true);
+    }
+    const members = current.state.units.filter((u) => u.formation.seat === seat && u !== hq);
     if (!members.length) add(box, "small", "该席目前没有直接配属部队。");
     for (const u of members) {
       const b = add(box, "button", `${shortName(u)}　${u.personnel} 人`);
@@ -160,7 +165,7 @@ export function workspace(select) {
         b.onclick = () => select(u, true);
       }
     }
-    add(box, "small", "按节点配属显示。样例未提供指挥部驻地。");
+    add(box, "small", "配属与驻地按所选节点显示 · 演示驻地为合成数据");
   }
   function inspect(u, open = true) {
     if (!u) {
@@ -174,6 +179,15 @@ export function workspace(select) {
     add(box, "h3", u.name);
     if (u.formation) {
       const f = u.formation;
+      if (u.symbol?.arm === "headquarters") {
+        add(box, "small", "合成驻地 · 指挥部直属人员");
+        const b = add(box, "button", "查看当前配属");
+        b.onclick = () => {
+          seat = f.seat;
+          showCommand();
+          command.toggle(true);
+        };
+      }
       add(box, "p", `配属　${seatLabel(f.seat)}`);
       add(box, "small", `上级　${f.parent ?? "无"}`);
       const table = add(box, "table", "");
@@ -200,7 +214,19 @@ export function workspace(select) {
       document.querySelector("aside").style.zIndex = ++topLayer;
     },
     inspect,
+    stack(items) {
+      focusId = null;
+      detail.box.replaceChildren();
+      add(detail.box, "h3", `重叠兵牌 · ${items.length}`);
+      for (const u of items) {
+        const b = add(detail.box, "button", u.name);
+        b.className = "row " + u.side;
+        b.onclick = () => select(u, true);
+      }
+      detail.toggle(true);
+    },
     update(n) {
+      if (!focusId) detail.toggle(false);
       current = n;
       for (const w of [log, command, detail]) w.win.querySelector("b").textContent = n.label;
       log.box.replaceChildren();

@@ -1,94 +1,177 @@
-// Same Web Mercator grid as the local detail view, with the complete German border.
-export async function national(canvas, grid) {
-  const load = async (name) => {
-    const img = new Image();
-    img.src = `/${name}.webp`;
-    await img.decode();
-    return img;
-  };
+import { counters } from "./cartography.js";
+const towns = [
+  ["柏林", 13.4, 52.52],
+  ["汉堡", 9.99, 53.55],
+  ["慕尼黑", 11.58, 48.14],
+  ["科隆", 6.96, 50.94],
+  ["法兰克福", 8.68, 50.11],
+  ["斯图加特", 9.18, 48.78],
+  ["德累斯顿", 13.74, 51.05],
+  ["汉诺威", 9.73, 52.37],
+  ["纽伦堡", 11.08, 49.45],
+  ["莱比锡", 12.37, 51.34],
+  ["不来梅", 8.8, 53.08],
+  ["基尔", 10.12, 54.32],
+  ["罗斯托克", 12.14, 54.09],
+  ["爱尔福特", 11.03, 50.98],
+  ["多特蒙德", 7.46, 51.51],
+  ["富尔达", 9.677, 50.555],
+  ["许恩费尔德", 9.766, 50.674],
+  ["格尔斯费尔德", 9.916, 50.451],
+  ["施利茨", 9.562, 50.674],
+  ["劳特巴赫", 9.396, 50.636],
+  ["巴特萨尔茨施利夫", 9.507, 50.624],
+  ["艾兴策尔", 9.696, 50.495],
+  ["诺伊霍夫", 9.617, 50.453],
+  ["坦恩", 10.023, 50.643],
+  ["弗利登", 9.566, 50.424],
+  ["黑尔布施泰因", 9.345, 50.562],
+  ["希尔德斯", 10.003, 50.571],
+  ["波彭豪森", 9.867, 50.488],
+  ["申克伦格斯费尔德", 9.845, 50.82],
+  ["施泰瑙", 9.46, 50.313],
+  ["施吕希滕", 9.525, 50.348],
+  ["巴特布吕克瑙", 9.789, 50.31],
+  ["乌尔里希施泰因", 9.193, 50.576],
+];
+async function load(name) {
+  const img = new Image();
+  img.src = `/${name}.webp`;
+  await img.decode();
+  return img;
+}
+export async function national(canvas, g, vectors) {
   const [base, roads, water, country] = await Promise.all([
     load("overview"),
     load("roads"),
     load("rivers"),
     fetch("/germany.json").then((r) => r.json()),
   ]);
-  const c = canvas.getContext("2d");
+  const c = canvas.getContext("2d"),
+    W = g.fullWidth,
+    H = g.fullHeight;
   const xy = ({ lon, lat }) => [
-    ((grid.worldPixels * (lon + 180)) / 360 - grid.tileX * 256) / 2,
-    ((grid.worldPixels * (1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI)) / 2 - grid.tileY * 256) / 2,
+    (g.worldPixels * (lon + 180)) / 360 - g.tileX * 256,
+    (g.worldPixels * (1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI)) / 2 - g.tileY * 256,
   ];
-  const boundary = new Path2D();
+  const border = new Path2D();
   for (const poly of country.coordinates)
     for (const ring of poly) {
-      ring.forEach(([lon, lat], i) => boundary[i ? "lineTo" : "moveTo"](...xy({ lon, lat })));
-      boundary.closePath();
+      ring.forEach(([lon, lat], i) => border[i ? "lineTo" : "moveTo"](...xy({ lon, lat })));
+      border.closePath();
     }
-  const towns = [
-    ["柏林", 13.4, 52.52],
-    ["汉堡", 9.99, 53.55],
-    ["慕尼黑", 11.58, 48.14],
-    ["科隆", 6.96, 50.94],
-    ["法兰克福", 8.68, 50.11],
-    ["斯图加特", 9.18, 48.78],
-    ["德累斯顿", 13.74, 51.05],
-    ["汉诺威", 9.73, 52.37],
-    ["纽伦堡", 11.08, 49.45],
-    ["莱比锡", 12.37, 51.34],
-    ["不来梅", 8.8, 53.08],
-    ["基尔", 10.12, 54.32],
-    ["罗斯托克", 12.14, 54.09],
-    ["爱尔福特", 11.03, 50.98],
-    ["多特蒙德", 7.46, 51.51],
-  ];
-  let points = [];
-  function draw(n, layers, selected) {
+  const outside = new Path2D(border);
+  outside.rect(0, 0, W, H);
+  function lines(data) {
+    const path = new Path2D();
+    for (const [, ...points] of data)
+      for (let i = 0; i < points.length; i += 2)
+        path[i ? "lineTo" : "moveTo"](g.crop.col + points[i], g.crop.row + points[i + 1]);
+    return path;
+  }
+  const extraRoads = lines(vectors.roads.filter(([kind]) => kind === "other")),
+    streams = lines(vectors.rivers.filter(([order]) => order < 4));
+  let scale = 1,
+    left = 0,
+    top = 0,
+    hits = [];
+  function screen(location) {
+    const [x, y] = xy(location);
+    return [left + x * scale, top + y * scale];
+  }
+  function draw(n, layers, selected, zoom, dx, dy) {
+    const w = canvas.parentElement.clientWidth,
+      h = canvas.parentElement.clientHeight,
+      dpr = Math.min(devicePixelRatio, 2);
+    if (!w || !h) return;
+    const width = Math.round(w * dpr),
+      height = Math.round(h * dpr);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, w, h);
+    scale = Math.min(w / W, h / H) * zoom;
+    left = (w - W * scale) / 2 + dx;
+    top = (h - H * scale) / 2 + dy;
+    canvas.dataset.view = [left, top, scale].join(",");
+    c.save();
+    c.translate(left, top);
+    c.scale(scale, scale);
     c.fillStyle = "#e5e2cf";
-    c.fillRect(0, 0, canvas.width, canvas.height);
+    c.fillRect(0, 0, W, H);
     for (const [key, img] of [
       ["relief", base],
       ["roads", roads],
       ["rivers", water],
     ])
-      if (layers[key]) c.drawImage(img, 0, 0, canvas.width, canvas.height);
-    const shade = new Path2D(boundary);
-    shade.rect(0, 0, canvas.width, canvas.height);
-    c.fillStyle = "#172a3559";
-    c.fill(shade, "evenodd");
-    c.strokeStyle = "#5a4333";
-    c.lineWidth = 4;
-    c.stroke(boundary);
-    function text(str, x, y) {
-      c.font = "bold 37px sans-serif";
-      c.lineWidth = 8;
-      c.strokeStyle = "#fff7e3";
-      c.strokeText(str, x, y);
-      c.fillStyle = "#283434";
-      c.fillText(str, x, y);
-    }
-    if (layers.towns)
-      for (const [name, lon, lat] of towns) {
-        const [x, y] = xy({ lon, lat });
-        c.fillRect(x - 6, y - 6, 12, 12);
-        text(name, x + 10, y + 10);
+      if (layers[key]) c.drawImage(img, 0, 0, W, H);
+    if (scale > 0.55) {
+      c.globalAlpha = Math.min(1, (scale - 0.55) * 2);
+      c.lineWidth = 1.4 / scale;
+      if (layers.roads) {
+        c.strokeStyle = "#f6f0d8";
+        c.stroke(extraRoads);
       }
-    const { col, row } = grid.crop;
-    c.strokeStyle = "#463322";
-    c.lineWidth = 4;
-    c.strokeRect(col / 2, row / 2, grid.width / 2, grid.height / 2);
-    text("富尔达", col / 2 - 125, row / 2 + 75);
-    points = [];
-    for (const item of [...(layers.units ? n.state.units : []), ...(layers.airports ? n.state.airbases : [])]) {
-      const [x, y] = xy(item.location);
-      points.push({ item, x, y });
-      c.fillStyle = item.side === "red" ? "#983022" : "#123f76";
-      c.strokeStyle = item.id === selected ? "#ffd136" : "#fff";
-      c.lineWidth = 3;
-      c.beginPath();
-      if (item.status) c.arc(x, y, 9, 0, Math.PI * 2);
-      else c.rect(x - 12, y - 8, 24, 16);
-      c.fill();
-      c.stroke();
+      if (layers.rivers) {
+        c.strokeStyle = "#4a99bc";
+        c.stroke(streams);
+      }
     }
+    c.globalAlpha = 1;
+    c.fillStyle = "#172a3559";
+    c.fill(outside, "evenodd");
+    c.strokeStyle = "#574834";
+    c.lineWidth = 1.2 / scale;
+    c.stroke(border);
+    c.restore();
+    hits = counters(
+      c,
+      [...(layers.units ? n.state.units : []), ...(layers.airports ? n.state.airbases : [])],
+      screen,
+      w,
+      h,
+      selected,
+    );
+    if (layers.towns) {
+      const labels = [];
+      c.font = "bold 12px sans-serif";
+      c.lineWidth = 3;
+      c.strokeStyle = "#fff7e3";
+      c.fillStyle = "#283434";
+      for (const [name, lon, lat] of towns) {
+        const [x, y] = screen({ lon, lat });
+        if (
+          x < 0 ||
+          y < 0 ||
+          x > w ||
+          y > h ||
+          hits.some(
+            (p) =>
+              Math.abs(p.y - y) < p.height / 2 + 9 &&
+              x < p.x + p.width / 2 + 4 &&
+              x + 10 + c.measureText(name).width > p.x - p.width / 2,
+          ) ||
+          labels.some(([a, b]) => Math.abs(x - a) < 85 && Math.abs(y - b) < 22)
+        )
+          continue;
+        labels.push([x, y]);
+        c.fillRect(x - 2, y - 2, 4, 4);
+        c.strokeText(name, x + 5, y + 4);
+        c.fillText(name, x + 5, y + 4);
+      }
+    }
+    canvas.setAttribute(
+      "aria-label",
+      `德国战区 · ${hits.map((g) => g.items.map((i) => i.name).join("、")).join(" / ")}`,
+    );
   }
-  return { xy, draw, hit: (x, y) => points.findLast((p) => Math.hypot(p.x - x, p.y - y) < 15)?.item };
+  return {
+    xy,
+    draw,
+    hit: (x, y) =>
+      hits.findLast((p) => Math.abs(p.x - x) <= p.width / 2 && Math.abs(p.y - y) <= p.height / 2)?.items,
+    point: (x, y) => [(x - left) / scale, (y - top) / scale],
+  };
 }

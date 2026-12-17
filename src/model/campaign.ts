@@ -7,7 +7,14 @@ export interface UnitLosses {
   equipment: Record<string, number>;
 }
 
+export interface UnitSymbol {
+  arm: "armor" | "mechanized" | "cavalry" | "infantry" | "headquarters";
+  echelon: "battalion" | "regiment" | "brigade" | "division" | "corps" | "army" | "armyGroup";
+  label: string;
+}
+
 export interface OperationalUnit {
+  symbol?: UnitSymbol;
   id: string;
   name: string;
   side: Side;
@@ -30,7 +37,7 @@ export interface AirbaseState {
 }
 
 export interface CampaignState {
-  victory?: {hour:number;unitIds:string[];winner:Side|'draw'};
+  victory?: { hour: number; unitIds: string[]; winner: Side | "draw" };
   campaignId: string;
   /** 正式游戏时钟，以 H+0 起算的小时数表示。 */
   hour: number;

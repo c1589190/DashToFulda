@@ -2,6 +2,9 @@
   "campaignId": "fulda-synthetic-1980",
   "hour": 0,
   "commandAssignments": {
+    "red-command": "red:hq", "blue-command": "blue:hq",
+    "red-north-hq": "red:northag", "blue-north-hq": "blue:northag",
+    "red-central-hq": "red:fulda", "blue-central-hq": "blue:fulda",
     "red-1st-armor": "red:fulda",
     "red-2nd-mech": "red:fulda",
     "red-northag-regiment": "red:northag",
@@ -10,7 +13,38 @@
     "blue-northag-bde": "blue:northag"
   },
   "units": {
+    "red-command": {
+      "id":"red-command", "formationNodeId":"red-command", "side":"red", "name":"红方战役总指挥部",
+      "symbol":{"arm":"headquarters","echelon":"armyGroup","label":"HQ R"},
+      "location":{"lon":13.14,"lat":52.15},"personnel":60,"equipment":{},"losses":{"personnel":0,"equipment":{}}
+    },
+    "blue-command": {
+      "id":"blue-command", "formationNodeId":"blue-command", "side":"blue", "name":"蓝方战役总指挥部",
+      "symbol":{"arm":"headquarters","echelon":"armyGroup","label":"HQ B"},
+      "location":{"lon":7.23,"lat":50.66},"personnel":60,"equipment":{},"losses":{"personnel":0,"equipment":{}}
+    },
+    "red-north-hq": {
+      "id":"red-north-hq", "formationNodeId":"red-north-hq", "side":"red", "name":"红方北德指挥部",
+      "symbol":{"arm":"headquarters","echelon":"army","label":"NORTH R"},
+      "location":{"lon":11.83,"lat":53.24},"personnel":40,"equipment":{},"losses":{"personnel":0,"equipment":{}}
+    },
+    "blue-north-hq": {
+      "id":"blue-north-hq", "formationNodeId":"blue-north-hq", "side":"blue", "name":"蓝方北德指挥部",
+      "symbol":{"arm":"headquarters","echelon":"army","label":"NORTH B"},
+      "location":{"lon":9.24,"lat":52.64},"personnel":40,"equipment":{},"losses":{"personnel":0,"equipment":{}}
+    },
+    "red-central-hq": {
+      "id":"red-central-hq", "formationNodeId":"red-central-hq", "side":"red", "name":"红方富尔达指挥部",
+      "symbol":{"arm":"headquarters","echelon":"corps","label":"CEN R"},
+      "location":{"lon":10.46,"lat":50.74},"personnel":32,"equipment":{},"losses":{"personnel":0,"equipment":{}}
+    },
+    "blue-central-hq": {
+      "id":"blue-central-hq", "formationNodeId":"blue-central-hq", "side":"blue", "name":"蓝方富尔达指挥部",
+      "symbol":{"arm":"headquarters","echelon":"corps","label":"CEN B"},
+      "location":{"lon":8.88,"lat":50.32},"personnel":32,"equipment":{},"losses":{"personnel":0,"equipment":{}}
+    },
     "red-1st-armor": {
+      "symbol": {"arm":"armor","echelon":"battalion","label":"1 ARM"},
       "id": "red-1st-armor",
       "name": "红方合成第1装甲营",
       "side": "red",
@@ -21,6 +55,7 @@
       "losses": { "personnel": 0, "equipment": {} }
     },
     "red-2nd-mech": {
+      "symbol": {"arm":"mechanized","echelon":"battalion","label":"2 MECH"},
       "id": "red-2nd-mech",
       "name": "红方合成第2机步营",
       "side": "red",
@@ -31,6 +66,7 @@
       "losses": { "personnel": 0, "equipment": {} }
     },
     "red-northag-regiment": {
+      "symbol": {"arm":"infantry","echelon":"regiment","label":"N REG"},
       "id": "red-northag-regiment",
       "name": "红方北德合成团",
       "side": "red",
@@ -41,6 +77,7 @@
       "losses": { "personnel": 0, "equipment": {} }
     },
     "blue-11acr": {
+      "symbol": {"arm":"cavalry","echelon":"regiment","label":"11 ACR"},
       "id": "blue-11acr",
       "name": "蓝方合成第11装甲骑兵团",
       "side": "blue",
@@ -51,6 +88,7 @@
       "losses": { "personnel": 0, "equipment": {} }
     },
     "blue-3ad": {
+      "symbol": {"arm":"armor","echelon":"division","label":"3 AD"},
       "id": "blue-3ad",
       "name": "蓝方合成第3装甲师",
       "side": "blue",
@@ -61,6 +99,7 @@
       "losses": { "personnel": 0, "equipment": {} }
     },
     "blue-northag-bde": {
+      "symbol": {"arm":"infantry","echelon":"brigade","label":"N BDE"},
       "id": "blue-northag-bde",
       "name": "蓝方北德合成旅",
       "side": "blue",

@@ -1,14 +1,8 @@
+import { directory, dossier } from "./dossier.js";
 import { shortName } from "./cartography.js";
 const get = (id) => document.getElementById(id);
 const side = { red: "红方", blue: "蓝方", contested: "争夺中", draw: "平局" };
 const area = { fulda: "富尔达", northag: "北德", hq: "总部" };
-const seatLabel = (id) =>
-  id
-    ? id
-        .split(":")
-        .map((k) => side[k] || area[k])
-        .join(" · ")
-    : "未配属";
 const mission = { cap: "制空", "close-support": "近援", "independent-strike": "空袭" };
 const add = (box, tag, text) => {
   const e = document.createElement(tag);
@@ -75,7 +69,7 @@ function journal(box, n) {
   const name = (id) => names.get(id) ?? id;
   const time = (r) => `H+${r.startHour} 至 H+${r.endHour}`;
   const section = (title, explanation) => {
-    add(box, "h3", title);
+    add(box, "h3", title).dataset.phase = title.split("　")[0];
     add(box, "small", explanation);
   };
   const line = (text) => add(box, "p", text);
@@ -121,51 +115,14 @@ function journal(box, n) {
 export function workspace(select) {
   movable(document.querySelector("aside"));
   const log = create("journal", "推演日志"),
-    command = create("command", "指挥部 · 当前配属"),
-    detail = create("detail", "编制档案");
-  let seat = "blue:hq",
-    current,
-    focusId;
+    command = create("command", "决策席位 · 已发布记录"),
+    detail = create("detail", "单位档案");
+  let current, focusId;
   function showCommand() {
-    const box = command.box;
-    box.replaceChildren();
-    const grid = add(box, "div", "");
-    grid.className = "seats";
-    for (const team of ["blue", "red"])
-      for (const sector of ["hq", "fulda", "northag"]) {
-        const key = team + ":" + sector;
-        const b = add(grid, "button", `${side[team]} ${area[sector]}`);
-        b.className = team;
-        b.setAttribute("aria-pressed", key === seat);
-        b.title = seatLabel(key);
-        b.onclick = () => {
-          seat = key;
-          showCommand();
-        };
-      }
-    add(box, "h3", seatLabel(seat));
-    const hq = current.state.units.find((u) => u.formation.seat === seat && u.symbol?.arm === "headquarters");
-    if (hq) {
-      const b = add(box, "button", `定位 ${hq.name} · ${hq.location.lon}°E ${hq.location.lat}°N`);
-      b.onclick = () => select(hq, true);
-    }
-    const members = current.state.units.filter((u) => u.formation.seat === seat && u !== hq);
-    if (!members.length) add(box, "small", "该席目前没有直接配属部队。");
-    for (const u of members) {
-      const b = add(box, "button", `${shortName(u)}　${u.personnel} 人`);
-      b.className = "row " + u.side;
-      b.onclick = () => select(u, true);
-    }
-    const assigned = current.state.units.filter((u) => u.side === seat.split(":")[0]);
-    if (seat.endsWith(":hq")) {
-      add(box, "small", "全方编制索引 · 点击下属单位查看实际配属");
-      for (const u of assigned) {
-        const b = add(box, "button", `${shortName(u)}　${seatLabel(u.formation.seat)}`);
-        b.className = "row " + u.side;
-        b.onclick = () => select(u, true);
-      }
-    }
-    add(box, "small", "配属与驻地按所选节点显示 · 演示驻地为合成数据");
+    directory(command.box, current, (unit, move) => {
+      command.toggle(false);
+      select(unit, move);
+    });
   }
   function inspect(u, open = true) {
     if (!u) {
@@ -174,39 +131,7 @@ export function workspace(select) {
       return;
     }
     focusId = u.id;
-    const box = detail.box;
-    box.replaceChildren();
-    add(box, "h3", u.name);
-    if (u.formation) {
-      const f = u.formation;
-      if (u.symbol?.arm === "headquarters") {
-        add(box, "small", "合成驻地 · 指挥部直属人员");
-        const b = add(box, "button", "查看当前配属");
-        b.onclick = () => {
-          seat = f.seat;
-          showCommand();
-          command.toggle(true);
-        };
-      }
-      add(box, "p", `配属　${seatLabel(f.seat)}`);
-      add(box, "small", `上级　${f.parent ?? "无"}`);
-      const table = add(box, "table", "");
-      function row(...cells) {
-        const tr = add(table, "tr", "");
-        for (const text of cells) add(tr, "td", text ?? "未知");
-      }
-      row("类别", "现有", "标准", "累计损失");
-      row("人员", u.personnel, f.template?.personnel, u.losses.personnel);
-      for (const k of new Set([...Object.keys(u.equipment), ...Object.keys(f.template?.equipment ?? {})]))
-        row(
-          { tank: "坦克", ifv: "步战车" }[k] ?? k,
-          u.equipment[k],
-          f.template?.equipment[k],
-          u.losses.equipment[k] ?? 0,
-        );
-      add(box, "small", `下一级　${f.children.join("、") || "暂无编制节点"}`);
-    } else add(box, "p", `机场状态 ${u.status}　剩余修复 ${u.repairHoursRemaining} h`);
-    add(box, "small", `${u.location.lon}°E · ${u.location.lat}°N`);
+    dossier(detail.box, current, u, select);
     if (open) detail.toggle(true);
   }
   return {
@@ -232,6 +157,17 @@ export function workspace(select) {
       log.box.replaceChildren();
       journal(log.box, n);
       log.box.scrollTop = 0;
+      const phases = get("phases");
+      phases.replaceChildren();
+      if (n.trace)
+        for (const text of ["3A 制空", "3B 地面", "3C 空袭"]) {
+          const b = add(phases, "button", text);
+          b.onclick = () => {
+            log.toggle(true);
+            const target = log.box.querySelector(`[data-phase="${text.slice(0, 2)}"]`);
+            log.box.scrollTop += target.getBoundingClientRect().top - log.box.getBoundingClientRect().top - 6;
+          };
+        }
       showCommand();
       if (focusId)
         inspect(

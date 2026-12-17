@@ -22,6 +22,7 @@ export interface RunningViewer {
 
 const STATIC_FILES: Record<string, { file: string; contentType: string }> = {
   "/": { file: "index.html", contentType: "text/html; charset=utf-8" },
+  "/dossier.js": { file: "dossier.js", contentType: "text/javascript; charset=utf-8" },
   "/workspace.js": { file: "workspace.js", contentType: "text/javascript; charset=utf-8" },
   "/overview.js": { file: "overview.js", contentType: "text/javascript; charset=utf-8" },
   "/workspace.css": { file: "workspace.css", contentType: "text/css; charset=utf-8" },

@@ -65,6 +65,7 @@ function center(item) {
 function focusOn(item, move) {
   selected = item?.id;
   windows.inspect(item);
+  notifySelection();
   if (item && move) {
     const layer = item.status ? "airports" : "units";
     if (!layers[layer]) el(layer).click();
@@ -79,6 +80,7 @@ function row(box, item, subtitle, value) {
   const button = make("button", "");
   button.className = "row " + item.side;
   button.dataset.id = item.id;
+  button.dataset.search = [item.name, item.id, item.symbol?.label].join(" ").toLowerCase();
   const text = make("span", shortName(item));
   text.append(make("small", subtitle));
   button.append(text, make("em", value));
@@ -100,6 +102,14 @@ function render(index) {
   const { units, airbases } = node.state,
     objects = [...units, ...airbases];
   const get = (id) => objects.find((item) => item.id === id);
+  const latest = index === projection.nodes.length - 1;
+  el("latest").hidden = latest;
+  el("mode").textContent = latest ? "当前战局" : `历史复盘 · ${node.label}`;
+  el("round").textContent = node.trace
+    ? `第 ${index} 轮已发布 · H+${node.trace.from} → ${node.label}`
+    : index
+      ? "阶段记录不完整"
+      : "战役开局";
   el("selected-time").textContent = node.label;
   [...el("timeline").children].forEach((button, i) => {
     button.classList.toggle("active", i === index);
@@ -140,7 +150,9 @@ function render(index) {
         `修复 ${f.repairHoursBefore} → ${f.repairHoursAfter} h`,
       );
   }
+  el("find-unit").oninput();
   windows.update(node);
+  notifySelection();
   const v = node.state.victory;
   el("verdict").hidden = !v;
   if (v)
@@ -152,13 +164,30 @@ function showPanel(id) {
   panel.hidden = !id;
   if (id) windows.raisePanel();
   for (const key of ["reports", "roster"]) el(key).setAttribute("aria-pressed", key === id);
+  el("find-unit").hidden = id !== "roster";
   if (!id) return;
   el("panel-title").textContent = el(id).textContent;
   el("diff").hidden = id === "roster";
   el("state-list").hidden = id === "reports";
   el("scroll").scrollTop = 0;
 }
+function notifySelection() {
+  const unit = node.state.units.find((u) => u.id === selected);
+  window.dispatchEvent(
+    new CustomEvent("campaign:selection", { detail: { hour: node.hour, nodeId: unit?.formation.nodeId ?? null } }),
+  );
+}
 function controls() {
+  window.addEventListener("campaign:locate", (e) => {
+    if (e.detail?.hour !== node?.hour) return;
+    const u = node.state.units.find((v) => v.formation.nodeId === e.detail.nodeId);
+    if (u) focusOn(u, true);
+  });
+  el("latest").onclick = () => render(projection.nodes.length - 1);
+  el("find-unit").oninput = () => {
+    const q = el("find-unit").value.trim().toLowerCase();
+    for (const row of el("state-list").querySelectorAll("button")) row.hidden = !row.dataset.search.includes(q);
+  };
   for (const id of ["reports", "roster"])
     el(id).onclick = () => showPanel(el(id).getAttribute("aria-pressed") === "true" ? null : id);
   windows = workspace(focusOn);

@@ -8,7 +8,7 @@ const ranks = {
   army: "XXXX",
   armyGroup: "XXXXX",
 };
-const colors = { blue: "#96d1ff", red: "#ff9987" };
+const colors = { blue: "#a1bdd1", red: "#dca099" };
 
 // Group only when minimum-size counters of the same side would overlap.
 function cluster(items, screen, w, h) {
@@ -27,11 +27,9 @@ function cluster(items, screen, w, h) {
   }
   return groups;
 }
-function layout(groups, w, h, selected) {
+function layout(groups, w, h) {
   const placed = [];
-  for (const g of groups.sort(
-    (a, b) => Number(b.items.some((i) => i.id === selected)) - Number(a.items.some((i) => i.id === selected)),
-  )) {
+  for (const g of groups) {
     const u = g.items[0];
     g.ax = g.x;
     g.ay = g.y;
@@ -79,17 +77,28 @@ function paint(c, g, selected) {
   c.textAlign = "center";
   c.textBaseline = "middle";
   c.strokeStyle = "#132532";
-  c.lineWidth = 1.8;
+  c.lineWidth = 1.45;
   c.fillStyle = colors[u.side];
   if (items.some((i) => i.id === selected)) {
-    c.shadowColor = "#ffcc22";
-    c.shadowBlur = 10;
-    c.strokeStyle = "#ffc400";
-    c.lineWidth = 5;
-    c.strokeRect(-g.width / 2, -height / 2, g.width, height);
-    c.shadowBlur = 0;
-    c.strokeStyle = "#132532";
-    c.lineWidth = 1.8;
+    c.save();
+    const multi = items.length > 1;
+    const dx = u.status ? 14 : 21,
+      dy = multi ? 17 : 14;
+    if (!multi && !u.status) c.translate(0, height >= 66 ? -8 : height >= 52 ? -1 : 5);
+    c.beginPath();
+    for (const i of [-1, 1])
+      for (const j of [-1, 1]) {
+        c.moveTo(i * (dx - 6), j * dy);
+        c.lineTo(i * dx, j * dy);
+        c.lineTo(i * dx, j * (dy - 6));
+      }
+    c.strokeStyle = "#28312b";
+    c.lineWidth = 3;
+    c.stroke();
+    c.strokeStyle = "#ffda78";
+    c.lineWidth = 1.5;
+    c.stroke();
+    c.restore();
   }
   const line = (a, b, d, e) => {
     c.beginPath();
@@ -150,7 +159,7 @@ function paint(c, g, selected) {
   c.restore();
 }
 export function counters(c, items, screen, w, h, selected) {
-  const groups = layout(cluster(items, screen, w, h), w, h, selected);
+  const groups = layout(cluster(items, screen, w, h), w, h);
   c.strokeStyle = "#162c3abc";
   c.fillStyle = "#152c39";
   c.lineWidth = 1;

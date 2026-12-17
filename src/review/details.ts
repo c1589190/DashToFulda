@@ -7,6 +7,8 @@ export function unitDetails(state: CampaignState, nodeId: string) {
   const actual = tree.nodes.find((n) => n.id === nodeId);
   const ideal = tree.ideal?.nodes.find((n) => n.id === nodeId);
   return {
+    nodeId,
+    parentId: actual?.parent_id ?? null,
     seat: effectiveSeat(tree, state.commandAssignments, nodeId),
     parent: tree.nodes.find((n) => n.id === actual?.parent_id)?.name ?? null,
     children: tree.nodes.filter((n) => n.parent_id === nodeId).map((n) => n.name),
@@ -32,6 +34,11 @@ export function projectTrace(history: RoundHistoryFile) {
     to: history.closingHour,
     trial: history.trialId,
     seats: Object.keys(history.frozenOrders.decisions).length,
+    confirmations: Object.values(history.frozenOrders.decisions).map(({ seat, confirmedBy }) => ({
+      seat,
+      dm: confirmedBy.role === "dm" && confirmedBy.seat === seat,
+    })),
+    gm: history.signature.role === "gm",
     signed: history.signature.digest === history.digest,
     superiority: { fulda: air.superiority.fulda, northag: air.superiority.northag },
     budgets: (["blue", "red"] as const).map((side) => ({

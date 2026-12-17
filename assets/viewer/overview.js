@@ -126,6 +126,13 @@ export async function national(canvas, g, vectors) {
     c.lineWidth = 1.2 / scale;
     c.stroke(border);
     c.restore();
+    if (layers.towns) {
+      c.fillStyle = "#283434";
+      for (const [, lon, lat] of towns) {
+        const [x, y] = screen({ lon, lat });
+        c.fillRect(x - 2, y - 2, 4, 4);
+      }
+    }
     hits = counters(
       c,
       [...(layers.units ? n.state.units : []), ...(layers.airports ? n.state.airbases : [])],
@@ -157,7 +164,6 @@ export async function national(canvas, g, vectors) {
         )
           continue;
         labels.push([x, y]);
-        c.fillRect(x - 2, y - 2, 4, 4);
         c.strokeText(name, x + 5, y + 4);
         c.fillText(name, x + 5, y + 4);
       }

@@ -147,8 +147,7 @@ test("4.4 浏览器切换 H+0/H+4/H+8 核对状态差异、离线点查与只读
       byId('journal-toggle').click();
       const log = byId('journal').innerText;
       byId('command-toggle').click();
-      document.querySelector('#command .blue:nth-child(2)').click();
-      document.querySelector('#command .row').click();
+      document.querySelector('#command [data-id="blue-central-hq"]').click();
       const detail = byId('detail').innerText;
       document.querySelector('#timeline [data-hour="0"]').click();
       const opening = byId('journal').innerText;
@@ -165,10 +164,10 @@ test("4.4 浏览器切换 H+0/H+4/H+8 核对状态差异、离线点查与只读
     })()`);
     assert.match(replay[0]!, /3A[\s\S]*3B[\s\S]*3C/);
     assert.match(replay[0]!, /10 × 0.5 → 5/);
-    assert.match(replay[1]!, /编制档案[\s\S]*标准/);
+    assert.match(replay[1]!, /单位档案[\s\S]*DM 已确认[\s\S]*标准[\s\S]*当前直接配属[\s\S]*第11装甲骑兵团/);
     assert.match(replay[2]!, /尚未进行试算/);
     assert.equal(replay[3], "true");
-    assert.match(replay[4]!, /蓝方战役总指挥部[\s\S]*查看当前配属/);
+    assert.match(replay[4]!, /蓝方战役总指挥部[\s\S]*建制下级[\s\S]*蓝方北德指挥部/);
     assert.match(replay[5]!, /第11装甲骑兵团/);
     assert.doesNotMatch(replay[5]!, /、/);
     assert.ok(verifyPoint);
@@ -193,6 +192,23 @@ test("4.4 浏览器切换 H+0/H+4/H+8 核对状态差异、离线点查与只读
     const h0AfterQuery = await snapshot(browser);
     assert.equal(h0AfterQuery.current, "H+8");
     assert.equal(h0AfterQuery.bodyText.includes("PRIVATE_ORDER"), false);
+    const workbench = await browser.evaluate<string[]>(`(() => {
+      const get=id=>document.getElementById(id);
+      const history=get('mode').innerText;
+      get('latest').click();
+      get('journal-toggle').click();
+      get('phases').children[1].click();
+      const log=get('journal');
+      const jumped=!log.hidden&&log.querySelector('.contents').scrollTop>0;
+      get('roster').click();const search=get('find-unit');search.value='3 AD';search.dispatchEvent(new Event('input'));
+      const ids=Array.from(get('state-list').querySelectorAll('button:not([hidden])'),b=>b.dataset.id);
+      window.dispatchEvent(new CustomEvent('campaign:locate',{detail:{hour:8,nodeId:'blue-command'}}));
+      const detail=get('detail').innerText;
+      get('command-toggle').click();get('command').querySelector('[data-id="blue-command"]').click();
+      return [history,get('mode').innerText,String(jumped),ids.join(','),String(detail===get('detail').innerText),detail];
+    })()`);
+    assert.deepEqual(workbench.slice(0, 5), ["历史复盘 · H+0", "当前战局", "true", "blue-3ad", "true"]);
+    assert.match(workbench[5]!, /蓝方战役总指挥部[\s\S]*DM 已确认/);
     // 页面只发本地请求，浏览器阅读前后存档不变。
     assert.deepEqual(listFilesRecursive(saveDir), beforeFiles);
     assert.deepEqual(hashFiles(saveDir), beforeHash);

@@ -1,0 +1,106 @@
+{
+  "root_id": "fulda-theater",
+  "nodes": [
+    {
+      "id": "fulda-theater",
+      "parent_id": null,
+      "name": "合成富尔达战役编制根",
+      "direct": { "personnel": { "status": "known", "value": 0 }, "equipment": {} }
+    },
+    {
+      "id": "red-1st-armor",
+      "parent_id": "fulda-theater",
+      "name": "红方合成第1装甲营",
+      "direct": {
+        "personnel": { "status": "known", "value": 120 },
+        "equipment": {
+          "tank": { "status": "known", "value": 12 },
+          "ifv": { "status": "known", "value": 10 }
+        }
+      }
+    },
+    {
+      "id": "red-2nd-mech",
+      "parent_id": "fulda-theater",
+      "name": "红方合成第2机步营",
+      "direct": {
+        "personnel": { "status": "known", "value": 100 },
+        "equipment": {
+          "tank": { "status": "known", "value": 6 },
+          "ifv": { "status": "known", "value": 14 }
+        }
+      }
+    },
+    {
+      "id": "red-northag-regiment",
+      "parent_id": "fulda-theater",
+      "name": "红方北德合成团",
+      "direct": {
+        "personnel": { "status": "known", "value": 80 },
+        "equipment": {
+          "tank": { "status": "known", "value": 4 },
+          "ifv": { "status": "known", "value": 8 }
+        }
+      }
+    },
+    {
+      "id": "blue-11acr",
+      "parent_id": "fulda-theater",
+      "name": "蓝方合成第11装甲骑兵团",
+      "direct": {
+        "personnel": { "status": "known", "value": 140 },
+        "equipment": {
+          "tank": { "status": "known", "value": 14 },
+          "ifv": { "status": "known", "value": 12 }
+        }
+      }
+    },
+    {
+      "id": "blue-3ad",
+      "parent_id": "fulda-theater",
+      "name": "蓝方合成第3装甲师",
+      "direct": {
+        "personnel": { "status": "known", "value": 130 },
+        "equipment": {
+          "tank": { "status": "known", "value": 10 },
+          "ifv": { "status": "known", "value": 15 }
+        }
+      }
+    },
+    {
+      "id": "blue-northag-bde",
+      "parent_id": "fulda-theater",
+      "name": "蓝方北德合成旅",
+      "direct": {
+        "personnel": { "status": "known", "value": 90 },
+        "equipment": {
+          "tank": { "status": "known", "value": 5 },
+          "ifv": { "status": "known", "value": 9 }
+        }
+      }
+    }
+  ],
+  "ideal": {
+    "root_id": "fulda-theater",
+    "nodes": [
+      {
+        "id": "fulda-theater",
+        "parent_id": null,
+        "name": "合成战役编制模板",
+        "direct": { "personnel": { "status": "known", "value": 0 }, "equipment": {} }
+      },
+      {
+        "id": "red-1st-armor",
+        "parent_id": "fulda-theater",
+        "name": "红方合成第1装甲营模板",
+        "direct": {
+          "personnel": { "status": "known", "value": 130 },
+          "equipment": {
+            "tank": { "status": "known", "value": 13 },
+            "ifv": { "status": "known", "value": 10 }
+          }
+        }
+      }
+    ]
+  }
+}

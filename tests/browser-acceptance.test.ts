@@ -1,0 +1,164 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { executeScenarioRound } from "../src/campaign/service.js";
+import { loadScenario } from "../src/scenario/index.js";
+import { initializeStore } from "../src/storage/campaign-store.js";
+import { listenViewerServer } from "../src/viewer/index.js";
+import { findChromium, launchChromium } from "./browser-helpers.js";
+import { hashFiles, listFilesRecursive, makeTempDir } from "./helpers.js";
+
+interface PageSnapshot {
+  current: string;
+  selected: string;
+  diff: string;
+  query: string;
+  stateList: string;
+  notices: string;
+  bodyText: string;
+  canvas: { width: number; height: number; dataLength: number };
+  activeHour: number | null;
+  buttons: string[];
+}
+
+const terrainDir = resolve(process.cwd(), "assets/terrain");
+const scenarioDir = resolve(process.cwd(), "assets/scenario");
+
+async function snapshot(browser: Awaited<ReturnType<typeof launchChromium>>): Promise<PageSnapshot> {
+  return browser.evaluate<PageSnapshot>(`(() => {
+    const canvas = document.getElementById('map');
+    const active = document.querySelector('#timeline button.active');
+    return {
+      current: document.getElementById('current-time').textContent,
+      selected: document.getElementById('selected-time').textContent,
+      diff: document.getElementById('diff').textContent + [...document.querySelectorAll('#diff [data-id]')].map(el=>el.dataset.id).join(','),
+      query: document.getElementById('terrain-query').textContent,
+      stateList: document.getElementById('state-list').textContent,
+      notices: document.getElementById('notices').textContent,
+      bodyText: document.body.innerText,
+      canvas: { width: canvas.width, height: canvas.height, dataLength: canvas.toDataURL().length },
+      activeHour: active ? Number(active.dataset.hour) : null,
+      buttons: [...document.querySelectorAll('#timeline button')].map((button) => button.dataset.hour + ':' + button.textContent),
+    };
+  })()`);
+}
+
+test("4.4 浏览器切换 H+0/H+4/H+8 核对状态差异、离线点查与只读性", async (t) => {
+  const executable = findChromium();
+  if (!executable || typeof WebSocket === "undefined") {
+    t.skip("Chromium 或 WebSocket 不可用，跳过真实浏览器验收");
+    return;
+  }
+  const scenario = loadScenario(resolve(process.cwd(), "assets"));
+  const saveDir = makeTempDir("browser-acceptance");
+  initializeStore(saveDir, structuredClone(scenario.openingState));
+  executeScenarioRound({ saveDir, round: scenario.rounds[0]! });
+  executeScenarioRound({ saveDir, round: scenario.rounds[1]! });
+  const beforeFiles = listFilesRecursive(saveDir);
+  const beforeHash = hashFiles(saveDir);
+  const metadata = JSON.parse(readFileSync(resolve(terrainDir, "metadata.json"), "utf8"));
+  const verifyPoint = metadata.verifyPoints.find((point: { name: string }) => point.name === "富达市中心附近");
+
+  const running = await listenViewerServer({
+    saveDir,
+    terrainDir,
+    scenarioDir,
+    port: 0,
+  });
+  const browser = await launchChromium(executable);
+  const snapshots: Record<number, PageSnapshot> = {};
+  try {
+    await browser.evaluate(`location.href = ${JSON.stringify(running.url)}`);
+    await browser.waitFor(
+      "document.readyState === 'complete' && document.querySelectorAll('#timeline button').length === 3 && document.getElementById('current-time').textContent === 'H+8'",
+    );
+    for (const hour of [4, 0, 8]) {
+      await browser.evaluate(`document.querySelector('#timeline button[data-hour="${hour}"]').click()`);
+      await browser.waitFor(`document.getElementById('selected-time').textContent === 'H+${hour}'`);
+      snapshots[hour] = await snapshot(browser);
+    }
+    const h0 = snapshots[0]!;
+    const h4 = snapshots[4]!;
+    const h8 = snapshots[8]!;
+
+    for (const [hour, snap] of [
+      [0, h0],
+      [4, h4],
+      [8, h8],
+    ] as const) {
+      assert.equal(snap.current, "H+8", "浏览时当前正式时间保持 H+8");
+      assert.equal(snap.selected, `H+${hour}`);
+      assert.equal(snap.activeHour, hour);
+      assert.equal(snap.buttons.length, 3);
+      assert.equal(snap.canvas.width, 1920);
+      assert.equal(snap.canvas.height, 1536);
+      assert.equal(snap.canvas.dataLength > 10000, true);
+      assert.equal(snap.notices.includes("合成裁判数据"), true);
+      assert.equal(snap.notices.includes("真实地形样例"), true);
+      assert.equal(snap.notices.includes("裁判全图视角"), true);
+      assert.equal(snap.bodyText.includes("PRIVATE_ORDER"), false);
+      assert.equal(snap.bodyText.includes("PRIVATE_GUIDANCE"), false);
+    }
+    assert.equal(h0.diff.includes("H+0 初始态"), true);
+    assert.ok(h0.stateList.includes("人员 140"));
+
+    assert.equal(h4.diff.includes("blue-11acr"), true);
+    assert.equal(h4.diff.includes("9.71"), true);
+    assert.equal(h4.diff.includes("50.61"), true);
+    assert.equal(h4.diff.includes("人员 6"), true);
+    assert.ok(h4.diff.includes("步战车 1"));
+    assert.equal(h4.diff.includes("blue-fulda-ab"), true);
+    assert.ok(h4.diff.includes("正常 → 受损"));
+    assert.equal(h4.diff.includes("0 → 12"), true);
+    assert.ok(h4.stateList.includes("人员 134"));
+
+    assert.equal(h8.diff.includes("blue-11acr"), true);
+    assert.equal(h8.diff.includes("人员 8"), true);
+    assert.equal(h8.diff.includes("red-werra-ab"), true);
+    assert.equal(h8.diff.includes("blue-northag-ab"), true);
+    assert.equal(h8.diff.includes("12 → 8"), true);
+    assert.ok(h8.stateList.includes("人员 126"));
+    for (const layer of ["relief", "roads", "rivers", "airports", "towns", "units"]) {
+      const changed = await browser.evaluate<boolean>(`(() => {
+        const canvas = document.querySelector('#map');
+        const button = document.getElementById('${layer}');
+        const original = canvas.toDataURL();
+        button.click();
+        const different = original !== canvas.toDataURL();
+        button.click();
+        return different && original === canvas.toDataURL();
+      })()`);
+      assert.ok(changed, `图层 ${layer} 可关闭并还原`);
+    }
+
+    // 地图点击真实像元，页面本地读取二进制栅格并显示与源核验点一致的值。
+    assert.ok(verifyPoint);
+    await browser.evaluate(`(() => {
+      const canvas = document.getElementById('map');
+      const rect = canvas.getBoundingClientRect();
+      const col = ${verifyPoint.col};
+      const row = ${verifyPoint.row};
+      const clientX = rect.left + ((col + 0.5) / 320) * rect.width;
+      const clientY = rect.top + ((row + 0.5) / 256) * rect.height;
+      canvas.dispatchEvent(new MouseEvent('click', { clientX, clientY, bubbles: true }));
+    })()`);
+    await browser.waitFor(
+      `document.getElementById('terrain-query').textContent.includes('高程 ${verifyPoint.elevationMeters} 米')`,
+    );
+    const queryText = await browser.evaluate<string>("document.getElementById('terrain-query').textContent");
+    assert.equal(queryText.includes(`栅格 (${verifyPoint.col}, ${verifyPoint.row})`), true);
+    assert.equal(queryText.includes(`高程 ${verifyPoint.elevationMeters} 米`), true);
+    const expectedSlope = (verifyPoint.slopeHundredthsDegree * 0.01).toFixed(2);
+    assert.equal(queryText.includes(`坡度 ${expectedSlope}°`), true);
+    const h0AfterQuery = await snapshot(browser);
+    assert.equal(h0AfterQuery.current, "H+8");
+    assert.equal(h0AfterQuery.bodyText.includes("PRIVATE_ORDER"), false);
+    // 页面只发本地请求，浏览器阅读前后存档不变。
+    assert.deepEqual(listFilesRecursive(saveDir), beforeFiles);
+    assert.deepEqual(hashFiles(saveDir), beforeHash);
+  } finally {
+    await browser.close();
+    await running.close();
+  }
+});

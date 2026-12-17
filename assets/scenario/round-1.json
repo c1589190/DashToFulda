@@ -1,0 +1,195 @@
+{
+  "turn": 4,
+  "orderSubmissions": [
+    {
+      "id": "r1-red-fulda",
+      "campaignId": "fulda-synthetic-1980",
+      "seat": "red:fulda",
+      "kind": "command",
+      "units": ["red-1st-armor", "red-2nd-mech"],
+      "text": "合成私令：红方富尔达集群继续向富尔达压迫（PRIVATE_ORDER_R1_RED_FULDA）",
+      "preparedBy": { "id": "ga-red-fulda", "role": "ga", "seat": "red:fulda" },
+      "confirmedBy": { "id": "dm-red-fulda", "role": "dm", "seat": "red:fulda" }
+    },
+    {
+      "id": "r1-red-northag",
+      "campaignId": "fulda-synthetic-1980",
+      "seat": "red:northag",
+      "kind": "command",
+      "units": ["red-northag-regiment"],
+      "text": "合成私令：红方北德团维持接触（PRIVATE_ORDER_R1_RED_NORTHAG）",
+      "preparedBy": { "id": "ga-red-northag", "role": "ga", "seat": "red:northag" },
+      "confirmedBy": { "id": "dm-red-northag", "role": "dm", "seat": "red:northag" }
+    },
+    {
+      "id": "r1-red-hq",
+      "campaignId": "fulda-synthetic-1980",
+      "seat": "red:hq",
+      "kind": "hold",
+      "units": [],
+      "text": "维持现状",
+      "preparedBy": { "id": "dm-red-hq", "role": "dm", "seat": "red:hq" },
+      "confirmedBy": { "id": "dm-red-hq", "role": "dm", "seat": "red:hq" }
+    },
+    {
+      "id": "r1-blue-fulda",
+      "campaignId": "fulda-synthetic-1980",
+      "seat": "blue:fulda",
+      "kind": "command",
+      "units": ["blue-11acr", "blue-3ad"],
+      "text": "合成私令：蓝方富尔达集群调整部署（PRIVATE_ORDER_R1_BLUE_FULDA）",
+      "preparedBy": { "id": "ga-blue-fulda", "role": "ga", "seat": "blue:fulda" },
+      "confirmedBy": { "id": "dm-blue-fulda", "role": "dm", "seat": "blue:fulda" }
+    },
+    {
+      "id": "r1-blue-northag",
+      "campaignId": "fulda-synthetic-1980",
+      "seat": "blue:northag",
+      "kind": "command",
+      "units": ["blue-northag-bde"],
+      "text": "合成私令：蓝方北德旅继续固守（PRIVATE_ORDER_R1_BLUE_NORTHAG）",
+      "preparedBy": { "id": "ga-blue-northag", "role": "ga", "seat": "blue:northag" },
+      "confirmedBy": { "id": "dm-blue-northag", "role": "dm", "seat": "blue:northag" }
+    },
+    {
+      "id": "r1-blue-hq",
+      "campaignId": "fulda-synthetic-1980",
+      "seat": "blue:hq",
+      "kind": "hold",
+      "units": [],
+      "text": "维持现状",
+      "preparedBy": { "id": "dm-blue-hq", "role": "dm", "seat": "blue:hq" },
+      "confirmedBy": { "id": "dm-blue-hq", "role": "dm", "seat": "blue:hq" }
+    }
+  ],
+  "referee": {
+    "turn": 4,
+    "targetTurn": 8,
+    "synthetic": true,
+    "privateGuidance": "合成裁判私有说明（仅裁判）：PRIVATE_GUIDANCE_R1，不得进入日志或复盘投影。",
+    "air": {
+      "adjudication": {
+        "superiority": { "fulda": "contested", "northag": "red" },
+        "availableSorties": { "red": 30, "blue": 40 }
+      },
+      "shares": [
+        {
+          "shareId": "r1-red-cap",
+          "side": "red",
+          "theater": "fulda",
+          "mission": "cap",
+          "sorties": 6,
+          "baseId": "red-werra-ab"
+        },
+        {
+          "shareId": "r1-red-cas",
+          "side": "red",
+          "theater": "northag",
+          "mission": "close-support",
+          "sorties": 8,
+          "baseId": "red-werra-ab"
+        },
+        {
+          "shareId": "r1-red-strike",
+          "side": "red",
+          "theater": "northag",
+          "mission": "independent-strike",
+          "sorties": 6,
+          "baseId": "red-werra-ab"
+        },
+        {
+          "shareId": "r1-blue-cap",
+          "side": "blue",
+          "theater": "fulda",
+          "mission": "cap",
+          "sorties": 8,
+          "baseId": "blue-fulda-ab"
+        },
+        {
+          "shareId": "r1-blue-cas",
+          "side": "blue",
+          "theater": "fulda",
+          "mission": "close-support",
+          "sorties": 10,
+          "baseId": "blue-fulda-ab"
+        },
+        {
+          "shareId": "r1-blue-strike",
+          "side": "blue",
+          "theater": "fulda",
+          "mission": "independent-strike",
+          "sorties": 10,
+          "baseId": "blue-fulda-ab"
+        }
+      ]
+    },
+    "ground": {
+      "movements": [
+        {
+          "unitId": "blue-11acr",
+          "to": { "lon": 9.66, "lat": 50.57 },
+          "startHour": 4.5,
+          "endHour": 6.5
+        },
+        {
+          "unitId": "red-1st-armor",
+          "to": { "lon": 9.84, "lat": 50.56 },
+          "startHour": 5,
+          "endHour": 7
+        },
+        {
+          "unitId": "blue-3ad",
+          "to": { "lon": 9.56, "lat": 50.47 },
+          "startHour": 4.5,
+          "endHour": 6
+        }
+      ],
+      "engagements": [
+        {
+          "id": "eng-r1-a",
+          "theater": "fulda",
+          "attackerUnit": "red-1st-armor",
+          "defenderUnit": "blue-11acr",
+          "shareIds": ["r1-blue-cas"],
+          "startHour": 6,
+          "endHour": 7.5,
+          "attackerLoss": { "personnel": 7, "equipment": { "tank": 1 } },
+          "defenderLoss": { "personnel": 8, "equipment": { "tank": 1 } }
+        },
+        {
+          "id": "eng-r1-b",
+          "theater": "northag",
+          "attackerUnit": "blue-northag-bde",
+          "defenderUnit": "red-northag-regiment",
+          "shareIds": ["r1-red-cas"],
+          "startHour": 6.5,
+          "endHour": 7.75,
+          "attackerLoss": { "personnel": 3, "equipment": { "ifv": 1 } },
+          "defenderLoss": { "personnel": 5 }
+        }
+      ]
+    },
+    "strikes": [
+      {
+        "id": "strike-r1-blue",
+        "theater": "fulda",
+        "side": "blue",
+        "shareIds": ["r1-blue-strike"],
+        "targetAirbaseId": "red-werra-ab",
+        "startHour": 7,
+        "endHour": 8,
+        "damage": { "status": "damaged", "repairHours": 8 }
+      },
+      {
+        "id": "strike-r1-red",
+        "theater": "northag",
+        "side": "red",
+        "shareIds": ["r1-red-strike"],
+        "targetAirbaseId": "blue-northag-ab",
+        "startHour": 7,
+        "endHour": 8,
+        "damage": { "status": "damaged", "repairHours": 8 }
+      }
+    ]
+  }
+}

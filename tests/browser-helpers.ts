@@ -1,0 +1,201 @@
+import { spawn, type ChildProcess } from "node:child_process";
+import { createServer } from "node:net";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+
+export interface BrowserSession {
+  executable: string;
+  evaluate<T>(expression: string): Promise<T>;
+  waitFor(expression: string, timeoutMs?: number): Promise<void>;
+  close(): Promise<void>;
+}
+
+export function findChromium(): string | null {
+  const candidates = [
+    process.env.CHROMIUM_BIN,
+    "/snap/bin/chromium",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+  ].filter((value): value is string => Boolean(value));
+  return candidates.find((candidate) => existsSync(candidate)) ?? null;
+}
+
+function getFreePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const server = createServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const address = server.address();
+      const port = typeof address === "object" && address ? address.port : 0;
+      server.close(() => resolve(port));
+    });
+  });
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export async function launchChromium(
+  executable = findChromium(),
+): Promise<BrowserSession> {
+  if (!executable) {
+    throw new Error("Chromium executable not found");
+  }
+  const port = await getFreePort();
+  const profileDir = mkdtempSync(join(tmpdir(), "dash-chromium-"));
+  const child: ChildProcess = spawn(
+    executable,
+    [
+      "--headless=new",
+      "--no-sandbox",
+      "--disable-gpu",
+      "--disable-dev-shm-usage",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-background-networking",
+      "--disable-sync",
+      "--disable-extensions",
+      "--mute-audio",
+      `--user-data-dir=${profileDir}`,
+      `--remote-debugging-port=${port}`,
+      "about:blank",
+    ],
+    { stdio: ["ignore", "ignore", "pipe"] },
+  );
+  let stderr = "";
+  child.stderr?.on("data", (chunk: Buffer) => {
+    stderr += chunk.toString("utf8");
+  });
+  let exited = false;
+  child.once("exit", () => {
+    exited = true;
+  });
+
+  const base = `http://127.0.0.1:${port}`;
+  let targets: Array<{ type: string; webSocketDebuggerUrl?: string }> = [];
+  let ready = false;
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    if (exited) {
+      throw new Error(`Chromium exited early: ${stderr.slice(-400)}`);
+    }
+    try {
+      const response = await fetch(`${base}/json/list`);
+      if (response.ok) {
+        targets = (await response.json()) as typeof targets;
+        if (targets.some((target) => target.type === "page" && target.webSocketDebuggerUrl)) {
+          ready = true;
+          break;
+        }
+      }
+    } catch {
+      // 继续等待调试端口。
+    }
+    await sleep(100);
+  }
+  if (!ready) {
+    child.kill("SIGKILL");
+    rmSync(profileDir, { recursive: true, force: true });
+    throw new Error(`Chromium DevTools did not start: ${stderr.slice(-400)}`);
+  }
+  const target = targets.find(
+    (item) => item.type === "page" && item.webSocketDebuggerUrl,
+  );
+  if (!target?.webSocketDebuggerUrl) {
+    child.kill("SIGKILL");
+    throw new Error("Chromium page target missing");
+  }
+  const socket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise<void>((resolve, reject) => {
+    socket.addEventListener("open", () => resolve(), { once: true });
+    socket.addEventListener(
+      "error",
+      () => reject(new Error("Chromium WebSocket failed")),
+      { once: true },
+    );
+  });
+  let nextId = 1;
+  const pending = new Map<
+    number,
+    { resolve: (value: unknown) => void; reject: (error: Error) => void }
+  >();
+  socket.addEventListener("message", (event: MessageEvent) => {
+    const text =
+      typeof event.data === "string"
+        ? event.data
+        : Buffer.from(event.data as ArrayBuffer).toString("utf8");
+    const message = JSON.parse(text) as {
+      id?: number;
+      result?: unknown;
+      error?: { message: string };
+    };
+    if (message.id && pending.has(message.id)) {
+      const item = pending.get(message.id)!;
+      pending.delete(message.id);
+      if (message.error) {
+        item.reject(new Error(message.error.message));
+      } else {
+        item.resolve(message.result);
+      }
+    }
+  });
+  const send = (method: string, params: Record<string, unknown> = {}): Promise<unknown> =>
+    new Promise((resolve, reject) => {
+      const id = nextId;
+      nextId += 1;
+      pending.set(id, { resolve, reject });
+      socket.send(JSON.stringify({ id, method, params }));
+    });
+  await send("Page.enable");
+  await send("Runtime.enable");
+  const evaluate = async <T>(expression: string): Promise<T> => {
+    const response = (await send("Runtime.evaluate", {
+      expression,
+      returnByValue: true,
+      awaitPromise: true,
+    })) as {
+      exceptionDetails?: { text: string };
+      result?: { value: T };
+    };
+    if (response.exceptionDetails) {
+      throw new Error(`Browser evaluate failed: ${response.exceptionDetails.text}`);
+    }
+    return response.result?.value as T;
+  };
+  const waitFor = async (expression: string, timeoutMs = 8000): Promise<void> => {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+      try {
+        if (await evaluate<boolean>(expression)) return;
+      } catch {
+        // 页面尚未就绪。
+      }
+      await sleep(50);
+    }
+    throw new Error(`Timed out waiting for browser condition: ${expression}`);
+  };
+  return {
+    executable,
+    evaluate,
+    waitFor,
+    close: async () => {
+      try {
+        socket.close();
+      } catch {
+        // ignore
+      }
+      if (!exited) {
+        child.kill("SIGTERM");
+        for (let i = 0; i < 20; i += 1) {
+          if (exited) break;
+          await sleep(50);
+        }
+        if (!exited) child.kill("SIGKILL");
+      }
+      rmSync(profileDir, { recursive: true, force: true });
+    },
+  };
+}

@@ -1,0 +1,270 @@
+import type {
+  AirbaseState,
+  AirbaseStatus,
+  CampaignState,
+} from "../model/campaign.js";
+import type { GeoPoint, Side } from "../model/types.js";
+import { loadPublishedChain } from "../storage/campaign-store.js";
+
+export interface PublicUnit {
+  id: string;
+  name: string;
+  side: Side;
+  location: GeoPoint;
+  personnel: number;
+  equipment: Record<string, number>;
+  losses: {
+    personnel: number;
+    equipment: Record<string, number>;
+  };
+}
+
+export interface PublicAirbase {
+  id: string;
+  name: string;
+  side: Side;
+  location: GeoPoint;
+  status: AirbaseStatus;
+  repairHoursRemaining: number;
+}
+
+export interface PublicState {
+  campaignId: string;
+  hour: number;
+  units: PublicUnit[];
+  airbases: PublicAirbase[];
+}
+
+export interface UnitMoveChange {
+  unitId: string;
+  name: string;
+  from: GeoPoint;
+  to: GeoPoint;
+  distanceKm: number;
+}
+
+export interface UnitLossChange {
+  unitId: string;
+  name: string;
+  personnelDelta: number;
+  equipmentDelta: Record<string, number>;
+  totalPersonnelLosses: number;
+}
+
+export interface FacilityChange {
+  airbaseId: string;
+  name: string;
+  fromStatus: AirbaseStatus;
+  toStatus: AirbaseStatus;
+  repairHoursBefore: number;
+  repairHoursAfter: number;
+}
+
+export interface NodeChanges {
+  fromHour: number;
+  toHour: number;
+  unitMoves: UnitMoveChange[];
+  losses: UnitLossChange[];
+  facilityChanges: FacilityChange[];
+}
+
+export interface TimelineNode {
+  hour: number;
+  label: string;
+  kind: "opening" | "commit";
+  digest?: string;
+  state: PublicState;
+  changesFromPrevious: NodeChanges | null;
+}
+
+export interface Timeline {
+  campaignId: string;
+  currentHour: number;
+  currentLabel: string;
+  nodes: TimelineNode[];
+}
+
+export function formatHour(hour: number): string {
+  return `H+${hour}`;
+}
+
+export function projectPublicState(state: CampaignState): PublicState {
+  return {
+    campaignId: state.campaignId,
+    hour: state.hour,
+    units: Object.values(state.units)
+      .map((unit) => ({
+        id: unit.id,
+        name: unit.name,
+        side: unit.side,
+        location: { ...unit.location },
+        personnel: unit.personnel,
+        equipment: { ...unit.equipment },
+        losses: {
+          personnel: unit.losses.personnel,
+          equipment: { ...unit.losses.equipment },
+        },
+      }))
+      .sort((a, b) => a.id.localeCompare(b.id)),
+    airbases: Object.values(state.airbases)
+      .map((airbase) => ({
+        id: airbase.id,
+        name: airbase.name,
+        side: airbase.side,
+        location: { ...airbase.location },
+        status: airbase.status,
+        repairHoursRemaining: airbase.repairHoursRemaining,
+      }))
+      .sort((a, b) => a.id.localeCompare(b.id)),
+  };
+}
+
+function haversineKm(a: GeoPoint, b: GeoPoint): number {
+  const toRad = (degree: number): number => (degree * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLon = toRad(b.lon - a.lon);
+  const lat1 = toRad(a.lat);
+  const lat2 = toRad(b.lat);
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+function round(value: number, digits: number): number {
+  const factor = 10 ** digits;
+  return Math.round(value * factor) / factor;
+}
+
+function diffUnitLosses(
+  from: { personnel: number; equipment: Record<string, number> },
+  to: { personnel: number; equipment: Record<string, number> },
+): { personnelDelta: number; equipmentDelta: Record<string, number> } {
+  const equipmentDelta: Record<string, number> = {};
+  const models = new Set([
+    ...Object.keys(from.equipment),
+    ...Object.keys(to.equipment),
+  ]);
+  for (const model of [...models].sort()) {
+    const delta = (to.equipment[model] ?? 0) - (from.equipment[model] ?? 0);
+    if (delta !== 0) equipmentDelta[model] = delta;
+  }
+  return {
+    personnelDelta: to.personnel - from.personnel,
+    equipmentDelta,
+  };
+}
+
+export function computeNodeChanges(
+  from: PublicState,
+  to: PublicState,
+): NodeChanges {
+  const fromUnits = new Map(from.units.map((unit) => [unit.id, unit]));
+  const unitMoves: UnitMoveChange[] = [];
+  const losses: UnitLossChange[] = [];
+
+  for (const unit of to.units) {
+    const previous = fromUnits.get(unit.id);
+    if (!previous) continue;
+    if (
+      Math.abs(previous.location.lon - unit.location.lon) > 1e-9 ||
+      Math.abs(previous.location.lat - unit.location.lat) > 1e-9
+    ) {
+      unitMoves.push({
+        unitId: unit.id,
+        name: unit.name,
+        from: { ...previous.location },
+        to: { ...unit.location },
+        distanceKm: round(haversineKm(previous.location, unit.location), 2),
+      });
+    }
+    const delta = diffUnitLosses(previous.losses, unit.losses);
+    if (
+      delta.personnelDelta !== 0 ||
+      Object.keys(delta.equipmentDelta).length > 0
+    ) {
+      losses.push({
+        unitId: unit.id,
+        name: unit.name,
+        personnelDelta: delta.personnelDelta,
+        equipmentDelta: delta.equipmentDelta,
+        totalPersonnelLosses: unit.losses.personnel,
+      });
+    }
+  }
+
+  const fromAirbases = new Map(
+    from.airbases.map((airbase) => [airbase.id, airbase]),
+  );
+  const facilityChanges: FacilityChange[] = [];
+  for (const airbase of to.airbases) {
+    const previous = fromAirbases.get(airbase.id);
+    if (!previous) continue;
+    if (
+      previous.status !== airbase.status ||
+      previous.repairHoursRemaining !== airbase.repairHoursRemaining
+    ) {
+      facilityChanges.push({
+        airbaseId: airbase.id,
+        name: airbase.name,
+        fromStatus: previous.status,
+        toStatus: airbase.status,
+        repairHoursBefore: previous.repairHoursRemaining,
+        repairHoursAfter: airbase.repairHoursRemaining,
+      });
+    }
+  }
+  return {
+    fromHour: from.hour,
+    toHour: to.hour,
+    unitMoves: unitMoves.sort((a, b) => a.unitId.localeCompare(b.unitId)),
+    losses: losses.sort((a, b) => a.unitId.localeCompare(b.unitId)),
+    facilityChanges: facilityChanges.sort((a, b) =>
+      a.airbaseId.localeCompare(b.airbaseId),
+    ),
+  };
+}
+
+function normalizeAirbase(airbase: AirbaseState): AirbaseState {
+  return { ...airbase, location: { ...airbase.location } };
+}
+
+export function buildTimeline(saveDir: string): Timeline {
+  const chain = loadPublishedChain(saveDir);
+  const nodes: TimelineNode[] = [];
+  const openingState = projectPublicState(chain.openingState);
+  nodes.push({
+    hour: openingState.hour,
+    label: formatHour(openingState.hour),
+    kind: "opening",
+    state: openingState,
+    changesFromPrevious: null,
+  });
+  for (const round of chain.rounds) {
+    const state = projectPublicState(round.history.stateAfter);
+    nodes.push({
+      hour: state.hour,
+      label: formatHour(state.hour),
+      kind: "commit",
+      digest: round.history.digest,
+      state,
+      changesFromPrevious: null,
+    });
+  }
+  nodes.sort((a, b) => a.hour - b.hour);
+  for (let index = 1; index < nodes.length; index += 1) {
+    const previous = nodes[index - 1];
+    const current = nodes[index];
+    if (previous && current) {
+      current.changesFromPrevious = computeNodeChanges(previous.state, current.state);
+    }
+  }
+  return {
+    campaignId: chain.pointer.campaignId,
+    currentHour: chain.pointer.hour,
+    currentLabel: formatHour(chain.pointer.hour),
+    nodes,
+  };
+}
+
+export { normalizeAirbase };

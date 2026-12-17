@@ -1,0 +1,130 @@
+import type { Logger } from "../logging/logger.js";
+import { digestOf } from "../storage/digest.js";
+import { SigningError } from "../storage/errors.js";
+import type { CampaignState } from "../model/campaign.js";
+import type {
+  PhaseOutcomeByPhase,
+  TimeWindow,
+  TrialEvent,
+  TrialPhase,
+  TrialResult,
+} from "./types.js";
+
+export interface GmSigner {
+  id: string;
+  role: string;
+}
+
+export interface GmSignature {
+  signerId: string;
+  role: "gm";
+  trialId: string;
+  campaignId: string;
+  openingHour: number;
+  digest: string;
+  signedAt: string;
+}
+
+export const EMPTY_SIGNATURE_DIGEST = "";
+
+/**
+ * 稳定摘要覆盖期初、冻结原令、裁判输入、三阶段结果与候选盘面；
+ * 明确排除试算编号、阶段耗时和签署时间等诊断/运行标识。
+ */
+export interface DigestableTrial {
+  campaignId: string;
+  openingHour: number;
+  closingHour: number;
+  window: TimeWindow;
+  openingDigest: string;
+  ordersDigest: string;
+  refereeDigest: string;
+  phases: ReadonlyArray<{
+    phase: TrialPhase;
+    window: TimeWindow;
+    outcome: PhaseOutcomeByPhase[TrialPhase];
+  }>;
+  candidateState: CampaignState;
+  events: TrialEvent[];
+}
+
+export function computeResultDigest(result: DigestableTrial): string {
+  const phases = result.phases.map((phase) => ({
+    phase: phase.phase,
+    window: phase.window,
+    outcome: phase.outcome,
+  }));
+  return digestOf({
+    campaignId: result.campaignId,
+    openingHour: result.openingHour,
+    closingHour: result.closingHour,
+    window: result.window,
+    openingDigest: result.openingDigest,
+    ordersDigest: result.ordersDigest,
+    refereeDigest: result.refereeDigest,
+    phases,
+    candidateState: result.candidateState,
+    events: result.events,
+  });
+}
+
+export function signTrial(
+  result: TrialResult,
+  signer: GmSigner,
+  now: () => string = () => new Date().toISOString(),
+  logger?: Logger,
+): GmSignature {
+  if (signer.role !== "gm" || !signer.id) {
+    const error = new SigningError("ONLY_GM_CAN_SIGN", "只有 GM 可以签署试算版本");
+    logger?.warn("trial.sign_rejected", {
+      operation: "sign",
+      result: "rejected",
+      campaignId: result.campaignId,
+      gameHour: result.openingHour,
+      trialId: result.trialId,
+      errorCode: error.code,
+      counts: { officialStateChanged: false },
+    });
+    throw error;
+  }
+  const signature: GmSignature = {
+    signerId: signer.id,
+    role: "gm",
+    trialId: result.trialId,
+    campaignId: result.campaignId,
+    openingHour: result.openingHour,
+    digest: computeResultDigest(result),
+    signedAt: now(),
+  };
+  logger?.info("trial.signed", {
+    operation: "sign",
+    result: "ok",
+    campaignId: result.campaignId,
+    gameHour: result.openingHour,
+    trialId: result.trialId,
+    counts: { signed: 1 },
+  });
+  return signature;
+}
+
+export function verifySignature(result: TrialResult, signature: GmSignature): void {
+  if (!signature) {
+    throw new SigningError("MISSING_SIGNATURE", "缺少 GM 签署");
+  }
+  if (signature.role !== "gm" || !signature.signerId) {
+    throw new SigningError("ONLY_GM_CAN_SIGN", "签署人不具备 GM 权限");
+  }
+  if (
+    signature.campaignId !== result.campaignId ||
+    signature.openingHour !== result.openingHour
+  ) {
+    throw new SigningError("SIGNATURE_SCOPE_MISMATCH", "签署范围与试算版本不一致");
+  }
+  const expected = computeResultDigest(result);
+  if (signature.digest !== expected) {
+    throw new SigningError(
+      "SIGNATURE_DIGEST_MISMATCH",
+      "试算摘要已改变，旧签署不能授权新结果",
+    );
+  }
+}

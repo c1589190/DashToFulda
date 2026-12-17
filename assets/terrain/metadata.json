@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "name": "fulda-local-offline-sample",
+  "description": "富尔达附近原分辨率高程与坡度离线小样例；地形为现代多源公开数据，不是 1980 年历史重建。",
+  "source": {
+    "dataset": "AWS Open Data Terrain Tiles / Mapzen Terrarium（现代多源合成高程）",
+    "attribution": "原旧项目 atlas1980 将 Terrarium 公开高程瓦片合成为 metres.npy/slope.npy；本样例保留来源与许可说明。",
+    "license": "遵循 Mapzen/AWS Terrain Tiles 各原始数据源许可与署名要求（含公有领域及开放许可来源）；本仓库样例仅用于离线演示与研发验证。",
+    "sourcePaths": [
+      "old/unpacked/woran_精简可运行包/woran/atlas1980/cache/metres.npy",
+      "old/unpacked/woran_精简可运行包/woran/atlas1980/cache/slope.npy",
+      "old/unpacked/woran_精简可运行包/woran/atlas1980/cache/grid.json"
+    ],
+    "sourceRetention": "完整 4096×5376 源栅格保留在本地外部资产目录 old/（已排除出 Git）；仓库只保留可独立离线运行的局部小样与提取脚本。",
+    "sourceSha256": {
+      "metres.npy": "bd76703840c327125677c45a7a5c14fa5f3b62dd7c0727981f783d3cbe0fa873",
+      "slope.npy": "31ececaafb03f5da0d13c3ff4046403a39d659febe1e6790230748ffb4472d6c",
+      "grid.json": "338033db4571d234386852157564f803e4a26afa2cfa9193b36072b33f7cef16"
+    },
+    "registration": "Web Mercator (EPSG:3857) 256 像素瓦片；全图像素坐标 = floor(n*(lon+180)/360) 与 floor(n*(1-asinh(tan(lat))/π)/2)，其中 n=256*2^z。",
+    "cropMethod": "按原分辨率从 grid z=9,x=263,y=160 的全图裁取 col=1570,row=3050,width=320,height=256；未重采样、未改配准。",
+    "slopeMethod": "沿用源栅格 slope.npy 的 Horn 3×3 坡度（uint16，百分之一度，65535 为无数据）。"
+  },
+  "grid": {
+    "z": 9,
+    "tileX": 263,
+    "tileY": 160,
+    "fullWidth": 4096,
+    "fullHeight": 5376,
+    "width": 320,
+    "height": 256,
+    "crop": {
+      "col": 1570,
+      "row": 3050
+    },
+    "worldPixels": 131072,
+    "originPixelX": 68898,
+    "originPixelY": 44010
+  },
+  "bounds": {
+    "west": 9.2340088,
+    "east": 10.112915,
+    "south": 50.3279297,
+    "north": 50.7746817
+  },
+  "elevation": {
+    "file": "fulda-elevation-i16.bin",
+    "encoding": "int16le",
+    "unit": "m",
+    "scale": 1,
+    "nodata": -32768,
+    "width": 320,
+    "height": 256,
+    "size": 163840,
+    "sha256": "56db0aea9b04bec938064e7f276a2ea12eaa7300c5523e68a51d669d792bb9eb"
+  },
+  "slope": {
+    "file": "fulda-slope-u16.bin",
+    "encoding": "uint16le",
+    "unit": "degree",
+    "scale": 0.01,
+    "nodata": 65535,
+    "width": 320,
+    "height": 256,
+    "size": 163840,
+    "sha256": "fa542350a61c6248608b7c56d02851c578e9fce7f4a943a2ef7ab4d8728466bc"
+  },
+  "colorRamp": {
+    "levels": [
+      -10,
+      20,
+      100,
+      200,
+      325,
+      500,
+      750,
+      1100,
+      1700,
+      2500,
+      3500
+    ],
+    "rgb": [
+      "bed2bb",
+      "c7d7bc",
+      "d3dfc1",
+      "e3e4be",
+      "e9d9ac",
+      "d9be8e",
+      "bf9970",
+      "a88164",
+      "956d59",
+      "d0b9a3",
+      "faf9f4"
+    ],
+    "note": "仅用于分层设色显示；点查读取实际栅格值。"
+  },
+  "verifyPoints": [
+    {
+      "name": "西北角",
+      "col": 0,
+      "row": 0,
+      "sourceCol": 1570,
+      "sourceRow": 3050,
+      "lon": 9.2353821,
+      "lat": 50.7738132,
+      "elevationMeters": 290,
+      "slopeHundredthsDegree": 207
+    },
+    {
+      "name": "东北角",
+      "col": 319,
+      "row": 0,
+      "sourceCol": 1889,
+      "sourceRow": 3050,
+      "lon": 10.1115417,
+      "lat": 50.7738132,
+      "elevationMeters": 402,
+      "slopeHundredthsDegree": 695
+    },
+    {
+      "name": "西南角",
+      "col": 0,
+      "row": 255,
+      "sourceCol": 1570,
+      "sourceRow": 3305,
+      "lon": 9.2353821,
+      "lat": 50.3288064,
+      "elevationMeters": 379,
+      "slopeHundredthsDegree": 195
+    },
+    {
+      "name": "东南角",
+      "col": 319,
+      "row": 255,
+      "sourceCol": 1889,
+      "sourceRow": 3305,
+      "lon": 10.1115417,
+      "lat": 50.3288064,
+      "elevationMeters": 398,
+      "slopeHundredthsDegree": 280
+    },
+    {
+      "name": "北边界不对称点",
+      "col": 250,
+      "row": 0,
+      "sourceCol": 1820,
+      "sourceRow": 3050,
+      "lon": 9.9220276,
+      "lat": 50.7738132,
+      "elevationMeters": 352,
+      "slopeHundredthsDegree": 530
+    },
+    {
+      "name": "西边界中段",
+      "col": 0,
+      "row": 60,
+      "sourceCol": 1570,
+      "sourceRow": 3110,
+      "lon": 9.2353821,
+      "lat": 50.6694835,
+      "elevationMeters": 380,
+      "slopeHundredthsDegree": 101
+    },
+    {
+      "name": "富达市中心附近",
+      "col": 160,
+      "row": 129,
+      "sourceCol": 1730,
+      "sourceRow": 3179,
+      "lon": 9.6748352,
+      "lat": 50.5492171,
+      "elevationMeters": 261,
+      "slopeHundredthsDegree": 166
+    },
+    {
+      "name": "东侧丘陵非对称点",
+      "col": 275,
+      "row": 191,
+      "sourceCol": 1845,
+      "sourceRow": 3241,
+      "lon": 9.9906921,
+      "lat": 50.4408893,
+      "elevationMeters": 775,
+      "slopeHundredthsDegree": 944
+    },
+    {
+      "name": "南侧谷地非对称点",
+      "col": 73,
+      "row": 211,
+      "sourceCol": 1643,
+      "sourceRow": 3261,
+      "lon": 9.4358826,
+      "lat": 50.4058918,
+      "elevationMeters": 437,
+      "slopeHundredthsDegree": 286
+    },
+    {
+      "name": "中部偏北点",
+      "col": 61,
+      "row": 17,
+      "sourceCol": 1631,
+      "sourceRow": 3067,
+      "lon": 9.4029236,
+      "lat": 50.7442767,
+      "elevationMeters": 382,
+      "slopeHundredthsDegree": 164
+    }
+  ],
+  "nodataPolicy": "越界或无数据明确返回错误，不以 0 代替。"
+}

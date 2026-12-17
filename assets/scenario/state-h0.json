@@ -1,0 +1,100 @@
+{
+  "campaignId": "fulda-synthetic-1980",
+  "hour": 0,
+  "commandAssignments": {
+    "red-1st-armor": "red:fulda",
+    "red-2nd-mech": "red:fulda",
+    "red-northag-regiment": "red:northag",
+    "blue-11acr": "blue:fulda",
+    "blue-3ad": "blue:fulda",
+    "blue-northag-bde": "blue:northag"
+  },
+  "units": {
+    "red-1st-armor": {
+      "id": "red-1st-armor",
+      "name": "红方合成第1装甲营",
+      "side": "red",
+      "formationNodeId": "red-1st-armor",
+      "location": { "lon": 9.93, "lat": 50.58 },
+      "personnel": 120,
+      "equipment": { "tank": 12, "ifv": 10 },
+      "losses": { "personnel": 0, "equipment": {} }
+    },
+    "red-2nd-mech": {
+      "id": "red-2nd-mech",
+      "name": "红方合成第2机步营",
+      "side": "red",
+      "formationNodeId": "red-2nd-mech",
+      "location": { "lon": 9.98, "lat": 50.5 },
+      "personnel": 100,
+      "equipment": { "tank": 6, "ifv": 14 },
+      "losses": { "personnel": 0, "equipment": {} }
+    },
+    "red-northag-regiment": {
+      "id": "red-northag-regiment",
+      "name": "红方北德合成团",
+      "side": "red",
+      "formationNodeId": "red-northag-regiment",
+      "location": { "lon": 9.42, "lat": 50.72 },
+      "personnel": 80,
+      "equipment": { "tank": 4, "ifv": 8 },
+      "losses": { "personnel": 0, "equipment": {} }
+    },
+    "blue-11acr": {
+      "id": "blue-11acr",
+      "name": "蓝方合成第11装甲骑兵团",
+      "side": "blue",
+      "formationNodeId": "blue-11acr",
+      "location": { "lon": 9.64, "lat": 50.56 },
+      "personnel": 140,
+      "equipment": { "tank": 14, "ifv": 12 },
+      "losses": { "personnel": 0, "equipment": {} }
+    },
+    "blue-3ad": {
+      "id": "blue-3ad",
+      "name": "蓝方合成第3装甲师",
+      "side": "blue",
+      "formationNodeId": "blue-3ad",
+      "location": { "lon": 9.52, "lat": 50.43 },
+      "personnel": 130,
+      "equipment": { "tank": 10, "ifv": 15 },
+      "losses": { "personnel": 0, "equipment": {} }
+    },
+    "blue-northag-bde": {
+      "id": "blue-northag-bde",
+      "name": "蓝方北德合成旅",
+      "side": "blue",
+      "formationNodeId": "blue-northag-bde",
+      "location": { "lon": 9.78, "lat": 50.69 },
+      "personnel": 90,
+      "equipment": { "tank": 5, "ifv": 9 },
+      "losses": { "personnel": 0, "equipment": {} }
+    }
+  },
+  "airbases": {
+    "blue-fulda-ab": {
+      "id": "blue-fulda-ab",
+      "name": "蓝方富尔达机场",
+      "side": "blue",
+      "location": { "lon": 9.68, "lat": 50.56 },
+      "status": "normal",
+      "repairHoursRemaining": 0
+    },
+    "blue-northag-ab": {
+      "id": "blue-northag-ab",
+      "name": "蓝方北德机场",
+      "side": "blue",
+      "location": { "lon": 9.55, "lat": 50.72 },
+      "status": "normal",
+      "repairHoursRemaining": 0
+    },
+    "red-werra-ab": {
+      "id": "red-werra-ab",
+      "name": "红方韦拉机场",
+      "side": "red",
+      "location": { "lon": 9.93, "lat": 50.45 },
+      "status": "normal",
+      "repairHoursRemaining": 0
+    }
+  }
+}

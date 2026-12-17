@@ -1,0 +1,20 @@
+{
+  "name": "dash-to-fulda",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "DashToFulda 独立战役核心：六席确认、编制汇总、分阶段试算、签署提交与离线复盘",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "demo": "npm run build && node dist/src/demo/run-demo.js",
+    "viewer": "npm run build && node dist/src/viewer/run-viewer.js"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^7.0.2"
+  }
+}

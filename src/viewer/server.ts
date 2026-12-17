@@ -1,0 +1,205 @@
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { buildViewerProjection } from "../review/projection.js";
+import { TerrainRaster } from "../terrain/raster.js";
+
+export interface ViewerServerOptions {
+  saveDir: string;
+  terrainDir?: string;
+  scenarioDir?: string;
+  viewerAssetsDir?: string;
+  host?: string;
+  port?: number;
+}
+
+export interface RunningViewer {
+  server: Server;
+  url: string;
+  port: number;
+  close: () => Promise<void>;
+}
+
+const STATIC_FILES: Record<string, { file: string; contentType: string }> = {
+  "/": { file: "index.html", contentType: "text/html; charset=utf-8" },
+  "/layers.json": { file: "layers.json", contentType: "application/json" },
+  "/cartography.js": { file: "cartography.js", contentType: "text/javascript; charset=utf-8" },
+  "/app.js": { file: "app.js", contentType: "text/javascript; charset=utf-8" },
+  "/style.css": { file: "style.css", contentType: "text/css; charset=utf-8" },
+};
+
+function sendJson(
+  res: ServerResponse,
+  status: number,
+  payload: unknown,
+): void {
+  const body = JSON.stringify(payload);
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": Buffer.byteLength(body),
+    "Cache-Control": "no-store",
+  });
+  res.end(body);
+}
+
+function queryNumber(url: URL, key: string): number | undefined {
+  const raw = url.searchParams.get(key);
+  if (raw === null || raw.trim() === "") return undefined;
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : Number.NaN;
+}
+
+export function createViewerServer(options: ViewerServerOptions): Server {
+  const saveDir = resolve(options.saveDir);
+  const terrainDir = resolve(
+    options.terrainDir ?? resolve(process.cwd(), "assets", "terrain"),
+  );
+  const scenarioDir = resolve(
+    options.scenarioDir ?? resolve(process.cwd(), "assets", "scenario"),
+  );
+  const viewerAssetsDir = resolve(
+    options.viewerAssetsDir ?? resolve(process.cwd(), "assets", "viewer"),
+  );
+  const raster = TerrainRaster.loadFromDirectory(terrainDir);
+  const staticBodies = new Map<string, { body: Buffer; contentType: string }>();
+  for (const [route, spec] of Object.entries(STATIC_FILES)) {
+    const file = resolve(viewerAssetsDir, spec.file);
+    if (!existsSync(file)) {
+      throw new Error(`Viewer static asset missing: ${spec.file}`);
+    }
+    staticBodies.set(route, {
+      body: readFileSync(file),
+      contentType: spec.contentType,
+    });
+  }
+
+  return createServer((req: IncomingMessage, res: ServerResponse) => {
+    const method = req.method ?? "GET";
+    if (method !== "GET") {
+      res.setHeader("Allow", "GET");
+      sendJson(res, 405, {
+        errorCode: "METHOD_NOT_ALLOWED",
+        message: "只读复盘仅支持 GET",
+      });
+      return;
+    }
+    const url = new URL(req.url ?? "/", "http://127.0.0.1");
+    const pathname = url.pathname;
+
+    if (STATIC_FILES[pathname]) {
+      const asset = staticBodies.get(pathname);
+      if (!asset) return;
+      res.writeHead(200, {
+        "Content-Type": asset.contentType,
+        "Content-Length": asset.body.length,
+        "Cache-Control": "no-store",
+      });
+      res.end(asset.body);
+      return;
+    }
+
+    if (pathname === "/api/projection") {
+      try {
+        const projection = buildViewerProjection({
+          saveDir,
+          terrainDir,
+          scenarioDir,
+        });
+        sendJson(res, 200, projection);
+      } catch {
+        sendJson(res, 503, {
+          errorCode: "SAVE_NOT_READY",
+          message: "未找到已发布演示存档，请先运行 npm run demo",
+        });
+      }
+      return;
+    }
+
+    if (pathname === "/api/terrain/elevation.bin" || pathname === "/api/terrain/slope.bin") {
+      const buffer =
+        pathname === "/api/terrain/elevation.bin"
+          ? raster.rawElevation()
+          : raster.rawSlope();
+      res.writeHead(200, {
+        "Content-Type": "application/octet-stream",
+        "Content-Length": buffer.length,
+        "Cache-Control": "no-store",
+      });
+      res.end(buffer);
+      return;
+    }
+
+    if (pathname === "/api/terrain/point") {
+      const col = queryNumber(url, "col");
+      const row = queryNumber(url, "row");
+      const lon = queryNumber(url, "lon");
+      const lat = queryNumber(url, "lat");
+      if (col !== undefined || row !== undefined) {
+        if (
+          col === undefined ||
+          row === undefined ||
+          Number.isNaN(col) ||
+          Number.isNaN(row)
+        ) {
+          sendJson(res, 400, {
+            ok: false,
+            errorCode: "INVALID_COORDINATE",
+            message: "栅格点查需要有效的 col 与 row",
+          });
+          return;
+        }
+        sendJson(res, 200, raster.tryQueryPixel(col, row));
+        return;
+      }
+      if (lon !== undefined || lat !== undefined) {
+        if (
+          lon === undefined ||
+          lat === undefined ||
+          Number.isNaN(lon) ||
+          Number.isNaN(lat)
+        ) {
+          sendJson(res, 400, {
+            ok: false,
+            errorCode: "INVALID_COORDINATE",
+            message: "经纬度点查需要有效的 lon 与 lat",
+          });
+          return;
+        }
+        sendJson(res, 200, raster.tryQueryLonLat(lon, lat));
+        return;
+      }
+      sendJson(res, 400, {
+        ok: false,
+        errorCode: "INVALID_COORDINATE",
+        message: "缺少地形点查参数",
+      });
+      return;
+    }
+
+    sendJson(res, 404, { errorCode: "NOT_FOUND", message: "未知只读路径" });
+  });
+}
+
+export function listenViewerServer(
+  options: ViewerServerOptions,
+): Promise<RunningViewer> {
+  const host = options.host ?? "127.0.0.1";
+  const server = createViewerServer(options);
+  return new Promise((resolvePromise, reject) => {
+    server.once("error", reject);
+    server.listen(options.port ?? 4173, host, () => {
+      const address = server.address();
+      const port =
+        typeof address === "object" && address ? address.port : options.port ?? 4173;
+      resolvePromise({
+        server,
+        port,
+        url: `http://${host}:${port}/`,
+        close: () =>
+          new Promise<void>((done, fail) => {
+            server.close((error) => (error ? fail(error) : done()));
+          }),
+      });
+    });
+  });
+}

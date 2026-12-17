@@ -1,0 +1,10 @@
+/old/
+/node_modules/
+/dist/
+/.runtime/
+/saves/
+/logs/
+/coverage/
+*.log
+*.tmp
+.DS_Store

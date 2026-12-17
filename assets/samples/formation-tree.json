@@ -1,0 +1,81 @@
+{
+  "description": "独立编制小样例：实编树含已知、估算、未知、歧义与零值；ideal 为可选标准模板。字段含义见 docs/formation-sample.md。",
+  "root_id": "tf-1",
+  "nodes": [
+    {
+      "id": "tf-1",
+      "parent_id": null,
+      "name": "合成特遣队部",
+      "direct": {
+        "personnel": { "status": "known", "value": 20 },
+        "equipment": {
+          "tank": { "status": "known", "value": 2 },
+          "ifv": { "status": "estimated", "value": 3, "basis": "旧档案估算", "confidence": 0.6 }
+        }
+      }
+    },
+    {
+      "id": "bn-a",
+      "parent_id": "tf-1",
+      "name": "合成一营",
+      "direct": {
+        "personnel": { "status": "known", "value": 100 },
+        "equipment": {
+          "tank": { "status": "known", "value": 10 },
+          "ifv": { "status": "known", "value": 8 },
+          "truck": { "status": "known", "value": 0 }
+        }
+      }
+    },
+    {
+      "id": "bn-b",
+      "parent_id": "tf-1",
+      "name": "合成二营",
+      "direct": {
+        "personnel": { "status": "unknown", "note": "缺报名册" },
+        "equipment": {
+          "tank": { "status": "ambiguous", "note": "旧资料两种口径" },
+          "ifv": { "status": "known", "value": 4 }
+        }
+      }
+    },
+    {
+      "id": "co-b1",
+      "parent_id": "bn-b",
+      "name": "二营一连",
+      "direct": {
+        "personnel": { "status": "known", "value": 35 },
+        "equipment": {
+          "ifv": { "status": "known", "value": 2 },
+          "truck": { "status": "unknown", "note": "未收到上报" }
+        }
+      }
+    }
+  ],
+  "ideal": {
+    "root_id": "tf-1",
+    "nodes": [
+      {
+        "id": "tf-1",
+        "parent_id": null,
+        "name": "合成特遣队部模板",
+        "direct": {
+          "personnel": { "status": "known", "value": 24 },
+          "equipment": { "tank": { "status": "known", "value": 2 } }
+        }
+      },
+      {
+        "id": "bn-a",
+        "parent_id": "tf-1",
+        "name": "合成一营模板",
+        "direct": {
+          "personnel": { "status": "known", "value": 110 },
+          "equipment": {
+            "tank": { "status": "known", "value": 12 },
+            "ifv": { "status": "known", "value": 8 }
+          }
+        }
+      }
+    ]
+  }
+}

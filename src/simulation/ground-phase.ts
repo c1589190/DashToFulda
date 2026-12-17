@@ -1,0 +1,230 @@
+import type { CampaignState } from "../model/campaign.js";
+import type { GeoPoint } from "../model/types.js";
+import { TrialError } from "./errors.js";
+import type {
+  EngagementInput,
+  FrozenAirShare,
+  GroundInput,
+  GroundPhaseOutcome,
+  LossInput,
+  MovementInput,
+  RefereeInput,
+  TimeWindow,
+} from "./types.js";
+
+export function assertWithinWindow(
+  startHour: unknown,
+  endHour: unknown,
+  window: TimeWindow,
+  phase: "3B" | "3C",
+): void {
+  if (
+    typeof startHour !== "number" ||
+    typeof endHour !== "number" ||
+    !Number.isFinite(startHour) ||
+    !Number.isFinite(endHour) ||
+    startHour > endHour
+  ) {
+    throw new TrialError("INVALID_TIME_WINDOW", phase, "事件时间区间无效");
+  }
+  if (startHour < window.startHour || endHour > window.endHour) {
+    throw new TrialError("OUTSIDE_TIME_WINDOW", phase, "事件超出本轮四小时时间窗");
+  }
+}
+
+function validGeoPoint(point: GeoPoint | undefined): point is GeoPoint {
+  return (
+    !!point &&
+    typeof point.lon === "number" &&
+    typeof point.lat === "number" &&
+    Number.isFinite(point.lon) &&
+    Number.isFinite(point.lat) &&
+    point.lon >= -180 &&
+    point.lon <= 180 &&
+    point.lat >= -90 &&
+    point.lat <= 90
+  );
+}
+
+function consumeShare(
+  shareId: string,
+  shareIndex: Map<string, FrozenAirShare>,
+  phase: "3B",
+): void {
+  const share = shareIndex.get(shareId);
+  if (!share) {
+    throw new TrialError("UNKNOWN_SHARE", phase, `未知空中份额：${shareId}`, { shareId });
+  }
+  if (share.consumed) {
+    throw new TrialError(
+      "DUPLICATE_ALLOCATION",
+      phase,
+      `空中份额 ${shareId} 已在 ${share.consumedPhase ?? phase} 核销`,
+      { shareId, conflictPhase: share.consumedPhase ?? phase },
+    );
+  }
+  if (share.mission !== "close-support") {
+    throw new TrialError(
+      "SHARE_MISSION_MISMATCH",
+      phase,
+      `空中份额 ${shareId} 任务类型不适用于 3B 近距支援`,
+      { shareId },
+    );
+  }
+  share.consumed = true;
+  share.consumedPhase = phase;
+}
+
+function applyLoss(
+  unitId: string,
+  loss: LossInput | undefined,
+  candidate: CampaignState,
+): { personnel: number; equipment: Record<string, number> } {
+  const delta = { personnel: 0, equipment: {} as Record<string, number> };
+  if (!loss) return delta;
+  const unit = candidate.units[unitId];
+  if (!unit) {
+    throw new TrialError("UNKNOWN_UNIT", "3B", `战损引用未知单位：${unitId}`);
+  }
+  const personnel = loss.personnel ?? 0;
+  if (!Number.isInteger(personnel) || personnel < 0 || personnel > unit.personnel) {
+    throw new TrialError("INVALID_LOSS", "3B", `单位 ${unitId} 人员损失无效`);
+  }
+  unit.personnel -= personnel;
+  unit.losses.personnel += personnel;
+  delta.personnel += personnel;
+  for (const [model, rawCount] of Object.entries(loss.equipment ?? {})) {
+    if (!Number.isInteger(rawCount) || rawCount < 0) {
+      throw new TrialError("INVALID_LOSS", "3B", `单位 ${unitId} 装备损失无效`);
+    }
+    const current = unit.equipment[model] ?? 0;
+    if (rawCount > current) {
+      throw new TrialError("INVALID_LOSS", "3B", `单位 ${unitId} 的 ${model} 损失超过余额`);
+    }
+    unit.equipment[model] = current - rawCount;
+    unit.losses.equipment[model] = (unit.losses.equipment[model] ?? 0) + rawCount;
+    delta.equipment[model] = (delta.equipment[model] ?? 0) + rawCount;
+  }
+  return delta;
+}
+
+export function runGroundPhase(
+  candidate: CampaignState,
+  referee: RefereeInput,
+  window: TimeWindow,
+  shareIndex: Map<string, FrozenAirShare>,
+): GroundPhaseOutcome {
+  const ground = (referee as Partial<RefereeInput>).ground as Partial<GroundInput> | undefined;
+  if (
+    !ground ||
+    typeof ground !== "object" ||
+    !Array.isArray(ground.movements) ||
+    !Array.isArray(ground.engagements)
+  ) {
+    throw new TrialError("INVALID_REFEREE_INPUT", "3B", "3B 缺少地面裁判输入");
+  }
+
+  const movementsOut: GroundPhaseOutcome["movements"] = [];
+  const movedUnits = new Set<string>();
+  for (const raw of ground.movements) {
+    const movement = raw as Partial<MovementInput>;
+    assertWithinWindow(movement.startHour, movement.endHour, window, "3B");
+    if (!movement.unitId || !candidate.units[movement.unitId]) {
+      throw new TrialError("UNKNOWN_UNIT", "3B", "机动引用未知单位");
+    }
+    if (movedUnits.has(movement.unitId)) {
+      throw new TrialError("DUPLICATE_MOVEMENT", "3B", "同一单位在本轮重复机动");
+    }
+    if (!validGeoPoint(movement.to)) {
+      throw new TrialError("INVALID_REFEREE_INPUT", "3B", "机动终点坐标无效");
+    }
+    const unit = candidate.units[movement.unitId];
+    if (!unit) continue;
+    const from = { ...unit.location };
+    const to = { lon: movement.to.lon, lat: movement.to.lat };
+    unit.location = to;
+    movedUnits.add(unit.id);
+    movementsOut.push({
+      unitId: unit.id,
+      from,
+      to,
+      startHour: movement.startHour as number,
+      endHour: movement.endHour as number,
+    });
+  }
+
+  const engagementIds = new Set<string>();
+  const engagementsOut: GroundPhaseOutcome["engagements"] = [];
+  const consumedShareIds: string[] = [];
+  const losses = new Map<string, { personnel: number; equipment: Record<string, number> }>();
+
+  for (const raw of ground.engagements) {
+    const engagement = raw as Partial<EngagementInput>;
+    if (!engagement.id || engagementIds.has(engagement.id)) {
+      throw new TrialError("DUPLICATE_ENGAGEMENT", "3B", "交战编号重复或缺失");
+    }
+    engagementIds.add(engagement.id);
+    if (engagement.theater !== "fulda" && engagement.theater !== "northag") {
+      throw new TrialError("INVALID_REFEREE_INPUT", "3B", "交战战区无效");
+    }
+    assertWithinWindow(engagement.startHour, engagement.endHour, window, "3B");
+    if (
+      !engagement.attackerUnit ||
+      !engagement.defenderUnit ||
+      !candidate.units[engagement.attackerUnit] ||
+      !candidate.units[engagement.defenderUnit]
+    ) {
+      throw new TrialError("UNKNOWN_UNIT", "3B", "交战引用未知单位");
+    }
+    const shareIds = Array.isArray(engagement.shareIds) ? engagement.shareIds : [];
+    for (const shareId of shareIds) {
+      consumeShare(shareId, shareIndex, "3B");
+      consumedShareIds.push(shareId);
+    }
+    const attackerDelta = applyLoss(
+      engagement.attackerUnit,
+      engagement.attackerLoss,
+      candidate,
+    );
+    const defenderDelta = applyLoss(
+      engagement.defenderUnit,
+      engagement.defenderLoss,
+      candidate,
+    );
+    for (const [unitId, delta] of [
+      [engagement.attackerUnit, attackerDelta] as const,
+      [engagement.defenderUnit, defenderDelta] as const,
+    ]) {
+      if (delta.personnel === 0 && Object.keys(delta.equipment).length === 0) {
+        continue;
+      }
+      const existing = losses.get(unitId) ?? { personnel: 0, equipment: {} };
+      existing.personnel += delta.personnel;
+      for (const [model, count] of Object.entries(delta.equipment)) {
+        existing.equipment[model] = (existing.equipment[model] ?? 0) + count;
+      }
+      losses.set(unitId, existing);
+    }
+    engagementsOut.push({
+      id: engagement.id,
+      theater: engagement.theater as "fulda" | "northag",
+      attackerUnit: engagement.attackerUnit,
+      defenderUnit: engagement.defenderUnit,
+      shareIds: [...shareIds],
+      startHour: engagement.startHour as number,
+      endHour: engagement.endHour as number,
+    });
+  }
+
+  return {
+    window: { ...window },
+    movements: movementsOut,
+    engagements: engagementsOut,
+    consumedShareIds,
+    losses: [...losses.entries()].map(([unitId, loss]) => ({
+      unitId,
+      personnel: loss.personnel,
+      equipment: { ...loss.equipment },
+    })),
+  };
+}

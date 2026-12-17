@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "campaignId": "fulda-synthetic-1980",
+  "name": "富尔达合成两轮样例",
+  "synthetic": true,
+  "notice": "合成裁判数据：仅用于验证流程与状态一致性，不代表真实战斗规则、历史兵力或真实地形裁决。地形样例为现代公开高程，非 1980 年历史重建。",
+  "hoursPerRound": 4,
+  "seats": [
+    "red:fulda",
+    "red:northag",
+    "red:hq",
+    "blue:fulda",
+    "blue:northag",
+    "blue:hq"
+  ],
+  "terrainSample": "assets/terrain/metadata.json",
+  "files": {
+    "formations": "formations.json",
+    "openingState": "state-h0.json",
+    "rounds": ["round-0.json", "round-1.json"]
+  }
+}

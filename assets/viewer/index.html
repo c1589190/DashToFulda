@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>富尔达 · 战役复盘 | DashToFulda</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <strong><i></i>DashToFulda</strong><span class="title">富尔达 · 1980</span>
+      <nav>
+        <button id="reports" aria-pressed="true">回合简报</button
+        ><button id="roster" aria-pressed="false">兵力与机场</button>
+      </nav>
+      <span class="session">只读复盘　正式时间 <b id="current-time">—</b></span>
+    </header>
+    <main>
+      <section id="stage" aria-label="战役地图">
+        <canvas id="map" width="1920" height="1536" aria-label="富尔达地形图，可拖移和滚轮缩放"></canvas>
+        <div class="dock layers" id="layers">
+          <button id="layer-switch" aria-expanded="true">图层</button>
+          <div id="toggles"></div>
+        </div>
+        <div class="dock zoom">
+          <button id="out" aria-label="缩小">−</button><button id="reset" title="重置视野">全图</button
+          ><button id="in" aria-label="放大">＋</button>
+        </div>
+        <div id="legend" class="dock">
+          <span>高程 / m</span>
+          <div class="ramp"></div>
+          <div class="ticks"><span>150</span><span>400</span><span>650</span><span>900</span></div>
+        </div>
+        <div class="dock track">
+          <button id="prev" aria-label="上一节点">‹</button>
+          <div id="timeline"></div>
+          <button id="next" aria-label="下一节点">›</button>
+        </div>
+        <output id="terrain-query">点选地图查看高程与坡度 · 滚轮缩放 · 拖动平移</output>
+        <div id="loading">读取战局与地形…</div>
+      </section>
+      <aside>
+        <div class="heading">
+          <h2 id="panel-title">回合简报</h2>
+          <b id="selected-time">—</b><button id="close" aria-label="收起面板">×</button>
+        </div>
+        <div id="scroll">
+          <div id="focus" hidden></div>
+          <div id="diff"></div>
+          <div id="state-list" hidden></div>
+        </div>
+        <footer id="notices">
+          真实地形样例 · 合成裁判数据 · 裁判全图视角<br />1980 核心路网 · HydroRIVERS 现代水系
+        </footer>
+      </aside>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

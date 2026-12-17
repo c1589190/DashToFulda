@@ -213,6 +213,16 @@ test("4.4 浏览器切换 H+0/H+4/H+8 核对状态差异、离线点查与只读
     })()`);
     assert.deepEqual(workbench.slice(0, 5), ["历史复盘 · H+0", "当前战局", "true", "blue-3ad", "true"]);
     assert.match(workbench[5]!, /蓝方战役总指挥部[\s\S]*DM 已确认/);
+    const battleRadii = await browser.evaluate<string[]>(`(() => {
+      const buttons=document.querySelectorAll('#journal .battle button');
+      const map=document.getElementById('map');
+      const radii=()=>map.dataset.radiusKm?.split(',').sort().join(',')??'none';
+      buttons[0].click();const first=radii();
+      buttons[1].click();const second=radii();
+      const toggle=document.getElementById('units');toggle.click();const hidden=radii();toggle.click();
+      return [first,second,hidden,radii()];
+    })()`);
+    assert.deepEqual(battleRadii, ["10,18", "16,20", "none", "16,20"]);
     const records = await browser.evaluate<string[]>(`(() => {
       const get=id=>document.getElementById(id);
       get('journal').querySelectorAll('.battle button')[1].click();

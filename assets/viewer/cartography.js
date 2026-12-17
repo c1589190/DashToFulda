@@ -11,12 +11,14 @@ const ranks = {
 const colors = { blue: "#a1bdd1", red: "#dca099" };
 
 // Group only when minimum-size counters of the same side would overlap.
-function cluster(items, screen, w, h) {
+function cluster(items, screen, w, h, participants) {
   const groups = [];
   for (const item of items) {
     const [x, y] = screen(item.location);
     if (x < 0 || y < 0 || x > w || y > h) continue;
-    const key = item.side + (item.status ? "air" : item.symbol?.arm === "headquarters" ? "hq" : "field");
+    const key = participants.has(item)
+      ? `participant-${item.id}`
+      : item.side + (item.status ? "air" : item.symbol?.arm === "headquarters" ? "hq" : "field");
     const near =
       !item.status && groups.find((g) => g.key === key && Math.abs(g.x - x) < 40 && Math.abs(g.y - y) < 38);
     if (near) {
@@ -27,8 +29,8 @@ function cluster(items, screen, w, h) {
   }
   return groups;
 }
-function layout(groups, w, h) {
-  const placed = [];
+function layout(groups, w, h, point) {
+  const placed = point ? [{ x: point[0], y: point[1], width: 56, height: 56 }] : [];
   for (const g of groups) {
     const u = g.items[0];
     g.ax = g.x;
@@ -65,7 +67,7 @@ function layout(groups, w, h) {
     if (!g.width) [g.width, g.height] = variants.at(-1);
     placed.push(g);
   }
-  return placed;
+  return groups;
 }
 function paint(c, g, selected) {
   const { x, y, items, height } = g,
@@ -158,8 +160,28 @@ function paint(c, g, selected) {
   }
   c.restore();
 }
-export function counters(c, items, screen, w, h, selected) {
-  const groups = layout(cluster(items, screen, w, h), w, h);
+export function counters(c, items, screen, w, h, selected, battle) {
+  const participants = new Set(battle?.units);
+  const groups = layout(cluster(items, screen, w, h, participants), w, h, battle?.point);
+  if (battle) {
+    c.save();
+    c.setLineDash([8, 5]);
+    c.lineCap = "round";
+    for (const g of groups) {
+      const unit = g.items[0];
+      if (!participants.has(unit)) continue;
+      c.beginPath();
+      c.moveTo(...battle.point);
+      c.lineTo(g.x, g.y);
+      c.strokeStyle = "#fff7dece";
+      c.lineWidth = 4;
+      c.stroke();
+      c.strokeStyle = unit.side === "red" ? "#a1311d" : "#154e87";
+      c.lineWidth = 2.3;
+      c.stroke();
+    }
+    c.restore();
+  }
   c.strokeStyle = "#162c3abc";
   c.fillStyle = "#152c39";
   c.lineWidth = 1;

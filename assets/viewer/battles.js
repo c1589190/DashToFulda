@@ -40,6 +40,46 @@ export function strikeBalance(box, t) {
   compare(box, "执行空袭架次", (side) => sorties(t.strikes, side));
   compare(box, "空袭任务数", (side) => t.strikes.filter((s) => s.side === side).length);
 }
+export function battleUnits(node, battle) {
+  const ids = new Set([
+    battle.attackerUnit,
+    battle.defenderUnit,
+    ...(battle.combatants ?? []).map((u) => u.unitId),
+  ]);
+  return node.state.units.filter((u) => ids.has(u.id));
+}
+
+export function battleEmblem(c, x, y) {
+  c.save();
+  c.translate(x, y);
+  c.beginPath();
+  c.arc(0, 0, 17, 0, Math.PI * 2);
+  c.fillStyle = "#26312f";
+  c.fill();
+  c.strokeStyle = "#30291f";
+  c.lineWidth = 3;
+  c.stroke();
+  c.strokeStyle = "#efcf8d";
+  c.lineWidth = 1.6;
+  c.stroke();
+  const blade = new Path2D("M0 -14 L2 -9 L1.4 6 L-1.4 6 L-2 -9 Z");
+  for (const sign of [-1, 1]) {
+    c.save();
+    c.rotate((sign * Math.PI) / 4);
+    c.fillStyle = "#f9f4df";
+    c.strokeStyle = "#26312f";
+    c.lineWidth = 1.2;
+    c.stroke(blade);
+    c.fill(blade);
+    c.fillStyle = "#ebbd68";
+    c.fillRect(-5, 5, 10, 2);
+    c.fillRect(-1, 7, 2, 5);
+    c.fillRect(-2, 11, 4, 2);
+    c.restore();
+  }
+  c.restore();
+}
+
 export function battles(box, t, name, time, locate) {
   add(box, "small", `${t.engagements.length} 场交战 · 单项数量占比 · 兵力取各场开战时点`);
   for (const e of t.engagements) {
@@ -49,7 +89,7 @@ export function battles(box, t, name, time, locate) {
     const title = add(card, "div");
     if (e.site) {
       const b = add(title, "button", "地图定位");
-      b.onclick = () => locate(e.site);
+      b.onclick = () => locate(e);
       b.title = `${e.site.lon}°E ${e.site.lat}°N`;
     }
     add(title, "b", e.site?.name ?? `${e.theater === "fulda" ? "富尔达" : "北德"} · 地点未留档`);

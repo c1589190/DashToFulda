@@ -1,3 +1,4 @@
+import { battleUnits } from "./battles.js";
 import { workspace } from "./workspace.js";
 import { national } from "./overview.js";
 import { shortName } from "./cartography.js";
@@ -73,6 +74,7 @@ function center(item) {
   fit();
 }
 function focusOn(item, move) {
+  if (battleSite) el("terrain-query").textContent = "点选地图查看高程与坡度";
   battleSite = null;
   selected = item?.id;
   windows.inspect(item);
@@ -206,11 +208,35 @@ function controls() {
   windows = workspace(
     focusOn,
     projection.nodes,
-    (site) => {
+    (battle) => {
       focusOn(null);
-      battleSite = site;
-      center({ location: site });
-      el("terrain-query").textContent = `交战位置 · ${site.name}　${coords(site)}`;
+      if (!layers.units) el("units").click();
+      showPanel();
+      const { site } = battle;
+      const units = battleUnits(node, battle);
+      battleSite = { site, units };
+      const [cx, cy] = map.xy(site);
+      const grid = projection.terrain.grid;
+      let extent = 1;
+      for (const u of units) {
+        const [x, y] = map.xy(u.location);
+        const r =
+          (grid.worldPixels * (u.combatRadiusKm ?? 0)) /
+          (2 * Math.PI * 6371 * Math.cos((u.location.lat * Math.PI) / 180));
+        extent = Math.max(extent, Math.abs(x - cx) + r, Math.abs(y - cy) + r);
+      }
+      const ratio = Math.min(stage.clientWidth / grid.fullWidth, stage.clientHeight / grid.fullHeight);
+      const journal = el("journal");
+      const margin = journal.hidden ? 0 : Math.min(journal.offsetWidth + 24, stage.clientWidth * 0.4);
+      const available = Math.min(stage.clientWidth - margin, stage.clientHeight);
+      zoom = Math.max(1, Math.min(128, (available * 0.37) / (extent * ratio)));
+      offsetX =
+        (grid.fullWidth / 2 - cx) * ratio * zoom +
+        (journal.offsetLeft < stage.clientWidth / 2 ? margin : -margin) / 2;
+      offsetY = (grid.fullHeight / 2 - cy) * ratio * zoom;
+      fit();
+      el("terrain-query").textContent =
+        `交战位置 · ${site.name}　${coords(site)} · 回合末部署　${units.map((u) => `${u.symbol?.label ?? u.name} ${u.combatRadiusKm ? u.combatRadiusKm + " km" : "半径未知"}`).join(" / ")}`;
     },
     render,
   );

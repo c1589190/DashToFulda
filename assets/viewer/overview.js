@@ -1,3 +1,4 @@
+import { battleEmblem } from "./battles.js";
 import { counters } from "./cartography.js";
 const towns = [
   ["柏林", 13.4, 52.52],
@@ -133,10 +134,12 @@ export async function national(canvas, g, vectors) {
         c.fillRect(x - 2, y - 2, 4, 4);
       }
     }
-    const unit = layers.units && n.state.units.find((u) => u.id === selected);
+    const battle = site && { ...site, point: screen(site.site), units: layers.units ? site.units : [] };
+    const units = battle ? battle.units : n.state.units.filter((u) => layers.units && u.id === selected);
+    const ranges = units.filter((u) => u.combatRadiusKm);
     canvas.removeAttribute("data-radius-km");
-    if (unit?.combatRadiusKm) {
-      canvas.dataset.radiusKm = unit.combatRadiusKm;
+    if (ranges.length) canvas.dataset.radiusKm = ranges.map((u) => u.combatRadiusKm).join(",");
+    for (const unit of ranges) {
       const rad = Math.PI / 180,
         lat = unit.location.lat * rad,
         angle = unit.combatRadiusKm / 6371;
@@ -168,6 +171,7 @@ export async function national(canvas, g, vectors) {
       w,
       h,
       selected,
+      battle,
     );
     if (layers.towns) {
       const labels = [];
@@ -196,21 +200,7 @@ export async function national(canvas, g, vectors) {
         c.fillText(name, x + 5, y + 4);
       }
     }
-    if (site) {
-      const [x, y] = screen(site);
-      c.save();
-      c.translate(x, y);
-      c.strokeStyle = "#512d19";
-      c.lineWidth = 3;
-      c.beginPath();
-      c.arc(0, 0, 12, 0, 2 * Math.PI);
-      c.moveTo(-7, -7);
-      c.lineTo(7, 7);
-      c.moveTo(7, -7);
-      c.lineTo(-7, 7);
-      c.stroke();
-      c.restore();
-    }
+    if (battle) battleEmblem(c, ...battle.point);
     canvas.setAttribute(
       "aria-label",
       `德国战区 · ${hits.map((g) => g.items.map((i) => i.name).join("、")).join(" / ")}`,

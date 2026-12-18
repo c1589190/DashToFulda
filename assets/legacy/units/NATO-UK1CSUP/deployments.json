@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "NATO-UK1CSUP-main",
+      "name": "欧洲前进指挥部",
+      "side": "blue",
+      "kind": "headquarters",
+      "formationNodeId": "NATO-UK1CSUP",
+      "location": {
+        "lon": 8.534953,
+        "lat": 52.020652
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 1248,
+          "y": 2086
+        },
+        "legacyLoc": "比勒费尔德（Bielefeld，英国第1军军部所在地） · 联合前进指挥部代表点",
+        "terrain": "—",
+        "positionStatus": "直属牌代表点 · 并非集结",
+        "assignedSeat": "blue:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "比勒费尔德（Bielefeld，英国第1军军部所在地） · 联合前进指挥部代表点"
+        }
+      },
+      "hq": {
+        "echelon": "corps",
+        "type": "联合前进指挥部（军直属群）",
+        "seatId": "blue:northag",
+        "note": "H+0 旧账代表点；不代表全部下属已集结于同一点。"
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "NATO-UK1CSUP",
+    "legacyMotherId": "NATO-UK1CSUP",
+    "rootId": "NATO-UK1CSUP",
+    "assignedSeat": "blue:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "比勒费尔德（Bielefeld，英国第1军军部所在地） · 联合前进指挥部代表点",
+      "x": 1248,
+      "y": 2086,
+      "lon": 8.534953,
+      "lat": 52.020652,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "比勒费尔德（Bielefeld，英国第1军军部所在地） · 联合前进指挥部代表点"
+      },
+      "positionStatus": "直属牌代表点 · 并非集结",
+      "displayOffset": [
+        -36,
+        46
+      ],
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-UK1CSUP]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/UK1CSUP/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/UK1CSUP/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/欧洲前进指挥部/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/欧洲前进指挥部/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "第39炮兵团沿革：M110与驻德",
+          "url": "https://military-history.fandom.com/wiki/39_Regiment_Royal_Artillery"
+        },
+        {
+          "title": "第7通信团沿革：第1军支援",
+          "url": "https://en.wikipedia.org/wiki/7th_Signal_Regiment_(United_Kingdom)"
+        },
+        {
+          "title": "德国档案目录：第22通信团驻利普施塔特旁证",
+          "url": "https://archivfinder.de/browse/origins?origin_id=f48e9b8520f2d7a53c4bad16"
+        },
+        {
+          "title": "第32装甲工兵团沿革：1980年重建",
+          "url": "https://en.wikipedia.org/wiki/32_Engineer_Regiment_(United_Kingdom)"
+        },
+        {
+          "title": "皇家工兵1984年回顾：对第1军支援",
+          "url": "https://www.nzsappers.org.nz/wp-content/uploads/2018/11/1984-September.pdf#page=3"
+        },
+        {
+          "title": "比利时第3炮兵团团史：1978年换装与迁驻韦尔",
+          "url": "http://3a-fraternelle.be/Historique_suite.htm"
+        },
+        {
+          "title": "驻德美军沿革汇编：比利时第1军直属炮兵及分驻",
+          "url": "https://usarmygermany.com/Units/Ordnance/USAREUR_570th%20USAAG.htm#IBECorps"
+        },
+        {
+          "title": "ABL History：6A、17A使用M109，各三连",
+          "url": "https://ablhistoryforum.be/viewtopic.php?f=29&t=2693"
+        },
+        {
+          "title": "比利时炮兵回忆：20A两个连各4门M110",
+          "url": "https://maquette-garden.forumactif.com/t23233-liste-des-vehicules-utilises-a-l-armee-belge"
+        },
+        {
+          "title": "比利时冷战编制整理：牵引重炮待核线索",
+          "url": "http://www.fireandfury.com/orbats/modcwbelgian.pdf"
+        },
+        {
+          "title": "西班牙陆军《Ejército》1982年11月号：比利时全国火炮库存",
+          "url": "https://publicaciones.defensa.gob.es/media/downloadable/files/links/r/e/revista_ejercito_514.pdf#page=18"
+        },
+        {
+          "title": "比利时众议院答复回溯1980年全国炮兵库存",
+          "url": "https://www.dekamer.be/QRVA/pdf/56/56K0054.pdf#page=168"
+        },
+        {
+          "title": "欧洲军团 Delcour 中将履历：1980年任驻德第3枪骑兵团坦克连长",
+          "url": "http://www.eurocorps.net/home_page/flag_officer/com/COM_BIO_DELCOUR_ENG.pdf"
+        },
+        {
+          "title": "驻德比军部队汇编：1JP、2JP、4ChCh 与 3L 驻地线索",
+          "url": "https://www.relikte.com/nds_heer/"
+        },
+        {
+          "title": "比军第14炮兵团团史：1978年5月迁驻施皮希与35A同装Gepard",
+          "url": "http://www.2de-artillerie.be/TSM/M59-1.pdf#page=2"
+        },
+        {
+          "title": "Forecast International：比利时订购55辆Gepard",
+          "url": "https://www.forecastinternational.com/archive/disp_old_pdf.cfm?ARC_ID=1144"
+        },
+        {
+          "title": "BAOR Locations：英国第1军司令部驻比勒费尔德",
+          "url": "https://baor-locations.org/history-of-baor-from-1949/"
+        },
+        {
+          "title": "比勒费尔德城市代表点（经本项目地图变换）",
+          "url": "https://mapcarta.com/18244054"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

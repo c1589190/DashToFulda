@@ -1,0 +1,579 @@
+{
+  "schemaVersion": 1,
+  "motherId": "WP-6OMSB",
+  "aliases": [
+    "WP-6OMSB",
+    "6OMSB",
+    "苏第6独立摩步旅"
+  ],
+  "name": "苏军第6独立摩步旅",
+  "originalName": "苏军第6独立摩步旅",
+  "shortName": "6OMSB",
+  "side": "red",
+  "country": "USSR",
+  "system": "soviet-army",
+  "echelon": "brigade",
+  "legacyEchelon": "X",
+  "branch": "mechanizedInfantry",
+  "type": "独立摩步旅",
+  "typeKey": "mechanizedInfantry",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "red:northag",
+  "homeRegion": "northag",
+  "parentCommand": "WP-20GA",
+  "commandName": "苏军第20近卫集团军（柏林方向）",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "柏林－卡尔斯霍斯特（Berlin-Karlshorst）",
+    "x": 3106,
+    "y": 1837,
+    "lon": 13.523121,
+    "lat": 52.47124,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "柏林－卡尔斯霍斯特（Berlin-Karlshorst）"
+    },
+    "positionStatus": "开局旅牌棋位",
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "T-55",
+        "equipmentId": "t-55",
+        "name": "T-55 中型坦克",
+        "category": "armor",
+        "legacyGroup": "坦克",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 120
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参考1974年旅级记录，具体子型按剧本推算",
+        "legacyCountBasis": "沿用原旅三个坦克营合计估值",
+        "legacyOriginalChineseName": "T-55 中型坦克〔推算〕"
+      },
+      {
+        "originalModel": "BTR-60PB",
+        "equipmentId": "btr-60pb",
+        "name": "BTR-60",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 90
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照苏军同期旅级样板",
+        "legacyCountBasis": "沿用本旅原有数量，东德警卫团不重复领取",
+        "legacyOriginalChineseName": "BTR-60PB 轮式装甲输送车〔推算〕"
+      },
+      {
+        "originalModel": "BRDM-2",
+        "equipmentId": "brdm-2",
+        "name": "BRDM-2 轮式侦察车",
+        "category": "transport",
+        "legacyGroup": "装甲侦察车",
+        "legacyGroups": [
+          "装甲侦察车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照苏军同期旅级样板",
+        "legacyCountBasis": "沿用本旅原有数量，东德警卫团不重复领取",
+        "legacyOriginalChineseName": "BRDM-2 轮式侦察车〔推算〕"
+      },
+      {
+        "originalModel": "120-PM-43",
+        "equipmentId": "120-pm-43",
+        "name": "120-PM-43 120毫米迫击炮",
+        "category": "artillery",
+        "legacyGroup": "迫击炮",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照苏军同期旅级样板",
+        "legacyCountBasis": "沿用本旅原有数量，东德警卫团不重复领取",
+        "legacyOriginalChineseName": "120-PM-43 120毫米迫击炮〔推算〕"
+      },
+      {
+        "originalModel": "9K111",
+        "equipmentId": "9k111",
+        "name": "9K111 便携发射器〔推算〕",
+        "category": "antiTank",
+        "legacyGroup": "反坦克导弹发射器",
+        "legacyGroups": [
+          "反坦克导弹发射器"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照苏军同期旅级样板",
+        "legacyCountBasis": "沿用本旅原有数量，东德警卫团不重复领取",
+        "legacyOriginalChineseName": "9K111 巴松管便携发射器〔推算〕"
+      },
+      {
+        "originalModel": "ZSU-23-4",
+        "equipmentId": "zsu-23-4",
+        "name": "ZSU-23-4 石勒喀",
+        "category": "airDefense",
+        "legacyGroup": "近程防空",
+        "legacyGroups": [
+          "近程防空"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 4
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照苏军同期旅级样板",
+        "legacyCountBasis": "沿用本旅原有数量，东德警卫团不重复领取",
+        "legacyOriginalChineseName": "ZSU-23-4 石勒喀自行高炮〔推算〕"
+      },
+      {
+        "originalModel": "SA-7",
+        "equipmentId": "sa-7",
+        "name": "SA-7 便携防空发射器〔推算〕",
+        "category": "airDefense",
+        "legacyGroup": "近程防空",
+        "legacyGroups": [
+          "近程防空"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照苏军同期旅级样板",
+        "legacyCountBasis": "沿用本旅原有数量，东德警卫团不重复领取",
+        "legacyOriginalChineseName": "SA-7 箭-2便携防空发射器〔推算〕"
+      },
+      {
+        "originalModel": "MTU-20",
+        "equipmentId": "mtu-20",
+        "name": "MTU-20 装甲架桥车",
+        "category": "engineer",
+        "legacyGroup": "工程装甲车",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 3
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照苏军同期旅级样板",
+        "legacyCountBasis": "沿用本旅原有数量，东德警卫团不重复领取",
+        "legacyOriginalChineseName": "MTU-20 装甲架桥车〔推算〕"
+      },
+      {
+        "originalModel": "Cargo truck",
+        "equipmentId": "m35-truck",
+        "name": "Cargo truck ZIL-131／Ural-375D通用卡车（合计）〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 210
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照苏军同期旅级样板",
+        "legacyCountBasis": "沿用本旅原有数量，东德警卫团不重复领取",
+        "legacyOriginalChineseName": "Cargo truck ZIL-131／Ural-375D通用卡车（合计）〔推算〕"
+      },
+      {
+        "originalModel": "W50 guard",
+        "equipmentId": "w50-guard",
+        "name": "IFA W50 通用卡车（东德警卫团）〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "编制据联邦档案 DVW 3-4，车辆按同期东德通用型号估列",
+        "legacyCountBasis": "警卫团随行保障估值",
+        "legacyOriginalChineseName": "IFA W50 通用卡车（东德警卫团）〔推算〕"
+      },
+      {
+        "originalModel": "Light utility",
+        "equipmentId": "light-utility",
+        "name": "Light utility UAZ-469轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 42
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照苏军同期旅级样板",
+        "legacyCountBasis": "沿用本旅原有数量，东德警卫团不重复领取",
+        "legacyOriginalChineseName": "Light utility UAZ-469轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "P3 guard",
+        "equipmentId": "p3-guard",
+        "name": "P3 轻型通用车（东德警卫团）〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "编制据联邦档案 DVW 3-4，车辆按同期东德通用型号估列",
+        "legacyCountBasis": "警卫团随行保障估值",
+        "legacyOriginalChineseName": "P3 轻型通用车（东德警卫团）〔推算〕"
+      },
+      {
+        "originalModel": "Fuel truck",
+        "equipmentId": "fuel-truck",
+        "name": "ATZ-5-375 油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 28
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照苏军同期旅级样板",
+        "legacyCountBasis": "沿用本旅原有数量，东德警卫团不重复领取",
+        "legacyOriginalChineseName": "Fuel truck ATZ-5-375油罐车〔推算〕"
+      },
+      {
+        "originalModel": "Ammo truck",
+        "equipmentId": "ammo-truck",
+        "name": "Ammo truck ZIL-131弹药车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 30
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照苏军同期旅级样板",
+        "legacyCountBasis": "沿用本旅原有数量，东德警卫团不重复领取",
+        "legacyOriginalChineseName": "Ammo truck ZIL-131弹药车〔推算〕"
+      },
+      {
+        "originalModel": "Recovery vehicle",
+        "equipmentId": "m88-recovery",
+        "name": "M88 装甲抢救车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 9
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照苏军同期旅级样板",
+        "legacyCountBasis": "沿用本旅原有数量，东德警卫团不重复领取",
+        "legacyOriginalChineseName": "Recovery vehicle BTS-4履带抢修车〔推算〕"
+      },
+      {
+        "originalModel": "Ambulance",
+        "equipmentId": "m113-ambulance",
+        "name": "Ambulance Robur LO救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照苏军同期旅级样板",
+        "legacyCountBasis": "沿用本旅原有数量，东德警卫团不重复领取",
+        "legacyOriginalChineseName": "Ambulance UAZ-452A救护车〔推算〕"
+      },
+      {
+        "originalModel": "B1000 guard",
+        "equipmentId": "b1000-guard",
+        "name": "Barkas B1000 救护车（东德警卫团）〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 4
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "编制据联邦档案 DVW 3-4，车辆按同期东德通用型号估列",
+        "legacyCountBasis": "警卫团随行保障估值",
+        "legacyOriginalChineseName": "Barkas B1000 救护车（东德警卫团）〔推算〕"
+      },
+      {
+        "originalModel": "Signal truck",
+        "equipmentId": "signal-truck",
+        "name": "Bedford MK 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 15
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照苏军同期旅级样板",
+        "legacyCountBasis": "沿用本旅原有数量，东德警卫团不重复领取",
+        "legacyOriginalChineseName": "Signal truck R-142N轮式通信车〔推算〕"
+      },
+      {
+        "originalModel": "Engineer vehicle",
+        "equipmentId": "engineer-vehicle",
+        "name": "AEC Militant 工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照苏军同期旅级样板",
+        "legacyCountBasis": "沿用本旅原有数量，东德警卫团不重复领取",
+        "legacyOriginalChineseName": "Engineer vehicle ZIL-131工程车〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 92,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "柏林方向驻地守备，接收东德柏林警卫团。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "苏军原有装备保留。配属东德柏林警卫团单列随行保障车辆，数量按团级规模推算。",
+    "readinessBasis": "参照北德常备部队取92%开局整备，士气高。地图使用平时指挥部代表点。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": 92,
+      "nominal": 92,
+      "phase": "免紧急动员",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "WP-20GA",
+    "commandName": "苏军第20近卫集团军（柏林方向）"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第53、54、65独立坦克营",
+      "name": "第53独立坦克营",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 0,
+      "original": "第53、54、65独立坦克营",
+      "name": "第54独立坦克营",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 0,
+      "original": "第53、54、65独立坦克营",
+      "name": "第65独立坦克营",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第133、154、178独立摩步营",
+      "name": "第133独立摩步营",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第133、154、178独立摩步营",
+      "name": "第154独立摩步营",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第133、154、178独立摩步营",
+      "name": "第178独立摩步营",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第63独立侦察营及旅属保障",
+      "name": "第63独立侦察营及旅属保障",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "东德柏林警卫 · “弗里德里希·恩格斯”警卫团 · 东柏林",
+      "name": "东德柏林警卫",
+      "location": "“弗里德里希·恩格斯”警卫团 · 东柏林",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "第53、54、65独立坦克营",
+      "location": "柏林－卡尔斯霍斯特",
+      "counts": {},
+      "note": "三个独立坦克营。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第133、154、178独立摩步营",
+      "location": "柏林－卡尔斯霍斯特",
+      "counts": {},
+      "note": "三个独立摩步营。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "第63独立侦察营及旅属保障",
+      "location": "柏林－卡尔斯霍斯特",
+      "counts": {},
+      "note": "旅属侦察与保障。",
+      "aggregate": false
+    },
+    {
+      "index": 3,
+      "name": "东德柏林警卫 · “弗里德里希·恩格斯”警卫团",
+      "location": "东柏林",
+      "counts": {
+        "w50-guard": 36,
+        "p3-guard": 12,
+        "b1000-guard": 4
+      },
+      "note": "原属东德柏林市警备司令部，按剧本配属。随旅共用棋位，未另加苏军装甲车辆。",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-6OMSB]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/6OMSB/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/6OMSB/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/苏军第6独立摩步旅/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/苏军第6独立摩步旅/数据.json"
+      }
+    ],
+    "references": []
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

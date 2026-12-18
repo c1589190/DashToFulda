@@ -4,7 +4,6 @@ import { resolve } from "node:path";
 import { buildViewerProjection } from "../review/projection.js";
 import { intelligenceFrame } from './intelligence.js';
 import { publishedOrbat } from "./orbat.js";
-import { buildSampleOrbatViewData } from "../orbat/viewer-server.js";
 import { TheaterAtlas } from '../terrain/atlas.js';
 import { TerrainRaster } from "../terrain/raster.js";
 import type { DecisionRuntimeService } from "../runtime/service.js";
@@ -56,6 +55,7 @@ const STATIC_FILES: Record<string, { file: string; contentType: string }> = {
   "/roads.webp": { file: "roads.webp", contentType: "image/webp" },
   "/rivers.webp": { file: "rivers.webp", contentType: "image/webp" },
   "/layers.json": { file: "layers.json", contentType: "application/json" },
+  "/counter-index.js": { file: "counter-index.js", contentType: "text/javascript; charset=utf-8" },
   "/cartography.js": { file: "cartography.js", contentType: "text/javascript; charset=utf-8" },
   "/app.js": { file: "app.js", contentType: "text/javascript; charset=utf-8" },
   "/style.css": { file: "style.css", contentType: "text/css; charset=utf-8" },
@@ -100,7 +100,6 @@ export function createViewerServer(options: ViewerServerOptions): Server {
     });
   }
 
-  let sample: ReturnType<typeof buildSampleOrbatViewData> | undefined;
   return createServer((req: IncomingMessage, res: ServerResponse) => {
     const method = req.method ?? "GET";
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
@@ -167,16 +166,11 @@ export function createViewerServer(options: ViewerServerOptions): Server {
     }
     if (pathname === "/api/orbat") {
       try {
-        if (url.searchParams.get("source") === "sample") {
-          sample ??= buildSampleOrbatViewData({ assetsDir: resolve(viewerAssetsDir, "..") });
-          sendJson(res, 200, sample);
-        } else {
-          const hour = queryNumber(url, "hour");
-          const root = url.searchParams.get('root');
-          const data = hour === undefined || !root ? null : publishedOrbat(saveDir, hour, root);
-          if (data) sendJson(res, 200, data);
-          else sendJson(res, 404, { errorCode: "UNKNOWN_NODE" });
-        }
+        const hour = queryNumber(url, 'hour');
+        const root = url.searchParams.get('root');
+        const data = hour === undefined || !root ? null : publishedOrbat(saveDir, hour, root);
+        if (data) sendJson(res, 200, data);
+        else sendJson(res, 404, { errorCode: 'UNKNOWN_NODE' });
       } catch {
         sendJson(res, 503, { errorCode: "ORBAT_UNAVAILABLE" });
       }

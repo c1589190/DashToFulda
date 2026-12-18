@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "entities": [],
+  "metadata": {
+    "motherId": "NATO-NATOAUX",
+    "legacyMotherId": "NATO-NATOAUX",
+    "rootId": "NATO-NATOAUX",
+    "assignedSeat": "blue:northag",
+    "deploymentStatus": "off_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "off_map",
+      "loc": "英国 · 米尔登霍尔、马勒姆",
+      "positionStatus": "英国本土 · 离图待命",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-NATOAUX]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/NATOAUX/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/NATOAUX/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/北约联合航空保障群/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/北约联合航空保障群/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "美国空军米尔登霍尔基地史 · 1976至1978年轮驻及改隶",
+          "url": "https://www.mildenhall.af.mil/About-Us/Fact-Sheets/Display/Article/270389/raf-mildenhall-history/"
+        },
+        {
+          "title": "英国空军历史处 · 1982年加油机队，近年旁证",
+          "url": "https://raf.mod.uk/what-we-do/our-history/air-historical-branch/regional-studies-post-coldwar-narratives/raf-operations-during-the-falklands-conflict-1982/"
+        },
+        {
+          "title": "美国空军第552联队史 · 1980年12月9日条目",
+          "url": "https://www.552acw.acc.af.mil/Portals/109/Docs/AFD-101209-036.pdf"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。",
+    "offMap": {
+      "reason": "not_on_map_at_h0",
+      "status": "英国本土 · 离图待命",
+      "note": "英国本土 · 离图待命",
+      "notArrived": false,
+      "scenarioEarly": true,
+      "readiness": {
+        "initial": 90,
+        "nominal": 90,
+        "phase": "离图待命",
+        "mobilizationHours": 0,
+        "remaining": 0,
+        "arrivalCount": 0,
+        "batches": [],
+        "division": false,
+        "entryHour": null,
+        "entryRemaining": null,
+        "entered": false
+      }
+    }
+  }
+}

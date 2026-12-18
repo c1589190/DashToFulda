@@ -1,0 +1,676 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-WG1CSUP",
+  "aliases": [
+    "NATO-WG1CSUP",
+    "WG1CSUP",
+    "西德第1军直属"
+  ],
+  "name": "西德第1军直属部队",
+  "originalName": "西德第1军直属部队",
+  "shortName": "WG1CSUP",
+  "side": "blue",
+  "country": "FRG",
+  "system": "west-german-army",
+  "echelon": "corps",
+  "legacyEchelon": "XXX",
+  "branch": "support",
+  "type": "军直属部队群",
+  "typeKey": "support",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:northag",
+  "homeRegion": "northag",
+  "parentCommand": "NATO-WG1C",
+  "commandName": "西德第1军",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "明斯特（Münster，军指挥部） · 直属牌代表点",
+    "x": 910,
+    "y": 2107,
+    "lon": 7.625473,
+    "lat": 51.962839,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "明斯特（Münster，军指挥部） · 直属牌代表点"
+    },
+    "positionStatus": "直属牌代表点 · 并非集结",
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "MGM-52 Lance",
+        "equipmentId": "mgm-52-lance",
+        "name": "M752 长矛（MGM-52 Lance）发射车",
+        "category": "missile",
+        "legacyGroup": "战术导弹发射车",
+        "legacyGroups": [
+          "战术导弹发射车"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MGM-52 长矛导弹发射车"
+      },
+      {
+        "originalModel": "FH 105",
+        "equipmentId": "fh-105",
+        "name": "FH 105 毫米牵引榴弹炮",
+        "category": "artillery",
+        "legacyGroup": "牵引榴弹炮",
+        "legacyGroups": [
+          "牵引榴弹炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "FH 105 毫米牵引榴弹炮"
+      },
+      {
+        "originalModel": "40mm L/70",
+        "equipmentId": "40mm-l-70",
+        "name": "40 毫米 L/70 高炮",
+        "category": "airDefense",
+        "legacyGroup": "高炮",
+        "legacyGroups": [
+          "高炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "40 毫米 L/70 高炮"
+      },
+      {
+        "originalModel": "PAH-1",
+        "equipmentId": "pah-1",
+        "name": "PAH-1（Bo 105P）反坦克直升机（HOT）",
+        "category": "antiTank",
+        "legacyGroup": "反坦克直升机",
+        "legacyGroups": [
+          "反坦克直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 56
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "PAH-1（Bo 105P）反坦克直升机（HOT）"
+      },
+      {
+        "originalModel": "UH-1D",
+        "equipmentId": "uh-1d",
+        "name": "UH-1D 休伊轻型运输直升机",
+        "category": "air",
+        "legacyGroup": "运输直升机",
+        "legacyGroups": [
+          "运输直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "UH-1D 休伊轻型运输直升机"
+      },
+      {
+        "originalModel": "CH-53G",
+        "equipmentId": "ch-53g",
+        "name": "CH-53G 运输直升机〔推算〕",
+        "category": "air",
+        "legacyGroup": "运输直升机",
+        "legacyGroups": [
+          "运输直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 32
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "CH-53G 运输直升机〔推算〕"
+      },
+      {
+        "originalModel": "Alouette II",
+        "equipmentId": "alouette-ii",
+        "name": "Alouette II 云雀II联络直升机〔推算〕",
+        "category": "air",
+        "legacyGroup": "联络直升机",
+        "legacyGroups": [
+          "联络直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 5
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Alouette II 云雀II联络直升机〔推算〕"
+      },
+      {
+        "originalModel": "Heavy tractor",
+        "equipmentId": "heavy-tractor",
+        "name": "MAN KAT I 牵引卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "牵引车",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MAN KAT I 牵引卡车〔推算〕"
+      },
+      {
+        "originalModel": "Biber",
+        "equipmentId": "biber",
+        "name": "Biber 海狸架桥车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "工程装甲车",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Biber 海狸架桥车〔推算〕"
+      },
+      {
+        "originalModel": "M113",
+        "equipmentId": "m113-apc",
+        "name": "M113",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M113 装甲输送／指挥车〔推算〕"
+      },
+      {
+        "originalModel": "M688",
+        "equipmentId": "m688",
+        "name": "M688 履带运输装填车〔推算〕",
+        "category": "transport",
+        "legacyGroup": "履带运输",
+        "legacyGroups": [
+          "履带运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M688 履带运输装填车〔推算〕"
+      },
+      {
+        "originalModel": "BW Lkw GS",
+        "equipmentId": "bw-lkw-gs",
+        "name": "MAN 630 L2A／奔驰 LG 315 通用卡车（合计）〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 300
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MAN 630 L2A／奔驰 LG 315 通用卡车（合计）〔推算〕"
+      },
+      {
+        "originalModel": "BW light GS",
+        "equipmentId": "bw-light-gs",
+        "name": "VW 181 轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 120
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "VW 181 轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "Fuel truck",
+        "equipmentId": "fuel-truck",
+        "name": "ATZ-5-375 油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MAN 630 油罐车〔推算〕"
+      },
+      {
+        "originalModel": "Ammo truck",
+        "equipmentId": "ammo-truck",
+        "name": "Ammo truck ZIL-131弹药车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MAN KAT I 5吨弹药车〔推算〕"
+      },
+      {
+        "originalModel": "Recovery vehicle",
+        "equipmentId": "m88-recovery",
+        "name": "M88 装甲抢救车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Faun L 912/21 轮式救援车〔推算〕"
+      },
+      {
+        "originalModel": "Ambulance",
+        "equipmentId": "m113-ambulance",
+        "name": "Ambulance Robur LO救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Unimog 404 S 轮式救护车〔推算〕"
+      },
+      {
+        "originalModel": "Signal truck",
+        "equipmentId": "signal-truck",
+        "name": "Bedford MK 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Unimog 404 S 通信方舱车〔推算〕"
+      },
+      {
+        "originalModel": "Engineer vehicle",
+        "equipmentId": "engineer-vehicle",
+        "name": "AEC Militant 工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 30
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MAN KAT I 工程车〔推算〕"
+      }
+    ],
+    "textGroups": [
+      {
+        "group": "装备数量口径",
+        "text": "数量为同期编制记载或按编制推定的样板值，不是1980年8月点验；可动量、弹药和实际配属另核。未建数量账的项不是零。",
+        "locator": "game_units/_war_state.js → units[NATO-WG1CSUP].equip[装备数量口径].text"
+      }
+    ]
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 90,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "平时分驻；开局未指定配属与展开",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "〔推算〕为整牌剧本值，非当月点验；不另加分项。只列本军直属编制，不含师属、集群／BAOR直属、外来配属或未确认的预备部队。牌上数量为同期编制记载或按编制推定的样板值，不是1980年8月点验；未建数量账的项不是零。分项战力按整牌基线记，未单独点验。军属陆航按团列在本牌下，不新建兵牌，也不给各师挂直升机；西德师一级在第四次编制下不辖陆航。",
+    "readinessBasis": "按常备直属部分取90%作为样板整备率，不表示各单位已集结或可用装备已查实。预备单位不自动入账。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": 90,
+      "nominal": 90,
+      "phase": "免紧急动员",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "NATO-WG1C",
+    "commandName": "西德第1军"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第1炮兵司令部：第150火箭炮营 · 韦塞尔地区（Hamminkeln）",
+      "name": "第1炮兵司令部：第150火箭炮营",
+      "location": "韦塞尔地区（Hamminkeln）",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第1炮兵司令部：第110野战炮兵营 · 迪尔门（Dülmen）",
+      "name": "第1炮兵司令部：第110野战炮兵营",
+      "location": "迪尔门（Dülmen）",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第1防空司令部：第110防空营 · 伍珀塔尔（Wuppertal）",
+      "name": "第1防空司令部：第110防空营",
+      "location": "伍珀塔尔（Wuppertal）",
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "第1工兵司令部 · 明斯特地区；下属分驻",
+      "name": "第1工兵司令部",
+      "location": "明斯特地区；下属分驻",
+      "note": null
+    },
+    {
+      "index": 4,
+      "original": "第1通信司令部 · 明斯特",
+      "name": "第1通信司令部",
+      "location": "明斯特",
+      "note": null
+    },
+    {
+      "index": 5,
+      "original": "第1陆军航空司令部：第16反坦克直升机团 · 采勒（Celle）",
+      "name": "第1陆军航空司令部：第16反坦克直升机团",
+      "location": "采勒（Celle）",
+      "note": null
+    },
+    {
+      "index": 6,
+      "original": "第1陆军航空司令部：第10轻型运输直升机团 · 法斯贝格（Faßberg）",
+      "name": "第1陆军航空司令部：第10轻型运输直升机团",
+      "location": "法斯贝格（Faßberg）",
+      "note": null
+    },
+    {
+      "index": 7,
+      "original": "第1陆军航空司令部：第15运输直升机团 · 莱内－本特拉格",
+      "name": "第1陆军航空司令部：第15运输直升机团",
+      "location": "莱内－本特拉格",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "第1炮兵司令部：第150火箭炮营",
+      "location": "韦塞尔地区（Hamminkeln）",
+      "counts": {
+        "mgm-52-lance": 6
+      },
+      "note": "1976年起换装Lance，资料记6辆发射车（3连×2辆）；1980年8月可动数与弹药未核。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第1炮兵司令部：第110野战炮兵营",
+      "location": "迪尔门（Dülmen）",
+      "counts": {
+        "fh-105": 18
+      },
+      "note": "1970年组建时装备FH 105，1971年末编满3个射击连；1980年第四季度才缩编，故8月按3连×6门＝18门计。可动数未核。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "第1防空司令部：第110防空营",
+      "location": "伍珀塔尔（Wuppertal）",
+      "counts": {
+        "40mm-l-70": 18
+      },
+      "note": "军属现役高炮营；同期同级预备营每连6门40毫米L/70，按3连共18门推定。1980年实有未核，后来换装Roland不倒填。",
+      "aggregate": false
+    },
+    {
+      "index": 3,
+      "name": "第1工兵司令部",
+      "location": "明斯特地区；下属分驻",
+      "counts": {},
+      "note": "1972年成立；架桥与工程车辆无同期数量，未建账。",
+      "aggregate": false
+    },
+    {
+      "index": 4,
+      "name": "第1通信司令部",
+      "location": "明斯特",
+      "counts": {},
+      "note": "1972年成立；通信装备数量未核，不把各师通信营计入。",
+      "aggregate": false
+    },
+    {
+      "index": 5,
+      "name": "第1陆军航空司令部：第16反坦克直升机团",
+      "location": "采勒（Celle）",
+      "counts": {
+        "pah-1": 56
+      },
+      "note": "1979年4月1日在采勒－维岑布鲁赫组建，为第1军反坦克直升机团；团编2个中队、共56架PAH-1（Bo 105P，HOT导弹）。[首批PAH-1于1980年12月4日交付](https://scramble.nl/component/archive/?task=magazine.downloadFile&id=512&fileName=U2NyYW1ibGUgMjEgZmViODEucGRm)，故1980年8月实为换装前状态；本剧本按满编56架提前计入，并在史料核对中标注。",
+      "aggregate": false
+    },
+    {
+      "index": 6,
+      "name": "第1陆军航空司令部：第10轻型运输直升机团",
+      "location": "法斯贝格（Faßberg）",
+      "counts": {
+        "uh-1d": 48
+      },
+      "note": "辖第101飞行营，2个轻型运输直升机中队各24架UH-1D，另有5架Alouette II联络机；CH-53G的第15团（莱内－本特拉格）与联络机一并计入军直属推算。",
+      "aggregate": false
+    },
+    {
+      "index": 7,
+      "name": "整牌推算（已含在总账）",
+      "location": "全建制，不另设棋位",
+      "counts": {
+        "ch-53g": 32,
+        "alouette-ii": 5,
+        "heavy-tractor": 36,
+        "biber": 12,
+        "m113-apc": 36,
+        "m688": 6,
+        "bw-lkw-gs": 300,
+        "bw-light-gs": 120,
+        "fuel-truck": 36,
+        "ammo-truck": 36,
+        "m88-recovery": 18,
+        "m113-ambulance": 18,
+        "signal-truck": 36,
+        "engineer-vehicle": 30
+      },
+      "note": "仅估牌内军级保障；第15团CH-53G取第三次编制组织史的团级尺度。军属陆航不分配给师。",
+      "aggregate": true
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-WG1CSUP]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/WG1CSUP/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/WG1CSUP/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/西德第1军直属部队/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/西德第1军直属部队/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "德国联邦档案馆：第1军档案目录",
+        "url": "https://open-data.bundesarchiv.de/ddb-ead/Findbuch3/DE-1958_7f9b7f77-8671-4918-9041-1c596604154a.xml"
+      },
+      {
+        "title": "Dreifke：第1军炮兵与第150营、第110营沿革",
+        "url": "http://usarmygermany.com/units/Ordnance/USAREUR_59thOrdBde%202.htm#IGECorps"
+      },
+      {
+        "title": "第110野战炮兵营沿革：FH 105、3个射击连、1980年第四季度缩编",
+        "url": "http://rheinisch-westfaelische-artillerie.de/FArtBtl110.html"
+      },
+      {
+        "title": "莱茵－威斯特法伦炮兵沿革：110营1980年秋调动",
+        "url": "http://rheinisch-westfaelische-artillerie.de/2015%20Info-Schrift%20Zusammenfassung.pdf"
+      },
+      {
+        "title": "明斯特地区驻军史：110防空营现役与格雷芬预备",
+        "url": "https://traditionsverband-logistik-rheine.info/data/documents/Bw-im-Muensterland.pdf"
+      },
+      {
+        "title": "第110防空营沿革（1970年组建）",
+        "url": "https://gemhflatr.de/joomla/images/bogenschuetze/2020_1/Kap06_Fla100_2020_I.pdf"
+      },
+      {
+        "title": "预备高炮营每连6门40毫米L/70",
+        "url": "http://microarmormayhem.com/BW_OOB.pdf"
+      },
+      {
+        "title": "第1工兵司令部沿革",
+        "url": "https://de.wikipedia.org/wiki/Pionierkommando_1"
+      },
+      {
+        "title": "第1通信司令部沿革",
+        "url": "https://de.wikipedia.org/wiki/Fernmeldekommando_1"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "存在纯文字装备组，未计入数值库存：装备数量口径: 数量为同期编制记载或按编制推定的样板值，不是1980年8月点验；可动量、弹药和实际配属另核。未建数量账的项不是零。",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

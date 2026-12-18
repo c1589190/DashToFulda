@@ -52,7 +52,7 @@ export function transitionFacilities(
 ): Record<string, AirbaseState> {
   const result: Record<string, AirbaseState> = {};
   for (const [id, airbase] of Object.entries(opening)) {
-    const copy: AirbaseState = { ...airbase, location: { ...airbase.location } };
+    const copy: AirbaseState = { ...airbase, location: airbase.location && { ...airbase.location } };
     if (copy.status === "damaged") {
       const remaining = Math.max(0, copy.repairHoursRemaining - roundHours);
       copy.repairHoursRemaining = remaining;
@@ -102,7 +102,7 @@ export function transitionFacilitiesR1(
     damagesByBase.set(damage.airbaseId, list);
   }
   for (const [id, currentBase] of Object.entries(current)) {
-    const copy: AirbaseState = { ...currentBase, location: { ...currentBase.location } };
+    const copy: AirbaseState = { ...currentBase, location: currentBase.location && { ...currentBase.location } };
     const openingBase = opening[id];
     if (copy.status === "destroyed") {
       copy.repairHoursRemaining = 0;

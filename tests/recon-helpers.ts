@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { loadScenario } from "../src/scenario/index.js";
+import { loadScenario } from "./fixture-scenario.js";
 import {
   confirmReconCandidate,
   freezeReconOrders,

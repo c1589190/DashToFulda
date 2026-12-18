@@ -9,7 +9,7 @@ import {
 } from "../logging/index.js";
 import { loadPublishedCampaign, loadPublishedChain, initializeStore } from "../storage/campaign-store.js";
 import { digestOf } from "../storage/digest.js";
-import { loadDemoScenario } from './scenario.js';
+import { loadScenario } from '../scenario/index.js';
 
 function summarizeSave(saveDir: string): {
   finalHour: number;
@@ -37,7 +37,7 @@ function main(): void {
   const sink = new RotatingFileSink({ dir: logsDir, baseName: "demo" });
   const debug = process.env.DASHTOFULDA_LOG_DEBUG === "1";
   const logger = new Logger({ sink, level: debug ? "debug" : "info", debug });
-  const scenario = loadDemoScenario(resolve(root, "assets"));
+  const scenario = loadScenario(resolve(root, "assets"));
 
   const officialDir = resolve(runtimeDir, "official");
   initializeStore(officialDir, structuredClone(scenario.openingState), logger);
@@ -77,7 +77,7 @@ function main(): void {
     throw new Error("连续执行与新进程恢复结果不一致");
   }
 
-  console.log("DashToFulda 两轮合成演示（合成裁判数据，非真实战斗规则）");
+  console.log(`${scenario.meta.name} · 两轮推演`);
   console.log(`说明：${scenario.meta.notice}`);
   console.log(
     `连续执行：H+0 → H+4 → H+8；历史记录 ${continuous.historyCount} 条；正式状态摘要 ${continuous.finalStateDigest.slice(0, 16)}…`,

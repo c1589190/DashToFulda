@@ -1,0 +1,942 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-UK1CSUP",
+  "aliases": [
+    "NATO-UK1CSUP",
+    "FWD HQ",
+    "欧洲前进指挥部",
+    "UK1CSUP"
+  ],
+  "name": "欧洲前进指挥部",
+  "originalName": "欧洲前进指挥部",
+  "shortName": "FWD HQ",
+  "side": "blue",
+  "country": "MULTI",
+  "system": "multinational",
+  "echelon": "corps",
+  "legacyEchelon": "XXX",
+  "branch": "headquarters",
+  "type": "联合前进指挥部（军直属群）",
+  "typeKey": "headquarters",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:northag",
+  "homeRegion": "northag",
+  "parentCommand": "NATO-UK1C",
+  "commandName": "英国第1军",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "比勒费尔德（Bielefeld，英国第1军军部所在地） · 联合前进指挥部代表点",
+    "x": 1248,
+    "y": 2086,
+    "lon": 8.534953,
+    "lat": 52.020652,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "比勒费尔德（Bielefeld，英国第1军军部所在地） · 联合前进指挥部代表点"
+    },
+    "positionStatus": "直属牌代表点 · 并非集结",
+    "displayOffset": [
+      -36,
+      46
+    ],
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "MGM-52 Lance",
+        "equipmentId": "mgm-52-lance",
+        "name": "M752 长矛（MGM-52 Lance）发射车",
+        "category": "missile",
+        "legacyGroup": "战术导弹发射车",
+        "legacyGroups": [
+          "战术导弹发射车"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 4
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MGM-52 长矛导弹发射车（比利时）"
+      },
+      {
+        "originalModel": "Leopard 1 BE",
+        "equipmentId": "leopard-1-be",
+        "name": "Leopard 1BE 豹1主战坦克（两个枪骑兵团）",
+        "category": "armor",
+        "legacyGroup": "坦克",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 40
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Leopard 1BE 豹1主战坦克（比利时第3枪骑兵团）"
+      },
+      {
+        "originalModel": "CVR(T) Scorpion",
+        "equipmentId": "cvr-t-scorpion",
+        "name": "CVR(T) 蝎式76毫米侦察坦克（比军侦察三营）",
+        "category": "transport",
+        "legacyGroup": "装甲侦察车",
+        "legacyGroups": [
+          "装甲侦察车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "CVR(T) 蝎式76毫米侦察坦克（比军侦察三营）"
+      },
+      {
+        "originalModel": "CVR(T) Scimitar",
+        "equipmentId": "cvr-t-scimitar",
+        "name": "CVR(T) 弯刀30毫米侦察车（比军侦察三营）",
+        "category": "transport",
+        "legacyGroup": "装甲侦察车",
+        "legacyGroups": [
+          "装甲侦察车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "CVR(T) 弯刀30毫米侦察车（比军侦察三营）"
+      },
+      {
+        "originalModel": "CVR(T) Striker",
+        "equipmentId": "cvr-t-striker",
+        "name": "CVR(T) 打击者旋火反坦克导弹车（比军侦察三营）",
+        "category": "antiTank",
+        "legacyGroup": "反坦克导弹车",
+        "legacyGroups": [
+          "反坦克导弹车"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 27
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "CVR(T) 打击者旋火反坦克导弹车（比军侦察三营）"
+      },
+      {
+        "originalModel": "M110",
+        "equipmentId": "m110",
+        "name": "M110 203毫米自行榴弹炮（英第39团／比利时第20营）",
+        "category": "artillery",
+        "legacyGroup": "自行榴弹炮",
+        "legacyGroups": [
+          "自行榴弹炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 20
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M110 203毫米自行榴弹炮（英第39团／比利时第20营）"
+      },
+      {
+        "originalModel": "M109",
+        "equipmentId": "m109-howitzer",
+        "name": "M109 155毫米自行榴弹炮",
+        "category": "artillery",
+        "legacyGroup": "自行榴弹炮",
+        "legacyGroups": [
+          "自行榴弹炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M109 155毫米自行榴弹炮（比利时）"
+      },
+      {
+        "originalModel": "Gepard",
+        "equipmentId": "gepard",
+        "name": "Gepard 猎豹双35毫米自行高炮（比利时14A／35A）",
+        "category": "airDefense",
+        "legacyGroup": "自行高炮",
+        "legacyGroups": [
+          "自行高炮"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Gepard 猎豹双35毫米自行高炮（比利时14A／35A）"
+      },
+      {
+        "originalModel": "Gazelle AH.1",
+        "equipmentId": "gazelle-ah-1",
+        "name": "Gazelle AH.1 小羚羊侦察直升机",
+        "category": "air",
+        "legacyGroup": "侦察直升机",
+        "legacyGroups": [
+          "侦察直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 2
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Gazelle AH.1 小羚羊侦察直升机"
+      },
+      {
+        "originalModel": "Alouette II",
+        "equipmentId": "alouette-ii",
+        "name": "Alouette II 云雀II联络直升机〔推算〕",
+        "category": "air",
+        "legacyGroup": "观察／联络直升机",
+        "legacyGroups": [
+          "观察／联络直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Alouette II 云雀II观察直升机（比军）"
+      },
+      {
+        "originalModel": "SA330 Puma",
+        "equipmentId": "sa330-puma",
+        "name": "SA330 美洲狮运输直升机（比军）",
+        "category": "air",
+        "legacyGroup": "观察／联络直升机",
+        "legacyGroups": [
+          "观察／联络直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 1
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "SA330 美洲狮运输直升机（比军）"
+      },
+      {
+        "originalModel": "CVR(T) Spartan",
+        "equipmentId": "cvr-t-spartan",
+        "name": "CVR(T) 斯巴达人装甲输送车（比）〔推算〕",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 27
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "CVR(T) 斯巴达人装甲输送车（比）〔推算〕"
+      },
+      {
+        "originalModel": "FV432",
+        "equipmentId": "fv432",
+        "name": "FV432 履带式装甲输送车",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "FV432 装甲输送／指挥车（英）〔推算〕"
+      },
+      {
+        "originalModel": "CVR(T) Sultan",
+        "equipmentId": "cvr-t-sultan",
+        "name": "CVR(T) 苏丹装甲指挥车（比）〔推算〕",
+        "category": "command",
+        "legacyGroup": "装甲指挥车",
+        "legacyGroups": [
+          "装甲指挥车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "CVR(T) 苏丹装甲指挥车（比）〔推算〕"
+      },
+      {
+        "originalModel": "M688",
+        "equipmentId": "m688",
+        "name": "M688 履带运输装填车〔推算〕",
+        "category": "transport",
+        "legacyGroup": "履带运输",
+        "legacyGroups": [
+          "履带运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 4
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M688 履带运输装填车（比）〔推算〕"
+      },
+      {
+        "originalModel": "AVLB",
+        "equipmentId": "avlb-bridge",
+        "name": "AVLB 装甲架桥车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "工程装甲车",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Centurion AVLB／Biber 装甲架桥车（英比合计）〔推算〕"
+      },
+      {
+        "originalModel": "EU truck GS",
+        "equipmentId": "eu-truck-gs",
+        "name": "Bedford MK／FN 4RM/62F 通用卡车（英比合计）〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 420
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Bedford MK／FN 4RM/62F 通用卡车（英比合计）〔推算〕"
+      },
+      {
+        "originalModel": "EU light GS",
+        "equipmentId": "eu-light-gs",
+        "name": "Land Rover Series III／Minerva TT 轻型车（英比合计）〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 180
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Land Rover Series III／Minerva TT 轻型车（英比合计）〔推算〕"
+      },
+      {
+        "originalModel": "Fuel truck",
+        "equipmentId": "fuel-truck",
+        "name": "ATZ-5-375 油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 60
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Bedford MK／MAN 630 油罐车（合计）〔推算〕"
+      },
+      {
+        "originalModel": "Ammo truck",
+        "equipmentId": "ammo-truck",
+        "name": "Ammo truck ZIL-131弹药车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Bedford MK／FN 4RM/62F 弹药补给车（合计）〔推算〕"
+      },
+      {
+        "originalModel": "Recovery vehicle",
+        "equipmentId": "m88-recovery",
+        "name": "M88 装甲抢救车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Scammell Explorer／M62 救援车（合计）〔推算〕"
+      },
+      {
+        "originalModel": "Ambulance",
+        "equipmentId": "m113-ambulance",
+        "name": "Ambulance Robur LO救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Land Rover 101 FC／M43 救护车（合计）〔推算〕"
+      },
+      {
+        "originalModel": "Signal truck",
+        "equipmentId": "signal-truck",
+        "name": "Bedford MK 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Bedford MK／Unimog 404 S 通信车（合计）〔推算〕"
+      },
+      {
+        "originalModel": "Engineer vehicle",
+        "equipmentId": "engineer-vehicle",
+        "name": "AEC Militant 工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "AEC Militant／MAN 630 工程车（合计）〔推算〕"
+      }
+    ],
+    "textGroups": [
+      {
+        "group": "牵引重炮（待核）",
+        "text": "比利时军属牵引203毫米炮为宽年代线索，不列开局库存。",
+        "locator": "game_units/_war_state.js → units[NATO-UK1CSUP].equip[牵引重炮（待核）].text"
+      },
+      {
+        "group": "装备数量口径",
+        "text": "数量为同期编制记载或按编制推定的样板值，不是1980年8月点验；可动量、弹药和实际配属另核。未建数量账的项不是零。",
+        "locator": "game_units/_war_state.js → units[NATO-UK1CSUP].equip[装备数量口径].text"
+      }
+    ]
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 90,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "英比各部分驻，比利时伞兵突击团暂归本部协调，仍在本土待命。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "〔推算〕为整牌剧本值，非当月点验；不另加分项。本牌保留英国第1军其余军直属与比利时第1军军直属分项。英第1炮兵师已单列，旧账中属于该师的装备已迁出；第39团限于军属口径、暂不认定为炮兵师直辖。样板数量不是当月点验；没有数量的项目不当作零。",
+    "readinessBasis": "90%是保留分项的样板整备率，不表示全牌已集结；英国第1炮兵师另列，余额仍按各部队平时分驻。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": 90,
+      "nominal": 90,
+      "phase": "免紧急动员",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "NATO-UK1C",
+    "commandName": "英国第1军"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "比利时伞兵突击团 · 临时配属，本土待命",
+      "name": "比利时伞兵突击团",
+      "location": "临时配属，本土待命",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "英国：第39通用支援炮兵团（皇家炮兵） · 森讷拉格（Sennelager）",
+      "name": "英国：第39通用支援炮兵团（皇家炮兵）",
+      "location": "森讷拉格（Sennelager）",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "英国：第7、第22通信团 · 第22团有利普施塔特驻地证据；第7团不在此定点",
+      "name": "英国：第7",
+      "location": "第22团有利普施塔特驻地证据；第7团不在此定点",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "英国：第7、第22通信团 · 第22团有利普施塔特驻地证据；第7团不在此定点",
+      "name": "第22通信团",
+      "location": "第22团有利普施塔特驻地证据；第7团不在此定点",
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "英国：第32装甲工兵团（年内） · 1980年重建；8月确切编组待核",
+      "name": "英国：第32装甲工兵团（年内）",
+      "location": "1980年重建；8月确切编组待核",
+      "note": null
+    },
+    {
+      "index": 4,
+      "original": "英国：军属陆军航空第12飞行队 · 比勒费尔德（仅2架小羚羊）",
+      "name": "英国：军属陆军航空第12飞行队",
+      "location": "比勒费尔德（仅2架小羚羊）",
+      "note": null
+    },
+    {
+      "index": 5,
+      "original": "比利时：第1军军属航空队 · 3个中队各6架Alouette II，另1架Puma联络机；驻地待核",
+      "name": "比利时：第1军军属航空队",
+      "location": "3个中队各6架Alouette II，另1架Puma联络机；驻地待核",
+      "note": null
+    },
+    {
+      "index": 6,
+      "original": "比利时第1军 · 第3炮兵营（3A） · 韦尔（Werl，Houthulst营区）",
+      "name": "比利时第1军",
+      "location": "第3炮兵营（3A） · 韦尔（Werl，Houthulst营区）",
+      "note": null
+    },
+    {
+      "index": 7,
+      "original": "比利时第1军 · 第6炮兵营（6A） · 索斯特（Soest）",
+      "name": "比利时第1军",
+      "location": "第6炮兵营（6A） · 索斯特（Soest）",
+      "note": null
+    },
+    {
+      "index": 8,
+      "original": "比利时第1军 · 第17骑炮营（17A） · 阿尔滕拉特（Altenrath）",
+      "name": "比利时第1军",
+      "location": "第17骑炮营（17A） · 阿尔滕拉特（Altenrath）",
+      "note": null
+    },
+    {
+      "index": 9,
+      "original": "比利时第1军 · 第20炮兵营（20A） · 韦尔（Werl）",
+      "name": "比利时第1军",
+      "location": "第20炮兵营（20A） · 韦尔（Werl）",
+      "note": null
+    },
+    {
+      "index": 10,
+      "original": "比利时第1军 · 第3枪骑兵团（3L） · 特罗斯多夫－施皮希（Spich）",
+      "name": "比利时第1军",
+      "location": "第3枪骑兵团（3L） · 特罗斯多夫－施皮希（Spich）",
+      "note": null
+    },
+    {
+      "index": 11,
+      "original": "比利时第1军 · 军属侦察部队（1JP／2JP／4ChCh） · 巴特阿罗尔森、吕登沙伊德、阿恩斯贝格",
+      "name": "比利时第1军",
+      "location": "军属侦察部队（1JP／2JP／4ChCh） · 巴特阿罗尔森、吕登沙伊德、阿恩斯贝格",
+      "note": null
+    },
+    {
+      "index": 12,
+      "original": "比利时第1军 · 第14、第35高炮营（14A／35A） · 特罗斯多夫－施皮希（Spich）",
+      "name": "比利时第1军",
+      "location": "第14、第35高炮营（14A／35A） · 特罗斯多夫－施皮希（Spich）",
+      "note": null
+    },
+    {
+      "index": 13,
+      "original": "比利时第1军 · 军属工兵营线索（1Gn／3Gn／6Gn） · 韦斯特霍芬、戴尔布吕克等（数量待核）",
+      "name": "比利时第1军",
+      "location": "军属工兵营线索（1Gn／3Gn／6Gn） · 韦斯特霍芬、戴尔布吕克等（数量待核）",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "比利时伞兵突击团（临时配属）",
+      "location": "比利时本土",
+      "counts": {},
+      "note": "剧本暂归欧洲前进指挥部协调，到场时刻待定。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第39通用支援炮兵团（皇家炮兵）",
+      "location": "森讷拉格（Sennelager）",
+      "counts": {
+        "m110": 12
+      },
+      "note": "第39团仍列军直属，1980年8月是否归第1炮兵师统管待核。团史有M109与M110混编记录；12门M110为沿用的旧剧本估值，不是当月点验，不另加一套M109。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "第7、第22通信团",
+      "location": "第22团有利普施塔特驻地证据；第7团不在此定点",
+      "counts": {},
+      "note": "军级前后方通信；车辆与电台数量未核，不建账。",
+      "aggregate": false
+    },
+    {
+      "index": 3,
+      "name": "第32装甲工兵团（年内）",
+      "location": "1980年重建；8月确切编组待核",
+      "counts": {},
+      "note": "皇家工兵沿革和1984年回顾支持1980年重建及军级支援职责；装甲工程车辆数量未核，不建账。",
+      "aggregate": false
+    },
+    {
+      "index": 4,
+      "name": "军属陆军航空第12飞行队",
+      "location": "比勒费尔德",
+      "counts": {
+        "gazelle-ah-1": 2
+      },
+      "note": "1980–82年编制表列第1军仅2架小羚羊；反坦克与侦察直升机编在各师师属陆航中队（每师6架侦察兵＋6架小羚羊），不在此重复。",
+      "aggregate": false
+    },
+    {
+      "index": 5,
+      "name": "比利时第1军军属航空队",
+      "location": "比利时本土／驻德分驻待核",
+      "counts": {
+        "alouette-ii": 18,
+        "sa330-puma": 1
+      },
+      "note": "比军军属航空编3个中队、各6架Alouette II，共18架，其中每侦察团常态配属2架分队；另有1架SA330 Puma作联络运输。仅观察、校射与联络用途，无武装型；1980年8月具体分驻与可动数未点验。",
+      "aggregate": false
+    },
+    {
+      "index": 6,
+      "name": "比利时第1军 · 第3炮兵营（3A）",
+      "location": "韦尔（Werl，Houthulst营区）",
+      "counts": {
+        "mgm-52-lance": 4
+      },
+      "note": "团史记载1978年换装，两射击连各2辆长矛发射车；不把发射车数当作弹药数。",
+      "aggregate": false
+    },
+    {
+      "index": 7,
+      "name": "比利时第1军 · 第6炮兵营（6A）",
+      "location": "索斯特（Soest）",
+      "counts": {
+        "m109-howitzer": 18
+      },
+      "note": "军属155毫米自行炮兵；三个射击连，每连按6门作编制估值，不是1980年8月点验。",
+      "aggregate": false
+    },
+    {
+      "index": 8,
+      "name": "比利时第1军 · 第17骑炮营（17A）",
+      "location": "阿尔滕拉特（Altenrath）",
+      "counts": {
+        "m109-howitzer": 18
+      },
+      "note": "军属155毫米自行炮兵；按三连各6门作编制估值，不倒填1980年代中期的M109A2。",
+      "aggregate": false
+    },
+    {
+      "index": 9,
+      "name": "比利时第1军 · 第20炮兵营（20A）",
+      "location": "韦尔（Werl）",
+      "counts": {
+        "m110": 8
+      },
+      "note": "1972年由M55换为M110；按两射击连各4门的回忆资料作样板，不是1980年8月点验。",
+      "aggregate": false
+    },
+    {
+      "index": 10,
+      "name": "比利时第1军 · 第3枪骑兵团（3L）",
+      "location": "特罗斯多夫－施皮希（Spich）",
+      "counts": {
+        "leopard-1-be": 40
+      },
+      "note": "1973年复编、1978年后改驻施皮希任军属独立坦克营（1980年B坦克中队履历证实其在德任掩护部队），按比军单坦克营样板计40辆Leopard 1 BE。",
+      "aggregate": false
+    },
+    {
+      "index": 11,
+      "name": "比利时第1军 · 军属侦察部队（1JP／2JP／4ChCh）",
+      "location": "巴特阿罗尔森（1JP）、吕登沙伊德（2JP）、阿恩斯贝格（4ChCh）",
+      "counts": {
+        "cvr-t-scorpion": 54,
+        "cvr-t-scimitar": 54,
+        "cvr-t-striker": 27
+      },
+      "note": "军属COMRECCE辖三个常驻西德装甲侦察营，1975–78年起换装CVR(T)。按每营3个现役侦察中队样板（每中队6 Scorpion＋6 Scimitar＋3 Striker）计三营合计54/54/27辆（不超全国43辆Striker采购量；1989年为四中队、Spartan等辅助车待核）。",
+      "aggregate": false
+    },
+    {
+      "index": 12,
+      "name": "比利时第1军 · 第14、第35高炮营（14A／35A）",
+      "location": "特罗斯多夫－施皮希（Spich）",
+      "counts": {
+        "gepard": 54
+      },
+      "note": "14A于1978年5月由韦尔移防施皮希并换装C35mm Gepard，与35A同驻。比利时共购入55辆Gepard，两营各按27辆（三连制样板，1辆留作训练／备车）计54辆；1980年8月实有可动数待核。",
+      "aggregate": false
+    },
+    {
+      "index": 13,
+      "name": "比利时第1军 · 军属工兵营线索（1Gn／3Gn／6Gn）",
+      "location": "韦斯特霍芬、戴尔布吕克等",
+      "counts": {},
+      "note": "常驻西德的军属工兵部队线索，1980年8月各营舟桥与工程装甲车辆实数待核，不建数量账。",
+      "aggregate": false
+    },
+    {
+      "index": 14,
+      "name": "比利时第1军 · 牵引重炮线索（待核）",
+      "location": "驻区待核",
+      "counts": {},
+      "note": "宽年代编制整理有牵引203毫米重炮营；1980年8月的番号、现役归属及数量未核，不计开局库存。",
+      "aggregate": false
+    },
+    {
+      "index": 15,
+      "name": "整牌推算（已含在总账）",
+      "location": "全建制，不另设棋位",
+      "counts": {
+        "cvr-t-spartan": 27,
+        "cvr-t-sultan": 12,
+        "m688": 4,
+        "avlb-bridge": 12,
+        "fv432": 24,
+        "eu-truck-gs": 420,
+        "eu-light-gs": 180,
+        "fuel-truck": 60,
+        "ammo-truck": 48,
+        "m88-recovery": 24,
+        "m113-ambulance": 24,
+        "signal-truck": 48,
+        "engineer-vehicle": 36
+      },
+      "note": "仅按牌内英比两国保留的军直属分项估算，不含第1炮兵师或两国各师；比利时牵引重炮归属未证实，不擅自增加一营。",
+      "aggregate": true
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-UK1CSUP]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/UK1CSUP/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/UK1CSUP/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/欧洲前进指挥部/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/欧洲前进指挥部/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "第39炮兵团沿革：M110与驻德",
+        "url": "https://military-history.fandom.com/wiki/39_Regiment_Royal_Artillery"
+      },
+      {
+        "title": "第7通信团沿革：第1军支援",
+        "url": "https://en.wikipedia.org/wiki/7th_Signal_Regiment_(United_Kingdom)"
+      },
+      {
+        "title": "德国档案目录：第22通信团驻利普施塔特旁证",
+        "url": "https://archivfinder.de/browse/origins?origin_id=f48e9b8520f2d7a53c4bad16"
+      },
+      {
+        "title": "第32装甲工兵团沿革：1980年重建",
+        "url": "https://en.wikipedia.org/wiki/32_Engineer_Regiment_(United_Kingdom)"
+      },
+      {
+        "title": "皇家工兵1984年回顾：对第1军支援",
+        "url": "https://www.nzsappers.org.nz/wp-content/uploads/2018/11/1984-September.pdf#page=3"
+      },
+      {
+        "title": "比利时第3炮兵团团史：1978年换装与迁驻韦尔",
+        "url": "http://3a-fraternelle.be/Historique_suite.htm"
+      },
+      {
+        "title": "驻德美军沿革汇编：比利时第1军直属炮兵及分驻",
+        "url": "https://usarmygermany.com/Units/Ordnance/USAREUR_570th%20USAAG.htm#IBECorps"
+      },
+      {
+        "title": "ABL History：6A、17A使用M109，各三连",
+        "url": "https://ablhistoryforum.be/viewtopic.php?f=29&t=2693"
+      },
+      {
+        "title": "比利时炮兵回忆：20A两个连各4门M110",
+        "url": "https://maquette-garden.forumactif.com/t23233-liste-des-vehicules-utilises-a-l-armee-belge"
+      },
+      {
+        "title": "比利时冷战编制整理：牵引重炮待核线索",
+        "url": "http://www.fireandfury.com/orbats/modcwbelgian.pdf"
+      },
+      {
+        "title": "西班牙陆军《Ejército》1982年11月号：比利时全国火炮库存",
+        "url": "https://publicaciones.defensa.gob.es/media/downloadable/files/links/r/e/revista_ejercito_514.pdf#page=18"
+      },
+      {
+        "title": "比利时众议院答复回溯1980年全国炮兵库存",
+        "url": "https://www.dekamer.be/QRVA/pdf/56/56K0054.pdf#page=168"
+      },
+      {
+        "title": "欧洲军团 Delcour 中将履历：1980年任驻德第3枪骑兵团坦克连长",
+        "url": "http://www.eurocorps.net/home_page/flag_officer/com/COM_BIO_DELCOUR_ENG.pdf"
+      },
+      {
+        "title": "驻德比军部队汇编：1JP、2JP、4ChCh 与 3L 驻地线索",
+        "url": "https://www.relikte.com/nds_heer/"
+      },
+      {
+        "title": "比军第14炮兵团团史：1978年5月迁驻施皮希与35A同装Gepard",
+        "url": "http://www.2de-artillerie.be/TSM/M59-1.pdf#page=2"
+      },
+      {
+        "title": "Forecast International：比利时订购55辆Gepard",
+        "url": "https://www.forecastinternational.com/archive/disp_old_pdf.cfm?ARC_ID=1144"
+      },
+      {
+        "title": "BAOR Locations：英国第1军司令部驻比勒费尔德",
+        "url": "https://baor-locations.org/history-of-baor-from-1949/"
+      },
+      {
+        "title": "比勒费尔德城市代表点（经本项目地图变换）",
+        "url": "https://mapcarta.com/18244054"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "存在纯文字装备组，未计入数值库存：牵引重炮（待核）: 比利时军属牵引203毫米炮为宽年代线索，不列开局库存。；装备数量口径: 数量为同期编制记载或按编制推定的样板值，不是1980年8月点验；可动量、弹药和实际配属另核。未建数量账的项不是零。",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

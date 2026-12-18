@@ -13,6 +13,7 @@ test("C3/C4 真实 Chromium 验收：完整师编制图交互、回调、SVG 导
     return;
   }
   const running = await listenOrbatViewerServer({ assetsDir, port: 0 });
+  t.after(() => running.close());
   const browser = await launchChromium(executable);
   try {
     await browser.evaluate(`location.href = ${JSON.stringify(running.url)}`);
@@ -293,6 +294,5 @@ test("C3/C4 真实 Chromium 验收：完整师编制图交互、回调、SVG 导
     assert.deepEqual(browser.getExceptions(), []);
   } finally {
     await browser.close();
-    await running.close();
   }
 });

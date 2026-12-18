@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "entities": [],
+  "metadata": {
+    "motherId": "NATO-RRF",
+    "legacyMotherId": "NATO-RRF",
+    "rootId": "NATO-RRF",
+    "assignedSeat": "blue:fulda",
+    "deploymentStatus": "off_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "off_map",
+      "loc": "Bergstrom AFB（美国本土）",
+      "x": -100,
+      "y": -100,
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-RRF]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "旧版兵牌数据",
+          "path": "../game_units/RRF/数据.json"
+        }
+      ],
+      "references": []
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。",
+    "offMap": {
+      "reason": "not_on_map_at_h0",
+      "status": "off_map",
+      "note": null,
+      "arrivalBase": {
+        "personnel": 72,
+        "equip": 72,
+        "ready": 72,
+        "full": 72
+      },
+      "arrival": {
+        "personnel": "H+72",
+        "equip": "H+72",
+        "ready": "H+72",
+        "full": "H+72"
+      }
+    }
+  }
+}

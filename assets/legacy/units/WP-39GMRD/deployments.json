@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "WP-39GMRD-main",
+      "name": "苏军第39近卫摩步师",
+      "side": "red",
+      "kind": "formation",
+      "formationNodeId": "WP-39GMRD",
+      "location": {
+        "lon": 10.546948,
+        "lat": 50.591452
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 1990,
+          "y": 2945
+        },
+        "legacyLoc": "迈宁根东北 10km（战前前出，驻奥尔德鲁夫）",
+        "terrain": "图林根森林北缘 · 约 350m",
+        "positionStatus": null,
+        "assignedSeat": "red:fulda",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "迈宁根东北 10km（战前前出，驻奥尔德鲁夫）"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "WP-39GMRD",
+    "legacyMotherId": "WP-39GMRD",
+    "rootId": "WP-39GMRD",
+    "assignedSeat": "red:fulda",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "迈宁根东北 10km（战前前出，驻奥尔德鲁夫）",
+      "x": 1990,
+      "y": 2945,
+      "lon": 10.546948,
+      "lat": 50.591452,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "迈宁根东北 10km（战前前出，驻奥尔德鲁夫）"
+      },
+      "terrain": "图林根森林北缘 · 约 350m"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-39GMRD]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "旧版兵牌数据",
+          "path": "../game_units/39GMRD/数据.json"
+        }
+      ],
+      "references": []
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

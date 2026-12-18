@@ -1,0 +1,270 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-USUKAIR",
+  "aliases": [
+    "NATO-USUKAIR",
+    "USUKAIR",
+    "美国驻英战术航空兵"
+  ],
+  "name": "美国驻英战术航空兵",
+  "originalName": "美国驻英战术航空兵",
+  "shortName": "USUKAIR",
+  "side": "blue",
+  "country": "USA",
+  "system": "us-air-force",
+  "echelon": "battalion",
+  "legacyEchelon": "航空群",
+  "branch": "air",
+  "type": "离图航空支援",
+  "typeKey": "air",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:northag",
+  "homeRegion": "northag",
+  "parentCommand": "NATO-USAFEUK",
+  "commandName": "美国驻欧空军 · 英国",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "off_map",
+    "loc": "英国 · 上黑福德、莱肯希思、阿尔康伯里",
+    "positionStatus": "英国本土 · 离图待命",
+    "terrain": "—"
+  },
+  "offMap": {
+    "reason": "not_on_map_at_h0",
+    "status": "英国本土 · 离图待命",
+    "note": "英国本土 · 离图待命",
+    "notArrived": false,
+    "scenarioEarly": true,
+    "readiness": {
+      "initial": 90,
+      "nominal": 90,
+      "phase": "离图待命",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    }
+  },
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "F-111E",
+        "equipmentId": "f-111e",
+        "name": "F-111E 土豚〔推算〕",
+        "category": "uncategorized",
+        "legacyGroup": "战术飞机",
+        "legacyGroups": [
+          "战术飞机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "美国空军第20联队沿革及博物馆第77中队记录",
+        "legacyCountBasis": "第55、77、79中队各估18架",
+        "legacyOriginalChineseName": "F-111E 土豚〔推算〕"
+      },
+      {
+        "originalModel": "F-111F",
+        "equipmentId": "f-111f",
+        "name": "F-111F 土豚",
+        "category": "air",
+        "legacyGroup": "战术飞机",
+        "legacyGroups": [
+          "战术飞机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "第48联队历史与1980年人事记录",
+        "legacyCountBasis": "第492、493、494中队各估18架，第495中队训练份额不另加",
+        "legacyOriginalChineseName": "F-111F 土豚〔推算〕"
+      },
+      {
+        "originalModel": "RF-4C",
+        "equipmentId": "rf-4c",
+        "name": "RF-4C 侦察鬼怪",
+        "category": "air",
+        "legacyGroup": "侦察机",
+        "legacyGroups": [
+          "侦察机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "美国空军学院第10联队沿革",
+        "legacyCountBasis": "按1976年缩编后保留的第1战术侦察中队估18架",
+        "legacyOriginalChineseName": "RF-4C 侦察鬼怪〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 90,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "以英国本土为驻地，出动由裁判另行判定。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "仅列驻英机队的剧本份额。第81联队、驻荷第32中队和从美国本土增援的第366联队各有原账。",
+    "readinessBasis": "开局整备率90%为剧本估值。保留本土驻地，未设到场倒计时，未自动投入。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": false,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": 90,
+      "nominal": 90,
+      "phase": "离图待命",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "NATO-USAFEUK",
+    "commandName": "美国驻欧空军 · 英国"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第20战术战斗机联队 · 上黑福德",
+      "name": "第20战术战斗机联队",
+      "location": "上黑福德",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第48战术战斗机联队 · 莱肯希思",
+      "name": "第48战术战斗机联队",
+      "location": "莱肯希思",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第10战术侦察联队 · 阿尔康伯里",
+      "name": "第10战术侦察联队",
+      "location": "阿尔康伯里",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "第20战术战斗机联队",
+      "location": "上黑福德",
+      "counts": {
+        "f-111e": 54
+      },
+      "note": "第55、77、79中队各估18架。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第48战术战斗机联队",
+      "location": "莱肯希思",
+      "counts": {
+        "f-111f": 54
+      },
+      "note": "第492、493、494中队各估18架，第495中队训练份额不另加。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "第10战术侦察联队",
+      "location": "阿尔康伯里",
+      "counts": {
+        "rf-4c": 18
+      },
+      "note": "按1976年缩编后保留的第1战术侦察中队估18架。",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-USUKAIR]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/USUKAIR/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/USUKAIR/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/美国驻英战术航空兵/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/美国驻英战术航空兵/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "美国空军第20联队沿革",
+        "url": "https://www.dafhistory.af.mil/Sandbox/Fact-Sheets/Display/Article/433641/20-fighter-wing-acc/"
+      },
+      {
+        "title": "美国空军博物馆 · 上黑福德第77中队",
+        "url": "https://www.nationalmuseum.af.mil/Upcoming/Photos/igphoto/2000544005/"
+      },
+      {
+        "title": "第48联队沿革",
+        "url": "https://www.dafhistory.af.mil/Sandbox/Fact-Sheets/Display/Article/433457/48-fighter-wing-usafe/"
+      },
+      {
+        "title": "1978至1980年莱肯希思第492中队及第48联队记录",
+        "url": "https://www.af.mil/About-Us/Biographies/Display/Article/105067/major-general-richard-bh-rick-lewis/"
+      },
+      {
+        "title": "第10联队沿革与1976年缩编",
+        "url": "https://www.usafa.af.mil/About-Us/Fact-Sheets/Article/428281/10th-air-base-wing/"
+      },
+      {
+        "title": "阿尔康伯里基地史 · 1987年改编",
+        "url": "https://www.501csw.usafe.af.mil/News/Article-Display/Article/437404/tri-base-history/"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "H+0 不在图或未到场；进入条件/入场时刻见 offMap 与 review.md",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

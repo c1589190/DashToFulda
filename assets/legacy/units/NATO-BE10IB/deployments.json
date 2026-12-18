@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "entities": [],
+  "metadata": {
+    "motherId": "NATO-BE10IB",
+    "legacyMotherId": "NATO-BE10IB",
+    "rootId": "NATO-BE10IB",
+    "assignedSeat": "blue:hq",
+    "deploymentStatus": "off_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "off_map",
+      "loc": "比利时本土 · 宗霍芬（Zonhoven）",
+      "positionStatus": "未到达 · 余 168h（H+168）",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-BE10IB]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "入场时刻与依据",
+          "path": "../总预备队/返德者入场依据.md"
+        },
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/BE10IB/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/BE10IB/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/比利时第10机械化步兵旅/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/比利时第10机械化步兵旅/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "比利时1980年军队员额法，仅核全国口径",
+          "url": "https://www.ejustice.just.fgov.be/eli/loi/1979/12/27/1979122701/justel"
+        },
+        {
+          "title": "比利时众议院，1980年12月5日次年员额报告，比较1980年与1981年",
+          "url": "https://www.dekamer.be/digidoc/DPS/K2029/K20290293/K20290293.pdf"
+        },
+        {
+          "title": "比利时参议院，预备旅召回及第12旅器材老化问题",
+          "url": "https://www.senate.be/lexdocs/S0615/S06151508.pdf"
+        },
+        {
+          "title": "1985年JPRS汇编，驻德常备旅与本土预备旅",
+          "url": "https://permanent.fdlp.gov/gpo34297/1985-5-30-ADA355844.pdf#page=9"
+        },
+        {
+          "title": "DTIC ADA371346，野战军编制、战时师属关系及旅部位置",
+          "url": "https://apps.dtic.mil/sti/tr/pdf/ADA371346.pdf"
+        },
+        {
+          "title": "Relikte 比利时驻德部队后期序列，参照两预备旅条目与 COMRECCE",
+          "url": "https://www.relikte.com/_basis/docs/bsd-fba-1.pdf"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。",
+    "offMap": {
+      "reason": "not_on_map_at_h0",
+      "status": "比利时本土 · 未到达",
+      "note": "未到达 · 余 168h（H+168）",
+      "timedEntry": {
+        "hour": 168,
+        "x": 1252,
+        "y": 2454,
+        "loc": "布里隆（Brilon）",
+        "str": 75,
+        "morale": "高",
+        "basis": "参照比军本土集结约四天及第1师H+120开局设定，另留两天给预备旅补齐。"
+      },
+      "notArrived": true,
+      "reserve": true,
+      "returning": true,
+      "readiness": {
+        "initial": null,
+        "nominal": null,
+        "phase": "未到达",
+        "mobilizationHours": 0,
+        "remaining": 0,
+        "arrivalCount": 0,
+        "batches": [],
+        "division": false,
+        "entryHour": 168,
+        "entryRemaining": 168,
+        "entered": false
+      },
+      "entryLocation": {
+        "system": "legacy-board-pixel",
+        "x": 1252,
+        "y": 2454,
+        "lon": 8.570935,
+        "lat": 51.400362,
+        "loc": "布里隆（Brilon）",
+        "hour": 168
+      }
+    },
+    "entryLocation": {
+      "system": "legacy-board-pixel",
+      "x": 1252,
+      "y": 2454,
+      "lon": 8.570935,
+      "lat": 51.400362,
+      "loc": "布里隆（Brilon）",
+      "hour": 168
+    }
+  }
+}

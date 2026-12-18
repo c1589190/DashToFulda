@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "WP-EGAF-main",
+      "name": "东德空军第1防空师",
+      "side": "red",
+      "kind": "formation",
+      "formationNodeId": "WP-EGAF",
+      "location": {
+        "lon": 14.603499,
+        "lat": 51.841909
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 3515,
+          "y": 2195
+        },
+        "legacyLoc": "科特布斯（东德）",
+        "terrain": "—",
+        "positionStatus": null,
+        "assignedSeat": "red:fulda",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "科特布斯（东德）"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "WP-EGAF",
+    "legacyMotherId": "WP-EGAF",
+    "rootId": "WP-EGAF",
+    "assignedSeat": "red:fulda",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "科特布斯（东德）",
+      "x": 3515,
+      "y": 2195,
+      "lon": 14.603499,
+      "lat": 51.841909,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "科特布斯（东德）"
+      },
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-EGAF]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "旧版兵牌数据",
+          "path": "../game_units/EGAF/数据.json"
+        }
+      ],
+      "references": []
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

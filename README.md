@@ -18,7 +18,21 @@ npm test
 
 `npm test` 会编译严格模式 TypeScript 并运行 Node 内置测试；若本机有 Chromium，还会执行真实浏览器只读复盘验收（无 Chromium 时该用例跳过）。
 
-## 运行两轮演示
+## 剧本独立发行
+
+[富尔达 1980 v0.1.0](https://github.com/c1589190/DashToFulda/releases/tag/scenario-fulda-1980-v0.1.0) 提供剧本 ZIP 和 SHA-256 校验文件。剧本版本来自 `assets/scenario/scenario.json` 的 `version`，新战局在开局时记录 `scenarioVersion`。旧存档按原版本继续读取。
+
+在仓库根目录运行 `npm run scenario:pack`（需要 Python 3）可在 `.runtime/releases/` 生成独立数据包。下载后在两个文件所在目录执行 `sha256sum -c fulda-1980-scenario-0.1.0.zip.sha256`。解压后按包内 `INSTALL.md` 安装。包中包含开局、两轮示例、编制与部署、装备目录、机场、作战半径、局部地形及来源说明。运行引擎和完整战区地图随对应标签的仓库提供。
+
+## 开局与续玩
+
+`npm run play` 在 `http://127.0.0.1:4173/` 启动《富尔达 1980》。第一次从 H+0 开局，再次启动读取 `.runtime/fulda-1980`。首次主持前在本地环境设置 `DASHTOFULDA_HOST_TOKEN`。地图、单位总表和编制图共用正式存档。六席发令、裁定和发布通过认证的 `/api/runtime/` 或连接同一存档的 MCP 完成，见下文。地图页面暂未提供发令表单。
+
+开局包含 111 个母建制的 26,657 个节点。88 个母建制和 6 个席位指挥部在图，23 个场外母建制列入单位总表，不继承指挥部位置。人员装备按母账与估算分配入账，历史实有、动员与 R1 初值仍待复核。小型合成场景仅供 `tests/fixtures/` 回归使用。
+
+`assets/scenario/airbases.json` 收录 92 座机场，其中 76 座主用。点击「兵力与机场」可搜索全部机场。旧账标记在图的 72 座可定位，20 座场外机场只列入名册。民用机场保留独立归属。开发时可用 `python3 scripts/build_legacy_airbases.py` 从本地交接资料重新提取，运行剧本无需 `old/`。
+
+## 同一剧本的两轮自动演示
 
 ```bash
 npm run demo
@@ -33,7 +47,7 @@ npm run demo
 运行示例（当前样例输出）：
 
 ```text
-DashToFulda 两轮合成演示（合成裁判数据，非真实战斗规则）
+富尔达 1980 · 两轮推演
 连续执行：H+0 → H+4 → H+8；历史记录 2 条；正式状态摘要 …
 新进程恢复：从 H+4 续推到 H+8；历史记录 2 条；正式状态摘要 …
 一致性校验：通过（连续结果、恢复结果与两条历史记录一致）
@@ -95,7 +109,7 @@ DASHTOFULDA_TOKEN=<参与者凭据> node dist/src/mcp/serve.js --save <存档目
 
 决策席位根据冻结记录显示 DM 确认和 GM 签署摘要核对结果。记录未保留 GA 起草者，页面不推断身份或实时进度。
 
-顶栏「单位总表」按地图部署单位逐行列出兵力。点击总表或单位档案中的「查看编制」，图中只显示该单位和它的建制下级，搜索与导出范围相同。战役视图跟随时间线，点击「地图定位」可返回对应部署兵牌。完整的第 3 装甲师为独立合成样例，包含 426 个节点。可按级展开、搜索、查看排级人员装备和导出 SVG。样例驻地以临时标记显示，不更改正式部署或战损。
+顶栏「单位总表」可以搜索在图和场外部队。从总表或单位档案打开编制图，按级展开、搜索、查看分队人员装备和导出 SVG。图中的当前兵力、累计战损和位置跟随时间线。点击「地图定位」返回对应部署兵牌，场外部队禁用定位。
 
 编制组件监听 `window` 上的 `campaign:selection` 事件，读取 `detail.hour` 和 `detail.nodeId`，取消选择或选中机场时节点标识为空。组件发出 `campaign:locate` 事件时使用相同字段，地图只响应当前所选时刻且已有部署实体的节点。
 
@@ -109,7 +123,7 @@ DASHTOFULDA_TOKEN=<参与者凭据> node dist/src/mcp/serve.js --save <存档目
 
 点击指挥部查看截至选中时刻各轮已公开的决策意图和受令单位，点击记录切换时点。意图来自命令冻结时的白名单，旧存档未记录的内容保留为空。推演日志按阶段显示蓝红双方同类数量占比，缺失值和双方均为零时显示空条。3B 逐场列出开战兵力、近援和本场损失，可在地图上定位合成交战地点。系统按时间顺序核销，禁止同一单位重叠参战，延续上一场战后余额。战斗配对、地点和战损仍由剧本提供。
 
-作战单位可配置 `combatRadiusKm`。选中时按地理坐标绘制范围圈，当前六个示例值均为合成数据，仅用于显示。指挥部与机场没有配置作战半径。
+作战单位可配置 `combatRadiusKm`。选中时按地理坐标绘制范围圈。缺少半径的单位不绘制范围圈。
 
 ## 目录与职责
 
@@ -127,8 +141,9 @@ DASHTOFULDA_TOKEN=<参与者凭据> node dist/src/mcp/serve.js --save <存档目
 | `src/mcp/` | 52 个共享 MCP 工具（含 AI 调度、冻结预检、裁判工作表与批量战报）、Streamable HTTP 会话与 stdio 入口（与 DSH/Pi 共用） |
 | `src/review/` | 只读时间线、相邻节点变化摘要与复盘投影 |
 | `src/viewer/` | 本机只读 HTTP 服务与静态页面 |
-| `src/demo/`、`src/scenario/` | 合成两轮演示、新进程续推子程序与样例加载 |
-| `assets/scenario/`、`assets/samples/` | 独立 JSON 合成场景、编制样例 |
+| `src/demo/`、`src/scenario/` | 正式开局、剧本加载、两轮自动演示与续推 |
+| `assets/scenario/`、`assets/samples/` | 富尔达 1980 剧本与编制样例 |
+| `assets/legacy/` | 旧版《富尔达 1980》H+0 111 个母建制的采集表、实编树、部署与复核（见 [H+0 部队数据补齐标准](docs/unit-completion.md)） |
 | `assets/terrain/` | 富尔达局部 320×256 高程/坡度样例与来源许可元数据（见 [地形样例](docs/terrain-sample.md)） |
 | `docs/` | 调查文档、日志/编制样例/地形/浏览器验收说明 |
 | `openspec/` | 主规范与各阶段变更（含 `implement-decision-runtime`） |
@@ -144,4 +159,5 @@ DASHTOFULDA_TOKEN=<参与者凭据> node dist/src/mcp/serve.js --save <存档目
 - [初期调查与复用范围](docs/initial-research.md)
 - [旧版战役数据字典](docs/legacy-data-model.md) 与 [回合流程](docs/turn-workflow.md)
 - [编制样例字段说明](docs/formation-sample.md)、[地形样例与配准](docs/terrain-sample.md)、[日志说明](docs/logging.md)
+- [H+0 部队数据补齐标准](docs/unit-completion.md) 与全量旧账目录 [assets/legacy/README.md](assets/legacy/README.md)
 - 主规范位于 `openspec/specs/`；首个里程碑变更位于 `openspec/changes/bootstrap-campaign-core/`，情报与侦察变更位于 `openspec/changes/implement-intelligence-recon/`，DM–GM 应用服务与共享 MCP 变更位于 `openspec/changes/implement-decision-runtime/`，DM Agent 研判与通信变更位于 `openspec/changes/implement-dm-agent-deliberation/`。可用 `openspec validate --all --strict` 检查规范格式。

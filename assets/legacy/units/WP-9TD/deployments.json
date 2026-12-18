@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "WP-9TD-main",
+      "name": "苏军第9坦克师",
+      "side": "red",
+      "kind": "formation",
+      "formationNodeId": "WP-9TD",
+      "location": {
+        "lon": 13.108043,
+        "lat": 50.896569
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 2960,
+          "y": 2760
+        },
+        "legacyLoc": "里萨（第二梯队，驻里萨）",
+        "terrain": "—",
+        "positionStatus": null,
+        "assignedSeat": "red:fulda",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "里萨（第二梯队，驻里萨）"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "WP-9TD",
+    "legacyMotherId": "WP-9TD",
+    "rootId": "WP-9TD",
+    "assignedSeat": "red:fulda",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "里萨（第二梯队，驻里萨）",
+      "x": 2960,
+      "y": 2760,
+      "lon": 13.108043,
+      "lat": 50.896569,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "里萨（第二梯队，驻里萨）"
+      },
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-9TD]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "旧版兵牌数据",
+          "path": "../game_units/9TD/数据.json"
+        }
+      ],
+      "references": []
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

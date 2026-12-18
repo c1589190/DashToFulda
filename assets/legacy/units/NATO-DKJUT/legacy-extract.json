@@ -1,0 +1,500 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-DKJUT",
+  "aliases": [
+    "NATO-DKJUT",
+    "DKJUT",
+    "丹麦日德兰师"
+  ],
+  "name": "丹麦日德兰师",
+  "originalName": "丹麦日德兰师",
+  "shortName": "DKJUT",
+  "side": "blue",
+  "country": "DNK",
+  "system": "danish-army",
+  "echelon": "division",
+  "legacyEchelon": "XX",
+  "branch": "mechanizedInfantry",
+  "type": "机械化步兵师",
+  "typeKey": "mechanizedInfantry",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:northag",
+  "homeRegion": "northag",
+  "parentCommand": "NATO-LANDJUT",
+  "commandName": "德丹联合军（战时编组）",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "off_map",
+    "loc": "丹麦弗雷德里西亚（Fredericia）",
+    "positionStatus": "丹麦本土 · 入场待裁定",
+    "terrain": "—"
+  },
+  "offMap": {
+    "reason": "not_on_map_at_h0",
+    "status": "丹麦本土 · 入场待裁定",
+    "note": "丹麦本土 · 入场待裁定",
+    "notArrived": true,
+    "readiness": {
+      "initial": null,
+      "nominal": null,
+      "phase": "未到达",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    }
+  },
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "Leopard 1A3 DK",
+        "equipmentId": "leopard-1a3-dk",
+        "name": "Leopard 1A3 豹1主战坦克（丹麦）〔推算〕",
+        "category": "armor",
+        "legacyGroup": "坦克",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 90
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "1981年全国采购记录与日德兰换装史",
+        "legacyCountBasis": "三个旅各估30辆",
+        "legacyOriginalChineseName": "Leopard 1A3 豹1主战坦克（丹麦）〔推算〕"
+      },
+      {
+        "originalModel": "M113 DK",
+        "equipmentId": "m113-dk",
+        "name": "M113 履带装甲输送车〔推算〕",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 180
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按丹麦同期编制估列，师属配发待核",
+        "legacyCountBasis": "三个旅各估60辆",
+        "legacyOriginalChineseName": "M113 履带装甲输送车〔推算〕"
+      },
+      {
+        "originalModel": "M109 DK",
+        "equipmentId": "m109-dk",
+        "name": "M109 155毫米自行榴弹炮〔推算〕",
+        "category": "artillery",
+        "legacyGroup": "自行火炮",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按丹麦同期编制估列，师属配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "M109 155毫米自行榴弹炮〔推算〕"
+      },
+      {
+        "originalModel": "M114 DK",
+        "equipmentId": "m114-dk",
+        "name": "M114 155毫米牵引榴弹炮〔推算〕",
+        "category": "artillery",
+        "legacyGroup": "牵引火炮",
+        "legacyGroups": [
+          "牵引火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按丹麦同期编制估列，师属配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "M114 155毫米牵引榴弹炮〔推算〕"
+      },
+      {
+        "originalModel": "120mm DK",
+        "equipmentId": "120mm-dk",
+        "name": "120毫米迫击炮〔推算〕",
+        "category": "artillery",
+        "legacyGroup": "迫击炮",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按丹麦同期编制估列，师属配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "120毫米迫击炮〔推算〕"
+      },
+      {
+        "originalModel": "TOW DK",
+        "equipmentId": "tow-dk",
+        "name": "TOW 陶式反坦克导弹发射器〔推算〕",
+        "category": "antiTank",
+        "legacyGroup": "反坦克导弹发射器",
+        "legacyGroups": [
+          "反坦克导弹发射器"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按丹麦同期编制估列，师属配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "TOW 陶式反坦克导弹发射器〔推算〕"
+      },
+      {
+        "originalModel": "Bofors L/70",
+        "equipmentId": "bofors-l-70",
+        "name": "Bofors L/70 40毫米牵引高炮〔推算〕",
+        "category": "airDefense",
+        "legacyGroup": "牵引高炮",
+        "legacyGroups": [
+          "牵引高炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按丹麦同期编制估列，师属配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "Bofors L/70 40毫米牵引高炮〔推算〕"
+      },
+      {
+        "originalModel": "DK truck",
+        "equipmentId": "dk-truck",
+        "name": "丹麦通用卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 480
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按丹麦同期编制估列，师属配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "丹麦通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "DK utility",
+        "equipmentId": "dk-utility",
+        "name": "Land Rover／同类轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 180
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按丹麦同期编制估列，师属配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "Land Rover／同类轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "DK fuel",
+        "equipmentId": "dk-fuel",
+        "name": "油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 60
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按丹麦同期编制估列，师属配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "油罐车〔推算〕"
+      },
+      {
+        "originalModel": "DK ammo",
+        "equipmentId": "dk-ammo",
+        "name": "弹药补给车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按丹麦同期编制估列，师属配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "弹药补给车〔推算〕"
+      },
+      {
+        "originalModel": "DK recovery",
+        "equipmentId": "dk-recovery",
+        "name": "抢修救援车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 30
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按丹麦同期编制估列，师属配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "抢修救援车〔推算〕"
+      },
+      {
+        "originalModel": "DK ambulance",
+        "equipmentId": "dk-ambulance",
+        "name": "轮式救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按丹麦同期编制估列，师属配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "轮式救护车〔推算〕"
+      },
+      {
+        "originalModel": "DK signal",
+        "equipmentId": "dk-signal",
+        "name": "通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按丹麦同期编制估列，师属配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "通信车〔推算〕"
+      },
+      {
+        "originalModel": "DK engineer",
+        "equipmentId": "dk-engineer",
+        "name": "工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按丹麦同期编制估列，师属配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "工程车〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": null,
+    "morale": "待核",
+    "log": "待定",
+    "contact": 0,
+    "task": "三个日德兰旅编为一张师牌，战时属德丹联合军。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "1976至1978年丹麦全国接收120辆豹1A3。师牌按三个旅合计90辆估列并留出全国其余份额。炮兵、运输和保障按同期混编师规模估算。1980年师部已迁弗雷德里西亚，当前地图北界外，开局装备视为丹麦本土编制。",
+    "readinessBasis": "待裁判记录完成接收和入场时间。丹麦弗雷德里西亚（Fredericia）。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": false,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": null,
+      "nominal": null,
+      "phase": "未到达",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "NATO-LANDJUT",
+    "commandName": "德丹联合军（战时编组）"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "师部（1975年迁驻） · 弗雷德里西亚比洛营区",
+      "name": "师部（1975年迁驻）",
+      "location": "弗雷德里西亚比洛营区",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第1、第2、第3日德兰旅 · 丹麦日德兰／菲英各驻区",
+      "name": "第1日德兰旅",
+      "location": "丹麦日德兰／菲英各驻区",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第1、第2、第3日德兰旅 · 丹麦日德兰／菲英各驻区",
+      "name": "第2日德兰旅",
+      "location": "丹麦日德兰／菲英各驻区",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第1、第2、第3日德兰旅 · 丹麦日德兰／菲英各驻区",
+      "name": "第3日德兰旅",
+      "location": "丹麦日德兰／菲英各驻区",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "师属炮兵与保障 · 丹麦本土各驻区",
+      "name": "师属炮兵与保障",
+      "location": "丹麦本土各驻区",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "师部（1975年迁驻）",
+      "location": "弗雷德里西亚比洛营区",
+      "counts": {},
+      "note": "采用迁驻后的师部位置。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第1、第2、第3日德兰旅",
+      "location": "丹麦日德兰／菲英各驻区",
+      "counts": {
+        "leopard-1a3-dk": 90,
+        "m113-dk": 180
+      },
+      "note": "第3旅按1973年改革后的现役骨干口径。按三个旅各估30辆豹1、60辆M113。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "师属炮兵与保障",
+      "location": "丹麦本土各驻区",
+      "counts": {},
+      "note": "火炮及支援按师牌总量估列。",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-DKJUT]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/DKJUT/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/DKJUT/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/丹麦日德兰师/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/丹麦日德兰师/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "丹麦军事史期刊，1973年改革与豹1换装",
+        "url": "https://tidsskrift.dk/frakrigogfred/article/download/163893/205304/364051"
+      },
+      {
+        "title": "丹麦国家档案馆军队全宗目录（1660–1980）",
+        "url": "https://slaegtsbibliotek.dk/900261.pdf"
+      },
+      {
+        "title": "西班牙国防部《Ejército》，1981年初丹麦采购进度",
+        "url": "https://bibliotecavirtual.defensa.gob.es/BVMDefensa/es/catalogo_imagenes/grupo.do?path=71651"
+      },
+      {
+        "title": "日德兰师沿革及1975年迁驻",
+        "url": "https://de.wikipedia.org/wiki/J%C3%BCtland-Division"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "H+0 不在图或未到场；进入条件/入场时刻见 offMap 与 review.md",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

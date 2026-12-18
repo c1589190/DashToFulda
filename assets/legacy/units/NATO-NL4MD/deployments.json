@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "entities": [],
+  "metadata": {
+    "motherId": "NATO-NL4MD",
+    "legacyMotherId": "NATO-NL4MD",
+    "rootId": "NATO-NL4MD",
+    "assignedSeat": "blue:hq",
+    "deploymentStatus": "off_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "off_map",
+      "loc": "荷兰本土",
+      "positionStatus": "未到达 · 余 72h（H+72）",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-NL4MD]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "入场时刻与依据",
+          "path": "../总预备队/返德者入场依据.md"
+        },
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/NL4MD/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/NL4MD/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/荷兰第4机械化师/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/荷兰第4机械化师/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "荷兰国家档案馆 2.13.110，1978—1980年各旅修理连和补给连目录，卷307—312、328",
+          "url": "https://www.nationaalarchief.nl/onderzoeken/archief/2.13.110/download/pdf"
+        },
+        {
+          "title": "荷军编制资料，1978—1979年OTAS及改编前坦克营",
+          "url": "https://www.orbat85.nl/reference/unit-organisation-and-equipment.html"
+        },
+        {
+          "title": "荷兰陆军博物馆《Armamentaria》37，百夫长换装沿革",
+          "url": "https://www.orbat85.nl/documents/Armamentaria%2037%20Centuriontank.pdf"
+        },
+        {
+          "title": "《Armamentaria》38，DAF YP-408沿革",
+          "url": "https://www.orbat85.nl/documents/Armamentaria%2038%20DAF%20YP-408.pdf"
+        },
+        {
+          "title": "林堡猎兵团刊：前驻与塞多夫第42装甲步兵营",
+          "url": "https://www.limburgsejagers.nl/upload/medialibrary/lj_2011_1.pdf"
+        },
+        {
+          "title": "荷兰军史研究所：第43坦克营豹1照片",
+          "url": "https://data.collectienederland.nl/page/aggregation/nimh/2155-052345"
+        },
+        {
+          "title": "荷兰骑兵军官协会：第41坦克营早期1980年代的回忆、编制更新",
+          "url": "https://www.orbat85.nl/documents/VOC%20Mededelingen%202009-4.pdf"
+        },
+        {
+          "title": "第41野战炮兵营沿革",
+          "url": "https://web.archive.org/web/20161016164156fw_/http://41afdva.net/Geschiedenis_41afdva.htm"
+        },
+        {
+          "title": "Boreel 骑兵团史：41 ZVE 1966–83驻塞多夫，1979年8月第3排装备抵德",
+          "url": "https://huzarenvanboreel.nl/index.php/41-zelfstandig-verkenningseskadron/"
+        },
+        {
+          "title": "第103侦察营60年团史：103营驻塞多夫属第1军掩护部队，1980年两现役中队",
+          "url": "https://www.huzarenvanboreel.nl/wp-content/uploads/2024/06/Boek-60-jaar-103-Verkenningsbataljon-definitief-derde-druk.pdf#page=5"
+        },
+        {
+          "title": "ORBAT85 第41旅，1985年名册及改编脚注，仅作旁证",
+          "url": "https://www.orbat85.nl/order-of-battle/royal-army/1-nl-corps/41-pabrig.html"
+        },
+        {
+          "title": "ORBAT85 第42旅，1985年名册及改编脚注，仅作旁证",
+          "url": "https://www.orbat85.nl/order-of-battle/royal-army/1-nl-corps/42-painfbrig.html"
+        },
+        {
+          "title": "ORBAT85 第43旅，1985年名册及改编脚注，仅作旁证",
+          "url": "https://www.orbat85.nl/order-of-battle/royal-army/1-nl-corps/43-painfbrig.html"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。",
+    "offMap": {
+      "reason": "not_on_map_at_h0",
+      "status": "荷兰本土 · 总预备队",
+      "note": "未到达 · 余 72h（H+72）",
+      "timedEntry": {
+        "hour": 72,
+        "x": 1530,
+        "y": 1314,
+        "loc": "塞多夫（Seedorf）",
+        "str": 85,
+        "morale": "高",
+        "basis": "第41旅已有驻德骨干，整师按本土后续接收完成时计入。"
+      },
+      "notArrived": true,
+      "reserve": true,
+      "returning": true,
+      "readiness": {
+        "initial": null,
+        "nominal": null,
+        "phase": "未到达",
+        "mobilizationHours": 0,
+        "remaining": 0,
+        "arrivalCount": 0,
+        "batches": [],
+        "division": false,
+        "entryHour": 72,
+        "entryRemaining": 72,
+        "entered": false
+      },
+      "entryLocation": {
+        "system": "legacy-board-pixel",
+        "x": 1530,
+        "y": 1314,
+        "lon": 9.236217,
+        "lat": 53.335431,
+        "loc": "塞多夫（Seedorf）",
+        "hour": 72
+      }
+    },
+    "entryLocation": {
+      "system": "legacy-board-pixel",
+      "x": 1530,
+      "y": 1314,
+      "lon": 9.236217,
+      "lat": 53.335431,
+      "loc": "塞多夫（Seedorf）",
+      "hour": 72
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import { isSeatId, seatSide, type SeatId } from "../model/types.js";
 import type { FormationTree } from "./model.js";
-import { validateFormationTree } from "./validate.js";
+import { validateFormationTree, withFormationIndex } from "./validate.js";
 
 export type CommandAssignments = Record<string, SeatId>;
 
@@ -115,11 +115,10 @@ export function commandableNodes(
   assignments: CommandAssignments,
   seat: SeatId,
 ): string[] {
-  validateFormationTree(tree);
-  return tree.nodes
+  return withFormationIndex(tree, () => tree.nodes
     .filter((node) => effectiveSeat(tree, assignments, node.id) === seat)
     .map((node) => node.id)
-    .sort();
+    .sort());
 }
 
 /** 列出当前显式临时配属（不包含从上级继承的配属）。 */

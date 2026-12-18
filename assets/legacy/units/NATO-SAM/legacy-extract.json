@@ -1,0 +1,353 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-SAM",
+  "aliases": [
+    "NATO-SAM",
+    "32 AADCOM",
+    "32AADCOM"
+  ],
+  "name": "美军第32防空司令部",
+  "originalName": "第32陆军防空司令部",
+  "shortName": "32 AADCOM",
+  "side": "blue",
+  "country": "USA",
+  "system": "us-army",
+  "echelon": "division",
+  "legacyEchelon": "XX",
+  "branch": "airDefense",
+  "type": "区域防空",
+  "typeKey": "airDefense",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:fulda",
+  "homeRegion": "fulda",
+  "parentCommand": null,
+  "commandName": null,
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "凯泽斯劳滕 / 森巴赫",
+    "x": 940,
+    "y": 3608,
+    "lon": 7.800989,
+    "lat": 49.431486,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "凯泽斯劳滕 / 森巴赫"
+    },
+    "terrain": "普法尔茨丘陵 · 约 300m"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "known",
+    "value": 5500,
+    "source": {
+      "kind": "legacy",
+      "title": "旧版富尔达兵牌数据.json",
+      "locator": "game_units/32AADCOM/数据.json → men",
+      "note": "旧版兵牌显示/剧本数值，非1980年8月历史实有或可用数"
+    }
+  },
+  "personnelReferences": [
+    {
+      "source": "game_units/32AADCOM/数据.json",
+      "field": "men",
+      "value": 5500
+    }
+  ],
+  "totals": {
+    "personnel": {
+      "status": "known",
+      "value": 5500,
+      "source": {
+        "kind": "legacy",
+        "title": "旧版富尔达兵牌数据.json",
+        "locator": "game_units/32AADCOM/数据.json → men",
+        "note": "旧版兵牌显示/剧本数值，非1980年8月历史实有或可用数"
+      }
+    },
+    "equipment": [
+      {
+        "originalModel": "Nike Hercules",
+        "equipmentId": "nike-hercules",
+        "name": "奈基-赫拉克勒斯发射架",
+        "category": "uncategorized",
+        "legacyGroup": "奈基-赫拉克勒斯",
+        "legacyGroups": [
+          "奈基-赫拉克勒斯"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 72
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "奈基-赫拉克勒斯发射架"
+      },
+      {
+        "originalModel": "I-HAWK",
+        "equipmentId": "i-hawk",
+        "name": "改进型霍克",
+        "category": "uncategorized",
+        "legacyGroup": "改进型霍克",
+        "legacyGroups": [
+          "改进型霍克"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 108
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "改进型霍克"
+      },
+      {
+        "originalModel": "Cargo truck",
+        "equipmentId": "m35-truck",
+        "name": "Cargo truck ZIL-131／Ural-375D通用卡车（合计）〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 180
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M35系列 通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "Light utility",
+        "equipmentId": "light-utility",
+        "name": "Light utility UAZ-469轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 72
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "美军 轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "Fuel tanker",
+        "equipmentId": "fuel-tanker",
+        "name": "ATZ-5-375 油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "油罐车〔推算〕"
+      },
+      {
+        "originalModel": "Ammo truck",
+        "equipmentId": "ammo-truck",
+        "name": "Ammo truck ZIL-131弹药车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "弹药补给车〔推算〕"
+      },
+      {
+        "originalModel": "Recovery vehicle",
+        "equipmentId": "m88-recovery",
+        "name": "M88 装甲抢救车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "抢修救援车〔推算〕"
+      },
+      {
+        "originalModel": "Ambulance",
+        "equipmentId": "m113-ambulance",
+        "name": "Ambulance Robur LO救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "轮式救护车〔推算〕"
+      },
+      {
+        "originalModel": "通信车",
+        "equipmentId": "legacy-12696dcc85",
+        "name": "R-142N 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "轮式通信车〔推算〕"
+      },
+      {
+        "originalModel": "Engineer truck",
+        "equipmentId": "engineer-truck",
+        "name": "ZIL-131 工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "轮式工程车〔推算〕"
+      }
+    ],
+    "textGroups": [
+      {
+        "group": "雷达",
+        "text": "AN/MPQ-43 目标指示雷达、AN/TSQ-73 指挥中心",
+        "locator": "game_units/_war_state.js → units[NATO-SAM].equip[雷达].text"
+      }
+    ]
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 100,
+    "morale": "高",
+    "log": "良好",
+    "contact": 0,
+    "task": "区域防空，掩护第5军后方、机场与补给线",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "〔推算〕为整牌剧本估值，非1980年8月点验。原文字列出的72具奈基发射架改作数值库存，不重复加算。公共基地车辆不在内。",
+    "readinessBasis": null,
+    "static": null,
+    "displayOnly": null,
+    "onMap": null,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第10防空炮兵团（奈基）",
+      "name": "第10防空炮兵团（奈基）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第94防空炮兵团（奈基）",
+      "name": "第94防空炮兵团（奈基）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第108防空炮兵团（霍克）",
+      "name": "第108防空炮兵团（霍克）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "第3防空炮兵团（霍克）",
+      "name": "第3防空炮兵团（霍克）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 4,
+      "original": "第5防空炮兵团（霍克）",
+      "name": "第5防空炮兵团（霍克）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 5,
+      "original": "第601战术控制联队",
+      "name": "第601战术控制联队",
+      "location": null,
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-SAM]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "旧版兵牌数据",
+        "path": "../game_units/32AADCOM/数据.json"
+      }
+    ],
+    "references": []
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "存在纯文字装备组，未计入数值库存：雷达: AN/MPQ-43 目标指示雷达、AN/TSQ-73 指挥中心",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

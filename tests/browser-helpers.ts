@@ -68,11 +68,22 @@ export async function launchChromium(
     ],
     { stdio: ["ignore", "ignore", "pipe"] },
   );
+  try {
+    return await connectBrowser(child, port, executable, profileDir);
+  } catch (error) {
+    child.kill('SIGKILL');
+    rmSync(profileDir, { recursive: true, force: true, maxRetries: 3 });
+    throw error;
+  }
+}
+
+async function connectBrowser(child: ChildProcess, port: number, executable: string, profileDir: string): Promise<BrowserSession> {
   let stderr = "";
   child.stderr?.on("data", (chunk: Buffer) => {
-    stderr += chunk.toString("utf8");
+    stderr = (stderr + chunk.toString('utf8')).slice(-1000);
   });
   let exited = false;
+  child.once('error', () => { exited = true; });
   child.once("exit", () => {
     exited = true;
   });
@@ -85,7 +96,7 @@ export async function launchChromium(
       throw new Error(`Chromium exited early: ${stderr.slice(-400)}`);
     }
     try {
-      const response = await fetch(`${base}/json/list`);
+      const response = await fetch(`${base}/json/list`, { signal: AbortSignal.timeout(500) });
       if (response.ok) {
         targets = (await response.json()) as typeof targets;
         if (targets.some((target) => target.type === "page" && target.webSocketDebuggerUrl)) {
@@ -99,24 +110,22 @@ export async function launchChromium(
     await sleep(100);
   }
   if (!ready) {
-    child.kill("SIGKILL");
-    rmSync(profileDir, { recursive: true, force: true });
     throw new Error(`Chromium DevTools did not start: ${stderr.slice(-400)}`);
   }
   const target = targets.find(
     (item) => item.type === "page" && item.webSocketDebuggerUrl,
   );
   if (!target?.webSocketDebuggerUrl) {
-    child.kill("SIGKILL");
     throw new Error("Chromium page target missing");
   }
   const exceptions: string[] = [];
   const socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise<void>((resolve, reject) => {
-    socket.addEventListener("open", () => resolve(), { once: true });
+    const timer = setTimeout(() => reject(new Error('Chromium WebSocket timeout')), 5000);
+    socket.addEventListener("open", () => { clearTimeout(timer); resolve(); }, { once: true });
     socket.addEventListener(
       "error",
-      () => reject(new Error("Chromium WebSocket failed")),
+      () => { clearTimeout(timer); reject(new Error('Chromium WebSocket failed')); },
       { once: true },
     );
   });
@@ -153,11 +162,22 @@ export async function launchChromium(
       }
     }
   });
+  socket.addEventListener('close', () => {
+    for (const request of pending.values()) request.reject(new Error('Chromium disconnected'));
+    pending.clear();
+  });
   const send = (method: string, params: Record<string, unknown> = {}): Promise<unknown> =>
     new Promise((resolve, reject) => {
       const id = nextId;
       nextId += 1;
-      pending.set(id, { resolve, reject });
+      const timer = setTimeout(() => {
+        pending.delete(id);
+        reject(new Error(`Chromium command timed out: ${method}`));
+      }, 12000);
+      pending.set(id, {
+        resolve(value) { clearTimeout(timer); resolve(value); },
+        reject(error) { clearTimeout(timer); reject(error); },
+      });
       socket.send(JSON.stringify({ id, method, params }));
     });
   await send("Page.enable");

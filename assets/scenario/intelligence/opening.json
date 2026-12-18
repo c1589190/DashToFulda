@@ -5,25 +5,25 @@
       "description":"富尔达东侧有履带车辆活动。目击者只听到发动机声，尚未确认车辆种类。",
       "identification":"signs", "confidence":"low",
       "estimatedPosition":{"lon":9.99,"lat":50.52,"errorRadiusKm":7}, "knownMobilityKmPerHour":2,
-      "targetUnitIds":["red-2nd-mech"], "recipients":[{"seat":"blue:fulda","availableAtHour":0},{"seat":"blue:hq","availableAtHour":0}]
+      "targetUnitIds":["WP-39GMRD"], "recipients":[{"seat":"blue:fulda","availableAtHour":0},{"seat":"blue:hq","availableAtHour":0}]
     },
     {
       "side":"red", "intelUnitId":"RD-003", "reportId":"RD-003-0", "observedAtHour":0,
       "description":"富尔达西缘出现轮式和履带式车辆。两处观察点的报告可能指向同一支部队。",
       "identification":"presence", "confidence":"medium", "estimatedPosition":{"lon":9.62,"lat":50.56,"errorRadiusKm":4},
-      "targetUnitIds":["blue-11acr"], "recipients":[{"seat":"red:fulda","availableAtHour":0},{"seat":"red:hq","availableAtHour":0}]
+      "targetUnitIds":["NATO-11ACR"], "recipients":[{"seat":"red:fulda","availableAtHour":0},{"seat":"red:hq","availableAtHour":0}]
     },
     {
       "side":"blue", "intelUnitId":"BL-021", "reportId":"BL-021-0", "observedAtHour":0,
       "description":"赫尔姆施泰特以东的林缘发现数处车辆灯光，范围尚未缩小。",
       "identification":"signs", "confidence":"low", "possibleActivityArea":{"kind":"polygon","points":[{"lon":10.97,"lat":52.28},{"lon":11.14,"lat":52.26},{"lon":11.1,"lat":52.37},{"lon":10.99,"lat":52.35}]},
-      "targetUnitIds":["red-northag-regiment"], "recipients":[{"seat":"blue:northag","availableAtHour":0},{"seat":"blue:hq","availableAtHour":0}]
+      "targetUnitIds":["WP-47GTD"], "recipients":[{"seat":"blue:northag","availableAtHour":0},{"seat":"blue:hq","availableAtHour":0}]
     },
     {
       "side":"red", "intelUnitId":"RD-012", "reportId":"RD-012-0", "observedAtHour":0,
       "description":"北德公路上有蓝方车辆向东北移动，尚无法辨认番号。",
       "identification":"presence", "movement":"东北方向", "confidence":"medium", "estimatedPosition":{"lon":10.87,"lat":52.23,"errorRadiusKm":5},
-      "targetUnitIds":["blue-northag-bde"], "recipients":[{"seat":"red:northag","availableAtHour":0},{"seat":"red:hq","availableAtHour":0}]
+      "targetUnitIds":["NATO-WG1PGD"], "recipients":[{"seat":"red:northag","availableAtHour":0},{"seat":"red:hq","availableAtHour":0}]
     }
   ]
 }

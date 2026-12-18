@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
-import { loadScenario, materializeScenarioOrders } from "../src/scenario/index.js";
+import { loadScenario, materializeScenarioOrders } from "./fixture-scenario.js";
 import { freezeOrders } from "../src/orders/index.js";
 import { runR1AirPhase } from "../src/simulation/air-phase.js";
 import { runTrial } from "../src/simulation/trial.js";

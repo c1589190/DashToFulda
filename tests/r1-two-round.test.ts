@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { cpSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { loadScenario, type ScenarioOrderSubmission, type ScenarioRound } from "../src/scenario/index.js";
+import { loadScenario, type ScenarioOrderSubmission, type ScenarioRound } from "./fixture-scenario.js";
 import { executeScenarioRound, publishScenarioRecon } from "../src/campaign/service.js";
 import { initializeStore, loadPublishedCampaign, loadPublishedChain, readCurrentPointer } from "../src/storage/campaign-store.js";
 import { loadPublishedRecon } from "../src/storage/recon-store.js";

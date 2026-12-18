@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "WP-AIR-CAP-main",
+      "name": "苏军第16航空集团军·歼击",
+      "side": "red",
+      "kind": "formation",
+      "formationNodeId": "WP-AIR-CAP",
+      "location": {
+        "lon": 12.493939,
+        "lat": 53.224577
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 2725,
+          "y": 1398
+        },
+        "legacyLoc": "维茨托克 / 达姆加滕 / 菲诺 / 克滕 / 采尔布斯特 / 旧拉格 / 法尔肯贝格 / 梅泽堡 / 阿尔滕堡",
+        "terrain": "驻德机场群",
+        "positionStatus": null,
+        "assignedSeat": "red:fulda",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "维茨托克 / 达姆加滕 / 菲诺 / 克滕 / 采尔布斯特 / 旧拉格 / 法尔肯贝格 / 梅泽堡 / 阿尔滕堡"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "WP-AIR-CAP",
+    "legacyMotherId": "WP-AIR-CAP",
+    "rootId": "WP-AIR-CAP",
+    "assignedSeat": "red:fulda",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "维茨托克 / 达姆加滕 / 菲诺 / 克滕 / 采尔布斯特 / 旧拉格 / 法尔肯贝格 / 梅泽堡 / 阿尔滕堡",
+      "x": 2725,
+      "y": 1398,
+      "lon": 12.493939,
+      "lat": 53.224577,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "维茨托克 / 达姆加滕 / 菲诺 / 克滕 / 采尔布斯特 / 旧拉格 / 法尔肯贝格 / 梅泽堡 / 阿尔滕堡"
+      },
+      "terrain": "驻德机场群"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-AIR-CAP]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "旧版兵牌数据",
+          "path": "../game_units/16VACAP/数据.json"
+        }
+      ],
+      "references": []
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

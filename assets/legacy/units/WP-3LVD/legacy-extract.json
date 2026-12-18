@@ -1,0 +1,622 @@
+{
+  "schemaVersion": 1,
+  "motherId": "WP-3LVD",
+  "aliases": [
+    "WP-3LVD",
+    "3LVD",
+    "东德第3防空师"
+  ],
+  "name": "东德第3防空师",
+  "originalName": "东德第3防空师",
+  "shortName": "3LVD",
+  "side": "red",
+  "country": "GDR",
+  "system": "east-german-air-force",
+  "echelon": "division",
+  "legacyEchelon": "XX",
+  "branch": "airDefense",
+  "type": "防空师",
+  "typeKey": "airDefense",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "red:northag",
+  "homeRegion": "northag",
+  "parentCommand": "WP-LSKLV",
+  "commandName": "东德空军／防空军",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "特罗伦哈根（Trollenhagen，新勃兰登堡北）",
+    "x": 3027,
+    "y": 1175,
+    "lon": 13.310169,
+    "lat": 53.600516,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "特罗伦哈根（Trollenhagen，新勃兰登堡北）"
+    },
+    "positionStatus": "开局指挥部代表点",
+    "displayOffset": [
+      0,
+      -111
+    ],
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "MiG-21M/SPS",
+        "equipmentId": "mig-21m-sps",
+        "name": "MiG-21M/SPS 鱼窝歼击机（混编）〔推算〕",
+        "category": "air",
+        "legacyGroup": "歼击机",
+        "legacyGroups": [
+          "歼击机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MiG-21M/SPS 鱼窝歼击机（混编）〔推算〕"
+      },
+      {
+        "originalModel": "MiG-21PF",
+        "equipmentId": "mig-21pf",
+        "name": "MiG-21PF 鱼窝截击机〔推算〕",
+        "category": "air",
+        "legacyGroup": "歼击机",
+        "legacyGroups": [
+          "歼击机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MiG-21PF 鱼窝截击机〔推算〕"
+      },
+      {
+        "originalModel": "MiG-21MF",
+        "equipmentId": "mig-21mf",
+        "name": "MiG-21MF 鱼窝-J",
+        "category": "air",
+        "legacyGroup": "歼击机",
+        "legacyGroups": [
+          "歼击机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MiG-21MF 鱼窝歼击机〔推算〕"
+      },
+      {
+        "originalModel": "MiG-23MF",
+        "equipmentId": "mig-23mf",
+        "name": "MiG-23MF 鞭挞者-B",
+        "category": "air",
+        "legacyGroup": "歼击机",
+        "legacyGroups": [
+          "歼击机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 11
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MiG-23MF 鞭挞者歼击机〔推算〕"
+      },
+      {
+        "originalModel": "MiG-21U/UM",
+        "equipmentId": "mig-21u-um",
+        "name": "MiG-21U/UM 鱼窝双座教练机（混编）〔推算〕",
+        "category": "air",
+        "legacyGroup": "教练机",
+        "legacyGroups": [
+          "教练机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 10
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MiG-21U/UM 鱼窝双座教练机（混编）〔推算〕"
+      },
+      {
+        "originalModel": "MiG-23UB",
+        "equipmentId": "mig-23ub",
+        "name": "MiG-23UB 鞭挞者〔推算〕",
+        "category": "air",
+        "legacyGroup": "教练机",
+        "legacyGroups": [
+          "教练机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 2
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MiG-23UB 鞭挞者双座教练机〔推算〕"
+      },
+      {
+        "originalModel": "SA-2",
+        "equipmentId": "sa-2",
+        "name": "SA-2 德维纳／沃尔霍夫发射架〔推算〕",
+        "category": "airDefense",
+        "legacyGroup": "地空导弹发射架",
+        "legacyGroups": [
+          "地空导弹发射架"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 72
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "SA-2 德维纳／沃尔霍夫发射架〔推算〕"
+      },
+      {
+        "originalModel": "SA-3",
+        "equipmentId": "sa-3",
+        "name": "SA-3 S-125涅瓦发射架〔推算〕",
+        "category": "airDefense",
+        "legacyGroup": "地空导弹发射架",
+        "legacyGroups": [
+          "地空导弹发射架"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 16
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "SA-3 S-125涅瓦发射架〔推算〕"
+      },
+      {
+        "originalModel": "P-12/P-18",
+        "equipmentId": "p-12-p-18",
+        "name": "P-12/P-18 警戒雷达（合计）〔推算〕",
+        "category": "sensor",
+        "legacyGroup": "雷达",
+        "legacyGroups": [
+          "雷达"
+        ],
+        "unit": "套",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "P-12/P-18 警戒雷达（合计）〔推算〕"
+      },
+      {
+        "originalModel": "PRV-11",
+        "equipmentId": "prv-11",
+        "name": "PRV-11 测高雷达〔推算〕",
+        "category": "sensor",
+        "legacyGroup": "雷达",
+        "legacyGroups": [
+          "雷达"
+        ],
+        "unit": "套",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "PRV-11 测高雷达〔推算〕"
+      },
+      {
+        "originalModel": "IFA W50 LA",
+        "equipmentId": "ifa-w50-la",
+        "name": "IFA W50 LA 通用卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 240
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "IFA W50 LA 通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "UAZ-469",
+        "equipmentId": "uaz-469",
+        "name": "UAZ-469 轻型通用车",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 60
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "UAZ-469 轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "Tatra 148 fuel",
+        "equipmentId": "tatra-148-fuel",
+        "name": "Tatra 148 fuel 燃油保障车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Tatra 148 fuel 燃油保障车〔推算〕"
+      },
+      {
+        "originalModel": "ZIL-131 missile transport",
+        "equipmentId": "zil-131-missile-transport",
+        "name": "ZIL-131 missile transport 导弹运输车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ZIL-131 missile transport 导弹运输车〔推算〕"
+      },
+      {
+        "originalModel": "Recovery vehicle",
+        "equipmentId": "m88-recovery",
+        "name": "M88 装甲抢救车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Recovery vehicle Tatra 813抢修救援车〔推算〕"
+      },
+      {
+        "originalModel": "Ambulance",
+        "equipmentId": "m113-ambulance",
+        "name": "Ambulance Robur LO救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Ambulance Robur LO救护车〔推算〕"
+      },
+      {
+        "originalModel": "Signal truck",
+        "equipmentId": "signal-truck",
+        "name": "Bedford MK 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Signal truck Robur LO轮式通信车〔推算〕"
+      },
+      {
+        "originalModel": "Engineer vehicle",
+        "equipmentId": "engineer-vehicle",
+        "name": "AEC Militant 工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Engineer vehicle IFA W50工程车〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 90,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "东德北部区域防空",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "全牌数量为剧本估值。编成、型号和取值依据见牌下史料。",
+    "readinessBasis": "参照北德常备部队取90%开局整备，士气高。地图使用平时指挥部代表点。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": 90,
+      "nominal": 90,
+      "phase": "免紧急动员",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "WP-LSKLV",
+    "commandName": "东德空军／防空军"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第2歼击航空联队（JG-2）及FTB-2",
+      "name": "第2歼击航空联队（JG-2）及FTB-2",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第9歼击航空联队（JG-9）及FTB-9",
+      "name": "第9歼击航空联队（JG-9）及FTB-9",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第43防空导弹旅（43. FRBr）",
+      "name": "第43防空导弹旅（43. FRBr）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "第13防空导弹团（FRR-13）",
+      "name": "第13防空导弹团（FRR-13）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 4,
+      "original": "第17防空导弹团（FRR-17）",
+      "name": "第17防空导弹团（FRR-17）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 5,
+      "original": "第33指挥所（GS-33）",
+      "name": "第33指挥所（GS-33）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 6,
+      "original": "第23、33雷达营及第33通信营",
+      "name": "第23雷达营",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 6,
+      "original": "第23、33雷达营及第33通信营",
+      "name": "第33雷达营",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 6,
+      "original": "第23、33雷达营及第33通信营",
+      "name": "第33通信营",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 7,
+      "original": "第43雷达营（FuTB-43）",
+      "name": "第43雷达营（FuTB-43）",
+      "location": null,
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "第2歼击航空联队（JG-2）及FTB-2",
+      "location": "特罗伦哈根",
+      "counts": {
+        "mig-21m-sps": 24,
+        "mig-21pf": 12,
+        "mig-21u-um": 6
+      },
+      "note": "保障营与飞行联队共用航空账。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第9歼击航空联队（JG-9）及FTB-9",
+      "location": "佩内明德（Peenemünde）",
+      "counts": {
+        "mig-21mf": 24,
+        "mig-21u-um": 4,
+        "mig-23mf": 11,
+        "mig-23ub": 2
+      },
+      "note": "1980年当地已有MiG-23MF。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "第43防空导弹旅（43. FRBr）",
+      "location": "萨尼茨（Sanitz）",
+      "counts": {
+        "sa-2": 24,
+        "sa-3": 16
+      },
+      "note": "按四个S-75营与四个S-125营。",
+      "aggregate": false
+    },
+    {
+      "index": 3,
+      "name": "第13防空导弹团（FRR-13）",
+      "location": "帕尔希姆（Parchim）",
+      "counts": {
+        "sa-2": 24
+      },
+      "note": "以四个SA-2火力营的规模取值。",
+      "aggregate": false
+    },
+    {
+      "index": 4,
+      "name": "第17防空导弹团（FRR-17）",
+      "location": "施塔尔贝格／帕瑟瓦尔克",
+      "counts": {
+        "sa-2": 24
+      },
+      "note": "1981年12月改称第23团。",
+      "aggregate": false
+    },
+    {
+      "index": 5,
+      "name": "第33指挥所（GS-33）",
+      "location": "科尔平（Cölpin）",
+      "counts": {},
+      "note": "师属指挥节点。",
+      "aggregate": false
+    },
+    {
+      "index": 6,
+      "name": "第23、33雷达营及第33通信营",
+      "location": "普拉格斯多夫／普达格拉／特罗伦哈根",
+      "counts": {},
+      "note": "雷达与通信保障。",
+      "aggregate": false
+    },
+    {
+      "index": 7,
+      "name": "第43雷达营（FuTB-43）",
+      "location": "帕尔希姆／达尔格吕茨",
+      "counts": {},
+      "note": "1979年11月开始组建，1980年11月完成。",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-3LVD]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/3LVD/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/3LVD/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/东德第3防空师/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/东德第3防空师/数据.json"
+      }
+    ],
+    "references": []
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

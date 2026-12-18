@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-1CAG",
+  "aliases": [
+    "NATO-1CAG",
+    "1 CAG",
+    "1CAG"
+  ],
+  "name": "第1加拿大航空大队",
+  "originalName": "第1加拿大航空大队",
+  "shortName": "1 CAG",
+  "side": "blue",
+  "country": "CAN",
+  "system": "canadian-armed-forces",
+  "echelon": "battalion",
+  "legacyEchelon": "XX",
+  "branch": "air",
+  "type": "战术航空兵群",
+  "typeKey": "air",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:fulda",
+  "homeRegion": "fulda",
+  "parentCommand": null,
+  "commandName": null,
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "西德巴登-索林根（Baden-Söllingen）· 平时基地",
+    "x": 1088,
+    "y": 3988,
+    "lon": 8.195294,
+    "lat": 48.792909,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "西德巴登-索林根（Baden-Söllingen）· 平时基地"
+    },
+    "terrain": "巴登-符腾堡 · 黑森林西缘"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "known",
+    "value": 132,
+    "source": {
+      "kind": "legacy",
+      "title": "旧版富尔达兵牌数据.json",
+      "locator": "game_units/1CAG/数据.json → men",
+      "note": "旧版兵牌显示/剧本数值，非1980年8月历史实有或可用数"
+    }
+  },
+  "personnelReferences": [
+    {
+      "source": "game_units/1CAG/数据.json",
+      "field": "men",
+      "value": 132
+    }
+  ],
+  "totals": {
+    "personnel": {
+      "status": "known",
+      "value": 132,
+      "source": {
+        "kind": "legacy",
+        "title": "旧版富尔达兵牌数据.json",
+        "locator": "game_units/1CAG/数据.json → men",
+        "note": "旧版兵牌显示/剧本数值，非1980年8月历史实有或可用数"
+      }
+    },
+    "equipment": [
+      {
+        "originalModel": "CF-104",
+        "equipmentId": "cf-104",
+        "name": "CF-104 星式战斗机",
+        "category": "air",
+        "legacyGroup": "作战飞机",
+        "legacyGroups": [
+          "作战飞机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "CF-104 星式战斗机"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": {
+    "source": {
+      "kind": "legacy",
+      "locator": "game_units/_war_state.js → units[NATO-1CAG].plan"
+    },
+    "equipment": [
+      {
+        "originalModel": "CF-104",
+        "equipmentId": "cf-104",
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        }
+      }
+    ]
+  },
+  "legacyState": {
+    "str": 100,
+    "morale": "高",
+    "log": "良好",
+    "contact": 0,
+    "task": "驻巴登-索林根，开战即在位；按第4盟军战术航空队（4 ATAF）指挥执行常规对地攻击",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": null,
+    "readinessBasis": null,
+    "static": null,
+    "displayOnly": null,
+    "onMap": null,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第421战术战斗机中队（巴登-索林根）",
+      "name": "第421战术战斗机中队（巴登-索林根）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第439战术战斗机中队（巴登-索林根）",
+      "name": "第439战术战斗机中队（巴登-索林根）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第441战术战斗机中队（巴登-索林根）",
+      "name": "第441战术战斗机中队（巴登-索林根）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "第1航空大队维修中队 · 拉尔／巴登-索林根",
+      "name": "第1航空大队维修中队",
+      "location": "拉尔／巴登-索林根",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-1CAG]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "旧版兵牌数据",
+        "path": "../game_units/1CAG/数据.json"
+      }
+    ],
+    "references": []
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

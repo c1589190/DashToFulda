@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "NATO-UK4AD-main",
+      "name": "英国第4装甲师",
+      "side": "blue",
+      "kind": "formation",
+      "formationNodeId": "NATO-UK4AD",
+      "location": {
+        "lon": 8.689924,
+        "lat": 52.114999
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 1307,
+          "y": 2032
+        },
+        "legacyLoc": "赫尔福德（Herford；平时师部 · 开局师牌棋位）",
+        "terrain": "—",
+        "positionStatus": "开局师牌棋位",
+        "assignedSeat": "blue:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "赫尔福德（Herford；平时师部 · 开局师牌棋位）"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "NATO-UK4AD",
+    "legacyMotherId": "NATO-UK4AD",
+    "rootId": "NATO-UK4AD",
+    "assignedSeat": "blue:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "赫尔福德（Herford；平时师部 · 开局师牌棋位）",
+      "x": 1307,
+      "y": 2032,
+      "lon": 8.689924,
+      "lat": 52.114999,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "赫尔福德（Herford；平时师部 · 开局师牌棋位）"
+      },
+      "positionStatus": "开局师牌棋位",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-UK4AD]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/UK4AD/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/UK4AD/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/英国第4装甲师/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/英国第4装甲师/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "英国议会，1980-07-14：四个装甲师、酋长与第九团计划",
+          "url": "https://api.parliament.uk/historic-hansard/written-answers/1980/jul/14/tank-procurement"
+        },
+        {
+          "title": "英国议会，1980-12-16：特遣队在次年1月1日恢复旅名",
+          "url": "https://api.parliament.uk/historic-hansard/written-answers/1980/dec/16/baor"
+        },
+        {
+          "title": "英国议会，1981-02-05：各师恢复后的旅番号与非固定配属",
+          "url": "https://api.parliament.uk/historic-hansard/written-answers/1981/feb/05/british-army-of-the-rhine"
+        },
+        {
+          "title": "BAOR Locations：驻防与特遣队沿革",
+          "url": "https://baor-locations.org/history-of-baor-from-1949/"
+        },
+        {
+          "title": "英国议会，1978-03-07：米兰开始向BAOR配发",
+          "url": "https://api.parliament.uk/historic-hansard/written-answers/1978/mar/07/milan-anti-tank-weapon"
+        },
+        {
+          "title": "英国议会，1979-07-06：酋长轻封存为军团级信息",
+          "url": "https://api.parliament.uk/historic-hansard/written-answers/1979/jul/06/chieftain-tanks"
+        },
+        {
+          "title": "英国议会，1980-12-01：Crusader与Spearpoint的关系",
+          "url": "https://api.parliament.uk/historic-hansard/written-answers/1980/dec/01/crusader-exercise"
+        },
+        {
+          "title": "Military Database：1980年9月Spearpoint参加单位和演习角色（次级）",
+          "url": "https://military-database.de/1980-spearpoint-datenblatt/#abh_posts"
+        },
+        {
+          "title": "BAOR Locations：赫尔福德 Wentworth Barracks",
+          "url": "https://baor-locations.org/home-3/locations/herford/wentworth-barracks/"
+        },
+        {
+          "title": "BAOR Locations：代特莫尔德 Hobart Barracks 与 Hotel",
+          "url": "https://baor-locations.org/home-3/locations/detmold/hobart-barracks/"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

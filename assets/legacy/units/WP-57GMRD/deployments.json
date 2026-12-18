@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "WP-57GMRD-main",
+      "name": "苏军第57近卫摩步师",
+      "side": "red",
+      "kind": "formation",
+      "formationNodeId": "WP-57GMRD",
+      "location": {
+        "lon": 10.757959,
+        "lat": 50.617727
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 2070,
+          "y": 2930
+        },
+        "legacyLoc": "苏尔（战前前出，驻瑙姆堡）",
+        "terrain": "萨勒河谷 · 约 130m",
+        "positionStatus": null,
+        "assignedSeat": "red:fulda",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "苏尔（战前前出，驻瑙姆堡）"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "WP-57GMRD",
+    "legacyMotherId": "WP-57GMRD",
+    "rootId": "WP-57GMRD",
+    "assignedSeat": "red:fulda",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "苏尔（战前前出，驻瑙姆堡）",
+      "x": 2070,
+      "y": 2930,
+      "lon": 10.757959,
+      "lat": 50.617727,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "苏尔（战前前出，驻瑙姆堡）"
+      },
+      "terrain": "萨勒河谷 · 约 130m"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-57GMRD]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "旧版兵牌数据",
+          "path": "../game_units/57GMRD/数据.json"
+        }
+      ],
+      "references": []
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

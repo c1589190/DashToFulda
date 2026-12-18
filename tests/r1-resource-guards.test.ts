@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { resolve } from 'node:path';
-import { loadScenario } from '../src/scenario/index.js';
+import { loadScenario } from './fixture-scenario.js';
 import { runR1StrikePhase, applyDueR1StrikeLossesUpTo, createR1StrikeRuntime } from '../src/simulation/r1-strike.js';
 import { runR1AirPhase } from '../src/simulation/r1-air-phase.js';
 import { runR1GroundPhase } from '../src/simulation/ground-phase.js';

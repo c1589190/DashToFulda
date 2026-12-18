@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "WP-AIR-SPEC-main",
+      "name": "苏军第16航空集团军·侦察",
+      "side": "red",
+      "kind": "formation",
+      "formationNodeId": "WP-AIR-SPEC",
+      "location": {
+        "lon": 13.828018,
+        "lat": 52.621515
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 3219,
+          "y": 1747
+        },
+        "legacyLoc": "韦尔诺伊兴 / 阿尔施泰特 / 韦尔佐 / 施佩伦贝格",
+        "terrain": "驻德机场群",
+        "positionStatus": null,
+        "assignedSeat": "red:fulda",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "韦尔诺伊兴 / 阿尔施泰特 / 韦尔佐 / 施佩伦贝格"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "WP-AIR-SPEC",
+    "legacyMotherId": "WP-AIR-SPEC",
+    "rootId": "WP-AIR-SPEC",
+    "assignedSeat": "red:fulda",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "韦尔诺伊兴 / 阿尔施泰特 / 韦尔佐 / 施佩伦贝格",
+      "x": 3219,
+      "y": 1747,
+      "lon": 13.828018,
+      "lat": 52.621515,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "韦尔诺伊兴 / 阿尔施泰特 / 韦尔佐 / 施佩伦贝格"
+      },
+      "terrain": "驻德机场群"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-AIR-SPEC]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "旧版兵牌数据",
+          "path": "../game_units/16VARECCE/数据.json"
+        }
+      ],
+      "references": []
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

@@ -44,8 +44,13 @@ export type AirbaseStatus = "normal" | "damaged" | "destroyed";
 export interface AirbaseState {
   id: string;
   name: string;
-  side: Side;
-  location: GeoPoint;
+  side: Side | 'civilian';
+  location: GeoPoint | null;
+  theater?: string;
+  role?: string;
+  main?: boolean;
+  weight?: number;
+  users?: string[];
   status: AirbaseStatus;
   /** 可选的航空牌主用机场组。空数组表示无基地组，旧存档省略时沿用单场系数。 */
   mainBases?: Array<{ baseId: string; weight: number }>;
@@ -55,6 +60,7 @@ export interface AirbaseState {
 export interface CampaignState {
   victory?: { hour: number; unitIds: string[]; winner: Side | "draw" };
   campaignId: string;
+  scenarioVersion?: string;
   /** 正式游戏时钟，以 H+0 起算的小时数表示。 */
   hour: number;
   /** 状态结构版本；旧快照缺省按 1 读取，新写入为 2。 */

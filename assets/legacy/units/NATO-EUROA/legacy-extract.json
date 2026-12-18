@@ -1,0 +1,912 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-EUROA",
+  "aliases": [
+    "NATO-EUROA",
+    "EUROA",
+    "欧罗巴联合空域联队"
+  ],
+  "name": "欧罗巴联合空域联队",
+  "originalName": "欧罗巴联合空域联队",
+  "shortName": "EUROA",
+  "side": "blue",
+  "country": "MULTI",
+  "system": "multinational",
+  "echelon": "regiment",
+  "legacyEchelon": "联队",
+  "branch": "airDefense",
+  "type": "多国航空与地面防空编组",
+  "typeKey": "airDefense",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:northag",
+  "homeRegion": "northag",
+  "parentCommand": "NATO-2ATAF",
+  "commandName": "北约第2盟军战术航空队",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "赖因达伦（Rheindahlen）· 英国驻德空军总部代表点",
+    "x": 423,
+    "y": 2561,
+    "lon": 6.360501,
+    "lat": 51.16011,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "赖因达伦（Rheindahlen）· 英国驻德空军总部代表点"
+    },
+    "positionStatus": "开局指挥部代表点",
+    "displayOffset": [
+      0,
+      0
+    ],
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "Phantom FGR.2",
+        "equipmentId": "phantom-fgr-2",
+        "name": "Phantom FGR.2 鬼怪歼击机〔推算〕",
+        "category": "air",
+        "legacyGroup": "歼击／截击机",
+        "legacyGroups": [
+          "歼击／截击机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按各国中队资料与换装进度列型",
+        "legacyCountBasis": "两个中队各估12架",
+        "legacyOriginalChineseName": "Phantom FGR.2 鬼怪歼击机〔推算〕"
+      },
+      {
+        "originalModel": "F-16A/B NL",
+        "equipmentId": "f-16a-b-nl",
+        "name": "F-16A/B 战隼（荷兰）〔推算〕",
+        "category": "air",
+        "legacyGroup": "歼击／截击机",
+        "legacyGroups": [
+          "歼击／截击机"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按各国中队资料与换装进度列型",
+        "legacyCountBasis": "第322、323中队共享换装额度",
+        "legacyOriginalChineseName": "F-16A/B 战隼（荷兰）〔推算〕"
+      },
+      {
+        "originalModel": "F-16A/B BE",
+        "equipmentId": "f-16a-b-be",
+        "name": "F-16A/B 战隼（比利时）〔推算〕",
+        "category": "air",
+        "legacyGroup": "歼击／截击机",
+        "legacyGroups": [
+          "歼击／截击机"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按各国中队资料与换装进度列型",
+        "legacyCountBasis": "博沃尚换装期估列一队",
+        "legacyOriginalChineseName": "F-16A/B 战隼（比利时）〔推算〕"
+      },
+      {
+        "originalModel": "F-104G NL",
+        "equipmentId": "f-104g-nl",
+        "name": "F-104G 星式（荷兰）〔推算〕",
+        "category": "air",
+        "legacyGroup": "歼击／截击机",
+        "legacyGroups": [
+          "歼击／截击机"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按各国中队资料与换装进度列型",
+        "legacyCountBasis": "第311、312中队各估18架",
+        "legacyOriginalChineseName": "F-104G 星式（荷兰）〔推算〕"
+      },
+      {
+        "originalModel": "F-104G BE",
+        "equipmentId": "f-104g-be",
+        "name": "F-104G 星式（比利时）〔推算〕",
+        "category": "air",
+        "legacyGroup": "歼击／截击机",
+        "legacyGroups": [
+          "歼击／截击机"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按各国中队资料与换装进度列型",
+        "legacyCountBasis": "两个常备中队和一队过渡份额",
+        "legacyOriginalChineseName": "F-104G 星式（比利时）〔推算〕"
+      },
+      {
+        "originalModel": "F-16A/B DK",
+        "equipmentId": "f-16a-b-dk",
+        "name": "F-16A/B 战隼（丹麦）〔推算〕",
+        "category": "air",
+        "legacyGroup": "歼击／截击机",
+        "legacyGroups": [
+          "歼击／截击机"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 8
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "丹麦国防军第727中队沿革",
+        "legacyCountBasis": "第727中队换装初期估8架",
+        "legacyOriginalChineseName": "F-16A/B 战隼（丹麦）〔推算〕"
+      },
+      {
+        "originalModel": "F-104G DK",
+        "equipmentId": "f-104g-dk",
+        "name": "F-104G／CF-104 星式（丹麦）〔推算〕",
+        "category": "air",
+        "legacyGroup": "歼击／截击机",
+        "legacyGroups": [
+          "歼击／截击机"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 32
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "奥尔堡中队沿革",
+        "legacyCountBasis": "两个中队各估16架",
+        "legacyOriginalChineseName": "F-104G／CF-104 星式（丹麦）〔推算〕"
+      },
+      {
+        "originalModel": "F-15 US 32TFS",
+        "equipmentId": "f-15-us-32tfs",
+        "name": "F-15 鹰（美军驻荷第32中队）〔推算〕",
+        "category": "air",
+        "legacyGroup": "歼击／截击机",
+        "legacyGroups": [
+          "歼击／截击机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "美军第32中队驻荷记录及1981年指挥官履历",
+        "legacyCountBasis": "按一个中队估18架，沿用F-15系列口径，具体批次待核",
+        "legacyOriginalChineseName": "F-15 鹰（美军驻荷第32中队）〔推算〕"
+      },
+      {
+        "originalModel": "Jaguar GR.1",
+        "equipmentId": "jaguar-gr-1",
+        "name": "Jaguar GR.1 美洲虎（含侦察用途）〔推算〕",
+        "category": "air",
+        "legacyGroup": "战斗轰炸机",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 60
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按各国中队资料与换装进度列型",
+        "legacyCountBasis": "五个中队各估12架，含侦察中队",
+        "legacyOriginalChineseName": "Jaguar GR.1 美洲虎（含侦察用途）〔推算〕"
+      },
+      {
+        "originalModel": "Buccaneer S.2B",
+        "equipmentId": "buccaneer-s-2b",
+        "name": "Buccaneer S.2B 掠夺者〔推算〕",
+        "category": "air",
+        "legacyGroup": "战斗轰炸机",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按各国中队资料与换装进度列型",
+        "legacyCountBasis": "两个中队各估12架",
+        "legacyOriginalChineseName": "Buccaneer S.2B 掠夺者〔推算〕"
+      },
+      {
+        "originalModel": "Harrier GR.3",
+        "equipmentId": "harrier-gr-3",
+        "name": "Harrier GR.3 鹞式〔推算〕",
+        "category": "air",
+        "legacyGroup": "战斗轰炸机",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按各国中队资料与换装进度列型",
+        "legacyCountBasis": "两个中队各估18架",
+        "legacyOriginalChineseName": "Harrier GR.3 鹞式〔推算〕"
+      },
+      {
+        "originalModel": "NF-5A/B",
+        "equipmentId": "nf-5a-b",
+        "name": "NF-5A/B 自由斗士（混编）〔推算〕",
+        "category": "air",
+        "legacyGroup": "战斗轰炸机",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按各国中队资料与换装进度列型",
+        "legacyCountBasis": "三个中队各估18架",
+        "legacyOriginalChineseName": "NF-5A/B 自由斗士（混编）〔推算〕"
+      },
+      {
+        "originalModel": "Mirage 5BA/BD",
+        "equipmentId": "mirage-5ba-bd",
+        "name": "Mirage 5BA/BD 幻影5（混编）〔推算〕",
+        "category": "air",
+        "legacyGroup": "战斗轰炸机",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按各国中队资料与换装进度列型",
+        "legacyCountBasis": "三个中队各估18架",
+        "legacyOriginalChineseName": "Mirage 5BA/BD 幻影5（混编）〔推算〕"
+      },
+      {
+        "originalModel": "F-100D/F DK",
+        "equipmentId": "f-100d-f-dk",
+        "name": "F-100D/F 超级佩刀（丹麦）〔推算〕",
+        "category": "air",
+        "legacyGroup": "战斗轰炸机",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 16
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "斯克吕斯楚普中队沿革",
+        "legacyCountBasis": "第730中队估16架",
+        "legacyOriginalChineseName": "F-100D/F 超级佩刀（丹麦）〔推算〕"
+      },
+      {
+        "originalModel": "F-35 Draken DK",
+        "equipmentId": "f-35-draken-dk",
+        "name": "Saab F-35 龙式（丹麦）〔推算〕",
+        "category": "air",
+        "legacyGroup": "战斗轰炸机",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 16
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "卡鲁普第725中队沿革",
+        "legacyCountBasis": "一个中队估16架",
+        "legacyOriginalChineseName": "Saab F-35 龙式（丹麦）〔推算〕"
+      },
+      {
+        "originalModel": "F-104G NL recce",
+        "equipmentId": "f-104g-nl-recce",
+        "name": "F-104G 星式（荷兰第306中队，照相吊舱）〔推算〕",
+        "category": "air",
+        "legacyGroup": "专用侦察机",
+        "legacyGroups": [
+          "专用侦察机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按各国中队资料与换装进度列型",
+        "legacyCountBasis": "第306中队单列，未在前项重复计算",
+        "legacyOriginalChineseName": "F-104G 星式（荷兰第306中队，照相吊舱）〔推算〕"
+      },
+      {
+        "originalModel": "Mirage 5BR",
+        "equipmentId": "mirage-5br",
+        "name": "Mirage 5BR 幻影5侦察机〔推算〕",
+        "category": "air",
+        "legacyGroup": "专用侦察机",
+        "legacyGroups": [
+          "专用侦察机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按各国中队资料与换装进度列型",
+        "legacyCountBasis": "第42中队单列",
+        "legacyOriginalChineseName": "Mirage 5BR 幻影5侦察机〔推算〕"
+      },
+      {
+        "originalModel": "RF-35 Draken DK",
+        "equipmentId": "rf-35-draken-dk",
+        "name": "Saab RF-35 龙式侦察机（丹麦）〔推算〕",
+        "category": "air",
+        "legacyGroup": "专用侦察机",
+        "legacyGroups": [
+          "专用侦察机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 16
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "卡鲁普第729中队沿革",
+        "legacyCountBasis": "一个中队估16架",
+        "legacyOriginalChineseName": "Saab RF-35 龙式侦察机（丹麦）〔推算〕"
+      },
+      {
+        "originalModel": "Wessex HC.2",
+        "equipmentId": "wessex-hc-2",
+        "name": "Wessex HC.2 威塞克斯〔推算〕",
+        "category": "air",
+        "legacyGroup": "支援直升机",
+        "legacyGroups": [
+          "支援直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按各国中队资料与换装进度列型",
+        "legacyCountBasis": "第18中队单列支援直升机",
+        "legacyOriginalChineseName": "Wessex HC.2 威塞克斯〔推算〕"
+      },
+      {
+        "originalModel": "Nike Hercules NL",
+        "equipmentId": "nike-hercules-nl",
+        "name": "Nike Hercules 奈基－大力神（荷兰中队）",
+        "category": "airDefense",
+        "legacyGroup": "驻西德防空火力单位",
+        "legacyGroups": [
+          "驻西德防空火力单位"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 4
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": "荷兰第12群沿革表，1975至1988年",
+        "legacyCountBasis": "第12群沿革表列第118、220、120、223中队，按中队计数",
+        "legacyOriginalChineseName": "Nike Hercules 奈基－大力神（荷兰中队）"
+      },
+      {
+        "originalModel": "Nike Hercules BE",
+        "equipmentId": "nike-hercules-be",
+        "name": "Nike Hercules 奈基－大力神（比利时中队）〔推算〕",
+        "category": "airDefense",
+        "legacyGroup": "驻西德防空火力单位",
+        "legacyGroups": [
+          "驻西德防空火力单位"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 8
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按各国中队资料与换装进度列型",
+        "legacyCountBasis": "第9、13联队各按四个中队",
+        "legacyOriginalChineseName": "Nike Hercules 奈基－大力神（比利时中队）〔推算〕"
+      },
+      {
+        "originalModel": "HAWK NL",
+        "equipmentId": "hawk-nl",
+        "name": "HAWK 霍克（荷兰中队）〔推算〕",
+        "category": "airDefense",
+        "legacyGroup": "驻西德防空火力单位",
+        "legacyGroups": [
+          "驻西德防空火力单位"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 8
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按各国中队资料与换装进度列型",
+        "legacyCountBasis": "第3、5群各按四个中队",
+        "legacyOriginalChineseName": "HAWK 霍克（荷兰中队）〔推算〕"
+      },
+      {
+        "originalModel": "C-130H DK",
+        "equipmentId": "c-130h-dk",
+        "name": "C-130H 大力神（丹麦）〔推算〕",
+        "category": "air",
+        "legacyGroup": "运输机",
+        "legacyGroups": [
+          "运输机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 3
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "第721中队运输机队",
+        "legacyCountBasis": "按该队运输分项估3架",
+        "legacyOriginalChineseName": "C-130H 大力神（丹麦）〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 90,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "英国驻德皇家空军、荷兰皇家空军、比利时空军与丹麦皇家空军合编为欧罗巴联合空域联队。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "英国驻德航空兵为核心。荷兰、比利时、丹麦固定翼机队按各自本土驻地列账。荷比驻德防空按中队计数，丹麦机队只计在本牌。 美军驻荷中队按剧本配属，保留美国军籍，单独列账。",
+    "readinessBasis": "开局整备率按剧本取90%。地图棋位以平时指挥部为代表点。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": 90,
+      "nominal": 90,
+      "phase": "免紧急动员",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "NATO-2ATAF",
+    "commandName": "北约第2盟军战术航空队"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "英国驻德皇家空军 · 布吕根第14、17、20、31中队 · 西德布吕根",
+      "name": "英国驻德皇家空军",
+      "location": "布吕根第14、17、20、31中队 · 西德布吕根",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "英国驻德皇家空军 · 第2、15、16中队 · 西德拉尔布鲁赫",
+      "name": "英国驻德皇家空军",
+      "location": "第2、15、16中队 · 西德拉尔布鲁赫",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "英国驻德皇家空军 · 第19、92中队 · 西德维尔登拉特",
+      "name": "英国驻德皇家空军",
+      "location": "第19、92中队 · 西德维尔登拉特",
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "英国驻德皇家空军 · 第3、4、18中队 · 西德居特斯洛",
+      "name": "英国驻德皇家空军",
+      "location": "第3、4、18中队 · 西德居特斯洛",
+      "note": null
+    },
+    {
+      "index": 4,
+      "original": "荷兰皇家空军 · 第311、312、306中队 · 荷兰沃尔克尔",
+      "name": "荷兰皇家空军",
+      "location": "第311、312、306中队 · 荷兰沃尔克尔",
+      "note": null
+    },
+    {
+      "index": 5,
+      "original": "荷兰皇家空军 · 第322、323中队 · 荷兰吕伐登",
+      "name": "荷兰皇家空军",
+      "location": "第322、323中队 · 荷兰吕伐登",
+      "note": null
+    },
+    {
+      "index": 6,
+      "original": "荷兰皇家空军 · 第314、315、316中队 · 荷兰吉尔泽－赖恩、特温特、埃因霍温",
+      "name": "荷兰皇家空军",
+      "location": "第314、315、316中队 · 荷兰吉尔泽－赖恩、特温特、埃因霍温",
+      "note": null
+    },
+    {
+      "index": 7,
+      "original": "荷兰皇家空军 · 第12、第3及第5导弹群 · 西德各驻区",
+      "name": "荷兰皇家空军",
+      "location": "第12、第3及第5导弹群 · 西德各驻区",
+      "note": null
+    },
+    {
+      "index": 8,
+      "original": "比利时空军 · 第349、350、23、31中队 · 比利时博沃尚、克莱讷布罗赫尔",
+      "name": "比利时空军",
+      "location": "第349、350、23、31中队 · 比利时博沃尚、克莱讷布罗赫尔",
+      "note": null
+    },
+    {
+      "index": 9,
+      "original": "比利时空军 · 第1、8、2、42中队 · 比利时比耶尔塞、弗洛雷讷等",
+      "name": "比利时空军",
+      "location": "第1、8、2、42中队 · 比利时比耶尔塞、弗洛雷讷等",
+      "note": null
+    },
+    {
+      "index": 10,
+      "original": "比利时空军 · 第9、第13导弹联队 · 西德各驻区",
+      "name": "比利时空军",
+      "location": "第9、第13导弹联队 · 西德各驻区",
+      "note": null
+    },
+    {
+      "index": 11,
+      "original": "丹麦皇家空军 · 第727中队 · 丹麦斯克吕斯楚普",
+      "name": "丹麦皇家空军",
+      "location": "第727中队 · 丹麦斯克吕斯楚普",
+      "note": null
+    },
+    {
+      "index": 12,
+      "original": "丹麦皇家空军 · 第730中队 · 丹麦斯克吕斯楚普",
+      "name": "丹麦皇家空军",
+      "location": "第730中队 · 丹麦斯克吕斯楚普",
+      "note": null
+    },
+    {
+      "index": 13,
+      "original": "丹麦皇家空军 · 第723、726中队 · 丹麦奥尔堡",
+      "name": "丹麦皇家空军",
+      "location": "第723、726中队 · 丹麦奥尔堡",
+      "note": null
+    },
+    {
+      "index": 14,
+      "original": "丹麦皇家空军 · 第725、729中队 · 丹麦卡鲁普",
+      "name": "丹麦皇家空军",
+      "location": "第725、729中队 · 丹麦卡鲁普",
+      "note": null
+    },
+    {
+      "index": 15,
+      "original": "丹麦皇家空军 · 第721中队 · 丹麦韦勒瑟",
+      "name": "丹麦皇家空军",
+      "location": "第721中队 · 丹麦韦勒瑟",
+      "note": null
+    },
+    {
+      "index": 16,
+      "original": "美军第32战术战斗机中队（剧本配属） · 荷兰苏斯特贝赫（Soesterberg）",
+      "name": "美军第32战术战斗机中队（剧本配属）",
+      "location": "荷兰苏斯特贝赫（Soesterberg）",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "英国驻德皇家空军 · 布吕根第14、17、20、31中队",
+      "location": "西德布吕根",
+      "counts": {
+        "jaguar-gr-1": 48
+      },
+      "note": "四个中队各估12架。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "英国驻德皇家空军 · 第2、15、16中队",
+      "location": "西德拉尔布鲁赫",
+      "counts": {
+        "jaguar-gr-1": 12,
+        "buccaneer-s-2b": 24
+      },
+      "note": "第2中队侦察，第15、16中队各估12架掠夺者。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "英国驻德皇家空军 · 第19、92中队",
+      "location": "西德维尔登拉特",
+      "counts": {
+        "phantom-fgr-2": 24
+      },
+      "note": "两个中队各估12架。",
+      "aggregate": false
+    },
+    {
+      "index": 3,
+      "name": "英国驻德皇家空军 · 第3、4、18中队",
+      "location": "西德居特斯洛",
+      "counts": {
+        "harrier-gr-3": 36,
+        "wessex-hc-2": 12
+      },
+      "note": "鹞式两队各估18架，威塞克斯按支援分项估12架。",
+      "aggregate": false
+    },
+    {
+      "index": 4,
+      "name": "荷兰皇家空军 · 第311、312、306中队",
+      "location": "荷兰沃尔克尔",
+      "counts": {
+        "f-104g-nl": 36,
+        "f-104g-nl-recce": 12
+      },
+      "note": "第306中队的照相型独立计量。",
+      "aggregate": false
+    },
+    {
+      "index": 5,
+      "name": "荷兰皇家空军 · 第322、323中队",
+      "location": "荷兰吕伐登",
+      "counts": {
+        "f-16a-b-nl": 18
+      },
+      "note": "1979年开始换装，18架为两队共用的开局估值。",
+      "aggregate": false
+    },
+    {
+      "index": 6,
+      "name": "荷兰皇家空军 · 第314、315、316中队",
+      "location": "荷兰吉尔泽－赖恩、特温特、埃因霍温",
+      "counts": {
+        "nf-5a-b": 54
+      },
+      "note": "三个中队各估18架。",
+      "aggregate": false
+    },
+    {
+      "index": 7,
+      "name": "荷兰皇家空军 · 第12、第3及第5导弹群",
+      "location": "西德各驻区",
+      "counts": {
+        "nike-hercules-nl": 4,
+        "hawk-nl": 8
+      },
+      "note": "按中队列数，每个中队占一个装备单位。",
+      "aggregate": false
+    },
+    {
+      "index": 8,
+      "name": "比利时空军 · 第349、350、23、31中队",
+      "location": "比利时博沃尚、克莱讷布罗赫尔",
+      "counts": {
+        "f-16a-b-be": 18,
+        "f-104g-be": 54
+      },
+      "note": "博沃尚按换装期估18架F-16及18架F-104G，另两个中队各估18架F-104G。",
+      "aggregate": false
+    },
+    {
+      "index": 9,
+      "name": "比利时空军 · 第1、8、2、42中队",
+      "location": "比利时比耶尔塞、弗洛雷讷等",
+      "counts": {
+        "mirage-5ba-bd": 54,
+        "mirage-5br": 18
+      },
+      "note": "战斗与侦察机按整队量级估列。",
+      "aggregate": false
+    },
+    {
+      "index": 10,
+      "name": "比利时空军 · 第9、第13导弹联队",
+      "location": "西德各驻区",
+      "counts": {
+        "nike-hercules-be": 8
+      },
+      "note": "两个联队各列四个中队。",
+      "aggregate": false
+    },
+    {
+      "index": 11,
+      "name": "丹麦皇家空军 · 第727中队",
+      "location": "丹麦斯克吕斯楚普",
+      "counts": {
+        "f-16a-b-dk": 8
+      },
+      "note": "1980年首批换装，按8月过渡规模估列。",
+      "aggregate": false
+    },
+    {
+      "index": 12,
+      "name": "丹麦皇家空军 · 第730中队",
+      "location": "丹麦斯克吕斯楚普",
+      "counts": {
+        "f-100d-f-dk": 16
+      },
+      "note": "保留原机队，未提前录入下一年度的换装。",
+      "aggregate": false
+    },
+    {
+      "index": 13,
+      "name": "丹麦皇家空军 · 第723、726中队",
+      "location": "丹麦奥尔堡",
+      "counts": {
+        "f-104g-dk": 32
+      },
+      "note": "按两个中队各16架估算，含加拿大制同系机。",
+      "aggregate": false
+    },
+    {
+      "index": 14,
+      "name": "丹麦皇家空军 · 第725、729中队",
+      "location": "丹麦卡鲁普",
+      "counts": {
+        "f-35-draken-dk": 16,
+        "rf-35-draken-dk": 16
+      },
+      "note": "丹麦F-35、RF-35均指瑞典萨博35龙式，各估一队。",
+      "aggregate": false
+    },
+    {
+      "index": 15,
+      "name": "丹麦皇家空军 · 第721中队",
+      "location": "丹麦韦勒瑟",
+      "counts": {
+        "c-130h-dk": 3
+      },
+      "note": "单列运输机，未配给日德兰师或空降旅。",
+      "aggregate": false
+    },
+    {
+      "index": 16,
+      "name": "美军第32战术战斗机中队（剧本配属）",
+      "location": "荷兰苏斯特贝赫（Soesterberg）",
+      "counts": {
+        "f-15-us-32tfs": 18
+      },
+      "note": "美军驻荷中队按剧本配属，保留美国军籍，单独列账。",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-EUROA]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/EUROA/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/EUROA/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/欧罗巴联合空域联队/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/欧罗巴联合空域联队/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "RAF Air Historical Branch，驻德航空兵规模",
+        "url": "https://raf.mod.uk/what-we-do/our-history/air-historical-branch/regional-studies-post-coldwar-narratives/british-defence-policy-and-the-royal-air-force-may1979-april1988/"
+      },
+      {
+        "title": "荷兰国防部，吕伐登及F-16换装",
+        "url": "https://www.defensie.nl/defensieonderdelen/koninklijke-luchtmacht/vliegbases-en-luchtmachtonderdelen/leeuwarden/geschiedenis"
+      },
+      {
+        "title": "荷兰军事史研究所，第306中队F-104G",
+        "url": "https://data.collectienederland.nl/page/aggregation/nimh/2157-015977"
+      },
+      {
+        "title": "荷兰军事期刊，驻德防空导弹群",
+        "url": "https://militairespectator.nl/sites/default/files/bestanden/uitgaven/MS%201988-06.pdf"
+      },
+      {
+        "title": "西班牙国防部《Ejército》，比利时服役飞机近年对照",
+        "url": "https://publicaciones.defensa.gob.es/media/downloadable/files/links/r/e/revista_ejercito_490.pdf"
+      },
+      {
+        "title": "比利时议会，驻西德防空部队回顾",
+        "url": "https://www.lachambre.be/QRVA/pdf/55/55K0051.pdf"
+      },
+      {
+        "title": "荷兰第12群沿革表（1975—1988年）",
+        "url": "https://voaweb.nl/wp-content/uploads/2020/08/SB_2016_03.pdf"
+      },
+      {
+        "title": "丹麦国防军 · 第727中队1980年率先换装",
+        "url": "https://www.forsvaret.dk/da/nyheder/2022/eskadrille-f35/"
+      },
+      {
+        "title": "丹麦国防军 · 1980年1月18日首次接机",
+        "url": "https://www.forsvaret.dk/da/nyhedsarkiv/flyverstaben/2005/forsvarsminister-soren-gade-lander-i-f-16/"
+      },
+      {
+        "title": "Scramble · 丹麦空军中队及基地沿革",
+        "url": "https://scramble.nl/planning/orbats/denmark/denmark-defence-forces-history"
+      },
+      {
+        "title": "美国空军 · 1979年12月至1980年6月第32中队驻荷记录",
+        "url": "https://www.af.mil/DesktopModules/ArticleCS/Print.aspx?PortalId=1&ModuleId=858&Article=108858"
+      },
+      {
+        "title": "美国空军 · 1981年第32中队沿革旁证",
+        "url": "https://www.af.mil/About-Us/Biographies/Display/Article/105587/About-Us/brigadier-general-garryl-c-sipple/"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

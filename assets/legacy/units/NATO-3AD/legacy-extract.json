@@ -1,0 +1,638 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-3AD",
+  "aliases": [
+    "NATO-3AD",
+    "3 AD",
+    "3AD"
+  ],
+  "name": "美军第3装甲师",
+  "originalName": "美军第3装甲师",
+  "shortName": "3 AD",
+  "side": "blue",
+  "country": "USA",
+  "system": "us-army",
+  "echelon": "division",
+  "legacyEchelon": "XX",
+  "branch": "armor",
+  "type": "装甲师",
+  "typeKey": "armor",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:fulda",
+  "homeRegion": "fulda",
+  "parentCommand": null,
+  "commandName": null,
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "法兰克福 / 吉森",
+    "x": 1200,
+    "y": 3230,
+    "lon": 8.470281,
+    "lat": 50.085058,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "法兰克福 / 吉森"
+    },
+    "terrain": "美因河谷 · 约 110m"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "known",
+    "value": 16000,
+    "source": {
+      "kind": "legacy",
+      "title": "旧版富尔达兵牌数据.json",
+      "locator": "game_units/3AD/数据.json → men",
+      "note": "旧版兵牌显示/剧本数值，非1980年8月历史实有或可用数"
+    }
+  },
+  "personnelReferences": [
+    {
+      "source": "game_units/3AD/数据.json",
+      "field": "men",
+      "value": 16000
+    }
+  ],
+  "totals": {
+    "personnel": {
+      "status": "known",
+      "value": 16000,
+      "source": {
+        "kind": "legacy",
+        "title": "旧版富尔达兵牌数据.json",
+        "locator": "game_units/3AD/数据.json → men",
+        "note": "旧版兵牌显示/剧本数值，非1980年8月历史实有或可用数"
+      }
+    },
+    "equipment": [
+      {
+        "originalModel": "M60A1/A3",
+        "equipmentId": "m60a1-a3",
+        "name": "M60A1/A3 巴顿",
+        "category": "armor",
+        "legacyGroup": "坦克",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 348
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M60A1/A3 巴顿"
+      },
+      {
+        "originalModel": "M113",
+        "equipmentId": "m113-apc",
+        "name": "M113",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 350
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M113"
+      },
+      {
+        "originalModel": "M109 155mm",
+        "equipmentId": "m109-155mm",
+        "name": "M109",
+        "category": "artillery",
+        "legacyGroup": "自行火炮",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M109"
+      },
+      {
+        "originalModel": "M110 203mm",
+        "equipmentId": "m110-203mm",
+        "name": "M110",
+        "category": "artillery",
+        "legacyGroup": "自行火炮",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M110"
+      },
+      {
+        "originalModel": "AH-1",
+        "equipmentId": "ah-1",
+        "name": "AH-1 眼镜蛇",
+        "category": "air",
+        "legacyGroup": "攻击直升机",
+        "legacyGroups": [
+          "攻击直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "AH-1 眼镜蛇"
+      },
+      {
+        "originalModel": "OH-58",
+        "equipmentId": "oh-58",
+        "name": "OH-58 基奥瓦",
+        "category": "air",
+        "legacyGroup": "攻击直升机",
+        "legacyGroups": [
+          "攻击直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 90
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "OH-58 基奥瓦"
+      },
+      {
+        "originalModel": "M163",
+        "equipmentId": "m163-vulcan",
+        "name": "M163 火神",
+        "category": "airDefense",
+        "legacyGroup": "防空",
+        "legacyGroups": [
+          "防空"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M163 火神"
+      },
+      {
+        "originalModel": "Chaparral",
+        "equipmentId": "chaparral-sam",
+        "name": "Chaparral 小槲树防空车〔推算〕",
+        "category": "airDefense",
+        "legacyGroup": "防空",
+        "legacyGroups": [
+          "防空"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "小槲树"
+      },
+      {
+        "originalModel": "TOW 车载",
+        "equipmentId": "tow-b7384248",
+        "name": "TOW 陶式",
+        "category": "antiTank",
+        "legacyGroup": "反坦克导弹",
+        "legacyGroups": [
+          "反坦克导弹"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 120
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "TOW 陶式"
+      },
+      {
+        "originalModel": "Dragon",
+        "equipmentId": "dragon-missile",
+        "name": "Dragon 龙式便携发射器〔推算〕",
+        "category": "antiTank",
+        "legacyGroup": "反坦克导弹",
+        "legacyGroups": [
+          "反坦克导弹"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 200
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "龙式"
+      },
+      {
+        "originalModel": "M577",
+        "equipmentId": "m577-command",
+        "name": "M577 装甲指挥车〔推算〕",
+        "category": "command",
+        "legacyGroup": "装甲指挥车",
+        "legacyGroups": [
+          "装甲指挥车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 60
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M577 装甲指挥车〔推算〕"
+      },
+      {
+        "originalModel": "M548",
+        "equipmentId": "m548-cargo",
+        "name": "M548 履带运输车〔推算〕",
+        "category": "transport",
+        "legacyGroup": "履带运输",
+        "legacyGroups": [
+          "履带运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M548 履带运输车〔推算〕"
+      },
+      {
+        "originalModel": "M106",
+        "equipmentId": "m106-mortar",
+        "name": "M106 107毫米自行迫击炮",
+        "category": "artillery",
+        "legacyGroup": "自行迫击炮",
+        "legacyGroups": [
+          "自行迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M106 107毫米迫击炮车〔推算〕"
+      },
+      {
+        "originalModel": "M125",
+        "equipmentId": "m125-mortar",
+        "name": "M125 81毫米自行迫击炮车",
+        "category": "artillery",
+        "legacyGroup": "自行迫击炮",
+        "legacyGroups": [
+          "自行迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 27
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M125 81毫米迫击炮车〔推算〕"
+      },
+      {
+        "originalModel": "AVLB",
+        "equipmentId": "avlb-bridge",
+        "name": "AVLB 装甲架桥车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "工程装甲车",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "装甲架桥车〔推算〕"
+      },
+      {
+        "originalModel": "M203",
+        "equipmentId": "m203",
+        "name": "M203 榴弹发射器〔推算〕",
+        "category": "infantryWeapons",
+        "legacyGroup": "榴弹发射器",
+        "legacyGroups": [
+          "榴弹发射器"
+        ],
+        "unit": "挺",
+        "quantity": {
+          "status": "known",
+          "value": 243
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M203 榴弹发射器〔推算〕"
+      },
+      {
+        "originalModel": "Redeye",
+        "equipmentId": "redeye-manpads",
+        "name": "Redeye 红眼便携防空发射器〔推算〕",
+        "category": "airDefense",
+        "legacyGroup": "单兵防空",
+        "legacyGroups": [
+          "单兵防空"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Redeye 红眼便携防空发射器〔推算〕"
+      },
+      {
+        "originalModel": "Cargo truck",
+        "equipmentId": "m35-truck",
+        "name": "Cargo truck ZIL-131／Ural-375D通用卡车（合计）〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 720
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M35系列 通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "Light utility",
+        "equipmentId": "light-utility",
+        "name": "Light utility UAZ-469轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 300
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "美军 轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "Fuel tanker",
+        "equipmentId": "fuel-tanker",
+        "name": "ATZ-5-375 油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 108
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "油罐车〔推算〕"
+      },
+      {
+        "originalModel": "Ammo truck",
+        "equipmentId": "ammo-truck",
+        "name": "Ammo truck ZIL-131弹药车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 72
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "弹药补给车〔推算〕"
+      },
+      {
+        "originalModel": "Recovery vehicle",
+        "equipmentId": "m88-recovery",
+        "name": "M88 装甲抢救车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "抢修救援车〔推算〕"
+      },
+      {
+        "originalModel": "Ambulance",
+        "equipmentId": "m113-ambulance",
+        "name": "Ambulance Robur LO救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "轮式救护车〔推算〕"
+      },
+      {
+        "originalModel": "通信车",
+        "equipmentId": "legacy-12696dcc85",
+        "name": "R-142N 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 60
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "轮式通信车〔推算〕"
+      },
+      {
+        "originalModel": "Engineer truck",
+        "equipmentId": "engineer-truck",
+        "name": "ZIL-131 工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "轮式工程车〔推算〕"
+      }
+    ],
+    "textGroups": [
+      {
+        "group": "核支援",
+        "text": "Lance 导弹（师炮兵）",
+        "locator": "game_units/_war_state.js → units[NATO-3AD].equip[核支援].text"
+      }
+    ]
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 95,
+    "morale": "高",
+    "log": "良好",
+    "contact": 0,
+    "task": "向北机动，准备展开",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "〔推算〕为整牌剧本估值，非1980年8月点验。普通M113不含另列的指挥、运输与迫击炮车型；TOW按随车架计，不另加载车。",
+    "readinessBasis": null,
+    "static": null,
+    "displayOnly": null,
+    "onMap": null,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第1旅（Kirch-Göns）",
+      "name": "第1旅（Kirch-Göns）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第2旅（Gelnhausen）",
+      "name": "第2旅（Gelnhausen）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第3旅（Friedberg）",
+      "name": "第3旅（Friedberg）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "师炮兵（第333炮兵团）",
+      "name": "师炮兵（第333炮兵团）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 4,
+      "original": "航空旅（Hanau）",
+      "name": "航空旅（Hanau）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 5,
+      "original": "第533军事情报营",
+      "name": "第533军事情报营",
+      "location": null,
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-3AD]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "旧版兵牌数据",
+        "path": "../game_units/3AD/数据.json"
+      }
+    ],
+    "references": []
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "存在纯文字装备组，未计入数值库存：核支援: Lance 导弹（师炮兵）",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

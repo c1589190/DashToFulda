@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "motherId": "WP-AIR-CAS",
+  "aliases": [
+    "WP-AIR-CAS",
+    "16VA CAS",
+    "16VACAS"
+  ],
+  "name": "苏军第16航空集团军·歼轰",
+  "originalName": "第16航空集团军歼击轰炸机群",
+  "shortName": "16VA CAS",
+  "side": "red",
+  "country": "USSR",
+  "system": "soviet-air-force",
+  "echelon": "regiment",
+  "legacyEchelon": "XX",
+  "branch": "air",
+  "type": "航空兵·对地",
+  "typeKey": "air",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "red:fulda",
+  "homeRegion": "fulda",
+  "parentCommand": null,
+  "commandName": null,
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "莱尔茨 / 大德伦（第730团暂驻，常驻新鲁平） / 布兰德 / 格罗森海恩 / 芬斯特瓦尔德",
+    "x": 3155,
+    "y": 2533,
+    "lon": 13.632741,
+    "lat": 51.278663,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "莱尔茨 / 大德伦（第730团暂驻，常驻新鲁平） / 布兰德 / 格罗森海恩 / 芬斯特瓦尔德"
+    },
+    "terrain": "驻德机场群"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "MiG-27",
+        "equipmentId": "mig-27",
+        "name": "MiG-27 鞭挞者〔推算〕",
+        "category": "air",
+        "legacyGroup": "歼轰机",
+        "legacyGroups": [
+          "歼轰机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 58
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MiG-27 鞭挞者〔推算〕"
+      },
+      {
+        "originalModel": "MiG-27K",
+        "equipmentId": "mig-27k",
+        "name": "MiG-27K 鞭挞者〔推算〕",
+        "category": "air",
+        "legacyGroup": "歼轰机",
+        "legacyGroups": [
+          "歼轰机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 4
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MiG-27K 鞭挞者〔推算〕"
+      },
+      {
+        "originalModel": "Su-7B",
+        "equipmentId": "su-7b",
+        "name": "Su-7B 装配匠〔推算〕",
+        "category": "air",
+        "legacyGroup": "战斗轰炸机",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 32
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Su-7B 装配匠〔推算〕"
+      },
+      {
+        "originalModel": "Su-17M",
+        "equipmentId": "su-17m",
+        "name": "Su-17M 装配匠〔推算〕",
+        "category": "air",
+        "legacyGroup": "战斗轰炸机",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 37
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Su-17M 装配匠〔推算〕"
+      },
+      {
+        "originalModel": "Su-17M2",
+        "equipmentId": "su-17m2",
+        "name": "Su-17M2 装配匠〔推算〕",
+        "category": "air",
+        "legacyGroup": "战斗轰炸机",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 56
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Su-17M2 装配匠〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 100,
+    "morale": "高",
+    "log": "良好",
+    "contact": 0,
+    "task": "近距空中支援，打击 11 ACR 阵地与 3AD 纵队",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": null,
+    "readinessBasis": null,
+    "static": null,
+    "displayOnly": null,
+    "onMap": null,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第19近卫歼轰团（莱尔茨 Lärz）",
+      "name": "第19近卫歼轰团（莱尔茨 Lärz）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第20近卫歼轰团（滕普林／大德伦 Templin / Groß Dölln）",
+      "name": "第20近卫歼轰团（滕普林／大德伦 Templin / Groß Dölln）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第730歼轰团（新鲁平 Neuruppin，1980年暂驻大德伦 Groß Dölln）",
+      "name": "第730歼轰团（新鲁平 Neuruppin，1980年暂驻大德伦 Groß Dölln）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "第116近卫歼轰团（布兰德 Brand）",
+      "name": "第116近卫歼轰团（布兰德 Brand）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 4,
+      "original": "第497歼轰团（格罗森海恩 Grossenhain）",
+      "name": "第497歼轰团（格罗森海恩 Grossenhain）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 5,
+      "original": "第559歼轰团（芬斯特瓦尔德 Finsterwalde）",
+      "name": "第559歼轰团（芬斯特瓦尔德 Finsterwalde）",
+      "location": null,
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-AIR-CAS]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "旧版兵牌数据",
+        "path": "../game_units/16VACAS/数据.json"
+      }
+    ],
+    "references": []
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

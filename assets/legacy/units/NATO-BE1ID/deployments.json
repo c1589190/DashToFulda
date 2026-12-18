@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "entities": [],
+  "metadata": {
+    "motherId": "NATO-BE1ID",
+    "legacyMotherId": "NATO-BE1ID",
+    "rootId": "NATO-BE1ID",
+    "assignedSeat": "blue:northag",
+    "deploymentStatus": "off_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "off_map",
+      "loc": "比利时韦尔维耶（Verviers／Stembert） · 师部 · 离图",
+      "positionStatus": "未到达 · 余 120h（H+120）",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-BE1ID]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/BE1ID/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/BE1ID/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/比利时第1步兵师/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/比利时第1步兵师/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "韦尔维耶营区沿革：1978年师部回国、1979–81年交接",
+          "url": "https://abl-militaria.blog/2023/12/12/stembert-verviers-quartier-major-cogniaux/"
+        },
+        {
+          "title": "驻欧美军历史汇编：第1师1978年退驻韦尔维耶",
+          "url": "https://usarmygermany.com/Units/Ordnance/I_BE_Corps_Additional.htm"
+        },
+        {
+          "title": "布拉斯哈特营区史：第1旅回国、第18骑炮营转隶与换装",
+          "url": "https://www.het-kamp-van-brasschaat.be/MilSit_KampBrasschaat.html"
+        },
+        {
+          "title": "比军第2枪骑兵团友会沿革：1969年底换装豹1，1976年6月回国",
+          "url": "https://www.2-4l.be/2l-2/"
+        },
+        {
+          "title": "比军旧官网：第67战斗工兵连随第7旅于1978年回国",
+          "url": "https://web.archive.org/web/20040203135733/http://www.mil.be/armycomp/unit.asp?LAN=E&UNIT=G31667"
+        },
+        {
+          "title": "第1枪骑兵团沿革：1980年9月离开迪伦",
+          "url": "https://defencebelgium.com/2022/06/14/le-bataillon-1-3-lanciers-unite-dinfanterie-vers-un-retour-a-ses-origines-de-cavalerie/"
+        },
+        {
+          "title": "第1枪骑兵团沿革：1975年转第7旅",
+          "url": "https://fr.wikipedia.org/wiki?oldid=213618482&title=1er_r%C3%A9giment_de_lanciers_(Belgique)"
+        },
+        {
+          "title": "阿登猎兵团友会：第1营1978年迁回比利时",
+          "url": "https://www.fraternellechasseursardennais.be/onewebmedia/ChA250.pdf"
+        },
+        {
+          "title": "1985年JPRS转译，第9页：第1师驻韦尔维耶，约两旅，少量分驻西德",
+          "url": "https://permanent.fdlp.gov/gpo34297/1985-5-30-ADA355844.pdf#page=9"
+        },
+        {
+          "title": "1986年JPRS西欧报告，第9页：第1师退驻比利时造成部署困难与后备动员说明",
+          "url": "https://apps.dtic.mil/sti/tr/pdf/ADA371346.pdf#page=9"
+        },
+        {
+          "title": "Relikte驻德比军，第9页：1989年时第12旅为动员梯队",
+          "url": "https://www.relikte.com/_basis/docs/bsd-fba-1.pdf#page=9"
+        },
+        {
+          "title": "北约档案：卢森堡轻步兵营分配给盟军机动部队",
+          "url": "https://archives.nato.int/uploads/r/nato-archives-online/4/1/4/41456767014def12bf01d756a708b08887750217be46a79366d8e74c485440ca/LOCOM_8134_ENG_PDP.pdf"
+        },
+        {
+          "title": "卢森堡军史与早期营编制人数",
+          "url": "https://www.globalsecurity.org/military/world/europe/lu-armee.htm"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。",
+    "offMap": {
+      "reason": "not_on_map_at_h0",
+      "status": "未到达 · 余 120h（H+120）",
+      "note": "未到达 · 余 120h（H+120）",
+      "timedEntry": {
+        "hour": 120,
+        "x": 1325,
+        "y": 2268,
+        "loc": "西德帕德博恩（Paderborn） · 北德南翼后方入场点",
+        "str": 80,
+        "morale": "高",
+        "task": "常备主力与剧本配属的卢森堡轻步兵营入场；尚未接敌或展开"
+      },
+      "notArrived": true,
+      "readiness": {
+        "initial": null,
+        "nominal": null,
+        "phase": "未到达",
+        "mobilizationHours": 0,
+        "remaining": 0,
+        "arrivalCount": 0,
+        "batches": [],
+        "division": false,
+        "entryHour": 120,
+        "entryRemaining": 120,
+        "entered": false
+      },
+      "entryLocation": {
+        "system": "legacy-board-pixel",
+        "x": 1325,
+        "y": 2268,
+        "lon": 8.754768,
+        "lat": 51.718114,
+        "loc": "西德帕德博恩（Paderborn） · 北德南翼后方入场点",
+        "hour": 120
+      }
+    },
+    "entryLocation": {
+      "system": "legacy-board-pixel",
+      "x": 1325,
+      "y": 2268,
+      "lon": 8.754768,
+      "lat": 51.718114,
+      "loc": "西德帕德博恩（Paderborn） · 北德南翼后方入场点",
+      "hour": 120
+    }
+  }
+}

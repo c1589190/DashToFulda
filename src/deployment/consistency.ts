@@ -1,6 +1,6 @@
 import { historicalLossAnchors } from './accounting.js';
 import type { EquipmentCatalog } from "../formations/equipment.js";
-import { validateFormationTree } from "../formations/validate.js";
+import { validateFormationTree, withFormationIndex } from "../formations/validate.js";
 import type { FormationNode } from "../formations/model.js";
 import {
   ensureDeploymentDocument,
@@ -78,6 +78,11 @@ export function checkOperationalConsistency(
     });
     return emptyReport(issues);
   }
+  return withFormationIndex(state.formations, () => checkDeployments(state, options, nodes, issues));
+}
+
+function checkDeployments(state: DeploymentStateView, options: OperationalConsistencyOptions,
+  nodes: Map<string, FormationNode>, issues: OperationalConsistencyIssue[]): OperationalConsistencyReport {
   const doc = ensureDeploymentDocument(state);
   try {
     validateDeployments(state.formations, doc);

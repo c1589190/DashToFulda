@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
-import { loadScenario, materializeScenarioOrders } from "../src/scenario/index.js";
+import { loadScenario, materializeScenarioOrders } from "./fixture-scenario.js";
 import {
   OrderError,
   confirmCandidate,

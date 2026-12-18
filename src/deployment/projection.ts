@@ -1,3 +1,4 @@
+import { withFormationIndex } from '../formations/validate.js';
 import type { FormationTree } from "../formations/model.js";
 import {
   ensureDeploymentDocument,
@@ -61,6 +62,10 @@ export function syncUnitProjection<T extends DeploymentStateView>(
   state: T,
   options: ProjectionOptions = {},
 ): T {
+  return withFormationIndex(state.formations, () => project(state, options));
+}
+
+function project<T extends DeploymentStateView>(state: T, options: ProjectionOptions): T {
   const explicitDocument = state.deployments !== undefined;
   const doc = ensureDeploymentDocument(state);
   validateDeployments(state.formations, doc, options.logger);

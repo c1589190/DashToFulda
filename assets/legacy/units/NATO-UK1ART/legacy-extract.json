@@ -1,0 +1,622 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-UK1ART",
+  "aliases": [
+    "NATO-UK1ART",
+    "1 UK ART",
+    "英国第1炮兵师",
+    "UK1ART"
+  ],
+  "name": "英国第1炮兵师",
+  "originalName": "英国第1炮兵师",
+  "shortName": "1 UK ART",
+  "side": "blue",
+  "country": "GBR",
+  "system": "british-army",
+  "echelon": "division",
+  "legacyEchelon": "XX",
+  "branch": "airDefense",
+  "type": "军属炮兵与防空支援编组",
+  "typeKey": "airDefense",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:northag",
+  "homeRegion": "northag",
+  "parentCommand": "NATO-UK1C",
+  "commandName": "英国第1军",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "多特蒙德（Dortmund） · 第1炮兵师平时司令部代表点",
+    "x": 789,
+    "y": 2368,
+    "lon": 7.323702,
+    "lat": 51.515105,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "多特蒙德（Dortmund） · 第1炮兵师平时司令部代表点"
+    },
+    "positionStatus": "直属牌代表点 · 并非集结",
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "MGM-52 Lance",
+        "equipmentId": "mgm-52-lance",
+        "name": "M752 长矛（MGM-52 Lance）发射车",
+        "category": "missile",
+        "legacyGroup": "战术导弹发射车",
+        "legacyGroups": [
+          "战术导弹发射车"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 9
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M752 长矛（MGM-52 Lance）发射车"
+      },
+      {
+        "originalModel": "M107",
+        "equipmentId": "m107",
+        "name": "M107 175毫米自行加农炮",
+        "category": "artillery",
+        "legacyGroup": "重型自行加农炮",
+        "legacyGroups": [
+          "重型自行加农炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M107 175毫米自行加农炮"
+      },
+      {
+        "originalModel": "Rapier",
+        "equipmentId": "rapier",
+        "name": "Rapier 短剑牵引防空导弹发射架",
+        "category": "airDefense",
+        "legacyGroup": "牵引防空导弹发射架",
+        "legacyGroups": [
+          "牵引防空导弹发射架"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 72
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Rapier 短剑牵引防空导弹发射架"
+      },
+      {
+        "originalModel": "Land Rover Rapier support",
+        "equipmentId": "land-rover-rapier-support",
+        "name": "Land Rover 短剑牵引／班组保障车（配套估算）",
+        "category": "uncategorized",
+        "legacyGroup": "牵引及班组保障轻型车",
+        "legacyGroups": [
+          "牵引及班组保障轻型车"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 144
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Land Rover 短剑牵引／班组保障车（配套估算）"
+      },
+      {
+        "originalModel": "M688",
+        "equipmentId": "m688",
+        "name": "M688 履带运输装填车〔推算〕",
+        "category": "transport",
+        "legacyGroup": "履带运输",
+        "legacyGroups": [
+          "履带运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 9
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M688 履带运输装填车〔推算〕"
+      },
+      {
+        "originalModel": "FV432",
+        "equipmentId": "fv432",
+        "name": "FV432 履带式装甲输送车",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "FV432 装甲输送车〔推算〕"
+      },
+      {
+        "originalModel": "FV432 CP",
+        "equipmentId": "fv432-cp",
+        "name": "FV432 指挥型（另计车体）〔推算〕",
+        "category": "command",
+        "legacyGroup": "装甲指挥车",
+        "legacyGroups": [
+          "装甲指挥车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "FV432 指挥型（另计车体）〔推算〕"
+      },
+      {
+        "originalModel": "Sound ranging set",
+        "equipmentId": "sound-ranging-set",
+        "name": "Sound Ranging Set No. 1 声测器材组〔推算〕",
+        "category": "sensor",
+        "legacyGroup": "侦测器材",
+        "legacyGroups": [
+          "侦测器材"
+        ],
+        "unit": "套",
+        "quantity": {
+          "status": "known",
+          "value": 3
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Sound Ranging Set No. 1 声测器材组〔推算〕"
+      },
+      {
+        "originalModel": "AMETS",
+        "equipmentId": "amets",
+        "name": "AMETS 气象器材组〔推算〕",
+        "category": "sensor",
+        "legacyGroup": "侦测器材",
+        "legacyGroups": [
+          "侦测器材"
+        ],
+        "unit": "套",
+        "quantity": {
+          "status": "known",
+          "value": 3
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "AMETS 气象器材组〔推算〕"
+      },
+      {
+        "originalModel": "AN/USD-501 set",
+        "equipmentId": "an-usd-501-set",
+        "name": "AN/USD-501 无人侦察系统（套）〔推算〕",
+        "category": "sensor",
+        "legacyGroup": "侦测器材",
+        "legacyGroups": [
+          "侦测器材"
+        ],
+        "unit": "套",
+        "quantity": {
+          "status": "known",
+          "value": 3
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "AN/USD-501 无人侦察系统（套）〔推算〕"
+      },
+      {
+        "originalModel": "Bedford 4t",
+        "equipmentId": "bedford-4t",
+        "name": "Bedford MK 4吨通用卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 180
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Bedford MK 4吨通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "Land Rover GS",
+        "equipmentId": "land-rover-gs",
+        "name": "Land Rover Series III 轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 72
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Land Rover Series III 轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "Fuel truck",
+        "equipmentId": "fuel-truck",
+        "name": "ATZ-5-375 油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Bedford MK 油罐车〔推算〕"
+      },
+      {
+        "originalModel": "Ammo truck",
+        "equipmentId": "ammo-truck",
+        "name": "Ammo truck ZIL-131弹药车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Bedford MK 弹药补给车〔推算〕"
+      },
+      {
+        "originalModel": "Recovery vehicle",
+        "equipmentId": "m88-recovery",
+        "name": "M88 装甲抢救车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Scammell Explorer 轮式救援车〔推算〕"
+      },
+      {
+        "originalModel": "Ambulance",
+        "equipmentId": "m113-ambulance",
+        "name": "Ambulance Robur LO救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Land Rover 101 FC 救护车〔推算〕"
+      },
+      {
+        "originalModel": "Signal truck",
+        "equipmentId": "signal-truck",
+        "name": "Bedford MK 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Bedford MK 通信车〔推算〕"
+      },
+      {
+        "originalModel": "Engineer vehicle",
+        "equipmentId": "engineer-vehicle",
+        "name": "AEC Militant 工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "AEC Militant 工程车〔推算〕"
+      }
+    ],
+    "textGroups": [
+      {
+        "group": "步兵战车",
+        "text": "未核实本师建制配发；不套装甲师模板。",
+        "locator": "game_units/_war_state.js → units[NATO-UK1ART].equip[步兵战车].text"
+      },
+      {
+        "group": "反坦克导弹发射器",
+        "text": "未核实本师建制配发；短剑是防空装备、不列为反坦克导弹。",
+        "locator": "game_units/_war_state.js → units[NATO-UK1ART].equip[反坦克导弹发射器].text"
+      }
+    ]
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 90,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "以平时分驻列账，未指定集结或下属配属",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "〔推算〕为整牌剧本值，非当月点验；不另加分项。重炮、长矛与短剑沿用原账。配套车、运输装填车和通用卡车分别计车体，侦测器材按套计；不计弹药。",
+    "readinessBasis": "90%为沿用军属常备支援牌的剧本整备估值，不是当月实有率；分项不相加。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": 90,
+      "nominal": 90,
+      "phase": "免紧急动员",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "NATO-UK1C",
+    "commandName": "英国第1军"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第1炮兵师司令部 · 多特蒙德",
+      "name": "第1炮兵师司令部",
+      "location": "多特蒙德",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第50导弹团（皇家炮兵） · 门登（Menden）",
+      "name": "第50导弹团（皇家炮兵）",
+      "location": "门登（Menden）",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第5重炮兵团（皇家炮兵） · 希尔德斯海姆（Hildesheim）",
+      "name": "第5重炮兵团（皇家炮兵）",
+      "location": "希尔德斯海姆（Hildesheim）",
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "第12、第22防空团（皇家炮兵） · 多特蒙德地区",
+      "name": "第12防空团（皇家炮兵）",
+      "location": "多特蒙德地区",
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "第12、第22防空团（皇家炮兵） · 多特蒙德地区",
+      "name": "第22防空团（皇家炮兵）",
+      "location": "多特蒙德地区",
+      "note": null
+    },
+    {
+      "index": 4,
+      "original": "第94炮位侦测团（皇家炮兵） · 采勒（Celle）· Taunton Barracks",
+      "name": "第94炮位侦测团（皇家炮兵）",
+      "location": "采勒（Celle）· Taunton Barracks",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "第1炮兵师司令部",
+      "location": "多特蒙德",
+      "counts": {},
+      "note": "1977年原炮兵第1旅与第7防空旅合编，1980年采用当年师名；本牌只列已核明细，不当完整炮兵师装备表。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第50导弹团（皇家炮兵）",
+      "location": "门登（Menden）",
+      "counts": {
+        "mgm-52-lance": 9
+      },
+      "note": "1976年起用Lance。1980年逐连序列整理为3个发射连各3辆＝9辆；另有每连2辆之说，实有未核。另有M688履带式运输装填车，数量见整牌推算；不混入发射车数。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "第5重炮兵团（皇家炮兵）",
+      "location": "希尔德斯海姆（Hildesheim）",
+      "counts": {
+        "m107": 12
+      },
+      "note": "1972–1984年驻希尔德斯海姆（Tofrek Barracks），属军重炮序列；按3个175毫米重炮连各4门作编制样板计12门M107（1977年并入第18连及是否混编M110待核，不与第39团重复）。",
+      "aggregate": false
+    },
+    {
+      "index": 3,
+      "name": "第12、第22防空团（皇家炮兵）",
+      "location": "多特蒙德地区",
+      "counts": {
+        "rapier": 72,
+        "land-rover-rapier-support": 144
+      },
+      "note": "1980年部署整理：两团各3个发射连、每连12个短剑发射架，共72个；为牵引型，履带型1983年后才服役。基础牵引编组样板按每发射单元2辆Land Rover（牵引与班组保障各1），合计144辆；不是两团当月点验，也不含额外雷达车或通用卡车。",
+      "aggregate": false
+    },
+    {
+      "index": 4,
+      "name": "第94炮位侦测团（皇家炮兵）",
+      "location": "采勒（Celle）· Taunton Barracks",
+      "counts": {},
+      "note": "编有炮位侦测、声测、气象及无人侦察分队；器材与车辆只在整牌估算。可支援各师，不是各师建制内重复装备。",
+      "aggregate": false
+    },
+    {
+      "index": 5,
+      "name": "整牌推算（已含在总账）",
+      "location": "全建制，不另设棋位",
+      "counts": {
+        "m688": 9,
+        "fv432": 12,
+        "fv432-cp": 12,
+        "sound-ranging-set": 3,
+        "amets": 3,
+        "an-usd-501-set": 3,
+        "bedford-4t": 180,
+        "land-rover-gs": 72,
+        "fuel-truck": 24,
+        "ammo-truck": 18,
+        "m88-recovery": 12,
+        "m113-ambulance": 12,
+        "signal-truck": 24,
+        "engineer-vehicle": 12
+      },
+      "note": "师部和五个团合计估算；通用车辆不含已入账的144辆短剑配套车。M688按现有9辆发射车等额估算，侦测装备按3套分队器材估算，不把套数当飞机数。",
+      "aggregate": true
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-UK1ART]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/UK1ART/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/UK1ART/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/英国第1炮兵师/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/英国第1炮兵师/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "BAOR Locations：1977年合编与多特蒙德师部",
+        "url": "https://baor-locations.org/history-of-baor-from-1949/"
+      },
+      {
+        "title": "第1炮兵师成立编成（二手汇编引 Watson 与 Rinaldi）",
+        "url": "https://en.wikipedia-on-ipfs.org/wiki/1st_Artillery_Brigade_(United_Kingdom)"
+      },
+      {
+        "title": "1980年前后英军炮兵序列：导弹、防空数量仅作剧本估值",
+        "url": "https://www.arrse.co.uk/community/threads/baor-orbat-for-the-early-80s.109134/page-3#post-3434883"
+      },
+      {
+        "title": "门登营区与第50团M752、M688车辆记录",
+        "url": "https://preservedtanks.com/LocationProfile.aspx?LocationCategoryID=750"
+      },
+      {
+        "title": "IWM：第50团履带式运输车（1984年旁证）",
+        "url": "https://film.iwmcollections.org.uk/record/40080"
+      },
+      {
+        "title": "早期牵引型短剑配套Land Rover车辆（型号细分未核）",
+        "url": "https://diccionario.sensagent.com/wiki/Rapier%20Missile/en-en/"
+      },
+      {
+        "title": "BAOR Locations：第94炮位侦测团、采勒营区与装备类别",
+        "url": "https://baor-locations.org/home-3/locations/celle/taunton-barracks/"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "存在纯文字装备组，未计入数值库存：步兵战车: 未核实本师建制配发；不套装甲师模板。；反坦克导弹发射器: 未核实本师建制配发；短剑是防空装备、不列为反坦克导弹。",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

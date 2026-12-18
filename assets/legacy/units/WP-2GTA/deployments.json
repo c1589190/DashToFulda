@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "WP-2GTA-main",
+      "name": "苏军第2近卫坦克集团军",
+      "side": "red",
+      "kind": "headquarters",
+      "formationNodeId": "WP-2GTA",
+      "location": {
+        "lon": 13.122982,
+        "lat": 53.179935
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 2957,
+          "y": 1423
+        },
+        "legacyLoc": "菲尔斯滕贝格（Fürstenberg/Havel） · 集团军指挥部代表点",
+        "terrain": "—",
+        "positionStatus": "集团军指挥部代表点",
+        "assignedSeat": "red:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "菲尔斯滕贝格（Fürstenberg/Havel） · 集团军指挥部代表点"
+        }
+      },
+      "hq": {
+        "echelon": "army",
+        "type": "集团军指挥部",
+        "seatId": "red:northag",
+        "note": "H+0 旧账代表点；不代表全部下属已集结于同一点。"
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "WP-2GTA",
+    "legacyMotherId": "WP-2GTA",
+    "rootId": "WP-2GTA",
+    "assignedSeat": "red:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "菲尔斯滕贝格（Fürstenberg/Havel） · 集团军指挥部代表点",
+      "x": 2957,
+      "y": 1423,
+      "lon": 13.122982,
+      "lat": 53.179935,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "菲尔斯滕贝格（Fürstenberg/Havel） · 集团军指挥部代表点"
+      },
+      "positionStatus": "集团军指挥部代表点",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-2GTA]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/2GTA/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/2GTA/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/苏军第2近卫坦克集团军/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/苏军第2近卫坦克集团军/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "Holm：本集团军1980年编制与驻地",
+          "url": "https://ww2.dk/new/army/armies/2gvta.htm"
+        },
+        {
+          "title": "Holm：另一集团军1980年与改编栏",
+          "url": "https://ww2.dk/new/army/armies/3oa.htm"
+        },
+        {
+          "title": "Hryciuk：1979书目、后期重组和装备换装",
+          "url": "https://wbh.wp.mil.pl/c/pages/atts/2025/10/b2.7.Grzegorz_Hryciuk_A_my_stoimy_tu_z_misja.pdf"
+        },
+        {
+          "title": "中文逐年编制旁证（1980、1981年栏）",
+          "url": "http://warsawto.org/bbs/simple/index.php?t47156.html"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

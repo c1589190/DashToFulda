@@ -9,7 +9,7 @@ import {
   loadScenario,
   materializeScenarioOrders,
   type ScenarioRound,
-} from "../src/scenario/index.js";
+} from "./fixture-scenario.js";
 import { runTrial } from "../src/simulation/trial.js";
 import { TrialError } from "../src/simulation/errors.js";
 import { digestOf } from "../src/storage/digest.js";

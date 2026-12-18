@@ -1,0 +1,29 @@
+{
+  "motherId": "NATO-11ACR",
+  "aliases": ["11ACR"],
+  "name": "美军第11装甲骑兵团",
+  "side": "blue",
+  "country": "USA",
+  "system": "us-army",
+  "echelon": "regiment",
+  "branch": "cavalry",
+  "openingHour": 0,
+  "assignedSeat": "blue:fulda",
+  "position": { "system": "legacy-board-pixel", "x": 1658, "y": 2982, "status": "pending_conversion" },
+  "source": {
+    "kind": "legacy",
+    "title": "富尔达1980 0.7.0 H+0 统一账",
+    "locator": "game_units/_war_state.js → units[NATO-11ACR]",
+    "reference": "docs/legacy-data-model.md 第1节示例",
+    "method": "从项目数据字典摘录，未复查原始兵牌"
+  },
+  "scope": "仅示范已摘录的一个型号，不代表全团库存",
+  "totals": {
+    "personnel": { "status": "unknown", "note": "本次摘录未包含员额" },
+    "equipment": [
+      { "originalModel": "M60A1", "equipmentId": "m60-tank", "unit": "辆", "quantity": { "status": "known", "value": 123 } }
+    ]
+  },
+  "gaps": ["核对其余装备组和人员", "核实永久隶属与下级番号", "转换并复核部署坐标", "核实战备、补给与士气"],
+  "readyForPlay": false
+}

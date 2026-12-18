@@ -1,7 +1,6 @@
 import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
-import { loadScenario } from "../scenario/index.js";
 import { listenViewerServer } from "./server.js";
 
 function parseArgs(argv: string[]): {
@@ -40,11 +39,10 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   const scenarioAssets = resolve(process.cwd(), "assets");
-  const scenario = loadScenario(scenarioAssets);
   const running = await listenViewerServer({
     saveDir: args.saveDir,
     terrainDir: resolve(scenarioAssets, "terrain"),
-    scenarioDir: scenario.scenarioDir,
+    scenarioDir: resolve(scenarioAssets, 'scenario'),
     viewerAssetsDir: resolve(scenarioAssets, "viewer"),
     host: args.host,
     port: args.port,

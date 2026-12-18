@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-NATOTRANS",
+  "aliases": [
+    "NATO-NATOTRANS",
+    "NATOTRANS",
+    "北约联合运输航空兵"
+  ],
+  "name": "北约联合运输航空兵",
+  "originalName": "北约联合运输航空兵",
+  "shortName": "NATOTRANS",
+  "side": "blue",
+  "country": "MULTI",
+  "system": "multinational",
+  "echelon": "battalion",
+  "legacyEchelon": "直属",
+  "branch": "air",
+  "type": "航空兵",
+  "typeKey": "air",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:northag",
+  "homeRegion": "northag",
+  "parentCommand": "NATO-AIRLIFT",
+  "commandName": "北约联合空运（剧本编组）",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "文斯托夫（Wunstorf）· 西德第62运输联队代表点",
+    "x": 1586,
+    "y": 1839,
+    "lon": 9.429539,
+    "lat": 52.454511,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "文斯托夫（Wunstorf）· 西德第62运输联队代表点"
+    },
+    "positionStatus": "开局指挥部代表点",
+    "displayOffset": [
+      -80,
+      0
+    ],
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "C-130E",
+        "equipmentId": "c-130e",
+        "name": "C-130E 大力神运输机〔推算〕",
+        "category": "air",
+        "legacyGroup": "运输机",
+        "legacyGroups": [
+          "运输机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "美空军第435联队、第37中队沿革和1978年驻地照片",
+        "legacyCountBasis": "按第37中队一个常驻中队估18架，参考1983年《Scramble》第47期所列18个机号，未加轮驻中队。",
+        "legacyOriginalChineseName": "C-130E 大力神运输机〔推算〕"
+      },
+      {
+        "originalModel": "C-160D",
+        "equipmentId": "c-160d",
+        "name": "C-160D 协同运输机〔推算〕",
+        "category": "air",
+        "legacyGroup": "运输机",
+        "legacyGroups": [
+          "运输机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 56
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "联邦档案BL 19及1981年3月《Defensa》第35期",
+        "legacyCountBasis": "同期未核得逐队点验，参照1987年同单位编制估第62联队16＋8架、第63联队16＋16架，共56架。",
+        "legacyOriginalChineseName": "C-160D 协同运输机〔推算〕"
+      },
+      {
+        "originalModel": "C-9A",
+        "equipmentId": "c-9a",
+        "name": "C-9A 南丁格尔医疗后送机〔推算〕",
+        "category": "medical",
+        "legacyGroup": "医疗后送机",
+        "legacyGroups": [
+          "医疗后送机"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 4
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "美空军第435联队沿革及《Scramble》第47期驻地表",
+        "legacyCountBasis": "参照1983年驻地表中第55中队4个机号回推，不计其他单位的同型机。",
+        "legacyOriginalChineseName": "C-9A 南丁格尔医疗后送机〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 90,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "美军第435战术空运联队与西德第62、63运输联队合列，普通运输与医疗后送分账。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "估列74架运输机和4架医疗后送机，共78架。只计第435联队常驻运输、医疗中队和西德第62、63联队。丹麦第721中队仍在欧罗巴联合空域联队，海军联络机与其他盟军航空牌均不重复计入。",
+    "readinessBasis": "整备90%为剧本估值。取第62运输联队平时驻地文斯托夫代表联合牌，三个联队各驻原地。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": 90,
+      "nominal": 90,
+      "phase": "免紧急动员",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "NATO-AIRLIFT",
+    "commandName": "北约联合空运（剧本编组）"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "美军第435战术空运联队（435 TAW） · 法兰克福－莱茵美因",
+      "name": "美军第435战术空运联队（435 TAW）",
+      "location": "法兰克福－莱茵美因",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "西德第62运输联队（LTG 62） · 文斯托夫",
+      "name": "西德第62运输联队（LTG 62）",
+      "location": "文斯托夫",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "西德第63运输联队（LTG 63） · 霍恩",
+      "name": "西德第63运输联队（LTG 63）",
+      "location": "霍恩",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "美军第435战术空运联队（435 TAW）",
+      "location": "法兰克福－莱茵美因",
+      "counts": {
+        "c-130e": 18,
+        "c-9a": 4
+      },
+      "note": "第37战术空运中队估18架，第55医疗空运中队估4架。仅列这两个常驻中队。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "西德第62运输联队（LTG 62）",
+      "location": "文斯托夫",
+      "counts": {
+        "c-160d": 24
+      },
+      "note": "运输中队估16架，兼训中队估8架。训练用份额已含在本联队内。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "西德第63运输联队（LTG 63）",
+      "location": "霍恩",
+      "counts": {
+        "c-160d": 32
+      },
+      "note": "按两个运输中队各16架估列，西德南部第61联队不在本牌。",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-NATOTRANS]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/NATOTRANS/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/NATOTRANS/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/北约联合运输航空兵/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/北约联合运输航空兵/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "美空军历史资料，第435联队及1980年6月隶属调整",
+        "url": "https://www.dafhistory.af.mil/Sandbox/Fact-Sheets/Display/Article/433098/435-air-ground-operations-wing-usafe/"
+      },
+      {
+        "title": "美空军历史资料，第37中队沿革",
+        "url": "https://www.dafhistory.af.mil/About-Us/Fact-Sheets/Display/Article/432782/37-airlift-squadron/"
+      },
+      {
+        "title": "AirHistory，1978年6月法兰克福第435联队C-130E",
+        "url": "https://www.airhistory.net/airframe/98194/382-4357"
+      },
+      {
+        "title": "德国联邦档案馆 BL 19，空运司令部下辖联队与驻地",
+        "url": "https://open-data.bundesarchiv.de/ddb-bestand/DE-1958_BL_19.xml"
+      },
+      {
+        "title": "《Defensa》第35期，1981年3月，西德C-160D的三个联队与兼训职责",
+        "url": "https://www.defensa.com/s-500/el-transall-c-160"
+      },
+      {
+        "title": "德国联邦国防军第62联队馆藏介绍，1978年起驻文斯托夫",
+        "url": "https://zms.bundeswehr.de/de/zmsbw-kanal-forschung-und-bildung/museums-und-sammlungsverbund-der-bundeswehr/militaergeschichtliche-sammlung-lufttransportgeschwader-62-5495678"
+      },
+      {
+        "title": "《Scramble》第47期，1983年4月，Rhein Main机号表，估算参考",
+        "url": "https://scramble.nl/component/archive/?task=magazine.downloadFile&id=486&fileName=U2NyYW1ibGUgNDcgYXByODMucGRm"
+      },
+      {
+        "title": "《Vojenské rozhledy》1987年第1期，西德运输联队中队数与规模，估算参考",
+        "url": "https://vojenskerozhledy.cz/contents/vor/1987/01.pdf"
+      },
+      {
+        "title": "Mapcarta，文斯托夫驻地位置",
+        "url": "https://mapcarta.com/de/18758968"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

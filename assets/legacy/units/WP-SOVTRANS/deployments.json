@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "WP-SOVTRANS-main",
+      "name": "苏军驻德运输航空兵",
+      "side": "red",
+      "kind": "formation",
+      "formationNodeId": "WP-SOVTRANS",
+      "location": {
+        "lon": 13.305514,
+        "lat": 52.138732
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 3026,
+          "y": 2033
+        },
+        "legacyLoc": "施佩伦贝格（Sperenberg）· 第226独立混合航空团驻地",
+        "terrain": "—",
+        "positionStatus": "开局指挥部代表点",
+        "assignedSeat": "red:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "施佩伦贝格（Sperenberg）· 第226独立混合航空团驻地"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "WP-SOVTRANS",
+    "legacyMotherId": "WP-SOVTRANS",
+    "rootId": "WP-SOVTRANS",
+    "assignedSeat": "red:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "施佩伦贝格（Sperenberg）· 第226独立混合航空团驻地",
+      "x": 3026,
+      "y": 2033,
+      "lon": 13.305514,
+      "lat": 52.138732,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "施佩伦贝格（Sperenberg）· 第226独立混合航空团驻地"
+      },
+      "positionStatus": "开局指挥部代表点",
+      "displayOffset": [
+        56,
+        56
+      ],
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-SOVTRANS]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/SOVTRANS/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/SOVTRANS/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/苏军驻德运输航空兵/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/苏军驻德运输航空兵/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "Michael Holm，第226独立混合航空团沿革、驻地与编制",
+          "url": "https://www.ww2.dk/new/air%20force/regiment/tap/226osap.htm"
+        },
+        {
+          "title": "16VA，施佩伦贝格驻地与第226团后期机队",
+          "url": "https://16va.be/3.5_le_transport_part1.html"
+        },
+        {
+          "title": "16VA，运输机与专用改型",
+          "url": "https://16va.be/3.5_le_transport_part2.html"
+        },
+        {
+          "title": "16VA，第113中队人员回忆与安-10专机归属",
+          "url": "https://16va.be/3.5_le_transport_part3_eng.html"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

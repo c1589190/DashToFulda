@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "WP-19MSD-main",
+      "name": "东德第19摩步师",
+      "side": "red",
+      "kind": "formation",
+      "formationNodeId": "WP-19MSD",
+      "location": {
+        "lon": 11.856281,
+        "lat": 52.270274
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 2485,
+          "y": 1960
+        },
+        "legacyLoc": "布尔格－瓦尔德弗里登（Burg/Waldfrieden） · 提前编成",
+        "terrain": "—",
+        "positionStatus": "开局师牌棋位",
+        "assignedSeat": "red:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "布尔格－瓦尔德弗里登（Burg/Waldfrieden） · 提前编成"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "WP-19MSD",
+    "legacyMotherId": "WP-19MSD",
+    "rootId": "WP-19MSD",
+    "assignedSeat": "red:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "布尔格－瓦尔德弗里登（Burg/Waldfrieden） · 提前编成",
+      "x": 2485,
+      "y": 1960,
+      "lon": 11.856281,
+      "lat": 52.270274,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "布尔格－瓦尔德弗里登（Burg/Waldfrieden） · 提前编成"
+      },
+      "positionStatus": "开局师牌棋位",
+      "displayOffset": [
+        0,
+        -85
+      ],
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-19MSD]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/19MSD/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/19MSD/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/东德第19摩步师/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/东德第19摩步师/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "德国联邦档案馆 DVH 18-22：第15／19训练中心沿革",
+          "url": "https://open-data.bundesarchiv.de/apex-ead/DE-1958_DVH_18-22.xml"
+        },
+        {
+          "title": "S. Lautsch：1980年代的第5集团军与动员编制（后期旁证）",
+          "url": "https://www.files.ethz.ch/isn/134495/Gesamtausgabe%20MPR_2_11.pdf"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

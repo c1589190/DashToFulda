@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { loadScenario, type ScenarioReconSubmission, type ScenarioRound } from "../src/scenario/index.js";
+import { loadScenario, type ScenarioReconSubmission, type ScenarioRound } from "./fixture-scenario.js";
 import { SEAT_IDS, type SeatId } from "../src/model/types.js";
 import type { ReconAreaRequest, ReconConstraintsInput, ReconForceInput, ReconMethod, ReconRefereeInput, ReconRules, ReconTaskAdjudicationInput } from "../src/reconnaissance/index.js";
 

@@ -1,7 +1,7 @@
 {
   "orders": [
-    {"seat":"blue:fulda","id":"蓝·东郊复查","kind":"recon","method":"point-observation","purpose":"复查北侧车列","area":{"kind":"circle","center":{"lon":9.93,"lat":50.58},"radiusKm":5},"force":{"unitIds":["blue-11acr"]},"constraints":{"startHour":4,"endHour":4.5}},
-    {"seat":"red:northag","id":"红·北德复查","kind":"recon","method":"point-observation","purpose":"复核原公路上的车辆活动","area":{"kind":"circle","center":{"lon":10.87,"lat":52.23},"radiusKm":2},"force":{"unitIds":["red-northag-regiment"]},"constraints":{"startHour":4,"endHour":4.5}},
+    {"seat":"blue:fulda","id":"蓝·东郊复查","kind":"recon","method":"point-observation","purpose":"复查北侧车列","area":{"kind":"circle","center":{"lon":9.93,"lat":50.58},"radiusKm":5},"force":{"unitIds":["NATO-11ACR"]},"constraints":{"startHour":4,"endHour":4.5}},
+    {"seat":"red:northag","id":"红·北德复查","kind":"recon","method":"point-observation","purpose":"复核原公路上的车辆活动","area":{"kind":"circle","center":{"lon":10.87,"lat":52.23},"radiusKm":2},"force":{"unitIds":["WP-47GTD"]},"constraints":{"startHour":4,"endHour":4.5}},
     {"seat":"red:hq","id":"RH4","kind":"none"}, {"seat":"blue:hq","id":"BH4","kind":"none"},
     {"seat":"red:fulda","id":"RF4","kind":"none"}, {"seat":"blue:northag","id":"BN4","kind":"none"}
   ],
@@ -10,15 +10,15 @@
     "rules":{"deadlineMinutes":30,"observationKm":{"point-observation":25}},
     "tasks":[
       {"requestId":"蓝·东郊复查","status":"completed","coverage":[{"kind":"circle","center":{"lon":9.93,"lat":50.58},"radiusKm":5}],
-       "observations":[{"outcome":"identified","observedAtHour":4.5,"intelUnitId":"BL-019","reportId":"BL-019-1","description":"在已知机步营以北发现另一支装甲车队。编号与规模尚待核对。","estimatedPosition":{"lon":9.93,"lat":50.58,"errorRadiusKm":3},"suspectedArm":"装甲","confidence":"medium","targetUnitIds":["red-1st-armor"],"recipients":[{"seat":"blue:fulda","availableAtHour":4.5},{"seat":"blue:hq","availableAtHour":6}]}]},
+       "observations":[{"outcome":"identified","observedAtHour":4.5,"intelUnitId":"BL-019","reportId":"BL-019-1","description":"在已知摩步师以北发现另一支装甲车队。编号与规模尚待核对。","estimatedPosition":{"lon":9.93,"lat":50.58,"errorRadiusKm":3},"suspectedArm":"装甲","confidence":"medium","targetUnitIds":["WP-79GTD"],"recipients":[{"seat":"blue:fulda","availableAtHour":4.5},{"seat":"blue:hq","availableAtHour":6}]}]},
       {"requestId":"红·北德复查","status":"completed","coverage":[{"kind":"circle","center":{"lon":10.87,"lat":52.23},"radiusKm":2}],
        "observations":[{"outcome":"missed","observedAtHour":4.5}]}
     ]
   },
   "observations": [
-    {"side":"blue","intelUnitId":"BL-019","reportId":"BL-019-8","observedAtHour":8,"description":"富尔达东郊交战后，车队番号确认。第1装甲营留在东侧道路，先头车辆已停止。","identification":"full","confidence":"high","designation":"第1装甲营","suspectedArm":"装甲","size":"营","movement":"东侧道路停车整队","estimatedPosition":{"lon":9.84,"lat":50.56,"errorRadiusKm":0.6},"targetUnitIds":["red-1st-armor"],"recipients":[{"seat":"blue:fulda","availableAtHour":8},{"seat":"blue:hq","availableAtHour":8}]},
-    {"side":"red","intelUnitId":"RD-008","reportId":"RD-008-8","observedAtHour":8,"description":"西南方向出现另一批重型车辆，尚不确定与先前装骑团的关系。","identification":"signs","confidence":"low","possibleActivityArea":{"kind":"route","points":[{"lon":9.52,"lat":50.43},{"lon":9.54,"lat":50.45},{"lon":9.56,"lat":50.47}]},"targetUnitIds":["blue-3ad"],"recipients":[{"seat":"red:fulda","availableAtHour":8},{"seat":"red:hq","availableAtHour":8}]},
-    {"side":"red","intelUnitId":"RD-012","reportId":"RD-012-8","observedAtHour":8,"description":"原路段复查未发现目标，随后在东北方向重新接触，确认是蓝方北德合成旅。","identification":"full","confidence":"high","designation":"北德合成旅","size":"旅","movement":"接触后停止前进","estimatedPosition":{"lon":10.94,"lat":52.26,"errorRadiusKm":1},"targetUnitIds":["blue-northag-bde"],"recipients":[{"seat":"red:northag","availableAtHour":8},{"seat":"red:hq","availableAtHour":8}]},
-    {"side":"blue","intelUnitId":"BL-021","reportId":"BL-021-8","observedAtHour":8,"description":"赫尔姆施泰特东北方向再次接触，敌军规模判断维持团级，活动范围缩小。","identification":"partial","confidence":"high","size":"团级","estimatedPosition":{"lon":11.04,"lat":52.31,"errorRadiusKm":1.5},"possibleActivityArea":{"kind":"circle","center":{"lon":11.04,"lat":52.31},"radiusKm":1.5},"targetUnitIds":["red-northag-regiment"],"recipients":[{"seat":"blue:northag","availableAtHour":8},{"seat":"blue:hq","availableAtHour":8}]}
+    {"side":"blue","intelUnitId":"BL-019","reportId":"BL-019-8","observedAtHour":8,"description":"富尔达东郊交战后，车队番号确认。第79近卫坦克师留在东侧道路，先头车辆已停止。","identification":"full","confidence":"high","designation":"第79近卫坦克师","suspectedArm":"装甲","size":"师","movement":"东侧道路停车整队","estimatedPosition":{"lon":9.84,"lat":50.56,"errorRadiusKm":0.6},"targetUnitIds":["WP-79GTD"],"recipients":[{"seat":"blue:fulda","availableAtHour":8},{"seat":"blue:hq","availableAtHour":8}]},
+    {"side":"red","intelUnitId":"RD-008","reportId":"RD-008-8","observedAtHour":8,"description":"西南方向出现另一批重型车辆，尚不确定与先前装骑团的关系。","identification":"signs","confidence":"low","possibleActivityArea":{"kind":"route","points":[{"lon":9.52,"lat":50.43},{"lon":9.54,"lat":50.45},{"lon":9.56,"lat":50.47}]},"targetUnitIds":["NATO-3AD"],"recipients":[{"seat":"red:fulda","availableAtHour":8},{"seat":"red:hq","availableAtHour":8}]},
+    {"side":"red","intelUnitId":"RD-012","reportId":"RD-012-8","observedAtHour":8,"description":"原路段复查未发现目标，随后在东北方向重新接触，确认是蓝方西德第1装甲掷弹兵师。","identification":"full","confidence":"high","designation":"西德第1装甲掷弹兵师","size":"师","movement":"接触后停止前进","estimatedPosition":{"lon":10.94,"lat":52.26,"errorRadiusKm":1},"targetUnitIds":["NATO-WG1PGD"],"recipients":[{"seat":"red:northag","availableAtHour":8},{"seat":"red:hq","availableAtHour":8}]},
+    {"side":"blue","intelUnitId":"BL-021","reportId":"BL-021-8","observedAtHour":8,"description":"赫尔姆施泰特东北方向再次接触，敌军规模判断维持团级，活动范围缩小。","identification":"partial","confidence":"high","size":"团级","estimatedPosition":{"lon":11.04,"lat":52.31,"errorRadiusKm":1.5},"possibleActivityArea":{"kind":"circle","center":{"lon":11.04,"lat":52.31},"radiusKm":1.5},"targetUnitIds":["WP-47GTD"],"recipients":[{"seat":"blue:northag","availableAtHour":8},{"seat":"blue:hq","availableAtHour":8}]}
   ]
 }

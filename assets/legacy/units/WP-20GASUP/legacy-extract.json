@@ -1,0 +1,378 @@
+{
+  "schemaVersion": 1,
+  "motherId": "WP-20GASUP",
+  "aliases": [
+    "WP-20GASUP",
+    "苏第20近集直属"
+  ],
+  "name": "苏军第20近卫集团军直属群",
+  "originalName": "苏军第20近卫集团军直属群",
+  "shortName": null,
+  "side": "red",
+  "country": "USSR",
+  "system": "soviet-army",
+  "echelon": "army",
+  "legacyEchelon": "直属",
+  "branch": "support",
+  "type": "集团军直属群",
+  "typeKey": "support",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "red:hq",
+  "homeRegion": "hq",
+  "parentCommand": null,
+  "commandName": "苏军第20近卫集团军",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "埃伯斯瓦尔德（Eberswalde）",
+    "x": 3215,
+    "y": 1625,
+    "lon": 13.819178,
+    "lat": 52.829916,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "埃伯斯瓦尔德（Eberswalde）"
+    },
+    "positionStatus": "待命",
+    "displayOffset": [
+      68,
+      -15
+    ]
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "9K72（Scud-B）",
+        "equipmentId": "9k72-scud-b",
+        "name": "9K72（Scud-B） 飞毛腿发射车",
+        "category": "missile",
+        "legacyGroup": "战术导弹",
+        "legacyGroups": [
+          "战术导弹"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "1980在编，子型推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "9K72（Scud-B） 飞毛腿发射车"
+      },
+      {
+        "originalModel": "SA-4",
+        "equipmentId": "sa-4",
+        "name": "SA-4 圆圈防空发射车〔推算〕",
+        "category": "airDefense",
+        "legacyGroup": "野战防空",
+        "legacyGroups": [
+          "野战防空"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 27
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "1980在编",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "SA-4 圆圈防空导弹车"
+      },
+      {
+        "originalModel": "Mi-8T",
+        "equipmentId": "mi-8t",
+        "name": "Mi-8T 河马运输直升机",
+        "category": "air",
+        "legacyGroup": "运输直升机",
+        "legacyGroups": [
+          "运输直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "1980转隶，机型推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Mi-8T 河马运输直升机"
+      },
+      {
+        "originalModel": "BTR-60PU",
+        "equipmentId": "btr-60pu",
+        "name": "BTR-60PU 装甲指挥车",
+        "category": "command",
+        "legacyGroup": "装甲指挥车",
+        "legacyGroups": [
+          "装甲指挥车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "BTR-60PU 装甲指挥车"
+      },
+      {
+        "originalModel": "BAT-M",
+        "equipmentId": "bat-m",
+        "name": "BAT-M 履带工程车",
+        "category": "engineer",
+        "legacyGroup": "工程装甲车",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "BAT-M 履带工程车"
+      },
+      {
+        "originalModel": "ZIL-131／Ural-375D",
+        "equipmentId": "zil-131-ural-375d",
+        "name": "ZIL-131／Ural-375D 通用卡车（合计）",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 264
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ZIL-131／Ural-375D 通用卡车（合计）"
+      },
+      {
+        "originalModel": "UAZ-469",
+        "equipmentId": "uaz-469",
+        "name": "UAZ-469 轻型通用车",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 84
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "UAZ-469 轻型通用车"
+      },
+      {
+        "originalModel": "ATZ-5-375",
+        "equipmentId": "atz-5-375",
+        "name": "ATZ-5-375 油罐车",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ATZ-5-375 油罐车"
+      },
+      {
+        "originalModel": "ZIL-131 Ammo",
+        "equipmentId": "zil-131-ammo",
+        "name": "ZIL-131 弹药补给车",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ZIL-131 弹药补给车"
+      },
+      {
+        "originalModel": "MTP-AT",
+        "equipmentId": "mtp-at",
+        "name": "MTP-AT 轮式抢修救援车",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MTP-AT 轮式抢修救援车"
+      },
+      {
+        "originalModel": "UAZ-452A",
+        "equipmentId": "uaz-452a",
+        "name": "UAZ-452A 轮式救护车",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "UAZ-452A 轮式救护车"
+      },
+      {
+        "originalModel": "R-142N",
+        "equipmentId": "r-142n",
+        "name": "R-142N 轮式通信车",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "R-142N 轮式通信车"
+      },
+      {
+        "originalModel": "ZIL-131 Engineer",
+        "equipmentId": "zil-131-engineer",
+        "name": "ZIL-131 工程车",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ZIL-131 工程车"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 92,
+    "morale": "—",
+    "log": "—",
+    "contact": null,
+    "task": "总指挥部直辖 · 暂未划归战线",
+    "lossLast": null,
+    "lossTotal": null,
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "仅计集团军直属部队。第41独立直升机中队按1980年4月转隶后列入。",
+    "readinessBasis": "参照北德苏军常备部队，开局整备取92%作为剧本估值。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "commandName": "苏军第20近卫集团军"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第27导弹旅",
+      "name": "第27导弹旅",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第53防空导弹旅",
+      "name": "第53防空导弹旅",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第41独立直升机中队",
+      "name": "第41独立直升机中队",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "集团军通信、工兵和后勤保障",
+      "name": "集团军通信",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "集团军通信、工兵和后勤保障",
+      "name": "工兵和后勤保障",
+      "location": null,
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-20GASUP]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [],
+    "references": []
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

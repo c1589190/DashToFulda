@@ -2,9 +2,11 @@ import type { AirbaseState, AirbaseStatus, CampaignState } from "../model/campai
 import type { GeoPoint, Side } from "../model/types.js";
 import { loadPublishedChain } from "../storage/campaign-store.js";
 
+import { withFormationIndex } from '../formations/validate.js';
 import { projectTrace, unitDetails } from "./details.js";
 export interface PublicUnit {
   combatRadiusKm?: number;
+  radiusEstimated?: boolean;
   symbol?: import("../model/campaign.js").UnitSymbol;
   formation: ReturnType<typeof unitDetails>;
   id: string;
@@ -22,8 +24,10 @@ export interface PublicUnit {
 export interface PublicAirbase {
   id: string;
   name: string;
-  side: Side;
-  location: GeoPoint;
+  side: AirbaseState['side'];
+  location: GeoPoint | null;
+  role?: string;
+  main?: boolean;
   status: AirbaseStatus;
   repairHoursRemaining: number;
 }
@@ -33,6 +37,7 @@ export interface PublicState {
   campaignId: string;
   hour: number;
   units: PublicUnit[];
+  reserves?: Array<{ id: string; name: string; side: Side; formation: { nodeId: string } }>;
   airbases: PublicAirbase[];
 }
 
@@ -91,7 +96,10 @@ export function formatHour(hour: number): string {
 }
 
 export function projectPublicState(state: CampaignState): PublicState {
-  return {
+  const reserves = state.formations.nodes.flatMap(({ id, name, side, metadata }) =>
+    metadata?.offMap && side && !state.units[id] ? [{ id, name: name ?? id, side, formation: { nodeId: id } }] : []);
+  return withFormationIndex(state.formations, () => ({
+    ...(reserves.length ? { reserves } : {}),
     campaignId: state.campaignId,
     hour: state.hour,
     ...(state.victory ? { victory: structuredClone(state.victory) } : {}),
@@ -121,12 +129,14 @@ export function projectPublicState(state: CampaignState): PublicState {
         id: airbase.id,
         name: airbase.name,
         side: airbase.side,
-        location: { ...airbase.location },
+        location: airbase.location && { ...airbase.location },
+        ...(airbase.role !== undefined ? { role: airbase.role } : {}),
+        ...(airbase.main !== undefined ? { main: airbase.main } : {}),
         status: airbase.status,
         repairHoursRemaining: airbase.repairHoursRemaining,
       }))
       .sort((a, b) => a.id.localeCompare(b.id)),
-  };
+  }));
 }
 
 function haversineKm(a: GeoPoint, b: GeoPoint): number {
@@ -218,7 +228,7 @@ export function computeNodeChanges(from: PublicState, to: PublicState): NodeChan
 }
 
 function normalizeAirbase(airbase: AirbaseState): AirbaseState {
-  return { ...airbase, location: { ...airbase.location } };
+  return { ...airbase, location: airbase.location && { ...airbase.location } };
 }
 
 export function buildTimeline(saveDir: string): Timeline {

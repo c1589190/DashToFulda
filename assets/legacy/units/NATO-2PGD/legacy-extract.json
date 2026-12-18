@@ -1,0 +1,707 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-2PGD",
+  "aliases": [
+    "NATO-2PGD",
+    "2 PzGrenDiv",
+    "2PGD"
+  ],
+  "name": "西德第2装甲掷弹兵师",
+  "originalName": "西德第2装甲掷弹兵师",
+  "shortName": "2 PzGrenDiv",
+  "side": "blue",
+  "country": "FRG",
+  "system": "west-german-army",
+  "echelon": "division",
+  "legacyEchelon": "XX",
+  "branch": "mechanizedInfantry",
+  "type": "装甲掷弹兵师",
+  "typeKey": "mechanizedInfantry",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:fulda",
+  "homeRegion": "fulda",
+  "parentCommand": null,
+  "commandName": null,
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "卡塞尔（西德）",
+    "x": 1581,
+    "y": 2503,
+    "lon": 9.45217,
+    "lat": 51.332318,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "卡塞尔（西德）"
+    },
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "known",
+    "value": 19800,
+    "source": {
+      "kind": "legacy",
+      "title": "旧版富尔达兵牌数据.json",
+      "locator": "game_units/2PGD/数据.json → men",
+      "note": "旧版兵牌显示/剧本数值，非1980年8月历史实有或可用数"
+    }
+  },
+  "personnelReferences": [
+    {
+      "source": "game_units/2PGD/数据.json",
+      "field": "men",
+      "value": 19800
+    }
+  ],
+  "totals": {
+    "personnel": {
+      "status": "known",
+      "value": 19800,
+      "source": {
+        "kind": "legacy",
+        "title": "旧版富尔达兵牌数据.json",
+        "locator": "game_units/2PGD/数据.json → men",
+        "note": "旧版兵牌显示/剧本数值，非1980年8月历史实有或可用数"
+      }
+    },
+    "equipment": [
+      {
+        "originalModel": "Leopard 1",
+        "equipmentId": "leopard-1",
+        "name": "Leopard 1 豹1主战坦克",
+        "category": "armor",
+        "legacyGroup": "坦克",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 151
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "豹1 主战坦克"
+      },
+      {
+        "originalModel": "Marder",
+        "equipmentId": "marder",
+        "name": "Marder 黄鼠狼步兵战车",
+        "category": "armor",
+        "legacyGroup": "步战车",
+        "legacyGroups": [
+          "步战车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 171
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "黄鼠狼 步战车"
+      },
+      {
+        "originalModel": "M109G 155mm",
+        "equipmentId": "m109g-155mm",
+        "name": "M109G",
+        "category": "artillery",
+        "legacyGroup": "自行火炮",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 37
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M109G"
+      },
+      {
+        "originalModel": "M110 203mm",
+        "equipmentId": "m110-203mm",
+        "name": "M110",
+        "category": "artillery",
+        "legacyGroup": "自行火炮",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M110"
+      },
+      {
+        "originalModel": "LARS",
+        "equipmentId": "lars",
+        "name": "LARS 火箭炮",
+        "category": "artillery",
+        "legacyGroup": "火箭炮",
+        "legacyGroups": [
+          "火箭炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "LARS 火箭炮"
+      },
+      {
+        "originalModel": "M113",
+        "equipmentId": "m113-apc",
+        "name": "M113",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 25
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M113 装甲输送／支援车〔推算〕"
+      },
+      {
+        "originalModel": "MILAN",
+        "equipmentId": "milan",
+        "name": "MILAN 米兰便携发射器〔推算〕",
+        "category": "antiTank",
+        "legacyGroup": "反坦克导弹",
+        "legacyGroups": [
+          "反坦克导弹"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 171
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MILAN 米兰随车发射器〔推算〕"
+      },
+      {
+        "originalModel": "混合型坦克歼击车",
+        "equipmentId": "legacy-bb1c1f62de",
+        "name": "坦克歼击车（混合型）〔推算〕",
+        "category": "antiTank",
+        "legacyGroup": "反坦克车辆",
+        "legacyGroups": [
+          "反坦克车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 25
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "坦克歼击车（混合型）〔推算〕"
+      },
+      {
+        "originalModel": "120mm",
+        "equipmentId": "120mm",
+        "name": "120mm 迫击炮",
+        "category": "artillery",
+        "legacyGroup": "迫击炮",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 21
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "120毫米迫击炮（含载车）〔推算〕"
+      },
+      {
+        "originalModel": "Gepard",
+        "equipmentId": "gepard",
+        "name": "Gepard 猎豹双35毫米自行高炮（比利时14A／35A）",
+        "category": "airDefense",
+        "legacyGroup": "自行高炮",
+        "legacyGroups": [
+          "自行高炮"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 25
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Gepard 猎豹自行高炮〔推算〕"
+      },
+      {
+        "originalModel": "Luchs",
+        "equipmentId": "luchs",
+        "name": "Luchs 山猫侦察车〔推算〕",
+        "category": "transport",
+        "legacyGroup": "装甲侦察车",
+        "legacyGroups": [
+          "装甲侦察车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 16
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Luchs 山猫侦察车〔推算〕"
+      },
+      {
+        "originalModel": "Biber",
+        "equipmentId": "biber",
+        "name": "Biber 海狸架桥车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "工程装甲车",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 4
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Biber 海狸架桥车〔推算〕"
+      },
+      {
+        "originalModel": "Cargo truck",
+        "equipmentId": "m35-truck",
+        "name": "Cargo truck ZIL-131／Ural-375D通用卡车（合计）〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 493
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MAN/Mercedes 通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "Light utility",
+        "equipmentId": "light-utility",
+        "name": "Light utility UAZ-469轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 205
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "西德 轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "Fuel tanker",
+        "equipmentId": "fuel-tanker",
+        "name": "ATZ-5-375 油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 66
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "油罐车〔推算〕"
+      },
+      {
+        "originalModel": "Ammo truck",
+        "equipmentId": "ammo-truck",
+        "name": "Ammo truck ZIL-131弹药车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 49
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "弹药补给车〔推算〕"
+      },
+      {
+        "originalModel": "Recovery vehicle",
+        "equipmentId": "m88-recovery",
+        "name": "M88 装甲抢救车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 33
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "抢修救援车〔推算〕"
+      },
+      {
+        "originalModel": "Ambulance",
+        "equipmentId": "m113-ambulance",
+        "name": "Ambulance Robur LO救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 33
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "轮式救护车〔推算〕"
+      },
+      {
+        "originalModel": "通信车",
+        "equipmentId": "legacy-12696dcc85",
+        "name": "R-142N 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 41
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "轮式通信车〔推算〕"
+      },
+      {
+        "originalModel": "Engineer truck",
+        "equipmentId": "engineer-truck",
+        "name": "ZIL-131 工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 25
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "轮式工程车〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": {
+    "source": {
+      "kind": "legacy",
+      "locator": "game_units/_war_state.js → units[NATO-2PGD].plan"
+    },
+    "equipment": [
+      {
+        "originalModel": "Leopard 1",
+        "equipmentId": "leopard-1",
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 220
+        }
+      },
+      {
+        "originalModel": "Marder",
+        "equipmentId": "marder",
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 250
+        }
+      },
+      {
+        "originalModel": "M109G 155mm",
+        "equipmentId": "m109g-155mm",
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        }
+      },
+      {
+        "originalModel": "M110 203mm",
+        "equipmentId": "m110-203mm",
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        }
+      },
+      {
+        "originalModel": "LARS",
+        "equipmentId": "lars",
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        }
+      },
+      {
+        "originalModel": "M113",
+        "equipmentId": "m113-apc",
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        }
+      },
+      {
+        "originalModel": "MILAN",
+        "equipmentId": "milan",
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 250
+        }
+      },
+      {
+        "originalModel": "混合型坦克歼击车",
+        "equipmentId": "legacy-bb1c1f62de",
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        }
+      },
+      {
+        "originalModel": "120mm",
+        "equipmentId": "120mm",
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 30
+        }
+      },
+      {
+        "originalModel": "Gepard",
+        "equipmentId": "gepard",
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        }
+      },
+      {
+        "originalModel": "Luchs",
+        "equipmentId": "luchs",
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        }
+      },
+      {
+        "originalModel": "Biber",
+        "equipmentId": "biber",
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        }
+      },
+      {
+        "originalModel": "Cargo truck",
+        "equipmentId": "m35-truck",
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 720
+        }
+      },
+      {
+        "originalModel": "Light utility",
+        "equipmentId": "light-utility",
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 300
+        }
+      },
+      {
+        "originalModel": "Fuel tanker",
+        "equipmentId": "fuel-tanker",
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 96
+        }
+      },
+      {
+        "originalModel": "Ammo truck",
+        "equipmentId": "ammo-truck",
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 72
+        }
+      },
+      {
+        "originalModel": "Recovery vehicle",
+        "equipmentId": "m88-recovery",
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        }
+      },
+      {
+        "originalModel": "Ambulance",
+        "equipmentId": "m113-ambulance",
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        }
+      },
+      {
+        "originalModel": "通信车",
+        "equipmentId": "legacy-12696dcc85",
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 60
+        }
+      },
+      {
+        "originalModel": "Engineer truck",
+        "equipmentId": "engineer-truck",
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        }
+      }
+    ]
+  },
+  "legacyState": {
+    "str": 65,
+    "morale": "高",
+    "log": "良好",
+    "contact": 0,
+    "task": "动员整备中，可提前抽调；西德第3军，守北门；2 个常备旅在位，第 3 个旅需动员预备役",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "〔推算〕为整牌剧本估值，非1980年8月点验。当前只列到位量，满编数见动员计划。米兰按黄鼠狼随车架计；载炮车不另计入普通M113，军属航空不下放。",
+    "readinessBasis": null,
+    "static": null,
+    "displayOnly": null,
+    "onMap": null,
+    "deployed": false,
+    "arrived": true,
+    "commandOnly": null,
+    "mobilize": {
+      "initial": 65,
+      "ready": 0,
+      "full": 96
+    }
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "PzGrenBrig 4（哥廷根）、PzGrenBrig 5（洪贝格）、Panzerbrigade 6（霍夫盖斯马）",
+      "name": "PzGrenBrig 4（哥廷根）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 0,
+      "original": "PzGrenBrig 4（哥廷根）、PzGrenBrig 5（洪贝格）、Panzerbrigade 6（霍夫盖斯马）",
+      "name": "PzGrenBrig 5（洪贝格）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 0,
+      "original": "PzGrenBrig 4（哥廷根）、PzGrenBrig 5（洪贝格）、Panzerbrigade 6（霍夫盖斯马）",
+      "name": "Panzerbrigade 6（霍夫盖斯马）",
+      "location": null,
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-2PGD]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "旧版兵牌数据",
+        "path": "../game_units/2PGD/数据.json"
+      }
+    ],
+    "references": []
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

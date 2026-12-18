@@ -1,0 +1,547 @@
+{
+  "schemaVersion": 1,
+  "motherId": "WP-GKN",
+  "aliases": [
+    "WP-GKN",
+    "GKN",
+    "东德北方边防"
+  ],
+  "name": "东德北方边防司令部",
+  "originalName": "东德北方边防司令部",
+  "shortName": "GKN",
+  "side": "red",
+  "country": "GDR",
+  "system": "east-german-border-guards",
+  "echelon": "battalion",
+  "legacyEchelon": "直属",
+  "branch": "borderGuard",
+  "type": "边防司令部及下属部队",
+  "typeKey": "borderGuard",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "red:northag",
+  "homeRegion": "northag",
+  "parentCommand": "WP-GT",
+  "commandName": "东德边防军",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "施滕达尔（Stendal）",
+    "x": 2488,
+    "y": 1763,
+    "lon": 11.860969,
+    "lat": 52.604974,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "施滕达尔（Stendal）"
+    },
+    "positionStatus": "开局指挥部代表点",
+    "displayOffset": [
+      0,
+      -114
+    ],
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "Mi-24D",
+        "equipmentId": "mi-24d",
+        "name": "Mi-24D 雌鹿武装直升机",
+        "category": "air",
+        "legacyGroup": "配属直升机",
+        "legacyGroups": [
+          "配属直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 8
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Mi-24D 雌鹿武装直升机〔交付推定〕"
+      },
+      {
+        "originalModel": "Mi-8TB",
+        "equipmentId": "mi-8tb",
+        "name": "Mi-8TB 河马武装运输直升机〔推算〕",
+        "category": "air",
+        "legacyGroup": "配属直升机",
+        "legacyGroups": [
+          "配属直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 10
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Mi-8TB 河马武装运输直升机〔推算〕"
+      },
+      {
+        "originalModel": "Mi-8T",
+        "equipmentId": "mi-8t",
+        "name": "Mi-8T 河马运输直升机",
+        "category": "air",
+        "legacyGroup": "配属直升机",
+        "legacyGroups": [
+          "配属直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Mi-8T 河马运输直升机〔推算〕"
+      },
+      {
+        "originalModel": "Mi-2",
+        "equipmentId": "mi-2",
+        "name": "Mi-2 米-2训练与航测直升机〔推算〕",
+        "category": "air",
+        "legacyGroup": "配属直升机",
+        "legacyGroups": [
+          "配属直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 8
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Mi-2 轻型联络直升机〔推算〕"
+      },
+      {
+        "originalModel": "SPW-60PB",
+        "equipmentId": "spw-60pb",
+        "name": "SPW-60PB 轮式装甲输送车〔推算〕",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "SPW-60PB 轮式装甲输送车〔推算〕"
+      },
+      {
+        "originalModel": "R-145BM",
+        "equipmentId": "r-145bm",
+        "name": "R-145BM 装甲通信指挥车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "装甲指挥车",
+        "legacyGroups": [
+          "装甲指挥车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 9
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "R-145BM 装甲通信指挥车〔推算〕"
+      },
+      {
+        "originalModel": "Grenzboot",
+        "equipmentId": "grenzboot",
+        "name": "Grenzboot 边防巡逻艇（子型待核）〔推算〕",
+        "category": "naval",
+        "legacyGroup": "舟艇",
+        "legacyGroups": [
+          "舟艇"
+        ],
+        "unit": "艘",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Grenzboot 边防巡逻艇（子型待核）〔推算〕"
+      },
+      {
+        "originalModel": "IFA W50 LA",
+        "equipmentId": "ifa-w50-la",
+        "name": "IFA W50 LA 通用卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 240
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "IFA W50 LA 通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "UAZ-469",
+        "equipmentId": "uaz-469",
+        "name": "UAZ-469 轻型通用车",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 144
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "UAZ-469 轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "Fuel truck",
+        "equipmentId": "fuel-truck",
+        "name": "ATZ-5-375 油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 30
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Fuel truck IFA W50油罐车〔推算〕"
+      },
+      {
+        "originalModel": "Cargo specialist",
+        "equipmentId": "cargo-specialist",
+        "name": "Cargo specialist IFA W50专用补给车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Cargo specialist IFA W50专用补给车〔推算〕"
+      },
+      {
+        "originalModel": "Recovery vehicle",
+        "equipmentId": "m88-recovery",
+        "name": "M88 装甲抢救车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Recovery vehicle Tatra 813抢修救援车〔推算〕"
+      },
+      {
+        "originalModel": "Ambulance",
+        "equipmentId": "m113-ambulance",
+        "name": "Ambulance Robur LO救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Ambulance Robur LO救护车〔推算〕"
+      },
+      {
+        "originalModel": "Signal truck",
+        "equipmentId": "signal-truck",
+        "name": "Bedford MK 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Signal truck Robur LO轮式通信车〔推算〕"
+      },
+      {
+        "originalModel": "Engineer vehicle",
+        "equipmentId": "engineer-vehicle",
+        "name": "AEC Militant 工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Engineer vehicle IFA W50工程车〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 90,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "北方边境守备，HG-54按剧本配属",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "Mi-24D按同期交付记录推定，其余数量为剧本估值。编成、型号和取值依据见牌下史料。",
+    "readinessBasis": "参照北德常备部队取90%开局整备，士气高。地图使用平时指挥部代表点。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": 90,
+      "nominal": 90,
+      "phase": "免紧急动员",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "WP-GT",
+    "commandName": "东德边防军"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第6边防团",
+      "name": "第6边防团",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第8边防团",
+      "name": "第8边防团",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第20边防团",
+      "name": "第20边防团",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "第23边防团",
+      "name": "第23边防团",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 4,
+      "original": "第24边防团",
+      "name": "第24边防团",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 5,
+      "original": "第25边防团",
+      "name": "第25边防团",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 6,
+      "original": "第5、7边防训练团",
+      "name": "第5边防训练团",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 6,
+      "original": "第5、7边防训练团",
+      "name": "第7边防训练团",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 7,
+      "original": "第54直升机联队（HG-54）",
+      "name": "第54直升机联队（HG-54）",
+      "location": null,
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "第6边防团",
+      "location": "舍恩贝格（Schönberg）",
+      "counts": {},
+      "note": "边防军第6团。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第8边防团",
+      "location": "格拉博（Grabow）",
+      "counts": {},
+      "note": "含舟艇分队。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "第20边防团",
+      "location": "布兰肯堡（Blankenburg）",
+      "counts": {},
+      "note": "边防军第20团。",
+      "aggregate": false
+    },
+    {
+      "index": 3,
+      "name": "第23边防团",
+      "location": "加德莱根（Gardelegen）",
+      "counts": {},
+      "note": "边防军第23团。",
+      "aggregate": false
+    },
+    {
+      "index": 4,
+      "name": "第24边防团",
+      "location": "萨尔茨韦德尔（Salzwedel）",
+      "counts": {},
+      "note": "1971年12月划归北方边防司令部。",
+      "aggregate": false
+    },
+    {
+      "index": 5,
+      "name": "第25边防团",
+      "location": "奥舍斯莱本（Oschersleben）",
+      "counts": {},
+      "note": "边防军第25团。",
+      "aggregate": false
+    },
+    {
+      "index": 6,
+      "name": "第5、7边防训练团",
+      "location": "佩尔莱贝格／哈尔伯施塔特",
+      "counts": {},
+      "note": "训练单位列入沿革。",
+      "aggregate": false
+    },
+    {
+      "index": 7,
+      "name": "第54直升机联队（HG-54）",
+      "location": "巴瑟波尔（Basepohl）",
+      "counts": {
+        "mi-24d": 8,
+        "mi-8tb": 10,
+        "mi-8t": 12,
+        "mi-2": 8
+      },
+      "note": "剧本配属，1980年军籍属空军／防空军司令部。",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-GKN]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/GKN/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/GKN/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/东德北方边防司令部/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/东德北方边防司令部/数据.json"
+      }
+    ],
+    "references": []
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

@@ -1,0 +1,388 @@
+{
+  "schemaVersion": 1,
+  "motherId": "WP-EGTRANS",
+  "aliases": [
+    "WP-EGTRANS",
+    "EGTRANS",
+    "东德联合运输航空兵"
+  ],
+  "name": "东德联合运输航空兵",
+  "originalName": "东德联合运输航空兵",
+  "shortName": "EGTRANS",
+  "side": "red",
+  "country": "GDR",
+  "system": "east-german-air-force",
+  "echelon": "battalion",
+  "legacyEchelon": "直属",
+  "branch": "air",
+  "type": "航空兵",
+  "typeKey": "air",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "red:northag",
+  "homeRegion": "northag",
+  "parentCommand": "WP-LSKLV",
+  "commandName": "东德空军／防空军",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "勃兰登堡－布里斯特（Brandenburg-Briest）· 第34直升机联队代表点",
+    "x": 2709,
+    "y": 1861,
+    "lon": 12.457004,
+    "lat": 52.437693,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "勃兰登堡－布里斯特（Brandenburg-Briest）· 第34直升机联队代表点"
+    },
+    "positionStatus": "开局指挥部代表点",
+    "displayOffset": [
+      -48,
+      0
+    ],
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "Mi-8T",
+        "equipmentId": "mi-8t",
+        "name": "Mi-8T 河马运输直升机",
+        "category": "air",
+        "legacyGroup": "运输直升机",
+        "legacyGroups": [
+          "运输直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 22
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "联邦档案DVL 4-2及东德米-8逐机表记录第34联队运输机。",
+        "legacyCountBasis": "两个运输中队各估12架，扣出2架客舱型，余22架。",
+        "legacyOriginalChineseName": "Mi-8T 米-8T运输直升机〔推算〕"
+      },
+      {
+        "originalModel": "Mi-8PS",
+        "equipmentId": "mi-8ps",
+        "name": "Mi-8PS 米-8PS客运直升机〔推算〕",
+        "category": "air",
+        "legacyGroup": "运输直升机",
+        "legacyGroups": [
+          "运输直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 2
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "布里斯特驻地史列客舱型，部分逐机表记作米-8S。",
+        "legacyCountBasis": "按后期同联队2架客舱型回估，占用24架运输中队份额，不含第44联队专机。",
+        "legacyOriginalChineseName": "Mi-8PS 米-8PS客运直升机〔推算〕"
+      },
+      {
+        "originalModel": "Mi-2",
+        "equipmentId": "mi-2",
+        "name": "Mi-2 米-2训练与航测直升机〔推算〕",
+        "category": "air",
+        "legacyGroup": "训练与航测直升机",
+        "legacyGroups": [
+          "训练与航测直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 14
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "第34联队档案和第24中队机号表、1980及1982年年表。",
+        "legacyCountBasis": "第34联队训练中队按12架估列。第24中队按328、335号及1982年记录估2架航测机。",
+        "legacyOriginalChineseName": "Mi-2 米-2训练与航测直升机〔推算〕"
+      },
+      {
+        "originalModel": "Il-14",
+        "equipmentId": "il-14",
+        "name": "Il-14 伊尔-14客货运输与航测机〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "客货运输与航测机",
+        "legacyGroups": [
+          "客货运输与航测机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 10
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "第24中队1980年年表和伊尔-14机号、退役记录。",
+        "legacyCountBasis": "按1980年12月或以后处置的10个机号估列，含3架航测型和3架专用客舱型。",
+        "legacyOriginalChineseName": "Il-14 伊尔-14客货运输与航测机〔推算〕"
+      },
+      {
+        "originalModel": "An-2",
+        "equipmentId": "an-2",
+        "name": "An-2 安-2轻型联络机〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "客货运输与航测机",
+        "legacyGroups": [
+          "客货运输与航测机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 1
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "第24中队1980年有安-2机组，1982年转出845号。",
+        "legacyCountBasis": "按有明确后续去向的845号估1架，未核实同月另有839号。",
+        "legacyOriginalChineseName": "An-2 安-2轻型通用机〔推算〕"
+      },
+      {
+        "originalModel": "Tu-134A",
+        "equipmentId": "tu-134a",
+        "name": "Tu-134A 图-134A专机〔推算〕",
+        "category": "uncategorized",
+        "legacyGroup": "政府及军方专机",
+        "legacyGroups": [
+          "政府及军方专机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 11
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "新哈登贝格机场博物馆联队史与东德图波列夫逐机表。",
+        "legacyCountBasis": "按1980年8月前接收且未见此前转民航的5架早期机和6架后续机估11架，含A-1型。",
+        "legacyOriginalChineseName": "Tu-134A 图-134A专机〔推算〕"
+      },
+      {
+        "originalModel": "Il-62M",
+        "equipmentId": "il-62m",
+        "name": "Il-62M 伊尔-62M远程专机〔推算〕",
+        "category": "uncategorized",
+        "legacyGroup": "政府及军方专机",
+        "legacyGroups": [
+          "政府及军方专机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 2
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "新哈登贝格机场博物馆与伊尔-62登记表。",
+        "legacyCountBasis": "按1978年11月和1979年12月接收的DM-SEK、DM-SEL估2架，均驻舍讷费尔德。",
+        "legacyOriginalChineseName": "Il-62M 伊尔-62M远程专机〔推算〕"
+      },
+      {
+        "originalModel": "Mi-8S",
+        "equipmentId": "mi-8s",
+        "name": "Mi-8S 米-8S专机直升机〔推算〕",
+        "category": "uncategorized",
+        "legacyGroup": "政府及军方专机",
+        "legacyGroups": [
+          "政府及军方专机"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "第44联队沿革及东德米-8移交记录。",
+        "legacyCountBasis": "按早期7架专机直升机的编制和后期6架规模估6架，含1981年才转出的961、962、966号。",
+        "legacyOriginalChineseName": "Mi-8S 米-8S专机直升机〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 90,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "分列东德空军／防空军所属的运输、训练、航测与政府专机勤务。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "第34直升机联队36架、第24运输中队13架、第44运输联队19架，共68架。第44联队全为专机，另两部的训练、航测及专用客舱机也不并入通用货运。北方边防司令部已列HG-54。本牌不计军属陆航及HS-64作战直升机。",
+    "readinessBasis": "开局整备率按剧本估为90%。棋位取第34直升机联队平时驻地，显示偏移避开总预备队。其他两部仍分驻各自机场。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": 90,
+      "nominal": 90,
+      "phase": "免紧急动员",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "WP-LSKLV",
+    "commandName": "东德空军／防空军"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第34直升机联队（HG-34） · 勃兰登堡－布里斯特",
+      "name": "第34直升机联队（HG-34）",
+      "location": "勃兰登堡－布里斯特",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第24运输中队（TS-24） · 德累斯顿－克洛切",
+      "name": "第24运输中队（TS-24）",
+      "location": "德累斯顿－克洛切",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第44运输联队（TG-44） · 马克思瓦尔德、柏林－舍讷费尔德",
+      "name": "第44运输联队（TG-44）",
+      "location": "马克思瓦尔德、柏林－舍讷费尔德",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "第34直升机联队（HG-34）",
+      "location": "勃兰登堡－布里斯特（Brandenburg-Briest）",
+      "counts": {
+        "mi-8t": 22,
+        "mi-8ps": 2,
+        "mi-2": 12
+      },
+      "note": "运输部分估24架，另估12架用于训练。已分出的HG-54及作战用途的HS-64不入此账。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第24运输中队（TS-24）",
+      "location": "德累斯顿－克洛切（Dresden-Klotzsche）",
+      "counts": {
+        "il-14": 10,
+        "an-2": 1,
+        "mi-2": 2
+      },
+      "note": "估13架，含摄影、航测及专用客舱机。安-26改装训练尚未结束，8月不列新机。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "第44运输联队（TG-44）",
+      "location": "马克思瓦尔德（Marxwalde）、柏林－舍讷费尔德（Schönefeld-Diepensee）",
+      "counts": {
+        "tu-134a": 11,
+        "il-62m": 2,
+        "mi-8s": 6
+      },
+      "note": "估19架政府及军方专机。伊尔-62M驻舍讷费尔德，其余取联队本场。民航涂装不另记一份民航库存。",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-EGTRANS]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/EGTRANS/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/EGTRANS/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/东德联合运输航空兵/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/东德联合运输航空兵/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "德国联邦档案馆 DVL 4-2，第34联队编制沿革、1980年统计卷及1981年交接目录",
+        "url": "https://open-data.bundesarchiv.de/ddb-bestand/DE-1958_DVL_4-2.xml"
+      },
+      {
+        "title": "勃兰登堡州议会文件 2/1983，第18页布里斯特机场参考点",
+        "url": "https://www.parlamentsdokumentation.brandenburg.de/starweb/LBB/ELVIS/parladoku/w2/drs/ab_1900/1983.pdf#page=18"
+      },
+      {
+        "title": "勃兰登堡应用技术大学纪念文集，布里斯特直升机中队规模",
+        "url": "https://opus4.kobv.de/opus4-fhbrb/frontdoor/deliver/index/docId/10/file/Festschrift2007.pdf"
+      },
+      {
+        "title": "Aviations Militaires，布里斯特驻地沿革及后期机型分布",
+        "url": "https://aviationsmilitaires.net/v3/kb/airfield/show/148/brandenburg-briest"
+      },
+      {
+        "title": "东德米-8机号与转隶记录",
+        "url": "http://hoegelbianca.net/flug/typen/ru/mil/mi-8-ddr.html"
+      },
+      {
+        "title": "东德米-4机号与退役记录",
+        "url": "http://hoegelbianca.net/flug/typen/ru/mil/mi-4-ddr.html"
+      },
+      {
+        "title": "LUROKO，第24运输中队1980年与1982年年表",
+        "url": "http://www.luroko.de/ts24/chronik/chronik.html"
+      },
+      {
+        "title": "LUROKO，第24运输中队机号与处置记录",
+        "url": "http://luroko.de/ts24/flugzeuge/flugzeuge.html"
+      },
+      {
+        "title": "新哈登贝格机场博物馆，第44运输联队史",
+        "url": "https://flugplatzmuseumneuhardenberg.de/fplm/tg444"
+      },
+      {
+        "title": "Wings-Aviation，第44运输联队早期专机编制",
+        "url": "https://www.wings-aviation.ch/55-AirForce/GDR-East-Germany/4-Units/Transport/TG-44.htm"
+      },
+      {
+        "title": "东德图波列夫机队登记与移交日期",
+        "url": "http://hoegelbianca.net/flug/typen/ru/tupolew/tupolew-ddr.html"
+      },
+      {
+        "title": "东德伊尔-62机队登记与移交日期",
+        "url": "http://hoegelbianca.net/flug/typen/ru/iljushin/il-62-ddr.html"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

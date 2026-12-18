@@ -36380,8 +36380,8 @@
   "equipmentCatalogRef": {
     "kind": "equipment-catalog",
     "id": "dashfulda-equipment-catalog",
-    "version": 1,
-    "digest": "7959277f28081b2ae5b71ae223086f0f53140da0d6c2a5b52ee41720ea11d97a",
+    "version": 2,
+    "digest": "5fe8078ba1eaff5f51f3fa7a95e9833848e026fc64dff844f524463d42fd3623",
     "source": "assets/orbat/equipment-catalog.json"
   },
   "templatesRef": [

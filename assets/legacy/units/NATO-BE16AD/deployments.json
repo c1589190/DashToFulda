@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "NATO-BE16AD-main",
+      "name": "比利时第16装甲师",
+      "side": "blue",
+      "kind": "formation",
+      "formationNodeId": "NATO-BE16AD",
+      "location": {
+        "lon": 7.982194,
+        "lat": 51.449877
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 1033,
+          "y": 2417
+        },
+        "legacyLoc": "内海姆－许斯滕（Neheim-Hüsten，阿恩斯贝格） · 平时指挥部",
+        "terrain": "—",
+        "positionStatus": "开局师牌棋位",
+        "assignedSeat": "blue:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "内海姆－许斯滕（Neheim-Hüsten，阿恩斯贝格） · 平时指挥部"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "NATO-BE16AD",
+    "legacyMotherId": "NATO-BE16AD",
+    "rootId": "NATO-BE16AD",
+    "assignedSeat": "blue:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "内海姆－许斯滕（Neheim-Hüsten，阿恩斯贝格） · 平时指挥部",
+      "x": 1033,
+      "y": 2417,
+      "lon": 7.982194,
+      "lat": 51.449877,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "内海姆－许斯滕（Neheim-Hüsten，阿恩斯贝格） · 平时指挥部"
+      },
+      "positionStatus": "开局师牌棋位",
+      "displayOffset": [
+        22,
+        65
+      ],
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-BE16AD]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/BE16AD/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/BE16AD/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/比利时第16装甲师/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/比利时第16装甲师/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "瑞士军事评论：比利时坦克营及第1军、第16师沿革",
+          "url": "https://doi.org/10.5169/seals-514681"
+        },
+        {
+          "title": "贝尔加通讯社：第16师1976年内海姆、第17旅1971–1974年迪伦",
+          "url": "https://www.dhnet.be/archives-journal/2003/12/08/deces-du-general-close-ONVSESKTGBHSHHSMFKCJWLS3BQ/"
+        },
+        {
+          "title": "锡根地方沿革：70年代中期第17旅接替第1旅",
+          "url": "https://nl.wikipedia.org/wiki/Siegen#BSD_SIEGEN_KWARTIER_GILBERT"
+        },
+        {
+          "title": "Relikte：西德驻防、比军第16师与分驻（主要为80年代后半）",
+          "url": "https://www.relikte.com/nds_heer/"
+        },
+        {
+          "title": "1986年JPRS转译（引1985年资料）：比军常驻师和两旅的驻地",
+          "url": "https://apps.dtic.mil/sti/tr/pdf/ADA371346.pdf"
+        },
+        {
+          "title": "比利时参议院1984年材料：AIFV／M113A1采购与换装",
+          "url": "https://www.senate.be/lexdocs/S0618/S06180603.pdf#page=20"
+        },
+        {
+          "title": "第2炮兵营团史：1973年调第4旅",
+          "url": "https://2de-artillerie.be/1973-2/"
+        },
+        {
+          "title": "第2炮兵营团史：1980年使用M108",
+          "url": "https://2de-artillerie.be/1980-2/"
+        },
+        {
+          "title": "第19骑炮营团史：锡根驻防及1985年换M109A2",
+          "url": "https://www.anciens19ach.be/A02%20Garnisons/g03%20de%201973%20%C3%A0%201993.html"
+        },
+        {
+          "title": "内海姆－许斯滕市镇代表点",
+          "url": "https://mapcarta.com/18078972"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

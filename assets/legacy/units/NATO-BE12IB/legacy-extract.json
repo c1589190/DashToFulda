@@ -1,0 +1,539 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-BE12IB",
+  "aliases": [
+    "NATO-BE12IB",
+    "BE12IB",
+    "比利时第12摩托化步兵旅"
+  ],
+  "name": "比利时第12摩托化步兵旅",
+  "originalName": "比利时第12摩托化步兵旅",
+  "shortName": "BE12IB",
+  "side": "blue",
+  "country": "BEL",
+  "system": "belgian-army",
+  "echelon": "brigade",
+  "legacyEchelon": "X",
+  "branch": "mechanizedInfantry",
+  "type": "摩托化步兵旅",
+  "typeKey": "mechanizedInfantry",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:hq",
+  "homeRegion": "hq",
+  "parentCommand": "NATO-RESERVE",
+  "commandName": "北约预备队 · 返德者",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "off_map",
+    "loc": "比利时本土 · 列日（Liège）",
+    "positionStatus": "未到达 · 余 192h（H+192）",
+    "terrain": "—"
+  },
+  "offMap": {
+    "reason": "not_on_map_at_h0",
+    "status": "比利时本土 · 未到达",
+    "note": "未到达 · 余 192h（H+192）",
+    "timedEntry": {
+      "hour": 192,
+      "x": 1470,
+      "y": 2407,
+      "loc": "瓦尔堡（Warburg）",
+      "str": 75,
+      "morale": "高",
+      "basis": "同为本土动员旅，按第二批接收，比第10旅晚一天。先后次序为剧本安排。"
+    },
+    "notArrived": true,
+    "reserve": true,
+    "returning": true,
+    "readiness": {
+      "initial": null,
+      "nominal": null,
+      "phase": "未到达",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": 192,
+      "entryRemaining": 192,
+      "entered": false
+    },
+    "entryLocation": {
+      "system": "legacy-board-pixel",
+      "x": 1470,
+      "y": 2407,
+      "lon": 9.15125,
+      "lat": 51.490293,
+      "loc": "瓦尔堡（Warburg）",
+      "hour": 192
+    }
+  },
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "BE signal",
+        "equipmentId": "be-signal",
+        "name": "通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 8
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照比利时常备师牌同类车辆及后期旅属保障编组，具体车型待核。",
+        "legacyCountBasis": "旅部4辆，两个步兵营各配套2辆，集中列账。",
+        "legacyOriginalChineseName": "通信车〔推算〕"
+      },
+      {
+        "originalModel": "BE engineer",
+        "equipmentId": "be-engineer",
+        "name": "工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 8
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照比利时常备师牌同类车辆及后期旅属保障编组，具体车型待核。",
+        "legacyCountBasis": "一个工兵连估8辆。",
+        "legacyOriginalChineseName": "工程车〔推算〕"
+      },
+      {
+        "originalModel": "BE troop truck",
+        "equipmentId": "be-troop-truck",
+        "name": "载员卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 88
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "据 ADA371346 摩托化旅类别选用轮式载员车，车型待核。",
+        "legacyCountBasis": "用每营44辆载员车模拟两个营的运输规模，另列的货车不含载员车。",
+        "legacyOriginalChineseName": "载员卡车〔推算〕"
+      },
+      {
+        "originalModel": "BE truck GS",
+        "equipmentId": "be-truck-gs",
+        "name": "FN 4RM/62F 通用卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 120
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照比利时常备师牌同类车辆及后期旅属保障编组，具体车型待核。",
+        "legacyCountBasis": "旅部与保障60辆，每个机动营另估30辆。",
+        "legacyOriginalChineseName": "通用货车〔推算〕"
+      },
+      {
+        "originalModel": "107mm M30",
+        "equipmentId": "107mm-m30",
+        "name": "107毫米（4.2英寸）重迫击炮",
+        "category": "artillery",
+        "legacyGroup": "迫击炮",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 8
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "后期比利时预备营编制及第1师样板。",
+        "legacyCountBasis": "两个营各4门。",
+        "legacyOriginalChineseName": "M30型107毫米迫击炮〔推算〕"
+      },
+      {
+        "originalModel": "JPK 90",
+        "equipmentId": "jpk-90",
+        "name": "JPK 90 90毫米自行反坦克炮（KanJPz）",
+        "category": "antiTank",
+        "legacyGroup": "反坦克炮车",
+        "legacyGroups": [
+          "反坦克炮车"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "Relikte 后期旅属连编制与比利时第1师同期样板。",
+        "legacyCountBasis": "只估旅属一连12辆，不叠加后期资料中营属车辆。",
+        "legacyOriginalChineseName": "JPK 90反坦克炮车〔推算〕"
+      },
+      {
+        "originalModel": "105mm BE",
+        "equipmentId": "105mm-be",
+        "name": "105毫米牵引榴弹炮〔推算〕",
+        "category": "artillery",
+        "legacyGroup": "牵引火炮",
+        "legacyGroups": [
+          "牵引火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按同期轻炮营估列，未套用后期自行炮表。",
+        "legacyCountBasis": "一个营按3个连各6门估列。",
+        "legacyOriginalChineseName": "105毫米牵引榴弹炮〔推算〕"
+      },
+      {
+        "originalModel": "BE tractor",
+        "equipmentId": "be-tractor",
+        "name": "火炮牵引车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "牵引车",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "随牵引炮编制估列，车型待核。",
+        "legacyCountBasis": "一炮一车，通用货车不重复计。",
+        "legacyOriginalChineseName": "火炮牵引车〔推算〕"
+      },
+      {
+        "originalModel": "BE light GS",
+        "equipmentId": "be-light-gs",
+        "name": "Minerva TT 轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照比利时常备师牌同类车辆及后期旅属保障编组，具体车型待核。",
+        "legacyCountBasis": "旅部与保障24辆，每个机动营另估12辆。",
+        "legacyOriginalChineseName": "轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "BE fuel",
+        "equipmentId": "be-fuel",
+        "name": "油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 8
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照比利时常备师牌同类车辆及后期旅属保障编组，具体车型待核。",
+        "legacyCountBasis": "两个摩步营各估4辆。",
+        "legacyOriginalChineseName": "油罐车〔推算〕"
+      },
+      {
+        "originalModel": "BE ammo",
+        "equipmentId": "be-ammo",
+        "name": "弹药补给车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照比利时常备师牌同类车辆及后期旅属保障编组，具体车型待核。",
+        "legacyCountBasis": "炮兵营6辆，两个步兵营各3辆。",
+        "legacyOriginalChineseName": "弹药补给车〔推算〕"
+      },
+      {
+        "originalModel": "BE recovery",
+        "equipmentId": "be-recovery",
+        "name": "抢修救援车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照比利时常备师牌同类车辆及后期旅属保障编组，具体车型待核。",
+        "legacyCountBasis": "每个机动营估3辆。",
+        "legacyOriginalChineseName": "抢修救援车〔推算〕"
+      },
+      {
+        "originalModel": "BE ambulance",
+        "equipmentId": "be-ambulance",
+        "name": "轮式救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 10
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照比利时常备师牌同类车辆及后期旅属保障编组，具体车型待核。",
+        "legacyCountBasis": "旅医疗分队4辆，两个步兵营各3辆。",
+        "legacyOriginalChineseName": "轮式救护车〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": null,
+    "morale": "待核",
+    "log": "待定",
+    "contact": 0,
+    "task": "比利时第1军战时编入第1步兵师的预备旅，按两个摩托化步兵营和旅属支援分队估列。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "未查到1980年8月逐旅点验清单。数量均为动员编制〔推算〕，分项已包含在总账内。第1、7旅和卢森堡营仍归 BE1ID。第7旅第12线列营与第12旅番号不同。后期战时配属线索涉及第3枪骑兵团（3L），该团已在欧洲前进指挥部 UK1CSUP 记账，本牌不计其人员和装备。",
+    "readinessBasis": "H+192 · 瓦尔堡（Warburg） · 到场整备 75%〔推算〕。同为本土动员旅，按第二批接收，比第10旅晚一天。先后次序为剧本安排。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": false,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": null,
+      "nominal": null,
+      "phase": "未到达",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": 192,
+      "entryRemaining": 192,
+      "entered": false
+    },
+    "parentCommand": "NATO-RESERVE",
+    "commandName": "北约预备队 · 返德者"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第12旅部与通信分队 · 比利时本土 · 列日（Liège）",
+      "name": "第12旅部与通信分队",
+      "location": "比利时本土 · 列日（Liège）",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "两个摩步营（第2阿登猎兵营及第3卡宾枪兵营线索） · 比利时本土（具体库站待核）",
+      "name": "两个摩步营（第2阿登猎兵营",
+      "location": "比利时本土（具体库站待核）",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "两个摩步营（第2阿登猎兵营及第3卡宾枪兵营线索） · 比利时本土（具体库站待核）",
+      "name": "第3卡宾枪兵营线索）",
+      "location": "比利时本土（具体库站待核）",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第12旅直属支援分队 · 比利时本土（具体库站待核）",
+      "name": "第12旅直属支援分队",
+      "location": "比利时本土（具体库站待核）",
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "旅属炮兵营（推算） · 比利时本土（具体库站待核）",
+      "name": "旅属炮兵营（推算）",
+      "location": "比利时本土（具体库站待核）",
+      "note": null
+    },
+    {
+      "index": 4,
+      "original": "旅属运输、维修与医疗分队 · 比利时本土（具体库站待核）",
+      "name": "旅属运输",
+      "location": "比利时本土（具体库站待核）",
+      "note": null
+    },
+    {
+      "index": 4,
+      "original": "旅属运输、维修与医疗分队 · 比利时本土（具体库站待核）",
+      "name": "维修与医疗分队",
+      "location": "比利时本土（具体库站待核）",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "第12旅部与通信分队",
+      "location": "比利时本土 · 列日（Liège）",
+      "counts": {
+        "be-signal": 8
+      },
+      "note": "旅部位置据后期资料，不能代表全旅集结。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "两个摩步营（第2阿登猎兵营及第3卡宾枪兵营线索）",
+      "location": "比利时本土（具体库站待核）",
+      "counts": {
+        "be-troop-truck": 88,
+        "107mm-m30": 8
+      },
+      "note": "后期番号只作旁证，1980年营级名册待核。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "第12旅直属支援分队",
+      "location": "比利时本土（具体库站待核）",
+      "counts": {
+        "jpk-90": 12,
+        "be-engineer": 8
+      },
+      "note": "后期序列列独立反坦克连和工兵连，未移入军属侦察与防空部队。",
+      "aggregate": false
+    },
+    {
+      "index": 3,
+      "name": "旅属炮兵营（推算）",
+      "location": "比利时本土（具体库站待核）",
+      "counts": {
+        "105mm-be": 18,
+        "be-tractor": 18
+      },
+      "note": "按预备旅轻型牵引炮营模拟，具体番号、炮型待核。",
+      "aggregate": false
+    },
+    {
+      "index": 4,
+      "name": "旅属运输、维修与医疗分队",
+      "location": "比利时本土（具体库站待核）",
+      "counts": {
+        "be-truck-gs": 120,
+        "be-light-gs": 48,
+        "be-fuel": 8,
+        "be-ammo": 12,
+        "be-recovery": 6,
+        "be-ambulance": 10
+      },
+      "note": "按旅级保障统一记账，分配数仅供剧本使用。",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-BE12IB]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "入场时刻与依据",
+        "path": "../总预备队/返德者入场依据.md"
+      },
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/BE12IB/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/BE12IB/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/比利时第12摩托化步兵旅/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/比利时第12摩托化步兵旅/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "比利时1980年军队员额法，仅核全国口径",
+        "url": "https://www.ejustice.just.fgov.be/eli/loi/1979/12/27/1979122701/justel"
+      },
+      {
+        "title": "比利时众议院，1980年12月5日次年员额报告，比较1980年与1981年",
+        "url": "https://www.dekamer.be/digidoc/DPS/K2029/K20290293/K20290293.pdf"
+      },
+      {
+        "title": "比利时参议院，预备旅召回及第12旅器材老化问题",
+        "url": "https://www.senate.be/lexdocs/S0615/S06151508.pdf"
+      },
+      {
+        "title": "1985年JPRS汇编，驻德常备旅与本土预备旅",
+        "url": "https://permanent.fdlp.gov/gpo34297/1985-5-30-ADA355844.pdf#page=9"
+      },
+      {
+        "title": "DTIC ADA371346，野战军编制、战时师属关系及旅部位置",
+        "url": "https://apps.dtic.mil/sti/tr/pdf/ADA371346.pdf"
+      },
+      {
+        "title": "Relikte 比利时驻德部队后期序列，参照两预备旅条目与 COMRECCE",
+        "url": "https://www.relikte.com/_basis/docs/bsd-fba-1.pdf"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "H+0 不在图或未到场；进入条件/入场时刻见 offMap 与 review.md",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

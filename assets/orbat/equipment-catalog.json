@@ -1,34 +1,8160 @@
 {
-  "version": 1,
-  "source": "DashToFulda 合成装备目录（用于编制演示与统计，不代表完整历史装备清单）",
+  "version": 2,
+  "source": "DashToFulda 装备目录：保留 28 项既有基础条目，并补充自旧版《富尔达 1980》0.7.0 H+0 数值库存的型号字符串。仅用于编制录入、稳定 ID 映射与对账；不代表完整历史装备清单或1980年实有数。",
   "equip": {
-    "m1-tank": { "id": "m1-tank", "name": "M1 艾布拉姆斯坦克", "aliases": ["M1 Abrams", "M1", "M1 坦克"], "category": "armor", "systems": ["us-army"] },
-    "m60-tank": { "id": "m60-tank", "name": "M60A1 巴顿坦克", "aliases": ["M60A1", "M60"], "category": "armor", "systems": ["us-army"] },
-    "m2-ifv": { "id": "m2-ifv", "name": "M2 布雷德利步兵战车", "aliases": ["M2 Bradley", "M2 IFV", "M2 步战车"], "category": "armor", "systems": ["us-army"] },
-    "m3-cav": { "id": "m3-cav", "name": "M3 骑兵战车", "aliases": ["M3 Bradley", "M3 CFV", "M3 骑兵战车"], "category": "armor", "systems": ["us-army"] },
-    "m113-apc": { "id": "m113-apc", "name": "M113 装甲输送车", "aliases": ["M113", "M113 APC"], "category": "transport", "systems": ["us-army"] },
-    "m109-howitzer": { "id": "m109-howitzer", "name": "M109 155毫米自行榴弹炮", "aliases": ["M109A1", "M109"], "category": "artillery", "systems": ["us-army"] },
-    "m106-mortar": { "id": "m106-mortar", "name": "M106 107毫米迫击炮车", "aliases": ["M106", "M106 迫击炮车"], "category": "artillery", "systems": ["us-army"] },
-    "m125-mortar": { "id": "m125-mortar", "name": "M125 81毫米迫击炮车", "aliases": ["M125"], "category": "artillery", "systems": ["us-army"] },
-    "m163-vulcan": { "id": "m163-vulcan", "name": "M163 火神自行高炮", "aliases": ["M163", "Vulcan"], "category": "airDefense", "systems": ["us-army"] },
-    "chaparral-sam": { "id": "chaparral-sam", "name": "MIM-72 小槲树防空导弹", "aliases": ["Chaparral", "MIM-72", "小槲树"], "category": "airDefense", "systems": ["us-army"] },
-    "redeye-manpads": { "id": "redeye-manpads", "name": "FIM-43 红眼便携防空导弹", "aliases": ["Redeye", "FIM-43", "红眼"], "category": "airDefense", "systems": ["us-army"] },
-    "tow-missile": { "id": "tow-missile", "name": "BGM-71 陶式反坦克导弹", "aliases": ["TOW", "BGM-71"], "category": "antiTank", "systems": ["us-army"] },
-    "dragon-missile": { "id": "dragon-missile", "name": "M47 龙式反坦克导弹", "aliases": ["Dragon", "M47 Dragon"], "category": "antiTank", "systems": ["us-army"] },
-    "m577-command": { "id": "m577-command", "name": "M577 装甲指挥车", "aliases": ["M577", "M577 指挥车"], "category": "command", "systems": ["us-army"] },
-    "m548-cargo": { "id": "m548-cargo", "name": "M548 履带运输车", "aliases": ["M548"], "category": "logistics", "systems": ["us-army"] },
-    "m35-truck": { "id": "m35-truck", "name": "M35 2.5吨卡车", "aliases": ["M35", "Cargo truck", "通用卡车"], "category": "transport", "systems": ["us-army"] },
-    "humvee": { "id": "humvee", "name": "M998 悍马多用途车", "aliases": ["HMMWV", "Humvee", "悍马"], "category": "transport", "systems": ["us-army"] },
-    "m88-recovery": { "id": "m88-recovery", "name": "M88 装甲抢修车", "aliases": ["M88", "Recovery vehicle", "抢修车"], "category": "maintenance", "systems": ["us-army"] },
-    "m113-ambulance": { "id": "m113-ambulance", "name": "M113 装甲救护车", "aliases": ["Ambulance", "M113 救护车"], "category": "medical", "systems": ["us-army"] },
-    "m728-cev": { "id": "m728-cev", "name": "M728 战斗工程车", "aliases": ["M728", "CEV"], "category": "engineer", "systems": ["us-army"] },
-    "avlb-bridge": { "id": "avlb-bridge", "name": "AVLB 装甲架桥车", "aliases": ["AVLB", "架桥车"], "category": "engineer", "systems": ["us-army"] },
-    "an-vrc-radio": { "id": "an-vrc-radio", "name": "AN/VRC 系列电台", "aliases": ["AN/VRC-12", "VRC radio", "通信电台"], "category": "signal", "systems": ["us-army"] },
-    "fuel-tanker": { "id": "fuel-tanker", "name": "油罐补给车", "aliases": ["Fuel tanker", "油罐车"], "category": "logistics", "systems": ["us-army"] },
-    "ammo-truck": { "id": "ammo-truck", "name": "弹药补给车", "aliases": ["Ammo truck", "弹药车"], "category": "logistics", "systems": ["us-army"] },
-    "t-80-tank": { "id": "t-80-tank", "name": "T-80 主战坦克", "aliases": ["T-80", "T-80B"], "category": "armor", "systems": ["soviet-army"] },
-    "bmp-2": { "id": "bmp-2", "name": "BMP-2 步兵战车", "aliases": ["BMP-2", "BMP2"], "category": "armor", "systems": ["soviet-army"] },
-    "bm-21": { "id": "bm-21", "name": "BM-21 火箭炮", "aliases": ["BM-21", "Grad"], "category": "artillery", "systems": ["soviet-army"] },
-    "2s1": { "id": "2s1", "name": "2S1 自行榴弹炮", "aliases": ["2S1", "Gvozdika"], "category": "artillery", "systems": ["soviet-army"] }
+    "m1-tank": {
+      "id": "m1-tank",
+      "name": "M1 艾布拉姆斯坦克",
+      "aliases": [
+        "M1 Abrams",
+        "M1",
+        "M1 坦克"
+      ],
+      "category": "armor",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "m60-tank": {
+      "id": "m60-tank",
+      "name": "M60A1 巴顿坦克",
+      "aliases": [
+        "M60A1",
+        "M60"
+      ],
+      "category": "armor",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "m2-ifv": {
+      "id": "m2-ifv",
+      "name": "M2 布雷德利步兵战车",
+      "aliases": [
+        "M2 Bradley",
+        "M2 IFV",
+        "M2 步战车"
+      ],
+      "category": "armor",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "m3-cav": {
+      "id": "m3-cav",
+      "name": "M3 骑兵战车",
+      "aliases": [
+        "M3 Bradley",
+        "M3 CFV",
+        "M3 骑兵战车"
+      ],
+      "category": "armor",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "m113-apc": {
+      "id": "m113-apc",
+      "name": "M113 装甲输送车",
+      "aliases": [
+        "M113",
+        "M113 APC"
+      ],
+      "category": "transport",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "m109-howitzer": {
+      "id": "m109-howitzer",
+      "name": "M109 155毫米自行榴弹炮",
+      "aliases": [
+        "M109A1",
+        "M109"
+      ],
+      "category": "artillery",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "m106-mortar": {
+      "id": "m106-mortar",
+      "name": "M106 107毫米迫击炮车",
+      "aliases": [
+        "M106",
+        "M106 迫击炮车"
+      ],
+      "category": "artillery",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "m125-mortar": {
+      "id": "m125-mortar",
+      "name": "M125 81毫米迫击炮车",
+      "aliases": [
+        "M125"
+      ],
+      "category": "artillery",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "m163-vulcan": {
+      "id": "m163-vulcan",
+      "name": "M163 火神自行高炮",
+      "aliases": [
+        "M163",
+        "Vulcan"
+      ],
+      "category": "airDefense",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "chaparral-sam": {
+      "id": "chaparral-sam",
+      "name": "MIM-72 小槲树防空导弹",
+      "aliases": [
+        "Chaparral",
+        "MIM-72",
+        "小槲树"
+      ],
+      "category": "airDefense",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "redeye-manpads": {
+      "id": "redeye-manpads",
+      "name": "FIM-43 红眼便携防空导弹",
+      "aliases": [
+        "Redeye",
+        "FIM-43",
+        "红眼"
+      ],
+      "category": "airDefense",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "tow-missile": {
+      "id": "tow-missile",
+      "name": "BGM-71 陶式反坦克导弹",
+      "aliases": [
+        "TOW",
+        "BGM-71"
+      ],
+      "category": "antiTank",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "dragon-missile": {
+      "id": "dragon-missile",
+      "name": "M47 龙式反坦克导弹",
+      "aliases": [
+        "Dragon",
+        "M47 Dragon"
+      ],
+      "category": "antiTank",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "m577-command": {
+      "id": "m577-command",
+      "name": "M577 装甲指挥车",
+      "aliases": [
+        "M577",
+        "M577 指挥车"
+      ],
+      "category": "command",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "m548-cargo": {
+      "id": "m548-cargo",
+      "name": "M548 履带运输车",
+      "aliases": [
+        "M548"
+      ],
+      "category": "logistics",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "m35-truck": {
+      "id": "m35-truck",
+      "name": "M35 2.5吨卡车",
+      "aliases": [
+        "M35",
+        "Cargo truck",
+        "通用卡车"
+      ],
+      "category": "transport",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "humvee": {
+      "id": "humvee",
+      "name": "M998 悍马多用途车",
+      "aliases": [
+        "HMMWV",
+        "Humvee",
+        "悍马"
+      ],
+      "category": "transport",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "m88-recovery": {
+      "id": "m88-recovery",
+      "name": "M88 装甲抢修车",
+      "aliases": [
+        "M88",
+        "Recovery vehicle",
+        "抢修车"
+      ],
+      "category": "maintenance",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "m113-ambulance": {
+      "id": "m113-ambulance",
+      "name": "M113 装甲救护车",
+      "aliases": [
+        "Ambulance",
+        "M113 救护车"
+      ],
+      "category": "medical",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "m728-cev": {
+      "id": "m728-cev",
+      "name": "M728 战斗工程车",
+      "aliases": [
+        "M728",
+        "CEV"
+      ],
+      "category": "engineer",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "avlb-bridge": {
+      "id": "avlb-bridge",
+      "name": "AVLB 装甲架桥车",
+      "aliases": [
+        "AVLB",
+        "架桥车"
+      ],
+      "category": "engineer",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "an-vrc-radio": {
+      "id": "an-vrc-radio",
+      "name": "AN/VRC 系列电台",
+      "aliases": [
+        "AN/VRC-12",
+        "VRC radio",
+        "通信电台"
+      ],
+      "category": "signal",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "fuel-tanker": {
+      "id": "fuel-tanker",
+      "name": "油罐补给车",
+      "aliases": [
+        "Fuel tanker",
+        "油罐车"
+      ],
+      "category": "logistics",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "ammo-truck": {
+      "id": "ammo-truck",
+      "name": "弹药补给车",
+      "aliases": [
+        "Ammo truck",
+        "弹药车"
+      ],
+      "category": "logistics",
+      "systems": [
+        "us-army"
+      ]
+    },
+    "t-80-tank": {
+      "id": "t-80-tank",
+      "name": "T-80 主战坦克",
+      "aliases": [
+        "T-80",
+        "T-80B"
+      ],
+      "category": "armor",
+      "systems": [
+        "soviet-army"
+      ]
+    },
+    "bmp-2": {
+      "id": "bmp-2",
+      "name": "BMP-2 步兵战车",
+      "aliases": [
+        "BMP-2",
+        "BMP2"
+      ],
+      "category": "armor",
+      "systems": [
+        "soviet-army"
+      ]
+    },
+    "bm-21": {
+      "id": "bm-21",
+      "name": "BM-21 火箭炮",
+      "aliases": [
+        "BM-21",
+        "Grad"
+      ],
+      "category": "artillery",
+      "systems": [
+        "soviet-army"
+      ]
+    },
+    "2s1": {
+      "id": "2s1",
+      "name": "2S1 自行榴弹炮",
+      "aliases": [
+        "2S1",
+        "Gvozdika"
+      ],
+      "category": "artillery",
+      "systems": [
+        "soviet-army"
+      ]
+    },
+    "105mm-be": {
+      "id": "105mm-be",
+      "name": "105mm BE",
+      "category": "artillery",
+      "systems": [
+        "belgian-army"
+      ],
+      "metadata": {
+        "legacyModel": "105mm BE",
+        "legacyGroups": [
+          "牵引火炮"
+        ],
+        "legacyChineseNames": [
+          "105毫米牵引榴弹炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "107mm-m30": {
+      "id": "107mm-m30",
+      "name": "107mm M30",
+      "category": "artillery",
+      "systems": [
+        "belgian-army"
+      ],
+      "metadata": {
+        "legacyModel": "107mm M30",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "legacyChineseNames": [
+          "107毫米（4.2英寸）重迫击炮",
+          "M30型107毫米迫击炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "120-pm-43": {
+      "id": "120-pm-43",
+      "name": "120-PM-43",
+      "category": "artillery",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "120-PM-43",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "legacyChineseNames": [
+          "120-PM-43 120毫米迫击炮",
+          "120-PM-43 120毫米迫击炮〔推算〕",
+          "120-PM-43 120毫米迫击炮（含推算补差18）",
+          "120毫米迫击炮〔推算〕",
+          "PM-43 120毫米迫击炮〔推算〕",
+          "PM-43 120毫米迫击炮〔通表〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "120mm": {
+      "id": "120mm",
+      "name": "120mm",
+      "category": "artillery",
+      "systems": [
+        "soviet-army",
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "120mm",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "legacyChineseNames": [
+          "120mm 迫击炮",
+          "120毫米迫击炮〔推算〕",
+          "120毫米迫击炮（含载车）〔推算〕",
+          "Panzermörser M113 120毫米迫击炮（含载车）〔型号推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "120mm-bw": {
+      "id": "120mm-bw",
+      "name": "120mm BW",
+      "category": "artillery",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "120mm BW",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "legacyChineseNames": [
+          "120毫米迫击炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "120mm-dk": {
+      "id": "120mm-dk",
+      "name": "120mm DK",
+      "category": "artillery",
+      "systems": [
+        "danish-army"
+      ],
+      "metadata": {
+        "legacyModel": "120mm DK",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "legacyChineseNames": [
+          "120毫米迫击炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "120mm-nl": {
+      "id": "120mm-nl",
+      "name": "120mm NL",
+      "category": "artillery",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "120mm NL",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "legacyChineseNames": [
+          "120毫米迫击炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "2s1-122mm": {
+      "id": "2s1-122mm",
+      "name": "2S1 122mm",
+      "category": "artillery",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "2S1 122mm",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "legacyChineseNames": [
+          "2S1 康乃馨",
+          "2S1 石竹"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "2s3": {
+      "id": "2s3",
+      "name": "2S3",
+      "category": "artillery",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "2S3",
+        "legacyGroups": [
+          "火炮",
+          "自行火炮"
+        ],
+        "legacyChineseNames": [
+          "2S3 金合欢",
+          "2S3 金合欢 152毫米自行榴弹炮",
+          "2S3 金合欢 152毫米自行榴弹炮〔通表〕",
+          "2S3 金合欢152毫米自行榴弹炮",
+          "2S3 金合欢自行榴弹炮"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "2s3-152mm": {
+      "id": "2s3-152mm",
+      "name": "2S3 152mm",
+      "category": "artillery",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "2S3 152mm",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "legacyChineseNames": [
+          "2S3 金合欢"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "2s3-d-20-152mm": {
+      "id": "2s3-d-20-152mm",
+      "name": "2S3/D-20 152mm",
+      "category": "artillery",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "2S3/D-20 152mm",
+        "legacyGroups": [
+          "炮兵"
+        ],
+        "legacyChineseNames": [
+          "152毫米炮（2S3／D-20合计）"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "2s5-152mm": {
+      "id": "2s5-152mm",
+      "name": "2S5 152mm",
+      "category": "artillery",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "2S5 152mm",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "legacyChineseNames": [
+          "2S5 风信子"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "40mm-l-70": {
+      "id": "40mm-l-70",
+      "name": "40mm L/70",
+      "category": "airDefense",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "40mm L/70",
+        "legacyGroups": [
+          "高炮"
+        ],
+        "legacyChineseNames": [
+          "40 毫米 L/70 高炮"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "51mm-light": {
+      "id": "51mm-light",
+      "name": "51mm light",
+      "category": "artillery",
+      "systems": [
+        "british-army"
+      ],
+      "metadata": {
+        "legacyModel": "51mm light",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "legacyChineseNames": [
+          "2-inch Mk 8 轻迫击炮（约51毫米）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "81mm": {
+      "id": "81mm",
+      "name": "81mm",
+      "category": "artillery",
+      "systems": [
+        "belgian-army"
+      ],
+      "metadata": {
+        "legacyModel": "81mm",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "legacyChineseNames": [
+          "Brandt Mle 27/31 81毫米迫击炮（含自行型，不重计车体）〔型号推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "81mm-nl": {
+      "id": "81mm-nl",
+      "name": "81mm NL",
+      "category": "artillery",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "81mm NL",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "legacyChineseNames": [
+          "81毫米迫击炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "9k111": {
+      "id": "9k111",
+      "name": "9K111",
+      "category": "antiTank",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "9K111",
+        "legacyGroups": [
+          "反坦克导弹",
+          "反坦克导弹发射器"
+        ],
+        "legacyChineseNames": [
+          "9K111 便携发射器〔推算〕",
+          "9K111 巴松管",
+          "9K111 巴松管便携反坦克导弹发射器",
+          "9K111 巴松管便携反坦克导弹发射器（含推算补差12）",
+          "9K111 巴松管便携发射器",
+          "9K111 巴松管便携发射器〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "具"
+      }
+    },
+    "9k52": {
+      "id": "9k52",
+      "name": "9K52",
+      "category": "missile",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "9K52",
+        "legacyGroups": [
+          "师属导弹"
+        ],
+        "legacyChineseNames": [
+          "9K52 月神-M 发射车〔通表〕",
+          "9K52 月神-M 战术导弹发射车"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "9k72-scud-b": {
+      "id": "9k72-scud-b",
+      "name": "9K72（Scud-B）",
+      "category": "missile",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "9K72（Scud-B）",
+        "legacyGroups": [
+          "战术导弹"
+        ],
+        "legacyChineseNames": [
+          "9K72（Scud-B） 飞毛腿发射车"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "9m14": {
+      "id": "9m14",
+      "name": "9M14 车载",
+      "category": "antiTank",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "9M14 车载",
+        "legacyGroups": [
+          "反坦克导弹"
+        ],
+        "legacyChineseNames": [
+          "9M14 婴儿"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "部"
+      }
+    },
+    "9p140-bm-27": {
+      "id": "9p140-bm-27",
+      "name": "9P140（BM-27）",
+      "category": "artillery",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "9P140（BM-27）",
+        "legacyGroups": [
+          "火箭炮"
+        ],
+        "legacyChineseNames": [
+          "9P140（BM-27） 飓风火箭炮"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "9p148": {
+      "id": "9p148",
+      "name": "9P148",
+      "category": "antiTank",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "9P148",
+        "legacyGroups": [
+          "反坦克导弹",
+          "反坦克导弹车"
+        ],
+        "legacyChineseNames": [
+          "9P148 反坦克导弹车（含车载架）",
+          "9P148 反坦克导弹车（含随车架）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "a-10a": {
+      "id": "a-10a",
+      "name": "A-10A",
+      "category": "air",
+      "systems": [
+        "us-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "A-10A",
+        "legacyGroups": [
+          "作战飞机",
+          "攻击机"
+        ],
+        "legacyChineseNames": [
+          "A-10A 雷电 II",
+          "A-10A 雷电 II〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "aa-tractor": {
+      "id": "aa-tractor",
+      "name": "AA tractor",
+      "category": "logistics",
+      "systems": [
+        "belgian-army",
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "AA tractor",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "legacyChineseNames": [
+          "FN 4RM/62F 高炮牵引车〔推算〕",
+          "ZIL-131 高炮牵引车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "ags-17": {
+      "id": "ags-17",
+      "name": "AGS-17",
+      "category": "infantryWeapons",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "AGS-17",
+        "legacyGroups": [
+          "自动榴弹发射器"
+        ],
+        "legacyChineseNames": [
+          "AGS-17 自动榴弹发射器",
+          "AGS-17 自动榴弹发射器〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "挺"
+      }
+    },
+    "ah-1": {
+      "id": "ah-1",
+      "name": "AH-1",
+      "category": "air",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "AH-1",
+        "legacyGroups": [
+          "师属航空",
+          "攻击直升机",
+          "直升机"
+        ],
+        "legacyChineseNames": [
+          "AH-1 眼镜蛇",
+          "AH-1 眼镜蛇攻击直升机",
+          "AH-1 眼镜蛇攻击直升机〔推算〕",
+          "眼镜蛇直升机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "ah-1s": {
+      "id": "ah-1s",
+      "name": "AH-1S",
+      "category": "air",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "AH-1S",
+        "legacyGroups": [
+          "直升机"
+        ],
+        "legacyChineseNames": [
+          "AH-1S 眼镜蛇"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "amets": {
+      "id": "amets",
+      "name": "AMETS",
+      "category": "sensor",
+      "systems": [
+        "british-army"
+      ],
+      "metadata": {
+        "legacyModel": "AMETS",
+        "legacyGroups": [
+          "侦测器材"
+        ],
+        "legacyChineseNames": [
+          "AMETS 气象器材组〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "套"
+      }
+    },
+    "amx-pc": {
+      "id": "amx-pc",
+      "name": "AMX PC",
+      "category": "command",
+      "systems": [
+        "belgian-army"
+      ],
+      "metadata": {
+        "legacyModel": "AMX PC",
+        "legacyGroups": [
+          "装甲指挥车"
+        ],
+        "legacyChineseNames": [
+          "AMX-13 VCP 装甲指挥车（单列车体）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "amx-vci-fr": {
+      "id": "amx-vci-fr",
+      "name": "AMX VCI FR",
+      "category": "transport",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "AMX VCI FR",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "legacyChineseNames": [
+          "法军 AMX-VCI 履带式输送车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "amx-13-vci": {
+      "id": "amx-13-vci",
+      "name": "AMX-13 VCI",
+      "category": "transport",
+      "systems": [
+        "belgian-army"
+      ],
+      "metadata": {
+        "legacyModel": "AMX-13 VCI",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "legacyChineseNames": [
+          "AMX-13 VCI 履带式装甲输送车"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "辆"
+      }
+    },
+    "amx-30-fr": {
+      "id": "amx-30-fr",
+      "name": "AMX-30 FR",
+      "category": "armor",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "AMX-30 FR",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "legacyChineseNames": [
+          "法军 AMX-30 主战坦克〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "an-usd-501-set": {
+      "id": "an-usd-501-set",
+      "name": "AN/USD-501 set",
+      "category": "sensor",
+      "systems": [
+        "british-army"
+      ],
+      "metadata": {
+        "legacyModel": "AN/USD-501 set",
+        "legacyGroups": [
+          "侦测器材"
+        ],
+        "legacyChineseNames": [
+          "AN/USD-501 无人侦察系统（套）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "套"
+      }
+    },
+    "ars-14": {
+      "id": "ars-14",
+      "name": "ARS-14",
+      "category": "chemical",
+      "systems": [
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "ARS-14",
+        "legacyGroups": [
+          "防化保障"
+        ],
+        "legacyChineseNames": [
+          "ARS-14 专用洗消车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "at-gun-100": {
+      "id": "at-gun-100",
+      "name": "AT gun 100",
+      "category": "antiTank",
+      "systems": [
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "AT gun 100",
+        "legacyGroups": [
+          "反坦克炮"
+        ],
+        "legacyChineseNames": [
+          "T-12 100毫米牵引反坦克炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "at-tractor": {
+      "id": "at-tractor",
+      "name": "AT tractor",
+      "category": "logistics",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "AT tractor",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "legacyChineseNames": [
+          "MT-LB 反坦克炮牵引车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "atgm-carrier": {
+      "id": "atgm-carrier",
+      "name": "ATGM carrier",
+      "category": "antiTank",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "ATGM carrier",
+        "legacyGroups": [
+          "反坦克导弹车"
+        ],
+        "legacyChineseNames": [
+          "反坦克导弹车（含随车架）〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "具"
+      }
+    },
+    "atgm-portable": {
+      "id": "atgm-portable",
+      "name": "ATGM portable",
+      "category": "antiTank",
+      "systems": [
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "ATGM portable",
+        "legacyGroups": [
+          "反坦克导弹发射器"
+        ],
+        "legacyChineseNames": [
+          "9K111 巴松管便携反坦克导弹发射器〔推算〕",
+          "便携反坦克导弹发射器（型号待核）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "具"
+      }
+    },
+    "atz-5-375": {
+      "id": "atz-5-375",
+      "name": "ATZ-5-375",
+      "category": "logistics",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "ATZ-5-375",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "legacyChineseNames": [
+          "ATZ-5-375 油罐车"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "abbot": {
+      "id": "abbot",
+      "name": "Abbot",
+      "category": "artillery",
+      "systems": [
+        "british-army"
+      ],
+      "metadata": {
+        "legacyModel": "Abbot",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "legacyChineseNames": [
+          "Abbot 教士105毫米自行榴弹炮"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "alouette-ii": {
+      "id": "alouette-ii",
+      "name": "Alouette II",
+      "category": "air",
+      "systems": [
+        "multinational",
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Alouette II",
+        "legacyGroups": [
+          "联络直升机",
+          "观察／联络直升机"
+        ],
+        "legacyChineseNames": [
+          "Alouette II 云雀II联络直升机〔推算〕",
+          "Alouette II 云雀II观察直升机（比军）"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "an-12": {
+      "id": "an-12",
+      "name": "An-12",
+      "category": "air",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "An-12",
+        "legacyGroups": [
+          "运输机"
+        ],
+        "legacyChineseNames": [
+          "An-12 安-12运输机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "an-2": {
+      "id": "an-2",
+      "name": "An-2",
+      "category": "logistics",
+      "systems": [
+        "east-german-air-force",
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "An-2",
+        "legacyGroups": [
+          "客货运输与航测机",
+          "客运与联络机"
+        ],
+        "legacyChineseNames": [
+          "An-2 安-2轻型联络机〔推算〕",
+          "An-2 安-2轻型通用机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "an-24": {
+      "id": "an-24",
+      "name": "An-24",
+      "category": "uncategorized",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "An-24",
+        "legacyGroups": [
+          "客运与联络机"
+        ],
+        "legacyChineseNames": [
+          "An-24 安-24客运机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "an-26": {
+      "id": "an-26",
+      "name": "An-26",
+      "category": "air",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "An-26",
+        "legacyGroups": [
+          "运输机"
+        ],
+        "legacyChineseNames": [
+          "An-26 安-26运输机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "armoured-cp": {
+      "id": "armoured-cp",
+      "name": "Armoured CP",
+      "category": "command",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "Armoured CP",
+        "legacyGroups": [
+          "装甲指挥车"
+        ],
+        "legacyChineseNames": [
+          "BTR-60PU 装甲指挥车〔推算〕",
+          "装甲指挥／通信车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "b-52": {
+      "id": "b-52",
+      "name": "B-52",
+      "category": "air",
+      "systems": [
+        "us-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "B-52",
+        "legacyGroups": [
+          "重型轰炸机"
+        ],
+        "legacyChineseNames": [
+          "B-52"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "b1000-ambulance": {
+      "id": "b1000-ambulance",
+      "name": "B1000 ambulance",
+      "category": "medical",
+      "systems": [
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "B1000 ambulance",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "legacyChineseNames": [
+          "Barkas B1000 救护车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "b1000-guard": {
+      "id": "b1000-guard",
+      "name": "B1000 guard",
+      "category": "medical",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "B1000 guard",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "legacyChineseNames": [
+          "Barkas B1000 救护车（东德警卫团）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "bat-m": {
+      "id": "bat-m",
+      "name": "BAT-M",
+      "category": "engineer",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "BAT-M",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "legacyChineseNames": [
+          "BAT-M 履带工程车"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "be-40mm": {
+      "id": "be-40mm",
+      "name": "BE 40mm",
+      "category": "airDefense",
+      "systems": [
+        "belgian-army"
+      ],
+      "metadata": {
+        "legacyModel": "BE 40mm",
+        "legacyGroups": [
+          "近程防空"
+        ],
+        "legacyChineseNames": [
+          "Bofors L/70 40毫米牵引高炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "be-ambulance": {
+      "id": "be-ambulance",
+      "name": "BE ambulance",
+      "category": "medical",
+      "systems": [
+        "belgian-army"
+      ],
+      "metadata": {
+        "legacyModel": "BE ambulance",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "legacyChineseNames": [
+          "轮式救护车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "be-ammo": {
+      "id": "be-ammo",
+      "name": "BE ammo",
+      "category": "logistics",
+      "systems": [
+        "belgian-army"
+      ],
+      "metadata": {
+        "legacyModel": "BE ammo",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "legacyChineseNames": [
+          "弹药补给车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "be-engineer": {
+      "id": "be-engineer",
+      "name": "BE engineer",
+      "category": "engineer",
+      "systems": [
+        "belgian-army"
+      ],
+      "metadata": {
+        "legacyModel": "BE engineer",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "legacyChineseNames": [
+          "工程车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "be-fuel": {
+      "id": "be-fuel",
+      "name": "BE fuel",
+      "category": "logistics",
+      "systems": [
+        "belgian-army"
+      ],
+      "metadata": {
+        "legacyModel": "BE fuel",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "legacyChineseNames": [
+          "油罐车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "be-light-gs": {
+      "id": "be-light-gs",
+      "name": "BE light GS",
+      "category": "logistics",
+      "systems": [
+        "belgian-army"
+      ],
+      "metadata": {
+        "legacyModel": "BE light GS",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "legacyChineseNames": [
+          "Minerva TT 轻型通用车〔推算〕",
+          "轻型通用车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "be-recovery": {
+      "id": "be-recovery",
+      "name": "BE recovery",
+      "category": "maintenance",
+      "systems": [
+        "belgian-army"
+      ],
+      "metadata": {
+        "legacyModel": "BE recovery",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "legacyChineseNames": [
+          "抢修救援车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "be-signal": {
+      "id": "be-signal",
+      "name": "BE signal",
+      "category": "signal",
+      "systems": [
+        "belgian-army"
+      ],
+      "metadata": {
+        "legacyModel": "BE signal",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "legacyChineseNames": [
+          "通信车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "be-tractor": {
+      "id": "be-tractor",
+      "name": "BE tractor",
+      "category": "logistics",
+      "systems": [
+        "belgian-army"
+      ],
+      "metadata": {
+        "legacyModel": "BE tractor",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "legacyChineseNames": [
+          "火炮牵引车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "be-troop-truck": {
+      "id": "be-troop-truck",
+      "name": "BE troop truck",
+      "category": "logistics",
+      "systems": [
+        "belgian-army"
+      ],
+      "metadata": {
+        "legacyModel": "BE troop truck",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "载员卡车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "be-truck-gs": {
+      "id": "be-truck-gs",
+      "name": "BE truck GS",
+      "category": "logistics",
+      "systems": [
+        "belgian-army"
+      ],
+      "metadata": {
+        "legacyModel": "BE truck GS",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "FN 4RM/62F 通用卡车〔推算〕",
+          "通用货车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "bmp-1": {
+      "id": "bmp-1",
+      "name": "BMP-1",
+      "category": "armor",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "BMP-1",
+        "legacyGroups": [
+          "步战车"
+        ],
+        "legacyChineseNames": [
+          "BMP-1",
+          "BMP-1 步兵战车",
+          "BMP-1 步兵战车〔推算〕",
+          "BMP-1 步兵战车〔通表〕",
+          "BMP-1 步战车"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "bpz-2": {
+      "id": "bpz-2",
+      "name": "BPz 2",
+      "category": "medical",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "BPz 2",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "legacyChineseNames": [
+          "BPz 2 装甲抢救车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "brdm-at": {
+      "id": "brdm-at",
+      "name": "BRDM AT",
+      "category": "antiTank",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "BRDM AT",
+        "legacyGroups": [
+          "反坦克导弹车"
+        ],
+        "legacyChineseNames": [
+          "9P133 反坦克导弹车（含车载架）〔推算〕",
+          "9P148 反坦克导弹车（含车载架）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "brdm-2": {
+      "id": "brdm-2",
+      "name": "BRDM-2",
+      "category": "transport",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "BRDM-2",
+        "legacyGroups": [
+          "装甲侦察车"
+        ],
+        "legacyChineseNames": [
+          "BRDM-2 轮式侦察车",
+          "BRDM-2 轮式侦察车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "btr-command": {
+      "id": "btr-command",
+      "name": "BTR command",
+      "category": "command",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "BTR command",
+        "legacyGroups": [
+          "装甲指挥车"
+        ],
+        "legacyChineseNames": [
+          "BTR-60PU 装甲指挥车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "btr-60": {
+      "id": "btr-60",
+      "name": "BTR-60",
+      "category": "transport",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "BTR-60",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "legacyChineseNames": [
+          "BTR-60 系列装甲输送车〔推算〕",
+          "BTR-60 装甲输送车",
+          "BTR-60 装甲输送车〔推算〕",
+          "BTR-60 轮式装甲输送车",
+          "BTR-60 轮式装甲输送车（含推算补差96）"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "btr-60-152": {
+      "id": "btr-60-152",
+      "name": "BTR-60/152",
+      "category": "transport",
+      "systems": [
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "BTR-60/152",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "legacyChineseNames": [
+          "SPW-60PB／SPW-152 装甲输送车（合计）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "btr-60pb": {
+      "id": "btr-60pb",
+      "name": "BTR-60PB",
+      "category": "transport",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "BTR-60PB",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "legacyChineseNames": [
+          "BTR-60",
+          "BTR-60PB 装甲输送车〔推算〕",
+          "BTR-60PB 轮式装甲输送车",
+          "BTR-60PB 轮式装甲输送车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "btr-60pu": {
+      "id": "btr-60pu",
+      "name": "BTR-60PU",
+      "category": "command",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "BTR-60PU",
+        "legacyGroups": [
+          "装甲指挥车"
+        ],
+        "legacyChineseNames": [
+          "BTR-60PU 装甲指挥车"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "btr-d": {
+      "id": "btr-d",
+      "name": "BTR-D",
+      "category": "transport",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "BTR-D",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "legacyChineseNames": [
+          "BTR-D"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "辆"
+      }
+    },
+    "bts-4": {
+      "id": "bts-4",
+      "name": "BTS-4",
+      "category": "uncategorized",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "BTS-4",
+        "legacyGroups": [
+          "装甲救援车"
+        ],
+        "legacyChineseNames": [
+          "BTS-4 履带抢救车",
+          "BTS-4 履带抢救车〔通表〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "bw-lkw-gs": {
+      "id": "bw-lkw-gs",
+      "name": "BW Lkw GS",
+      "category": "logistics",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "BW Lkw GS",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "MAN 630 L2A／奔驰 LG 315 通用卡车（合计）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "bw-ambulance": {
+      "id": "bw-ambulance",
+      "name": "BW ambulance",
+      "category": "medical",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "BW ambulance",
+        "legacyGroups": [
+          "医疗",
+          "抢修与医疗"
+        ],
+        "legacyChineseNames": [
+          "奔驰轮式救护车〔推算〕",
+          "轮式救护车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "bw-ammo": {
+      "id": "bw-ammo",
+      "name": "BW ammo",
+      "category": "logistics",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "BW ammo",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "legacyChineseNames": [
+          "MAN弹药车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "bw-engineer": {
+      "id": "bw-engineer",
+      "name": "BW engineer",
+      "category": "engineer",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "BW engineer",
+        "legacyGroups": [
+          "工程",
+          "通信与工程"
+        ],
+        "legacyChineseNames": [
+          "MAN工程车〔推算〕",
+          "工兵作业车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "bw-fuel": {
+      "id": "bw-fuel",
+      "name": "BW fuel",
+      "category": "logistics",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "BW fuel",
+        "legacyGroups": [
+          "专用补给",
+          "补给"
+        ],
+        "legacyChineseNames": [
+          "MAN油罐车〔推算〕",
+          "油罐车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "bw-light-gs": {
+      "id": "bw-light-gs",
+      "name": "BW light GS",
+      "category": "logistics",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "BW light GS",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "legacyChineseNames": [
+          "VW 181 轻型通用车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "bw-radio": {
+      "id": "bw-radio",
+      "name": "BW radio",
+      "category": "signal",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "BW radio",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "legacyChineseNames": [
+          "奔驰通信车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "bw-recovery": {
+      "id": "bw-recovery",
+      "name": "BW recovery",
+      "category": "maintenance",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "BW recovery",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "legacyChineseNames": [
+          "MAN轮式抢修车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "bw-repair": {
+      "id": "bw-repair",
+      "name": "BW repair",
+      "category": "maintenance",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "BW repair",
+        "legacyGroups": [
+          "抢修"
+        ],
+        "legacyChineseNames": [
+          "轮式抢修车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "bw-signal": {
+      "id": "bw-signal",
+      "name": "BW signal",
+      "category": "signal",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "BW signal",
+        "legacyGroups": [
+          "通信"
+        ],
+        "legacyChineseNames": [
+          "轮式通信车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "bw-truck": {
+      "id": "bw-truck",
+      "name": "BW truck",
+      "category": "logistics",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "BW truck",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "MAN／奔驰通用卡车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "bedford-4t": {
+      "id": "bedford-4t",
+      "name": "Bedford 4t",
+      "category": "logistics",
+      "systems": [
+        "british-army"
+      ],
+      "metadata": {
+        "legacyModel": "Bedford 4t",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "Bedford MK 4吨通用卡车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "biber": {
+      "id": "biber",
+      "name": "Biber",
+      "category": "engineer",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Biber",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "legacyChineseNames": [
+          "Biber 海狸架桥车〔推算〕",
+          "装甲架桥车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "blowpipe": {
+      "id": "blowpipe",
+      "name": "Blowpipe",
+      "category": "airDefense",
+      "systems": [
+        "british-army"
+      ],
+      "metadata": {
+        "legacyModel": "Blowpipe",
+        "legacyGroups": [
+          "近程防空"
+        ],
+        "legacyChineseNames": [
+          "Blowpipe 吹管便携防空发射器〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "具"
+      }
+    },
+    "bofors-l-70": {
+      "id": "bofors-l-70",
+      "name": "Bofors L/70",
+      "category": "airDefense",
+      "systems": [
+        "danish-army"
+      ],
+      "metadata": {
+        "legacyModel": "Bofors L/70",
+        "legacyGroups": [
+          "牵引高炮"
+        ],
+        "legacyChineseNames": [
+          "Bofors L/70 40毫米牵引高炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "br-1150-mpa": {
+      "id": "br-1150-mpa",
+      "name": "Br.1150 MPA",
+      "category": "uncategorized",
+      "systems": [
+        "west-german-navy"
+      ],
+      "metadata": {
+        "legacyModel": "Br.1150 MPA",
+        "legacyGroups": [
+          "海上巡逻机"
+        ],
+        "legacyChineseNames": [
+          "Br.1150 大西洋海上巡逻机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "br-1150-sigint": {
+      "id": "br-1150-sigint",
+      "name": "Br.1150 SIGINT",
+      "category": "air",
+      "systems": [
+        "west-german-navy"
+      ],
+      "metadata": {
+        "legacyModel": "Br.1150 SIGINT",
+        "legacyGroups": [
+          "侦察机"
+        ],
+        "legacyChineseNames": [
+          "Br.1150 大西洋电子侦察机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "buccaneer-s-2b": {
+      "id": "buccaneer-s-2b",
+      "name": "Buccaneer S.2B",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "Buccaneer S.2B",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "legacyChineseNames": [
+          "Buccaneer S.2B 掠夺者〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "c-130e": {
+      "id": "c-130e",
+      "name": "C-130E",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "C-130E",
+        "legacyGroups": [
+          "运输机"
+        ],
+        "legacyChineseNames": [
+          "C-130E 大力神运输机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "c-130h-dk": {
+      "id": "c-130h-dk",
+      "name": "C-130H DK",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "C-130H DK",
+        "legacyGroups": [
+          "运输机"
+        ],
+        "legacyChineseNames": [
+          "C-130H 大力神（丹麦）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "c-160d": {
+      "id": "c-160d",
+      "name": "C-160D",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "C-160D",
+        "legacyGroups": [
+          "运输机"
+        ],
+        "legacyChineseNames": [
+          "C-160D 协同运输机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "c-9a": {
+      "id": "c-9a",
+      "name": "C-9A",
+      "category": "medical",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "C-9A",
+        "legacyGroups": [
+          "医疗后送机"
+        ],
+        "legacyChineseNames": [
+          "C-9A 南丁格尔医疗后送机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "cf-104": {
+      "id": "cf-104",
+      "name": "CF-104",
+      "category": "air",
+      "systems": [
+        "canadian-armed-forces"
+      ],
+      "metadata": {
+        "legacyModel": "CF-104",
+        "legacyGroups": [
+          "作战飞机"
+        ],
+        "legacyChineseNames": [
+          "CF-104 星式战斗机"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "ch-53": {
+      "id": "ch-53",
+      "name": "CH-53",
+      "category": "uncategorized",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "CH-53",
+        "legacyGroups": [
+          "其他装备"
+        ],
+        "legacyChineseNames": [
+          "CH-53 海上种马"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "ch-53g": {
+      "id": "ch-53g",
+      "name": "CH-53G",
+      "category": "air",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "CH-53G",
+        "legacyGroups": [
+          "运输直升机"
+        ],
+        "legacyChineseNames": [
+          "CH-53G 运输直升机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "cvr-t-scimitar": {
+      "id": "cvr-t-scimitar",
+      "name": "CVR(T) Scimitar",
+      "category": "transport",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "CVR(T) Scimitar",
+        "legacyGroups": [
+          "装甲侦察车"
+        ],
+        "legacyChineseNames": [
+          "CVR(T) 弯刀30毫米侦察车（比军侦察三营）"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "辆"
+      }
+    },
+    "cvr-t-scorpion": {
+      "id": "cvr-t-scorpion",
+      "name": "CVR(T) Scorpion",
+      "category": "transport",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "CVR(T) Scorpion",
+        "legacyGroups": [
+          "装甲侦察车"
+        ],
+        "legacyChineseNames": [
+          "CVR(T) 蝎式76毫米侦察坦克（比军侦察三营）"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "辆"
+      }
+    },
+    "cvr-t-spartan": {
+      "id": "cvr-t-spartan",
+      "name": "CVR(T) Spartan",
+      "category": "transport",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "CVR(T) Spartan",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "legacyChineseNames": [
+          "CVR(T) 斯巴达人装甲输送车（比）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "cvr-t-striker": {
+      "id": "cvr-t-striker",
+      "name": "CVR(T) Striker",
+      "category": "antiTank",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "CVR(T) Striker",
+        "legacyGroups": [
+          "反坦克导弹车"
+        ],
+        "legacyChineseNames": [
+          "CVR(T) 打击者旋火反坦克导弹车（比军侦察三营）"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "部"
+      }
+    },
+    "cvr-t-sultan": {
+      "id": "cvr-t-sultan",
+      "name": "CVR(T) Sultan",
+      "category": "command",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "CVR(T) Sultan",
+        "legacyGroups": [
+          "装甲指挥车"
+        ],
+        "legacyChineseNames": [
+          "CVR(T) 苏丹装甲指挥车（比）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "cvr-t-recce": {
+      "id": "cvr-t-recce",
+      "name": "CVR(T) recce",
+      "category": "transport",
+      "systems": [
+        "british-army"
+      ],
+      "metadata": {
+        "legacyModel": "CVR(T) recce",
+        "legacyGroups": [
+          "装甲侦察车"
+        ],
+        "legacyChineseNames": [
+          "FV101 蝎式／FV107 弯刀侦察车（合计）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "cargo-specialist": {
+      "id": "cargo-specialist",
+      "name": "Cargo specialist",
+      "category": "logistics",
+      "systems": [
+        "east-german-border-guards"
+      ],
+      "metadata": {
+        "legacyModel": "Cargo specialist",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "legacyChineseNames": [
+          "Cargo specialist IFA W50专用补给车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "carl-gustav-84mm": {
+      "id": "carl-gustav-84mm",
+      "name": "Carl Gustav 84mm",
+      "category": "infantryWeapons",
+      "systems": [
+        "british-army",
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "Carl Gustav 84mm",
+        "legacyGroups": [
+          "无后坐力炮"
+        ],
+        "legacyChineseNames": [
+          "卡尔·古斯塔夫 84毫米无后坐力炮〔推算〕",
+          "卡尔·古斯塔夫84毫米无后坐力炮〔推算〕",
+          "卡尔·古斯塔夫无后坐力炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "centurion": {
+      "id": "centurion",
+      "name": "Centurion",
+      "category": "armor",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "Centurion",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "legacyChineseNames": [
+          "百夫长主战坦克〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "centurion-mk-5-2": {
+      "id": "centurion-mk-5-2",
+      "name": "Centurion Mk 5/2",
+      "category": "armor",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "Centurion Mk 5/2",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "legacyChineseNames": [
+          "Centurion Mk 5/2 百夫长主战坦克〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "chieftain": {
+      "id": "chieftain",
+      "name": "Chieftain",
+      "category": "armor",
+      "systems": [
+        "british-army"
+      ],
+      "metadata": {
+        "legacyModel": "Chieftain",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "legacyChineseNames": [
+          "Chieftain 酋长主战坦克"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "辆"
+      }
+    },
+    "chieftain-uk": {
+      "id": "chieftain-uk",
+      "name": "Chieftain UK",
+      "category": "armor",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "Chieftain UK",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "legacyChineseNames": [
+          "英军 Chieftain 酋长主战坦克〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "d-20": {
+      "id": "d-20",
+      "name": "D-20",
+      "category": "artillery",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "D-20",
+        "legacyGroups": [
+          "牵引火炮"
+        ],
+        "legacyChineseNames": [
+          "D-20 152毫米加农榴弹炮"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "d-30": {
+      "id": "d-30",
+      "name": "D-30",
+      "category": "artillery",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "D-30",
+        "legacyGroups": [
+          "火炮",
+          "牵引火炮"
+        ],
+        "legacyChineseNames": [
+          "D-30 122毫米牵引榴弹炮",
+          "D-30 122毫米牵引榴弹炮〔通表〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "d-30-122mm": {
+      "id": "d-30-122mm",
+      "name": "D-30 122mm",
+      "category": "artillery",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "D-30 122mm",
+        "legacyGroups": [
+          "榴弹炮"
+        ],
+        "legacyChineseNames": [
+          "D-30"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "daf-gs": {
+      "id": "daf-gs",
+      "name": "DAF GS",
+      "category": "logistics",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "DAF GS",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "DAF 通用卡车〔推算〕",
+          "通用卡车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "daf-ya-tractor": {
+      "id": "daf-ya-tractor",
+      "name": "DAF YA tractor",
+      "category": "logistics",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "DAF YA tractor",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "legacyChineseNames": [
+          "DAF 火炮牵引卡车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "daf-ya126": {
+      "id": "daf-ya126",
+      "name": "DAF YA126",
+      "category": "logistics",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "DAF YA126",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "legacyChineseNames": [
+          "DAF YA-126／同类轻型车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "daf-tractor": {
+      "id": "daf-tractor",
+      "name": "DAF tractor",
+      "category": "logistics",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "DAF tractor",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "legacyChineseNames": [
+          "炮兵牵引车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "daf-truck": {
+      "id": "daf-truck",
+      "name": "DAF truck",
+      "category": "logistics",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "DAF truck",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "DAF 通用卡车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "dk-ambulance": {
+      "id": "dk-ambulance",
+      "name": "DK ambulance",
+      "category": "medical",
+      "systems": [
+        "danish-army"
+      ],
+      "metadata": {
+        "legacyModel": "DK ambulance",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "legacyChineseNames": [
+          "轮式救护车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "dk-ammo": {
+      "id": "dk-ammo",
+      "name": "DK ammo",
+      "category": "logistics",
+      "systems": [
+        "danish-army"
+      ],
+      "metadata": {
+        "legacyModel": "DK ammo",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "legacyChineseNames": [
+          "弹药补给车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "dk-engineer": {
+      "id": "dk-engineer",
+      "name": "DK engineer",
+      "category": "engineer",
+      "systems": [
+        "danish-army"
+      ],
+      "metadata": {
+        "legacyModel": "DK engineer",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "legacyChineseNames": [
+          "工程车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "dk-fuel": {
+      "id": "dk-fuel",
+      "name": "DK fuel",
+      "category": "logistics",
+      "systems": [
+        "danish-army"
+      ],
+      "metadata": {
+        "legacyModel": "DK fuel",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "legacyChineseNames": [
+          "油罐车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "dk-recovery": {
+      "id": "dk-recovery",
+      "name": "DK recovery",
+      "category": "maintenance",
+      "systems": [
+        "danish-army"
+      ],
+      "metadata": {
+        "legacyModel": "DK recovery",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "legacyChineseNames": [
+          "抢修救援车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "dk-signal": {
+      "id": "dk-signal",
+      "name": "DK signal",
+      "category": "signal",
+      "systems": [
+        "danish-army"
+      ],
+      "metadata": {
+        "legacyModel": "DK signal",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "legacyChineseNames": [
+          "通信车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "dk-truck": {
+      "id": "dk-truck",
+      "name": "DK truck",
+      "category": "logistics",
+      "systems": [
+        "danish-army"
+      ],
+      "metadata": {
+        "legacyModel": "DK truck",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "丹麦通用卡车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "dk-utility": {
+      "id": "dk-utility",
+      "name": "DK utility",
+      "category": "logistics",
+      "systems": [
+        "danish-army"
+      ],
+      "metadata": {
+        "legacyModel": "DK utility",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "legacyChineseNames": [
+          "Land Rover／同类轻型通用车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "div-heavy-155": {
+      "id": "div-heavy-155",
+      "name": "Div heavy 155",
+      "category": "uncategorized",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Div heavy 155",
+        "legacyGroups": [
+          "师属重炮"
+        ],
+        "legacyChineseNames": [
+          "FH70（FH 155-1）155毫米牵引榴弹炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "divisional-sam": {
+      "id": "divisional-sam",
+      "name": "Divisional SAM",
+      "category": "airDefense",
+      "systems": [
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Divisional SAM",
+        "legacyGroups": [
+          "防空"
+        ],
+        "legacyChineseNames": [
+          "2K12 Kub（SA-6）师属防空发射车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "divisional-ssm": {
+      "id": "divisional-ssm",
+      "name": "Divisional SSM",
+      "category": "missile",
+      "systems": [
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Divisional SSM",
+        "legacyGroups": [
+          "师属导弹"
+        ],
+        "legacyChineseNames": [
+          "9K52 月神-M 战术导弹发射车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "divisional-howitzer": {
+      "id": "divisional-howitzer",
+      "name": "Divisional howitzer",
+      "category": "artillery",
+      "systems": [
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Divisional howitzer",
+        "legacyGroups": [
+          "师属火炮"
+        ],
+        "legacyChineseNames": [
+          "D-30 122毫米牵引榴弹炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "do-28-d-2": {
+      "id": "do-28-d-2",
+      "name": "Do 28 D-2",
+      "category": "air",
+      "systems": [
+        "west-german-navy"
+      ],
+      "metadata": {
+        "legacyModel": "Do 28 D-2",
+        "legacyGroups": [
+          "运输联络机"
+        ],
+        "legacyChineseNames": [
+          "Do 28 D-2 空中仆人运输联络机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "ec-130": {
+      "id": "ec-130",
+      "name": "EC-130",
+      "category": "air",
+      "systems": [
+        "us-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "EC-130",
+        "legacyGroups": [
+          "电子战机"
+        ],
+        "legacyChineseNames": [
+          "EC-130H 罗盘呼叫"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "eu-light-gs": {
+      "id": "eu-light-gs",
+      "name": "EU light GS",
+      "category": "logistics",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "EU light GS",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "legacyChineseNames": [
+          "Land Rover Series III／Minerva TT 轻型车（英比合计）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "eu-truck-gs": {
+      "id": "eu-truck-gs",
+      "name": "EU truck GS",
+      "category": "logistics",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "EU truck GS",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "Bedford MK／FN 4RM/62F 通用卡车（英比合计）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "engineer-tracked": {
+      "id": "engineer-tracked",
+      "name": "Engineer tracked",
+      "category": "engineer",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "Engineer tracked",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "legacyChineseNames": [
+          "BAT-M 履带工程车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "engineer-truck": {
+      "id": "engineer-truck",
+      "name": "Engineer truck",
+      "category": "engineer",
+      "systems": [
+        "east-german-army",
+        "soviet-army",
+        "us-army",
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Engineer truck",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "legacyChineseNames": [
+          "ZIL-131 工程车〔推算〕",
+          "工程车〔推算〕",
+          "轮式工程车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "engineer-vehicle": {
+      "id": "engineer-vehicle",
+      "name": "Engineer vehicle",
+      "category": "engineer",
+      "systems": [
+        "belgian-army",
+        "british-army",
+        "east-german-air-force",
+        "east-german-army",
+        "east-german-border-guards",
+        "multinational",
+        "royal-netherlands-army",
+        "soviet-army",
+        "us-army",
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Engineer vehicle",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "legacyChineseNames": [
+          "AEC Militant 工程车〔推算〕",
+          "AEC Militant／MAN 630 工程车（合计）〔推算〕",
+          "Engineer vehicle IFA W50工程车〔推算〕",
+          "Engineer vehicle ZIL-131工程车〔推算〕",
+          "IFA W50 LA 工程车〔推算〕",
+          "M51A2 工程自卸车〔推算〕",
+          "MAN 630 工程车〔推算〕",
+          "MAN KAT I 工程车〔推算〕",
+          "ZIL-131 工程车〔推算〕",
+          "工程作业车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "f-100d-f-dk": {
+      "id": "f-100d-f-dk",
+      "name": "F-100D/F DK",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "F-100D/F DK",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "legacyChineseNames": [
+          "F-100D/F 超级佩刀（丹麦）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "f-104g": {
+      "id": "f-104g",
+      "name": "F-104G",
+      "category": "air",
+      "systems": [
+        "west-german-air-force",
+        "west-german-navy"
+      ],
+      "metadata": {
+        "legacyModel": "F-104G",
+        "legacyGroups": [
+          "作战飞机",
+          "战斗轰炸机"
+        ],
+        "legacyChineseNames": [
+          "F-104G 星式战斗机",
+          "F-104G 星式战斗轰炸机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "f-104g-be": {
+      "id": "f-104g-be",
+      "name": "F-104G BE",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "F-104G BE",
+        "legacyGroups": [
+          "歼击／截击机"
+        ],
+        "legacyChineseNames": [
+          "F-104G 星式（比利时）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "f-104g-dk": {
+      "id": "f-104g-dk",
+      "name": "F-104G DK",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "F-104G DK",
+        "legacyGroups": [
+          "歼击／截击机"
+        ],
+        "legacyChineseNames": [
+          "F-104G／CF-104 星式（丹麦）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "f-104g-nl": {
+      "id": "f-104g-nl",
+      "name": "F-104G NL",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "F-104G NL",
+        "legacyGroups": [
+          "歼击／截击机"
+        ],
+        "legacyChineseNames": [
+          "F-104G 星式（荷兰）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "f-104g-nl-recce": {
+      "id": "f-104g-nl-recce",
+      "name": "F-104G NL recce",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "F-104G NL recce",
+        "legacyGroups": [
+          "专用侦察机"
+        ],
+        "legacyChineseNames": [
+          "F-104G 星式（荷兰第306中队，照相吊舱）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "f-111e": {
+      "id": "f-111e",
+      "name": "F-111E",
+      "category": "uncategorized",
+      "systems": [
+        "us-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "F-111E",
+        "legacyGroups": [
+          "战术飞机"
+        ],
+        "legacyChineseNames": [
+          "F-111E 土豚〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "f-111f": {
+      "id": "f-111f",
+      "name": "F-111F",
+      "category": "air",
+      "systems": [
+        "us-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "F-111F",
+        "legacyGroups": [
+          "作战飞机",
+          "战术飞机"
+        ],
+        "legacyChineseNames": [
+          "F-111F 土豚",
+          "F-111F 土豚〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "f-15-us-32tfs": {
+      "id": "f-15-us-32tfs",
+      "name": "F-15 US 32TFS",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "F-15 US 32TFS",
+        "legacyGroups": [
+          "歼击／截击机"
+        ],
+        "legacyChineseNames": [
+          "F-15 鹰（美军驻荷第32中队）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "f-15a": {
+      "id": "f-15a",
+      "name": "F-15A",
+      "category": "air",
+      "systems": [
+        "us-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "F-15A",
+        "legacyGroups": [
+          "作战飞机",
+          "制空战斗机"
+        ],
+        "legacyChineseNames": [
+          "F-15A 鹰",
+          "F-15A 鹰〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "f-16a-b-be": {
+      "id": "f-16a-b-be",
+      "name": "F-16A/B BE",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "F-16A/B BE",
+        "legacyGroups": [
+          "歼击／截击机"
+        ],
+        "legacyChineseNames": [
+          "F-16A/B 战隼（比利时）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "f-16a-b-dk": {
+      "id": "f-16a-b-dk",
+      "name": "F-16A/B DK",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "F-16A/B DK",
+        "legacyGroups": [
+          "歼击／截击机"
+        ],
+        "legacyChineseNames": [
+          "F-16A/B 战隼（丹麦）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "f-16a-b-nl": {
+      "id": "f-16a-b-nl",
+      "name": "F-16A/B NL",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "F-16A/B NL",
+        "legacyGroups": [
+          "歼击／截击机"
+        ],
+        "legacyChineseNames": [
+          "F-16A/B 战隼（荷兰）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "f-35-draken-dk": {
+      "id": "f-35-draken-dk",
+      "name": "F-35 Draken DK",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "F-35 Draken DK",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "legacyChineseNames": [
+          "Saab F-35 龙式（丹麦）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "f-4e": {
+      "id": "f-4e",
+      "name": "F-4E",
+      "category": "air",
+      "systems": [
+        "us-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "F-4E",
+        "legacyGroups": [
+          "作战飞机",
+          "战斗轰炸机"
+        ],
+        "legacyChineseNames": [
+          "F-4E 鬼怪",
+          "F-4E 鬼怪 II〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "f-4f": {
+      "id": "f-4f",
+      "name": "F-4F",
+      "category": "air",
+      "systems": [
+        "west-german-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "F-4F",
+        "legacyGroups": [
+          "作战飞机"
+        ],
+        "legacyChineseNames": [
+          "F-4F 鬼怪"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "f-4g": {
+      "id": "f-4g",
+      "name": "F-4G",
+      "category": "uncategorized",
+      "systems": [
+        "us-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "F-4G",
+        "legacyGroups": [
+          "特种飞机"
+        ],
+        "legacyChineseNames": [
+          "F-4G 野鼬鼠〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "fh-105": {
+      "id": "fh-105",
+      "name": "FH 105",
+      "category": "artillery",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "FH 105",
+        "legacyGroups": [
+          "牵引榴弹炮"
+        ],
+        "legacyChineseNames": [
+          "FH 105 毫米牵引榴弹炮"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "fh70": {
+      "id": "fh70",
+      "name": "FH70",
+      "category": "artillery",
+      "systems": [
+        "british-army"
+      ],
+      "metadata": {
+        "legacyModel": "FH70",
+        "legacyGroups": [
+          "牵引榴弹炮"
+        ],
+        "legacyChineseNames": [
+          "FH70 155毫米牵引榴弹炮"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "fh70-tractor": {
+      "id": "fh70-tractor",
+      "name": "FH70 tractor",
+      "category": "logistics",
+      "systems": [
+        "british-army"
+      ],
+      "metadata": {
+        "legacyModel": "FH70 tractor",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "legacyChineseNames": [
+          "Foden 6×6 FH70 牵引车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "fr-ambulance": {
+      "id": "fr-ambulance",
+      "name": "FR ambulance",
+      "category": "medical",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "FR ambulance",
+        "legacyGroups": [
+          "医疗"
+        ],
+        "legacyChineseNames": [
+          "法军 救护车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "fr-recovery": {
+      "id": "fr-recovery",
+      "name": "FR recovery",
+      "category": "maintenance",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "FR recovery",
+        "legacyGroups": [
+          "抢修"
+        ],
+        "legacyChineseNames": [
+          "法军 抢修车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "fr-signal": {
+      "id": "fr-signal",
+      "name": "FR signal",
+      "category": "signal",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "FR signal",
+        "legacyGroups": [
+          "通信"
+        ],
+        "legacyChineseNames": [
+          "法军 通信车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "fr-truck": {
+      "id": "fr-truck",
+      "name": "FR truck",
+      "category": "logistics",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "FR truck",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "法军 Berliet GBC 8 KT通用卡车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "fr-utility": {
+      "id": "fr-utility",
+      "name": "FR utility",
+      "category": "logistics",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "FR utility",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "legacyChineseNames": [
+          "法军 Hotchkiss M201轻型通用车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "fv432": {
+      "id": "fv432",
+      "name": "FV432",
+      "category": "transport",
+      "systems": [
+        "british-army",
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "FV432",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "legacyChineseNames": [
+          "FV432 履带式装甲输送车",
+          "FV432 装甲输送车〔推算〕",
+          "FV432 装甲输送／指挥车（英）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "fv432-cp": {
+      "id": "fv432-cp",
+      "name": "FV432 CP",
+      "category": "command",
+      "systems": [
+        "british-army"
+      ],
+      "metadata": {
+        "legacyModel": "FV432 CP",
+        "legacyGroups": [
+          "装甲指挥车"
+        ],
+        "legacyChineseNames": [
+          "FV432 指挥型（另计车体）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "fv432-uk": {
+      "id": "fv432-uk",
+      "name": "FV432 UK",
+      "category": "transport",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "FV432 UK",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "legacyChineseNames": [
+          "英军 FV432 履带式输送车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "fv438": {
+      "id": "fv438",
+      "name": "FV438",
+      "category": "antiTank",
+      "systems": [
+        "british-army"
+      ],
+      "metadata": {
+        "legacyModel": "FV438",
+        "legacyGroups": [
+          "反坦克导弹车"
+        ],
+        "legacyChineseNames": [
+          "FV438 摆火反坦克导弹车"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "部"
+      }
+    },
+    "fiat-g-91r-3": {
+      "id": "fiat-g-91r-3",
+      "name": "Fiat G.91R/3",
+      "category": "air",
+      "systems": [
+        "west-german-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "Fiat G.91R/3",
+        "legacyGroups": [
+          "轻型战斗轰炸机"
+        ],
+        "legacyChineseNames": [
+          "Fiat G.91R/3 轻型战斗轰炸机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "fuel-truck": {
+      "id": "fuel-truck",
+      "name": "Fuel truck",
+      "category": "logistics",
+      "systems": [
+        "belgian-army",
+        "british-army",
+        "east-german-army",
+        "east-german-border-guards",
+        "multinational",
+        "royal-netherlands-army",
+        "soviet-army",
+        "us-army",
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Fuel truck",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "legacyChineseNames": [
+          "ATZ-5-375 油罐车〔推算〕",
+          "Bedford MK 油罐车〔推算〕",
+          "Bedford MK／MAN 630 油罐车（合计）〔推算〕",
+          "Fuel truck ATZ-5-375油罐车〔推算〕",
+          "Fuel truck IFA W50油罐车〔推算〕",
+          "M49A2C 油罐车〔推算〕",
+          "MAN 630 油罐车〔推算〕",
+          "Tatra 148 CA-17 油罐车〔推算〕",
+          "油罐车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "gazelle-ah-1": {
+      "id": "gazelle-ah-1",
+      "name": "Gazelle AH.1",
+      "category": "air",
+      "systems": [
+        "british-army",
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "Gazelle AH.1",
+        "legacyGroups": [
+          "侦察直升机",
+          "师属航空"
+        ],
+        "legacyChineseNames": [
+          "Gazelle AH.1 小羚羊侦察直升机"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "gepard": {
+      "id": "gepard",
+      "name": "Gepard",
+      "category": "airDefense",
+      "systems": [
+        "multinational",
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Gepard",
+        "legacyGroups": [
+          "自行高炮",
+          "防空"
+        ],
+        "legacyChineseNames": [
+          "Gepard 猎豹双35毫米自行高炮（比利时14A／35A）",
+          "Gepard 猎豹自行高炮",
+          "Gepard 猎豹自行高炮〔推算〕",
+          "猎豹自行高炮"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "grenzboot": {
+      "id": "grenzboot",
+      "name": "Grenzboot",
+      "category": "naval",
+      "systems": [
+        "east-german-border-guards"
+      ],
+      "metadata": {
+        "legacyModel": "Grenzboot",
+        "legacyGroups": [
+          "舟艇"
+        ],
+        "legacyChineseNames": [
+          "Grenzboot 边防巡逻艇（子型待核）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "艘"
+      }
+    },
+    "gun-tractor": {
+      "id": "gun-tractor",
+      "name": "Gun tractor",
+      "category": "logistics",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "Gun tractor",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "legacyChineseNames": [
+          "Ural-375D 火炮牵引车〔推算〕",
+          "火炮牵引车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "hawk-nl": {
+      "id": "hawk-nl",
+      "name": "HAWK NL",
+      "category": "airDefense",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "HAWK NL",
+        "legacyGroups": [
+          "驻西德防空火力单位"
+        ],
+        "legacyChineseNames": [
+          "HAWK 霍克（荷兰中队）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "harrier-gr-3": {
+      "id": "harrier-gr-3",
+      "name": "Harrier GR.3",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "Harrier GR.3",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "legacyChineseNames": [
+          "Harrier GR.3 鹞式〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "heavy-tractor": {
+      "id": "heavy-tractor",
+      "name": "Heavy tractor",
+      "category": "logistics",
+      "systems": [
+        "soviet-army",
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Heavy tractor",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "legacyChineseNames": [
+          "MAN KAT I 牵引卡车〔推算〕",
+          "Ural-375D 火炮牵引车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "i-hawk": {
+      "id": "i-hawk",
+      "name": "I-HAWK",
+      "category": "uncategorized",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "I-HAWK",
+        "legacyGroups": [
+          "改进型霍克"
+        ],
+        "legacyChineseNames": [
+          "改进型霍克"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "部"
+      }
+    },
+    "ifa-w50": {
+      "id": "ifa-w50",
+      "name": "IFA W50",
+      "category": "logistics",
+      "systems": [
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "IFA W50",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "IFA W50 后勤卡车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "ifa-w50-gs": {
+      "id": "ifa-w50-gs",
+      "name": "IFA W50 GS",
+      "category": "logistics",
+      "systems": [
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "IFA W50 GS",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "IFA W50 LA 通用卡车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "ifa-w50-la": {
+      "id": "ifa-w50-la",
+      "name": "IFA W50 LA",
+      "category": "logistics",
+      "systems": [
+        "east-german-air-force",
+        "east-german-border-guards"
+      ],
+      "metadata": {
+        "legacyModel": "IFA W50 LA",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "IFA W50 LA 通用卡车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "il-14": {
+      "id": "il-14",
+      "name": "Il-14",
+      "category": "logistics",
+      "systems": [
+        "east-german-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "Il-14",
+        "legacyGroups": [
+          "客货运输与航测机"
+        ],
+        "legacyChineseNames": [
+          "Il-14 伊尔-14客货运输与航测机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "il-20m": {
+      "id": "il-20m",
+      "name": "Il-20M",
+      "category": "air",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "Il-20M",
+        "legacyGroups": [
+          "电子侦察机"
+        ],
+        "legacyChineseNames": [
+          "Il-20M 黑鸭"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "il-62m": {
+      "id": "il-62m",
+      "name": "Il-62M",
+      "category": "uncategorized",
+      "systems": [
+        "east-german-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "Il-62M",
+        "legacyGroups": [
+          "政府及军方专机"
+        ],
+        "legacyChineseNames": [
+          "Il-62M 伊尔-62M远程专机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "iltis": {
+      "id": "iltis",
+      "name": "Iltis",
+      "category": "logistics",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Iltis",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "legacyChineseNames": [
+          "Iltis／同类轻型通用车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "jpk-90": {
+      "id": "jpk-90",
+      "name": "JPK 90",
+      "category": "antiTank",
+      "systems": [
+        "belgian-army"
+      ],
+      "metadata": {
+        "legacyModel": "JPK 90",
+        "legacyGroups": [
+          "反坦克炮车"
+        ],
+        "legacyChineseNames": [
+          "JPK 90 90毫米自行反坦克炮（KanJPz）",
+          "JPK 90反坦克炮车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "jagdpanzer-mixed": {
+      "id": "jagdpanzer-mixed",
+      "name": "Jagdpanzer mixed",
+      "category": "antiTank",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Jagdpanzer mixed",
+        "legacyGroups": [
+          "反坦克车辆"
+        ],
+        "legacyChineseNames": [
+          "Kanonenjagdpanzer／Raketenjagdpanzer 2 坦克歼击车（合计）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "jaguar-gr-1": {
+      "id": "jaguar-gr-1",
+      "name": "Jaguar GR.1",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "Jaguar GR.1",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "legacyChineseNames": [
+          "Jaguar GR.1 美洲虎（含侦察用途）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "kc-135a": {
+      "id": "kc-135a",
+      "name": "KC-135A",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "KC-135A",
+        "legacyGroups": [
+          "空中加油机"
+        ],
+        "legacyChineseNames": [
+          "KC-135A 同温层油船〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "kanonenjagdpanzer": {
+      "id": "kanonenjagdpanzer",
+      "name": "Kanonenjagdpanzer",
+      "category": "antiTank",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Kanonenjagdpanzer",
+        "legacyGroups": [
+          "反坦克车辆"
+        ],
+        "legacyChineseNames": [
+          "Kanonenjagdpanzer 坦克歼击车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "kraz-255b": {
+      "id": "kraz-255b",
+      "name": "KrAZ-255B",
+      "category": "logistics",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "KrAZ-255B",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "legacyChineseNames": [
+          "KrAZ-255B 重型火炮牵引车"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "kraka-640": {
+      "id": "kraka-640",
+      "name": "Kraka 640",
+      "category": "logistics",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Kraka 640",
+        "legacyGroups": [
+          "空降运输"
+        ],
+        "legacyChineseNames": [
+          "Kraka 640 轻型载具〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "l16-81mm": {
+      "id": "l16-81mm",
+      "name": "L16 81mm",
+      "category": "artillery",
+      "systems": [
+        "british-army"
+      ],
+      "metadata": {
+        "legacyModel": "L16 81mm",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "legacyChineseNames": [
+          "L16 81毫米迫击炮",
+          "L16 81毫米迫击炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "l7-gpmg": {
+      "id": "l7-gpmg",
+      "name": "L7 GPMG",
+      "category": "infantryWeapons",
+      "systems": [
+        "british-army"
+      ],
+      "metadata": {
+        "legacyModel": "L7 GPMG",
+        "legacyGroups": [
+          "机枪"
+        ],
+        "legacyChineseNames": [
+          "L7 通用机枪〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "挺"
+      }
+    },
+    "lars": {
+      "id": "lars",
+      "name": "LARS",
+      "category": "artillery",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "LARS",
+        "legacyGroups": [
+          "火箭炮"
+        ],
+        "legacyChineseNames": [
+          "LARS 火箭炮"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "lars-1": {
+      "id": "lars-1",
+      "name": "LARS 1",
+      "category": "artillery",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "LARS 1",
+        "legacyGroups": [
+          "火箭炮"
+        ],
+        "legacyChineseNames": [
+          "LARS 1 110毫米多管火箭炮",
+          "LARS 1 多管火箭炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "lance": {
+      "id": "lance",
+      "name": "Lance",
+      "category": "missile",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "Lance",
+        "legacyGroups": [
+          "导弹发射车"
+        ],
+        "legacyChineseNames": [
+          "长矛发射车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "land-rover-gs": {
+      "id": "land-rover-gs",
+      "name": "Land Rover GS",
+      "category": "logistics",
+      "systems": [
+        "british-army"
+      ],
+      "metadata": {
+        "legacyModel": "Land Rover GS",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "legacyChineseNames": [
+          "Land Rover Series III 轻型通用车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "land-rover-rapier-support": {
+      "id": "land-rover-rapier-support",
+      "name": "Land Rover Rapier support",
+      "category": "uncategorized",
+      "systems": [
+        "british-army"
+      ],
+      "metadata": {
+        "legacyModel": "Land Rover Rapier support",
+        "legacyGroups": [
+          "牵引及班组保障轻型车"
+        ],
+        "legacyChineseNames": [
+          "Land Rover 短剑牵引／班组保障车（配套估算）"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "部"
+      }
+    },
+    "leopard-1": {
+      "id": "leopard-1",
+      "name": "Leopard 1",
+      "category": "armor",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Leopard 1",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "legacyChineseNames": [
+          "Leopard 1 豹1主战坦克",
+          "Leopard 1 豹1主战坦克〔推算〕",
+          "豹1 主战坦克"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "leopard-1-be": {
+      "id": "leopard-1-be",
+      "name": "Leopard 1 BE",
+      "category": "armor",
+      "systems": [
+        "belgian-army",
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "Leopard 1 BE",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "legacyChineseNames": [
+          "Leopard 1BE 豹1主战坦克（两个枪骑兵团）",
+          "Leopard 1BE 豹1主战坦克（比利时型）",
+          "Leopard 1BE 豹1主战坦克（比利时第3枪骑兵团）",
+          "豹1主战坦克〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "leopard-1-nl": {
+      "id": "leopard-1-nl",
+      "name": "Leopard 1 NL",
+      "category": "armor",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "Leopard 1 NL",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "legacyChineseNames": [
+          "Leopard 1 豹1主战坦克〔推算〕",
+          "豹1主战坦克〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "leopard-1a3-dk": {
+      "id": "leopard-1a3-dk",
+      "name": "Leopard 1A3 DK",
+      "category": "armor",
+      "systems": [
+        "danish-army"
+      ],
+      "metadata": {
+        "legacyModel": "Leopard 1A3 DK",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "legacyChineseNames": [
+          "Leopard 1A3 豹1主战坦克（丹麦）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "leopard-2": {
+      "id": "leopard-2",
+      "name": "Leopard 2",
+      "category": "armor",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Leopard 2",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "legacyChineseNames": [
+          "Leopard 2 豹2早期型主战坦克"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "辆"
+      }
+    },
+    "light-utility": {
+      "id": "light-utility",
+      "name": "Light utility",
+      "category": "logistics",
+      "systems": [
+        "east-german-army",
+        "soviet-army",
+        "us-army",
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Light utility",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "legacyChineseNames": [
+          "Light utility UAZ-469轻型通用车〔推算〕",
+          "UAZ 轻型通用车〔推算〕",
+          "UAZ-469 轻型通用车〔推算〕",
+          "美军 轻型通用车〔推算〕",
+          "西德 轻型通用车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "luchs": {
+      "id": "luchs",
+      "name": "Luchs",
+      "category": "transport",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Luchs",
+        "legacyGroups": [
+          "装甲侦察车"
+        ],
+        "legacyChineseNames": [
+          "Luchs 山猫侦察车〔推算〕",
+          "Luchs 山猫装甲侦察车〔推算〕",
+          "Spähpanzer 2 Luchs 山猫装甲侦察车"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "m-46": {
+      "id": "m-46",
+      "name": "M-46",
+      "category": "artillery",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "M-46",
+        "legacyGroups": [
+          "牵引火炮"
+        ],
+        "legacyChineseNames": [
+          "M-46 130毫米加农炮",
+          "M-46 系列加农炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "m-46-130mm": {
+      "id": "m-46-130mm",
+      "name": "M-46 130mm",
+      "category": "artillery",
+      "systems": [
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "M-46 130mm",
+        "legacyGroups": [
+          "加农炮/榴弹炮"
+        ],
+        "legacyChineseNames": [
+          "M-46 加农炮"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "m107": {
+      "id": "m107",
+      "name": "M107",
+      "category": "artillery",
+      "systems": [
+        "british-army",
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "M107",
+        "legacyGroups": [
+          "自行火炮",
+          "重型自行加农炮"
+        ],
+        "legacyChineseNames": [
+          "M107 175毫米自行加农炮",
+          "自行加农炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "m108-be": {
+      "id": "m108-be",
+      "name": "M108 BE",
+      "category": "artillery",
+      "systems": [
+        "belgian-army"
+      ],
+      "metadata": {
+        "legacyModel": "M108 BE",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "legacyChineseNames": [
+          "M108 105毫米自行榴弹炮（本土编制估值）",
+          "M108 105毫米自行榴弹炮（比军）"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "m109-155mm": {
+      "id": "m109-155mm",
+      "name": "M109 155mm",
+      "category": "artillery",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "M109 155mm",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "legacyChineseNames": [
+          "M109"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "m109-dk": {
+      "id": "m109-dk",
+      "name": "M109 DK",
+      "category": "artillery",
+      "systems": [
+        "danish-army"
+      ],
+      "metadata": {
+        "legacyModel": "M109 DK",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "legacyChineseNames": [
+          "M109 155毫米自行榴弹炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "m109-nl": {
+      "id": "m109-nl",
+      "name": "M109 NL",
+      "category": "artillery",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "M109 NL",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "legacyChineseNames": [
+          "M109 155毫米自行榴弹炮（荷军）〔推算〕",
+          "自行榴弹炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "m109-us": {
+      "id": "m109-us",
+      "name": "M109 US",
+      "category": "artillery",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "M109 US",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "legacyChineseNames": [
+          "美军 M109 自行榴弹炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "m109a1-155mm": {
+      "id": "m109a1-155mm",
+      "name": "M109A1 155mm",
+      "category": "artillery",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "M109A1 155mm",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "legacyChineseNames": [
+          "M109A1"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "m109g": {
+      "id": "m109g",
+      "name": "M109G",
+      "category": "artillery",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "M109G",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "legacyChineseNames": [
+          "M109G 155毫米自行榴弹炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "m109g-155mm": {
+      "id": "m109g-155mm",
+      "name": "M109G 155mm",
+      "category": "artillery",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "M109G 155mm",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "legacyChineseNames": [
+          "M109G",
+          "M109G 155毫米自行榴弹炮"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "m110": {
+      "id": "m110",
+      "name": "M110",
+      "category": "artillery",
+      "systems": [
+        "multinational",
+        "royal-netherlands-army",
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "M110",
+        "legacyGroups": [
+          "自行榴弹炮",
+          "自行火炮"
+        ],
+        "legacyChineseNames": [
+          "M110 203毫米自行榴弹炮（英第39团／比利时第20营）",
+          "M110 重型自行榴弹炮〔推算〕",
+          "自行榴弹炮〔推算〕",
+          "重型自行榴弹炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "m110-203mm": {
+      "id": "m110-203mm",
+      "name": "M110 203mm",
+      "category": "artillery",
+      "systems": [
+        "us-army",
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "M110 203mm",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "legacyChineseNames": [
+          "M110"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "m113-c-v": {
+      "id": "m113-c-v",
+      "name": "M113 C&V",
+      "category": "transport",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "M113 C&V",
+        "legacyGroups": [
+          "装甲侦察车"
+        ],
+        "legacyChineseNames": [
+          "M113 C&V 履带式侦察车〔推算〕",
+          "履带侦察车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "m113-dk": {
+      "id": "m113-dk",
+      "name": "M113 DK",
+      "category": "transport",
+      "systems": [
+        "danish-army"
+      ],
+      "metadata": {
+        "legacyModel": "M113 DK",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "legacyChineseNames": [
+          "M113 履带装甲输送车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "m113-us": {
+      "id": "m113-us",
+      "name": "M113 US",
+      "category": "transport",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "M113 US",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "legacyChineseNames": [
+          "美军 M113 履带式输送车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "m113-engineer": {
+      "id": "m113-engineer",
+      "name": "M113 engineer",
+      "category": "engineer",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "M113 engineer",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "legacyChineseNames": [
+          "M113 工兵输送车〔推算〕",
+          "工兵输送车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "m113-recce": {
+      "id": "m113-recce",
+      "name": "M113 recce",
+      "category": "transport",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "M113 recce",
+        "legacyGroups": [
+          "装甲侦察车"
+        ],
+        "legacyChineseNames": [
+          "M113 recce 装甲侦察车〔推算〕",
+          "M113 侦察分队用车（增量）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "m113a1": {
+      "id": "m113a1",
+      "name": "M113A1",
+      "category": "transport",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "M113A1",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "legacyChineseNames": [
+          "M113A1 装甲输送与雷达车〔推算〕",
+          "装甲输送及雷达车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "m114-dk": {
+      "id": "m114-dk",
+      "name": "M114 DK",
+      "category": "artillery",
+      "systems": [
+        "danish-army"
+      ],
+      "metadata": {
+        "legacyModel": "M114 DK",
+        "legacyGroups": [
+          "牵引火炮"
+        ],
+        "legacyChineseNames": [
+          "M114 155毫米牵引榴弹炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "m114-nl": {
+      "id": "m114-nl",
+      "name": "M114 NL",
+      "category": "artillery",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "M114 NL",
+        "legacyGroups": [
+          "牵引火炮"
+        ],
+        "legacyChineseNames": [
+          "M114 155毫米牵引榴弹炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "m114a1": {
+      "id": "m114a1",
+      "name": "M114A1",
+      "category": "artillery",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "M114A1",
+        "legacyGroups": [
+          "牵引火炮"
+        ],
+        "legacyChineseNames": [
+          "牵引榴弹炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "m151": {
+      "id": "m151",
+      "name": "M151",
+      "category": "logistics",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "M151",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "legacyChineseNames": [
+          "M151 轻型通用车〔推算〕",
+          "轻型通用车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "m203": {
+      "id": "m203",
+      "name": "M203",
+      "category": "infantryWeapons",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "M203",
+        "legacyGroups": [
+          "榴弹发射器"
+        ],
+        "legacyChineseNames": [
+          "M203 榴弹发射器〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "挺"
+      }
+    },
+    "m35-van": {
+      "id": "m35-van",
+      "name": "M35 van",
+      "category": "engineer",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "M35 van",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "legacyChineseNames": [
+          "M35 van 通信厢式车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "m40-nl": {
+      "id": "m40-nl",
+      "name": "M40 NL",
+      "category": "infantryWeapons",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "M40 NL",
+        "legacyGroups": [
+          "无后坐力炮"
+        ],
+        "legacyChineseNames": [
+          "M40 106毫米无后坐力炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "m48": {
+      "id": "m48",
+      "name": "M48",
+      "category": "airDefense",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "M48",
+        "legacyGroups": [
+          "近程防空"
+        ],
+        "legacyChineseNames": [
+          "M48 小槲树防空导弹车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "m49": {
+      "id": "m49",
+      "name": "M49",
+      "category": "logistics",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "M49",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "legacyChineseNames": [
+          "M49 油罐车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "m52": {
+      "id": "m52",
+      "name": "M52",
+      "category": "logistics",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "M52",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "legacyChineseNames": [
+          "运输牵引车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "m54": {
+      "id": "m54",
+      "name": "M54",
+      "category": "logistics",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "M54",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "legacyChineseNames": [
+          "M54 弹药运输用卡车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "m60a1-us": {
+      "id": "m60a1-us",
+      "name": "M60A1 US",
+      "category": "armor",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "M60A1 US",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "legacyChineseNames": [
+          "美军 M60A1 主战坦克〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "m60a1-a3": {
+      "id": "m60a1-a3",
+      "name": "M60A1/A3",
+      "category": "armor",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "M60A1/A3",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "legacyChineseNames": [
+          "M60A1/A3 巴顿"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "辆"
+      }
+    },
+    "m688": {
+      "id": "m688",
+      "name": "M688",
+      "category": "transport",
+      "systems": [
+        "british-army",
+        "multinational",
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "M688",
+        "legacyGroups": [
+          "履带运输"
+        ],
+        "legacyChineseNames": [
+          "M688 履带运输装填车〔推算〕",
+          "M688 履带运输装填车（比）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "m725": {
+      "id": "m725",
+      "name": "M725",
+      "category": "medical",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "M725",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "legacyChineseNames": [
+          "M725 救护车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "m75": {
+      "id": "m75",
+      "name": "M75",
+      "category": "transport",
+      "systems": [
+        "belgian-army"
+      ],
+      "metadata": {
+        "legacyModel": "M75",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "legacyChineseNames": [
+          "M75 履带式装甲输送车",
+          "M75履带式装甲输送车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "m817": {
+      "id": "m817",
+      "name": "M817",
+      "category": "engineer",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "M817",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "legacyChineseNames": [
+          "M817 工程自卸车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "m818": {
+      "id": "m818",
+      "name": "M818",
+      "category": "logistics",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "M818",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "legacyChineseNames": [
+          "M818 半挂牵引车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "mgm-52-lance": {
+      "id": "mgm-52-lance",
+      "name": "MGM-52 Lance",
+      "category": "missile",
+      "systems": [
+        "british-army",
+        "multinational",
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "MGM-52 Lance",
+        "legacyGroups": [
+          "战术导弹发射车"
+        ],
+        "legacyChineseNames": [
+          "M752 长矛（MGM-52 Lance）发射车",
+          "MGM-52 长矛导弹发射车",
+          "MGM-52 长矛导弹发射车（比利时）"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "部"
+      }
+    },
+    "milan": {
+      "id": "milan",
+      "name": "MILAN",
+      "category": "antiTank",
+      "systems": [
+        "belgian-army",
+        "british-army",
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "MILAN",
+        "legacyGroups": [
+          "反坦克导弹",
+          "反坦克导弹发射器"
+        ],
+        "legacyChineseNames": [
+          "MILAN 米兰便携发射器〔推算〕",
+          "MILAN 米兰反坦克导弹发射器",
+          "MILAN 米兰反坦克导弹发射器（1980初配样板）",
+          "MILAN 米兰反坦克导弹发射器（黄鼠狼随车）",
+          "MILAN 米兰随车发射器〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "具"
+      }
+    },
+    "milan-bw": {
+      "id": "milan-bw",
+      "name": "MILAN BW",
+      "category": "antiTank",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "MILAN BW",
+        "legacyGroups": [
+          "反坦克导弹发射器"
+        ],
+        "legacyChineseNames": [
+          "MILAN 米兰发射器〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "具"
+      }
+    },
+    "mo-120-rt": {
+      "id": "mo-120-rt",
+      "name": "MO-120-RT",
+      "category": "artillery",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "MO-120-RT",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "legacyChineseNames": [
+          "MO-120-RT 120毫米迫击炮（含PRMR牵引）〔推算〕",
+          "重迫击炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "mt-12": {
+      "id": "mt-12",
+      "name": "MT-12",
+      "category": "antiTank",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "MT-12",
+        "legacyGroups": [
+          "反坦克炮"
+        ],
+        "legacyChineseNames": [
+          "MT-12 100毫米牵引反坦克炮",
+          "MT-12 100毫米牵引反坦克炮〔通表〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "mt-12-100mm": {
+      "id": "mt-12-100mm",
+      "name": "MT-12 100mm",
+      "category": "antiTank",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "MT-12 100mm",
+        "legacyGroups": [
+          "反坦克",
+          "反坦克炮"
+        ],
+        "legacyChineseNames": [
+          "100毫米反坦克炮〔推算〕",
+          "MT-12"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "mt-12-class": {
+      "id": "mt-12-class",
+      "name": "MT-12 class",
+      "category": "antiTank",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "MT-12 class",
+        "legacyGroups": [
+          "反坦克炮"
+        ],
+        "legacyChineseNames": [
+          "MT-12 100毫米牵引反坦克炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "mt-lb": {
+      "id": "mt-lb",
+      "name": "MT-LB",
+      "category": "logistics",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "MT-LB",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "legacyChineseNames": [
+          "MT-LB 反坦克炮牵引车",
+          "MT-LB 反坦克炮牵引车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "mtp-at": {
+      "id": "mtp-at",
+      "name": "MTP-AT",
+      "category": "maintenance",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "MTP-AT",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "legacyChineseNames": [
+          "MTP-AT 轮式抢修救援车"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "mtu-bridge": {
+      "id": "mtu-bridge",
+      "name": "MTU bridge",
+      "category": "engineer",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "MTU bridge",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "legacyChineseNames": [
+          "MTU 系列架桥车〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "辆"
+      }
+    },
+    "mtu-class": {
+      "id": "mtu-class",
+      "name": "MTU class",
+      "category": "engineer",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "MTU class",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "legacyChineseNames": [
+          "MTU-20 架桥车〔推算〕",
+          "MTU-20 装甲架桥车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "mtu-20": {
+      "id": "mtu-20",
+      "name": "MTU-20",
+      "category": "engineer",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "MTU-20",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "legacyChineseNames": [
+          "MTU-20 装甲架桥车",
+          "MTU-20 装甲架桥车〔推算〕",
+          "MTU-20 装甲架桥车〔通表〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "marder": {
+      "id": "marder",
+      "name": "Marder",
+      "category": "armor",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Marder",
+        "legacyGroups": [
+          "步战车"
+        ],
+        "legacyChineseNames": [
+          "Marder 黄鼠狼步兵战车",
+          "Marder 黄鼠狼步兵战车〔推算〕",
+          "黄鼠狼 步战车"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "mi-2": {
+      "id": "mi-2",
+      "name": "Mi-2",
+      "category": "air",
+      "systems": [
+        "east-german-air-force",
+        "east-german-army",
+        "east-german-border-guards",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "Mi-2",
+        "legacyGroups": [
+          "师属直升机",
+          "直升机",
+          "训练与航测直升机",
+          "配属直升机"
+        ],
+        "legacyChineseNames": [
+          "Mi-2 米-2训练与航测直升机〔推算〕",
+          "Mi-2 联络直升机〔推算〕",
+          "Mi-2 轻型联络直升机〔推算〕",
+          "Mi-2 霍普利特"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "mi-24": {
+      "id": "mi-24",
+      "name": "Mi-24",
+      "category": "air",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "Mi-24",
+        "legacyGroups": [
+          "直升机"
+        ],
+        "legacyChineseNames": [
+          "Mi-24 雌鹿",
+          "米-24 雌鹿"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "mi-24d": {
+      "id": "mi-24d",
+      "name": "Mi-24D",
+      "category": "air",
+      "systems": [
+        "east-german-border-guards",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "Mi-24D",
+        "legacyGroups": [
+          "武装直升机",
+          "配属直升机"
+        ],
+        "legacyChineseNames": [
+          "Mi-24D 雌鹿武装直升机",
+          "Mi-24D 雌鹿武装直升机〔交付推定〕",
+          "Mi-24D／V 雌鹿武装直升机"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "mi-8": {
+      "id": "mi-8",
+      "name": "Mi-8",
+      "category": "air",
+      "systems": [
+        "east-german-army",
+        "soviet-air-force",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "Mi-8",
+        "legacyGroups": [
+          "直升机",
+          "运输与联络直升机",
+          "运输直升机"
+        ],
+        "legacyChineseNames": [
+          "Mi-8 河马",
+          "Mi-8 河马运输直升机",
+          "Mi-8 米-8运输与联络直升机〔推算〕",
+          "Mi-8TV 河马运输直升机",
+          "米-8"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "mi-8ps": {
+      "id": "mi-8ps",
+      "name": "Mi-8PS",
+      "category": "air",
+      "systems": [
+        "east-german-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "Mi-8PS",
+        "legacyGroups": [
+          "运输直升机"
+        ],
+        "legacyChineseNames": [
+          "Mi-8PS 米-8PS客运直升机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "mi-8s": {
+      "id": "mi-8s",
+      "name": "Mi-8S",
+      "category": "uncategorized",
+      "systems": [
+        "east-german-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "Mi-8S",
+        "legacyGroups": [
+          "政府及军方专机"
+        ],
+        "legacyChineseNames": [
+          "Mi-8S 米-8S专机直升机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "mi-8t": {
+      "id": "mi-8t",
+      "name": "Mi-8T",
+      "category": "air",
+      "systems": [
+        "east-german-air-force",
+        "east-german-border-guards",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "Mi-8T",
+        "legacyGroups": [
+          "运输直升机",
+          "配属直升机"
+        ],
+        "legacyChineseNames": [
+          "Mi-8T 河马运输直升机",
+          "Mi-8T 河马运输直升机〔推算〕",
+          "Mi-8T 米-8T运输直升机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "mi-8tb": {
+      "id": "mi-8tb",
+      "name": "Mi-8TB",
+      "category": "air",
+      "systems": [
+        "east-german-border-guards"
+      ],
+      "metadata": {
+        "legacyModel": "Mi-8TB",
+        "legacyGroups": [
+          "配属直升机"
+        ],
+        "legacyChineseNames": [
+          "Mi-8TB 河马武装运输直升机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "mig-21m-sps": {
+      "id": "mig-21m-sps",
+      "name": "MiG-21M/SPS",
+      "category": "air",
+      "systems": [
+        "east-german-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "MiG-21M/SPS",
+        "legacyGroups": [
+          "歼击机"
+        ],
+        "legacyChineseNames": [
+          "MiG-21M/SPS 鱼窝歼击机（混编）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "mig-21mf": {
+      "id": "mig-21mf",
+      "name": "MiG-21MF",
+      "category": "air",
+      "systems": [
+        "east-german-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "MiG-21MF",
+        "legacyGroups": [
+          "作战飞机",
+          "歼击机"
+        ],
+        "legacyChineseNames": [
+          "MiG-21MF 鱼窝-J",
+          "MiG-21MF 鱼窝歼击机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "mig-21pf": {
+      "id": "mig-21pf",
+      "name": "MiG-21PF",
+      "category": "air",
+      "systems": [
+        "east-german-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "MiG-21PF",
+        "legacyGroups": [
+          "歼击机"
+        ],
+        "legacyChineseNames": [
+          "MiG-21PF 鱼窝截击机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "mig-21r": {
+      "id": "mig-21r",
+      "name": "MiG-21R",
+      "category": "air",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "MiG-21R",
+        "legacyGroups": [
+          "战术侦察机"
+        ],
+        "legacyChineseNames": [
+          "MiG-21R 鱼窝〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "mig-21smt": {
+      "id": "mig-21smt",
+      "name": "MiG-21SMT",
+      "category": "air",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "MiG-21SMT",
+        "legacyGroups": [
+          "歼击机"
+        ],
+        "legacyChineseNames": [
+          "MiG-21SMT 鱼窝〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "mig-21u-um": {
+      "id": "mig-21u-um",
+      "name": "MiG-21U/UM",
+      "category": "air",
+      "systems": [
+        "east-german-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "MiG-21U/UM",
+        "legacyGroups": [
+          "教练机"
+        ],
+        "legacyChineseNames": [
+          "MiG-21U/UM 鱼窝双座教练机（混编）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "mig-21bis": {
+      "id": "mig-21bis",
+      "name": "MiG-21bis",
+      "category": "uncategorized",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "MiG-21bis",
+        "legacyGroups": [
+          "截击机"
+        ],
+        "legacyChineseNames": [
+          "MiG-21bis 鱼窝〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "mig-23bn": {
+      "id": "mig-23bn",
+      "name": "MiG-23BN",
+      "category": "air",
+      "systems": [
+        "east-german-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "MiG-23BN",
+        "legacyGroups": [
+          "作战飞机"
+        ],
+        "legacyChineseNames": [
+          "MiG-23BN 鞭挞者-H"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "mig-23m": {
+      "id": "mig-23m",
+      "name": "MiG-23M",
+      "category": "air",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "MiG-23M",
+        "legacyGroups": [
+          "歼击机"
+        ],
+        "legacyChineseNames": [
+          "MiG-23M 鞭挞者〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "mig-23mf": {
+      "id": "mig-23mf",
+      "name": "MiG-23MF",
+      "category": "air",
+      "systems": [
+        "east-german-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "MiG-23MF",
+        "legacyGroups": [
+          "作战飞机",
+          "歼击机"
+        ],
+        "legacyChineseNames": [
+          "MiG-23MF 鞭挞者-B",
+          "MiG-23MF 鞭挞者歼击机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "mig-23ml": {
+      "id": "mig-23ml",
+      "name": "MiG-23ML",
+      "category": "air",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "MiG-23ML",
+        "legacyGroups": [
+          "歼击机"
+        ],
+        "legacyChineseNames": [
+          "MiG-23ML 鞭挞者〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "mig-23mla": {
+      "id": "mig-23mla",
+      "name": "MiG-23MLA",
+      "category": "air",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "MiG-23MLA",
+        "legacyGroups": [
+          "歼击机"
+        ],
+        "legacyChineseNames": [
+          "MiG-23MLA 鞭挞者〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "mig-23ub": {
+      "id": "mig-23ub",
+      "name": "MiG-23UB",
+      "category": "air",
+      "systems": [
+        "east-german-air-force",
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "MiG-23UB",
+        "legacyGroups": [
+          "教练机"
+        ],
+        "legacyChineseNames": [
+          "MiG-23UB 鞭挞者〔推算〕",
+          "MiG-23UB 鞭挞者双座教练机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "mig-25rb": {
+      "id": "mig-25rb",
+      "name": "MiG-25RB",
+      "category": "air",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "MiG-25RB",
+        "legacyGroups": [
+          "战役侦察机"
+        ],
+        "legacyChineseNames": [
+          "MiG-25RB 狐蝠〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "mig-25ru": {
+      "id": "mig-25ru",
+      "name": "MiG-25RU",
+      "category": "air",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "MiG-25RU",
+        "legacyGroups": [
+          "教练机"
+        ],
+        "legacyChineseNames": [
+          "MiG-25RU 狐蝠〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "mig-27": {
+      "id": "mig-27",
+      "name": "MiG-27",
+      "category": "air",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "MiG-27",
+        "legacyGroups": [
+          "歼轰机"
+        ],
+        "legacyChineseNames": [
+          "MiG-27 鞭挞者〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "mig-27k": {
+      "id": "mig-27k",
+      "name": "MiG-27K",
+      "category": "air",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "MiG-27K",
+        "legacyGroups": [
+          "歼轰机"
+        ],
+        "legacyChineseNames": [
+          "MiG-27K 鞭挞者〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "mirage-5ba-bd": {
+      "id": "mirage-5ba-bd",
+      "name": "Mirage 5BA/BD",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "Mirage 5BA/BD",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "legacyChineseNames": [
+          "Mirage 5BA/BD 幻影5（混编）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "mirage-5br": {
+      "id": "mirage-5br",
+      "name": "Mirage 5BR",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "Mirage 5BR",
+        "legacyGroups": [
+          "专用侦察机"
+        ],
+        "legacyChineseNames": [
+          "Mirage 5BR 幻影5侦察机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "nf-5a-b": {
+      "id": "nf-5a-b",
+      "name": "NF-5A/B",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "NF-5A/B",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "legacyChineseNames": [
+          "NF-5A/B 自由斗士（混编）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "nl-ambulance": {
+      "id": "nl-ambulance",
+      "name": "NL ambulance",
+      "category": "medical",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "NL ambulance",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "legacyChineseNames": [
+          "轮式救护车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "nl-ammo": {
+      "id": "nl-ammo",
+      "name": "NL ammo",
+      "category": "logistics",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "NL ammo",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "legacyChineseNames": [
+          "弹药补给车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "nl-engineer": {
+      "id": "nl-engineer",
+      "name": "NL engineer",
+      "category": "engineer",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "NL engineer",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "legacyChineseNames": [
+          "工程车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "nl-fuel": {
+      "id": "nl-fuel",
+      "name": "NL fuel",
+      "category": "logistics",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "NL fuel",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "legacyChineseNames": [
+          "油罐车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "nl-light-gs": {
+      "id": "nl-light-gs",
+      "name": "NL light GS",
+      "category": "logistics",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "NL light GS",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "legacyChineseNames": [
+          "荷军轻型通用车〔推算〕",
+          "轻型通用车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "nl-recovery": {
+      "id": "nl-recovery",
+      "name": "NL recovery",
+      "category": "maintenance",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "NL recovery",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "legacyChineseNames": [
+          "抢修救援车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "nl-signal": {
+      "id": "nl-signal",
+      "name": "NL signal",
+      "category": "signal",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "NL signal",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "legacyChineseNames": [
+          "通信车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "nike-hercules": {
+      "id": "nike-hercules",
+      "name": "Nike Hercules",
+      "category": "uncategorized",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "Nike Hercules",
+        "legacyGroups": [
+          "奈基-赫拉克勒斯"
+        ],
+        "legacyChineseNames": [
+          "奈基-赫拉克勒斯发射架"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "部"
+      }
+    },
+    "nike-hercules-be": {
+      "id": "nike-hercules-be",
+      "name": "Nike Hercules BE",
+      "category": "airDefense",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "Nike Hercules BE",
+        "legacyGroups": [
+          "驻西德防空火力单位"
+        ],
+        "legacyChineseNames": [
+          "Nike Hercules 奈基－大力神（比利时中队）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "nike-hercules-nl": {
+      "id": "nike-hercules-nl",
+      "name": "Nike Hercules NL",
+      "category": "airDefense",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "Nike Hercules NL",
+        "legacyGroups": [
+          "驻西德防空火力单位"
+        ],
+        "legacyChineseNames": [
+          "Nike Hercules 奈基－大力神（荷兰中队）"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "部"
+      }
+    },
+    "oh-58": {
+      "id": "oh-58",
+      "name": "OH-58",
+      "category": "air",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "OH-58",
+        "legacyGroups": [
+          "侦察直升机",
+          "师属航空",
+          "攻击直升机",
+          "直升机"
+        ],
+        "legacyChineseNames": [
+          "OH-58 基奥瓦",
+          "OH-58 基奥瓦侦察直升机",
+          "OH-58 基奥瓦侦察直升机〔推算〕",
+          "基奥瓦直升机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "p-12-p-18": {
+      "id": "p-12-p-18",
+      "name": "P-12/P-18",
+      "category": "sensor",
+      "systems": [
+        "east-german-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "P-12/P-18",
+        "legacyGroups": [
+          "雷达"
+        ],
+        "legacyChineseNames": [
+          "P-12/P-18 警戒雷达（合计）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "套"
+      }
+    },
+    "p3-guard": {
+      "id": "p3-guard",
+      "name": "P3 guard",
+      "category": "logistics",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "P3 guard",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "legacyChineseNames": [
+          "P3 轻型通用车（东德警卫团）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "pah-1": {
+      "id": "pah-1",
+      "name": "PAH-1",
+      "category": "antiTank",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "PAH-1",
+        "legacyGroups": [
+          "反坦克直升机"
+        ],
+        "legacyChineseNames": [
+          "PAH-1（Bo 105P）反坦克直升机（HOT）"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "pm-43": {
+      "id": "pm-43",
+      "name": "PM-43",
+      "category": "artillery",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "PM-43",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "legacyChineseNames": [
+          "PM-43 120毫米迫击炮"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "pmp": {
+      "id": "pmp",
+      "name": "PMP",
+      "category": "engineer",
+      "systems": [
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "PMP",
+        "legacyGroups": [
+          "舟桥器材"
+        ],
+        "legacyChineseNames": [
+          "PMP 舟桥器材（套，含配套车辆）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "套"
+      }
+    },
+    "prtl": {
+      "id": "prtl",
+      "name": "PRTL",
+      "category": "airDefense",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "PRTL",
+        "legacyGroups": [
+          "自行高炮"
+        ],
+        "legacyChineseNames": [
+          "PRTL 猎豹双35毫米自行高炮〔推算〕",
+          "自行高炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "门"
+      }
+    },
+    "prv-11": {
+      "id": "prv-11",
+      "name": "PRV-11",
+      "category": "sensor",
+      "systems": [
+        "east-german-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "PRV-11",
+        "legacyGroups": [
+          "雷达"
+        ],
+        "legacyChineseNames": [
+          "PRV-11 测高雷达〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "套"
+      }
+    },
+    "pt-76": {
+      "id": "pt-76",
+      "name": "PT-76",
+      "category": "armor",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "PT-76",
+        "legacyGroups": [
+          "两栖侦察坦克"
+        ],
+        "legacyChineseNames": [
+          "PT-76 两栖侦察坦克",
+          "PT-76 两栖侦察坦克〔通表〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "phantom-fgr-2": {
+      "id": "phantom-fgr-2",
+      "name": "Phantom FGR.2",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "Phantom FGR.2",
+        "legacyGroups": [
+          "歼击／截击机"
+        ],
+        "legacyChineseNames": [
+          "Phantom FGR.2 鬼怪歼击机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "r-142n": {
+      "id": "r-142n",
+      "name": "R-142N",
+      "category": "signal",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "R-142N",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "legacyChineseNames": [
+          "R-142N 轮式通信车"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "r-145bm": {
+      "id": "r-145bm",
+      "name": "R-145BM",
+      "category": "signal",
+      "systems": [
+        "east-german-border-guards"
+      ],
+      "metadata": {
+        "legacyModel": "R-145BM",
+        "legacyGroups": [
+          "装甲指挥车"
+        ],
+        "legacyChineseNames": [
+          "R-145BM 装甲通信指挥车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "r-405": {
+      "id": "r-405",
+      "name": "R-405",
+      "category": "signal",
+      "systems": [
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "R-405",
+        "legacyGroups": [
+          "线路通信"
+        ],
+        "legacyChineseNames": [
+          "R-405 无线电中继车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "rf-104g": {
+      "id": "rf-104g",
+      "name": "RF-104G",
+      "category": "air",
+      "systems": [
+        "west-german-navy"
+      ],
+      "metadata": {
+        "legacyModel": "RF-104G",
+        "legacyGroups": [
+          "侦察机"
+        ],
+        "legacyChineseNames": [
+          "RF-104G 星式侦察机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "rf-35-draken-dk": {
+      "id": "rf-35-draken-dk",
+      "name": "RF-35 Draken DK",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "RF-35 Draken DK",
+        "legacyGroups": [
+          "专用侦察机"
+        ],
+        "legacyChineseNames": [
+          "Saab RF-35 龙式侦察机（丹麦）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "rf-4c": {
+      "id": "rf-4c",
+      "name": "RF-4C",
+      "category": "air",
+      "systems": [
+        "us-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "RF-4C",
+        "legacyGroups": [
+          "作战飞机",
+          "侦察机",
+          "战术侦察机"
+        ],
+        "legacyChineseNames": [
+          "RF-4C 侦察鬼怪",
+          "RF-4C 侦察鬼怪〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "rf-4e": {
+      "id": "rf-4e",
+      "name": "RF-4E",
+      "category": "air",
+      "systems": [
+        "west-german-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "RF-4E",
+        "legacyGroups": [
+          "作战飞机"
+        ],
+        "legacyChineseNames": [
+          "RF-4E 侦察鬼怪"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "rm-70": {
+      "id": "rm-70",
+      "name": "RM-70",
+      "category": "artillery",
+      "systems": [
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "RM-70",
+        "legacyGroups": [
+          "火箭炮"
+        ],
+        "legacyChineseNames": [
+          "RM-70 火箭炮"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "rapier": {
+      "id": "rapier",
+      "name": "Rapier",
+      "category": "airDefense",
+      "systems": [
+        "british-army"
+      ],
+      "metadata": {
+        "legacyModel": "Rapier",
+        "legacyGroups": [
+          "牵引防空导弹发射架"
+        ],
+        "legacyChineseNames": [
+          "Rapier 短剑牵引防空导弹发射架"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "部"
+      }
+    },
+    "robur-lo-2002-a": {
+      "id": "robur-lo-2002-a",
+      "name": "Robur LO 2002 A",
+      "category": "logistics",
+      "systems": [
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Robur LO 2002 A",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "Robur LO 2002 A 通用卡车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "robur-signal": {
+      "id": "robur-signal",
+      "name": "Robur signal",
+      "category": "signal",
+      "systems": [
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Robur signal",
+        "legacyGroups": [
+          "通信"
+        ],
+        "legacyChineseNames": [
+          "Robur 轮式通信车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "s-60": {
+      "id": "s-60",
+      "name": "S-60",
+      "category": "airDefense",
+      "systems": [
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "S-60",
+        "legacyGroups": [
+          "防空"
+        ],
+        "legacyChineseNames": [
+          "S-60 57毫米牵引高炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "sa-13": {
+      "id": "sa-13",
+      "name": "SA-13",
+      "category": "airDefense",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "SA-13",
+        "legacyGroups": [
+          "防空导弹发射车"
+        ],
+        "legacyChineseNames": [
+          "SA-13 金花鼠防空导弹发射车"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "具"
+      }
+    },
+    "sa-2": {
+      "id": "sa-2",
+      "name": "SA-2",
+      "category": "airDefense",
+      "systems": [
+        "east-german-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "SA-2",
+        "legacyGroups": [
+          "地空导弹发射架"
+        ],
+        "legacyChineseNames": [
+          "SA-2 德维纳／沃尔霍夫发射架〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "sa-3": {
+      "id": "sa-3",
+      "name": "SA-3",
+      "category": "airDefense",
+      "systems": [
+        "east-german-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "SA-3",
+        "legacyGroups": [
+          "地空导弹发射架"
+        ],
+        "legacyChineseNames": [
+          "SA-3 S-125涅瓦发射架〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "sa-4": {
+      "id": "sa-4",
+      "name": "SA-4",
+      "category": "airDefense",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "SA-4",
+        "legacyGroups": [
+          "野战防空",
+          "防空",
+          "防空导弹发射车"
+        ],
+        "legacyChineseNames": [
+          "SA-4 圆圈防空发射车〔推算〕",
+          "SA-4 圆圈防空导弹发射车",
+          "SA-4 圆圈防空导弹车"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "sa-4-sa-6": {
+      "id": "sa-4-sa-6",
+      "name": "SA-4/SA-6",
+      "category": "airDefense",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "SA-4/SA-6",
+        "legacyGroups": [
+          "防空"
+        ],
+        "legacyChineseNames": [
+          "SA-4/SA-6",
+          "SA-4/SA-6 防空导弹"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "部"
+      }
+    },
+    "sa-6": {
+      "id": "sa-6",
+      "name": "SA-6",
+      "category": "airDefense",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "SA-6",
+        "legacyGroups": [
+          "防空"
+        ],
+        "legacyChineseNames": [
+          "SA-6 立方",
+          "SA-6 立方体防空导弹发射车",
+          "SA-6 立方体防空车〔推算〕",
+          "SA-6 防空导弹"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "部"
+      }
+    },
+    "sa-6-sa-8": {
+      "id": "sa-6-sa-8",
+      "name": "SA-6/SA-8",
+      "category": "airDefense",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "SA-6/SA-8",
+        "legacyGroups": [
+          "防空"
+        ],
+        "legacyChineseNames": [
+          "SA-6/SA-8",
+          "SA-6/SA-8 防空"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "部"
+      }
+    },
+    "sa-7": {
+      "id": "sa-7",
+      "name": "SA-7",
+      "category": "airDefense",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "SA-7",
+        "legacyGroups": [
+          "单兵防空",
+          "近程防空",
+          "防空"
+        ],
+        "legacyChineseNames": [
+          "SA-7 便携防空发射器〔推算〕",
+          "SA-7 箭-2",
+          "SA-7 箭-2 便携防空发射器",
+          "SA-7 箭-2 便携防空发射器〔推算〕",
+          "SA-7 箭-2便携防空发射器〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "具"
+      }
+    },
+    "sa-7-sa-9": {
+      "id": "sa-7-sa-9",
+      "name": "SA-7/SA-9",
+      "category": "airDefense",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "SA-7/SA-9",
+        "legacyGroups": [
+          "单兵防空"
+        ],
+        "legacyChineseNames": [
+          "SA-7/SA-9"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "具"
+      }
+    },
+    "sa-8": {
+      "id": "sa-8",
+      "name": "SA-8",
+      "category": "airDefense",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "SA-8",
+        "legacyGroups": [
+          "防空",
+          "防空导弹车"
+        ],
+        "legacyChineseNames": [
+          "SA-8 黄蜂防空导弹发射车",
+          "SA-8 黄蜂防空导弹车",
+          "SA-8 黄蜂防空车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "sa-9": {
+      "id": "sa-9",
+      "name": "SA-9",
+      "category": "airDefense",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "SA-9",
+        "legacyGroups": [
+          "近程防空",
+          "防空",
+          "防空导弹车"
+        ],
+        "legacyChineseNames": [
+          "SA-9 箭-1 近程防空车",
+          "SA-9 箭-1 近程防空车〔推算〕",
+          "SA-9 箭-10",
+          "SA-9 箭-1防空导弹发射车",
+          "SA-9 近程防空车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "具"
+      }
+    },
+    "sa-9-13-mixed": {
+      "id": "sa-9-13-mixed",
+      "name": "SA-9/13 mixed",
+      "category": "airDefense",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "SA-9/13 mixed",
+        "legacyGroups": [
+          "野战防空"
+        ],
+        "legacyChineseNames": [
+          "SA-9／SA-13 近程防空车（合计）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "具"
+      }
+    },
+    "sa330-puma": {
+      "id": "sa330-puma",
+      "name": "SA330 Puma",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "SA330 Puma",
+        "legacyGroups": [
+          "观察／联络直升机"
+        ],
+        "legacyChineseNames": [
+          "SA330 美洲狮运输直升机（比军）"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "spw-60pb": {
+      "id": "spw-60pb",
+      "name": "SPW-60PB",
+      "category": "transport",
+      "systems": [
+        "east-german-border-guards"
+      ],
+      "metadata": {
+        "legacyModel": "SPW-60PB",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "legacyChineseNames": [
+          "SPW-60PB 轮式装甲输送车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "scout-ah-1": {
+      "id": "scout-ah-1",
+      "name": "Scout AH.1",
+      "category": "air",
+      "systems": [
+        "british-army"
+      ],
+      "metadata": {
+        "legacyModel": "Scout AH.1",
+        "legacyGroups": [
+          "师属航空"
+        ],
+        "legacyChineseNames": [
+          "Scout AH.1 侦察兵轻型直升机（SS.11）"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "scud-b": {
+      "id": "scud-b",
+      "name": "Scud-B",
+      "category": "missile",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "Scud-B",
+        "legacyGroups": [
+          "战术导弹",
+          "战术导弹发射车"
+        ],
+        "legacyChineseNames": [
+          "Scud-B 飞毛腿发射车〔推算〕",
+          "飞毛腿-B 战术导弹",
+          "飞毛腿-B 战术导弹发射车"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "scud-ss-21": {
+      "id": "scud-ss-21",
+      "name": "Scud/SS-21 发射车",
+      "category": "missile",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "Scud/SS-21 发射车",
+        "legacyGroups": [
+          "战役战术导弹"
+        ],
+        "legacyChineseNames": [
+          "飞毛腿/SS-21"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "部"
+      }
+    },
+    "sea-king-mk-41": {
+      "id": "sea-king-mk-41",
+      "name": "Sea King Mk.41",
+      "category": "air",
+      "systems": [
+        "west-german-navy"
+      ],
+      "metadata": {
+        "legacyModel": "Sea King Mk.41",
+        "legacyGroups": [
+          "搜救直升机"
+        ],
+        "legacyChineseNames": [
+          "Sea King Mk.41 海王搜救直升机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "signal-truck": {
+      "id": "signal-truck",
+      "name": "Signal truck",
+      "category": "signal",
+      "systems": [
+        "belgian-army",
+        "british-army",
+        "east-german-air-force",
+        "east-german-army",
+        "east-german-border-guards",
+        "multinational",
+        "royal-netherlands-army",
+        "soviet-army",
+        "us-army",
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Signal truck",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "legacyChineseNames": [
+          "Bedford MK 通信车〔推算〕",
+          "Bedford MK／Unimog 404 S 通信车（合计）〔推算〕",
+          "M35A2 通信方舱车〔推算〕",
+          "R-142N 轮式通信车〔推算〕",
+          "Robur LO 2002 A 轮式通信车〔推算〕",
+          "Signal truck R-142N轮式通信车〔推算〕",
+          "Signal truck Robur LO轮式通信车〔推算〕",
+          "Unimog 404 S 通信方舱车〔推算〕",
+          "Unimog 404 S 通信车〔推算〕",
+          "轮式通信车〔推算〕",
+          "轮式通信／指挥车〔推算〕",
+          "通信指挥车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "sound-ranging-set": {
+      "id": "sound-ranging-set",
+      "name": "Sound ranging set",
+      "category": "sensor",
+      "systems": [
+        "british-army"
+      ],
+      "metadata": {
+        "legacyModel": "Sound ranging set",
+        "legacyGroups": [
+          "侦测器材"
+        ],
+        "legacyChineseNames": [
+          "Sound Ranging Set No. 1 声测器材组〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "套"
+      }
+    },
+    "soviet-mbt-est": {
+      "id": "soviet-mbt-est",
+      "name": "Soviet MBT est",
+      "category": "armor",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "Soviet MBT est",
+        "legacyGroups": [
+          "坦克补差"
+        ],
+        "legacyChineseNames": [
+          "T-62 坦克（补差）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "su-15": {
+      "id": "su-15",
+      "name": "Su-15",
+      "category": "uncategorized",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "Su-15",
+        "legacyGroups": [
+          "截击机"
+        ],
+        "legacyChineseNames": [
+          "苏-15"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "su-17m": {
+      "id": "su-17m",
+      "name": "Su-17M",
+      "category": "air",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "Su-17M",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "legacyChineseNames": [
+          "Su-17M 装配匠〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "su-17m2": {
+      "id": "su-17m2",
+      "name": "Su-17M2",
+      "category": "air",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "Su-17M2",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "legacyChineseNames": [
+          "Su-17M2 装配匠〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "su-17m3r": {
+      "id": "su-17m3r",
+      "name": "Su-17M3R",
+      "category": "air",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "Su-17M3R",
+        "legacyGroups": [
+          "战术侦察机"
+        ],
+        "legacyChineseNames": [
+          "Su-17M3R 装配匠〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "su-7b": {
+      "id": "su-7b",
+      "name": "Su-7B",
+      "category": "air",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "Su-7B",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "legacyChineseNames": [
+          "Su-7B 装配匠〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "t-54-t-55": {
+      "id": "t-54-t-55",
+      "name": "T-54/T-55",
+      "category": "armor",
+      "systems": [
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "T-54/T-55",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "legacyChineseNames": [
+          "T-54／T-55 坦克（合计）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "t-55": {
+      "id": "t-55",
+      "name": "T-55",
+      "category": "armor",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "T-55",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "legacyChineseNames": [
+          "T-55 中型坦克",
+          "T-55 中型坦克〔推算〕",
+          "T-55 坦克",
+          "T-55 系列坦克〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "t-62": {
+      "id": "t-62",
+      "name": "T-62",
+      "category": "armor",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "T-62",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "legacyChineseNames": [
+          "T-62 中型坦克〔推算〕",
+          "T-62 主战坦克"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "辆"
+      }
+    },
+    "t-64": {
+      "id": "t-64",
+      "name": "T-64",
+      "category": "armor",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "T-64",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "legacyChineseNames": [
+          "T-64 主战坦克",
+          "T-64A 主战坦克〔型号推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "辆"
+      }
+    },
+    "t-64a": {
+      "id": "t-64a",
+      "name": "T-64A",
+      "category": "armor",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "T-64A",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "legacyChineseNames": [
+          "T-64A 主战坦克",
+          "T-64A 主战坦克〔推算〕",
+          "T-64A 坦克"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "t-64a-b": {
+      "id": "t-64a-b",
+      "name": "T-64A/B",
+      "category": "armor",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "T-64A/B",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "legacyChineseNames": [
+          "T-64"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "辆"
+      }
+    },
+    "t-64b": {
+      "id": "t-64b",
+      "name": "T-64B",
+      "category": "armor",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "T-64B",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "legacyChineseNames": [
+          "T-64B 坦克"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "辆"
+      }
+    },
+    "t-72": {
+      "id": "t-72",
+      "name": "T-72",
+      "category": "armor",
+      "systems": [
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "T-72",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "legacyChineseNames": [
+          "T-72 早期型坦克〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "tow-dk": {
+      "id": "tow-dk",
+      "name": "TOW DK",
+      "category": "antiTank",
+      "systems": [
+        "danish-army"
+      ],
+      "metadata": {
+        "legacyModel": "TOW DK",
+        "legacyGroups": [
+          "反坦克导弹发射器"
+        ],
+        "legacyChineseNames": [
+          "TOW 陶式反坦克导弹发射器〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "具"
+      }
+    },
+    "tow-b7384248": {
+      "id": "tow-b7384248",
+      "name": "TOW 车载",
+      "category": "antiTank",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "TOW 车载",
+        "legacyGroups": [
+          "反坦克导弹"
+        ],
+        "legacyChineseNames": [
+          "TOW 陶式",
+          "TOW 陶式车载发射器〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "具"
+      }
+    },
+    "tatra-148-fuel": {
+      "id": "tatra-148-fuel",
+      "name": "Tatra 148 fuel",
+      "category": "logistics",
+      "systems": [
+        "east-german-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "Tatra 148 fuel",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "legacyChineseNames": [
+          "Tatra 148 fuel 燃油保障车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "tracked-engineer": {
+      "id": "tracked-engineer",
+      "name": "Tracked engineer",
+      "category": "engineer",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "Tracked engineer",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "legacyChineseNames": [
+          "履带工程车〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "辆"
+      }
+    },
+    "tu-128": {
+      "id": "tu-128",
+      "name": "Tu-128",
+      "category": "uncategorized",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "Tu-128",
+        "legacyGroups": [
+          "截击机"
+        ],
+        "legacyChineseNames": [
+          "图-128"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "tu-134a": {
+      "id": "tu-134a",
+      "name": "Tu-134A",
+      "category": "uncategorized",
+      "systems": [
+        "east-german-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "Tu-134A",
+        "legacyGroups": [
+          "政府及军方专机"
+        ],
+        "legacyChineseNames": [
+          "Tu-134A 图-134A专机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "uaz-gs": {
+      "id": "uaz-gs",
+      "name": "UAZ GS",
+      "category": "logistics",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "UAZ GS",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "legacyChineseNames": [
+          "UAZ-469 轻型通用车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "uaz-452a": {
+      "id": "uaz-452a",
+      "name": "UAZ-452A",
+      "category": "medical",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "UAZ-452A",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "legacyChineseNames": [
+          "UAZ-452A 轮式救护车"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "uaz-469": {
+      "id": "uaz-469",
+      "name": "UAZ-469",
+      "category": "logistics",
+      "systems": [
+        "east-german-air-force",
+        "east-german-army",
+        "east-german-border-guards",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "UAZ-469",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "legacyChineseNames": [
+          "UAZ-469 轻型通用车",
+          "UAZ-469 轻型通用车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "uh-1": {
+      "id": "uh-1",
+      "name": "UH-1",
+      "category": "air",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "UH-1",
+        "legacyGroups": [
+          "师属航空",
+          "直升机",
+          "通用直升机"
+        ],
+        "legacyChineseNames": [
+          "UH-1 休伊",
+          "UH-1 休伊通用直升机",
+          "UH-1 休伊通用直升机〔推算〕",
+          "易洛魁直升机〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "uh-1d": {
+      "id": "uh-1d",
+      "name": "UH-1D",
+      "category": "air",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "UH-1D",
+        "legacyGroups": [
+          "运输直升机"
+        ],
+        "legacyChineseNames": [
+          "UH-1D 休伊轻型运输直升机"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "uk-ambulance": {
+      "id": "uk-ambulance",
+      "name": "UK ambulance",
+      "category": "medical",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "UK ambulance",
+        "legacyGroups": [
+          "医疗"
+        ],
+        "legacyChineseNames": [
+          "英军 救护车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "uk-recovery": {
+      "id": "uk-recovery",
+      "name": "UK recovery",
+      "category": "maintenance",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "UK recovery",
+        "legacyGroups": [
+          "抢修"
+        ],
+        "legacyChineseNames": [
+          "英军 抢修车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "uk-signal": {
+      "id": "uk-signal",
+      "name": "UK signal",
+      "category": "signal",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "UK signal",
+        "legacyGroups": [
+          "通信"
+        ],
+        "legacyChineseNames": [
+          "英军 通信车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "uk-truck": {
+      "id": "uk-truck",
+      "name": "UK truck",
+      "category": "logistics",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "UK truck",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "英军 Bedford MK通用卡车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "uk-utility": {
+      "id": "uk-utility",
+      "name": "UK utility",
+      "category": "logistics",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "UK utility",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "legacyChineseNames": [
+          "英军 Land Rover轻型通用车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "us-ambulance": {
+      "id": "us-ambulance",
+      "name": "US ambulance",
+      "category": "medical",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "US ambulance",
+        "legacyGroups": [
+          "医疗"
+        ],
+        "legacyChineseNames": [
+          "美军 救护车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "us-cargo-gs": {
+      "id": "us-cargo-gs",
+      "name": "US cargo GS",
+      "category": "logistics",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "US cargo GS",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "M35A2 通用卡车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "us-light-gs": {
+      "id": "us-light-gs",
+      "name": "US light GS",
+      "category": "logistics",
+      "systems": [
+        "us-army"
+      ],
+      "metadata": {
+        "legacyModel": "US light GS",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "legacyChineseNames": [
+          "M151A2 轻型通用车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "us-recovery": {
+      "id": "us-recovery",
+      "name": "US recovery",
+      "category": "maintenance",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "US recovery",
+        "legacyGroups": [
+          "抢修"
+        ],
+        "legacyChineseNames": [
+          "美军 抢修车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "us-signal": {
+      "id": "us-signal",
+      "name": "US signal",
+      "category": "signal",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "US signal",
+        "legacyGroups": [
+          "通信"
+        ],
+        "legacyChineseNames": [
+          "美军 通信车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "us-truck": {
+      "id": "us-truck",
+      "name": "US truck",
+      "category": "logistics",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "US truck",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "美军 M35通用卡车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "us-utility": {
+      "id": "us-utility",
+      "name": "US utility",
+      "category": "logistics",
+      "systems": [
+        "unknown"
+      ],
+      "metadata": {
+        "legacyModel": "US utility",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "legacyChineseNames": [
+          "美军 M151轻型通用车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "unimog-s404": {
+      "id": "unimog-s404",
+      "name": "Unimog S404",
+      "category": "logistics",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "Unimog S404",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "Unimog S404 通用卡车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "ural-375d-tractor": {
+      "id": "ural-375d-tractor",
+      "name": "Ural-375D tractor",
+      "category": "logistics",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "Ural-375D tractor",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "legacyChineseNames": [
+          "Ural-375D 榴弹炮牵引车〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "辆"
+      }
+    },
+    "vw-181": {
+      "id": "vw-181",
+      "name": "VW 181",
+      "category": "logistics",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "VW 181",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "legacyChineseNames": [
+          "VW 181 轻型通用车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "victor-k-2": {
+      "id": "victor-k-2",
+      "name": "Victor K.2",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "Victor K.2",
+        "legacyGroups": [
+          "空中加油机"
+        ],
+        "legacyChineseNames": [
+          "Victor K.2 胜利者〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "w50-guard": {
+      "id": "w50-guard",
+      "name": "W50 guard",
+      "category": "logistics",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "W50 guard",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "IFA W50 通用卡车（东德警卫团）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "w50-workshop": {
+      "id": "w50-workshop",
+      "name": "W50 workshop",
+      "category": "maintenance",
+      "systems": [
+        "east-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "W50 workshop",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "legacyChineseNames": [
+          "IFA W50 抢修车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "wessex-hc-2": {
+      "id": "wessex-hc-2",
+      "name": "Wessex HC.2",
+      "category": "air",
+      "systems": [
+        "multinational"
+      ],
+      "metadata": {
+        "legacyModel": "Wessex HC.2",
+        "legacyGroups": [
+          "支援直升机"
+        ],
+        "legacyChineseNames": [
+          "Wessex HC.2 威塞克斯〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "架"
+      }
+    },
+    "yp-408": {
+      "id": "yp-408",
+      "name": "YP-408",
+      "category": "transport",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "YP-408",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "legacyChineseNames": [
+          "YP-408 轮式装甲输送车〔推算〕",
+          "轮式装甲输送车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "ypr-765": {
+      "id": "ypr-765",
+      "name": "YPR-765",
+      "category": "transport",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "YPR-765",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "legacyChineseNames": [
+          "YPR-765 输送／指挥／侦察型（不含PRAT、PRMR）〔推算〕",
+          "输送及指挥车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "ypr-765-pri": {
+      "id": "ypr-765-pri",
+      "name": "YPR-765 PRI",
+      "category": "armor",
+      "systems": [
+        "royal-netherlands-army"
+      ],
+      "metadata": {
+        "legacyModel": "YPR-765 PRI",
+        "legacyGroups": [
+          "步战车"
+        ],
+        "legacyChineseNames": [
+          "YPR-765 PRI／PRCO-B 履带式步战车（25毫米机炮）〔推算〕",
+          "履带步战车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "yak-28pp": {
+      "id": "yak-28pp",
+      "name": "Yak-28PP",
+      "category": "air",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "Yak-28PP",
+        "legacyGroups": [
+          "电子战飞机"
+        ],
+        "legacyChineseNames": [
+          "Yak-28PP 啤酒桶〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "yak-28r": {
+      "id": "yak-28r",
+      "name": "Yak-28R",
+      "category": "air",
+      "systems": [
+        "soviet-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "Yak-28R",
+        "legacyGroups": [
+          "战术侦察机"
+        ],
+        "legacyChineseNames": [
+          "Yak-28R 啤酒桶〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "架"
+      }
+    },
+    "zil-131-ammo": {
+      "id": "zil-131-ammo",
+      "name": "ZIL-131 Ammo",
+      "category": "logistics",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "ZIL-131 Ammo",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "legacyChineseNames": [
+          "ZIL-131 弹药补给车"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "zil-131-engineer": {
+      "id": "zil-131-engineer",
+      "name": "ZIL-131 Engineer",
+      "category": "engineer",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "ZIL-131 Engineer",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "legacyChineseNames": [
+          "ZIL-131 工程车"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "zil-131-missile-transport": {
+      "id": "zil-131-missile-transport",
+      "name": "ZIL-131 missile transport",
+      "category": "logistics",
+      "systems": [
+        "east-german-air-force"
+      ],
+      "metadata": {
+        "legacyModel": "ZIL-131 missile transport",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "legacyChineseNames": [
+          "ZIL-131 missile transport 导弹运输车〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "zil-131-ural-375d": {
+      "id": "zil-131-ural-375d",
+      "name": "ZIL-131／Ural-375D",
+      "category": "logistics",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "ZIL-131／Ural-375D",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "ZIL-131／Ural-375D 通用卡车（合计）"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "zil-ural-gs": {
+      "id": "zil-ural-gs",
+      "name": "ZIL/Ural GS",
+      "category": "logistics",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "ZIL/Ural GS",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "legacyChineseNames": [
+          "ZIL-131／Ural-375D 通用卡车（合计）〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "辆"
+      }
+    },
+    "zsu-23-4": {
+      "id": "zsu-23-4",
+      "name": "ZSU-23-4",
+      "category": "airDefense",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "ZSU-23-4",
+        "legacyGroups": [
+          "自行高炮",
+          "近程防空",
+          "防空"
+        ],
+        "legacyChineseNames": [
+          "ZSU-23-4 石勒喀",
+          "ZSU-23-4 石勒喀自行高炮",
+          "ZSU-23-4 石勒喀自行高炮〔推算〕",
+          "ZSU-23-4 自行高炮〔推算〕"
+        ],
+        "legacyEstimateFlag": true,
+        "unit": "部"
+      }
+    },
+    "zu-23-2": {
+      "id": "zu-23-2",
+      "name": "ZU-23-2",
+      "category": "airDefense",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "ZU-23-2",
+        "legacyGroups": [
+          "高炮"
+        ],
+        "legacyChineseNames": [
+          "ZU-23-2"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "legacy-585a38d2f2": {
+      "id": "legacy-585a38d2f2",
+      "name": "反坦克炮牵引车",
+      "category": "logistics",
+      "systems": [
+        "east-german-army",
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "反坦克炮牵引车",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "legacyChineseNames": [
+          "反坦克炮牵引车〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "门"
+      }
+    },
+    "legacy-bb1c1f62de": {
+      "id": "legacy-bb1c1f62de",
+      "name": "混合型坦克歼击车",
+      "category": "antiTank",
+      "systems": [
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "混合型坦克歼击车",
+        "legacyGroups": [
+          "反坦克车辆"
+        ],
+        "legacyChineseNames": [
+          "坦克歼击车（混合型）〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "辆"
+      }
+    },
+    "atgm": {
+      "id": "atgm",
+      "name": "车载 ATGM",
+      "category": "antiTank",
+      "systems": [
+        "soviet-army"
+      ],
+      "metadata": {
+        "legacyModel": "车载 ATGM",
+        "legacyGroups": [
+          "反坦克"
+        ],
+        "legacyChineseNames": [
+          "车载反坦克导弹"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "辆"
+      }
+    },
+    "legacy-12696dcc85": {
+      "id": "legacy-12696dcc85",
+      "name": "通信车",
+      "category": "signal",
+      "systems": [
+        "east-german-army",
+        "soviet-army",
+        "us-army",
+        "west-german-army"
+      ],
+      "metadata": {
+        "legacyModel": "通信车",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "legacyChineseNames": [
+          "R-142N 通信车〔推算〕",
+          "轮式通信车〔推算〕"
+        ],
+        "legacyEstimateFlag": false,
+        "unit": "辆"
+      }
+    }
   }
 }

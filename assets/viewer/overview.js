@@ -1,5 +1,6 @@
 import { theater } from './atlas.js';
 import { battleEmblem } from "./battles.js";
+import { counterIndex } from './counter-index.js';
 import { counters } from "./cartography.js";
 const towns = [
   ["柏林", 13.4, 52.52],
@@ -58,6 +59,11 @@ export async function national(canvas, g, vectors, refresh) {
     (g.worldPixels * (lon + 180)) / 360 - g.tileX * 256,
     (g.worldPixels * (1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI)) / 2 - g.tileY * 256,
   ];
+  const indices = new WeakMap();
+  function index(items) {
+    if (!indices.has(items)) indices.set(items, counterIndex(items, xy));
+    return indices.get(items);
+  }
   const names = new Set(atlas?.towns.map(([name]) => name));
   const allPlaces = atlas ? [...atlas.towns, ...towns.filter(([name]) => !names.has(name))] : towns;
   const border = new Path2D();
@@ -145,7 +151,8 @@ export async function national(canvas, g, vectors, refresh) {
       }
     }
     const battle = site && { ...site, point: screen(site.site), units: layers.units ? site.units : [] };
-    const units = battle ? battle.units : n.state.units.filter((u) => layers.units && u.id === selected);
+    const focused = layers.units && selected && index(n.state.units).byId.get(selected);
+    const units = battle ? battle.units : focused ? [focused] : [];
     const ranges = units.filter((u) => u.combatRadiusKm);
     canvas.removeAttribute("data-radius-km");
     if (ranges.length) canvas.dataset.radiusKm = ranges.map((u) => u.combatRadiusKm).join(",");
@@ -174,15 +181,12 @@ export async function national(canvas, g, vectors, refresh) {
       c.stroke();
       c.restore();
     }
-    hits = counters(
-      c,
-      [...(layers.units ? n.state.units : []), ...(layers.airports ? n.state.airbases : [])],
-      screen,
-      w,
-      h,
-      selected,
-      battle,
-    );
+    const visible = [], view = { left, top, scale, w, h, zoom, battle };
+    if (layers.units) index(n.state.units).visible(view, visible);
+    if (layers.airports) index(n.state.airbases).visible(view, visible);
+    hits = counters(c, visible, zoom, w, h, selected, battle);
+    canvas.dataset.visibleObjects = hits.reduce((count, group) => count + group.items.length, 0);
+    canvas.dataset.counters = hits.length;
     if (layers.towns) {
       const labels = [];
       c.font = "bold 12px sans-serif";
@@ -213,7 +217,9 @@ export async function national(canvas, g, vectors, refresh) {
     if (battle) battleEmblem(c, ...battle.point);
     canvas.setAttribute(
       "aria-label",
-      `德国战区 · ${hits.map((g) => g.items.map((i) => i.name).join("、")).join(" / ")}`,
+      `德国战区 · ${hits.map(({ items }) => items.length > 6
+        ? `${items[0].side === 'red' ? '红' : '蓝'}方 ${items.length} 支部队，点击查看`
+        : items.map(i => i.name).join('、')).join(' / ')}`,
     );
   }
   return {

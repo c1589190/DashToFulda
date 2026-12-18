@@ -17,7 +17,7 @@ const equipment = (items) =>
     .join(" · ");
 const airStatus = (a) =>
   `${labels[a.status]}${a.repairHoursRemaining ? " · " + a.repairHoursRemaining + " h" : ""}`;
-const coords = (p) => `${p.lon.toFixed(3)}°E ${p.lat.toFixed(3)}°N`;
+const coords = (p) => p ? `${p.lon.toFixed(3)}°E ${p.lat.toFixed(3)}°N` : '场外';
 const make = (tag, text) => {
   const element = document.createElement(tag);
   element.textContent = text;
@@ -37,10 +37,6 @@ function paintMap() {
   if (canvas.dataset.atlas === 'error') el('terrain-query').textContent = '战区图块读取失败，部分图层缺失';
 }
 function redraw() {
-  if (!el("sample-pin").hidden) {
-    el("sample-pin").hidden = true;
-    el("terrain-query").textContent = "点选地图查看高程与坡度";
-  }
   paintMap();
 }
 function fit() {
@@ -87,7 +83,7 @@ function focusOn(item, move) {
   selected = item?.id;
   windows.inspect(item);
   notifySelection();
-  if (item && move) {
+  if (item?.location && move) {
     const layer = item.status ? "airports" : "units";
     if (!layers[layer]) el(layer).click();
     center(item);
@@ -145,7 +141,8 @@ function render(index) {
     changes = node.changesFromPrevious;
   list.replaceChildren();
   diff.replaceChildren();
-  group(list, `机场 · ${airbases.length}`);
+  const inMap = airbases.filter(a => a.location).length;
+  group(list, `机场 · ${airbases.length}（在图 ${inMap}，场外 ${airbases.length - inMap}）`);
   for (const a of airbases) row(list, a, coords(a.location), airStatus(a));
   for (const side of ["blue", "red"]) {
     group(list, side === "blue" ? "蓝方部队" : "红方部队");
@@ -203,15 +200,7 @@ function notifySelection() {
 function controls() {
   window.addEventListener("campaign:locate", (e) => {
     if (e.detail?.hour !== node?.hour) return;
-    const { sample, deploymentId, nodeId } = e.detail;
-    if (sample) {
-      focusOn(null);
-      showPanel();
-      center(sample);
-      el("terrain-query").textContent = `合成样例驻地 · ${sample.name}　${coords(sample.location)}`;
-      el("sample-pin").hidden = false;
-      return;
-    }
+    const { deploymentId, nodeId } = e.detail;
     const u = node.state.units.find((v) => (deploymentId ? v.id === deploymentId : v.formation.nodeId === nodeId));
     if (u) focusOn(u, true);
   });

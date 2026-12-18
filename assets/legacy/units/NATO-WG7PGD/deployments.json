@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "NATO-WG7PGD-main",
+      "name": "西德第7装甲掷弹兵师",
+      "side": "blue",
+      "kind": "formation",
+      "formationNodeId": "NATO-WG7PGD",
+      "location": {
+        "lon": 7.690701,
+        "lat": 51.540323
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 926,
+          "y": 2359
+        },
+        "legacyLoc": "乌纳（Unna，平时师部 · 开局师牌棋位）",
+        "terrain": "—",
+        "positionStatus": "开局师牌棋位",
+        "assignedSeat": "blue:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "乌纳（Unna，平时师部 · 开局师牌棋位）"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "NATO-WG7PGD",
+    "legacyMotherId": "NATO-WG7PGD",
+    "rootId": "NATO-WG7PGD",
+    "assignedSeat": "blue:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "乌纳（Unna，平时师部 · 开局师牌棋位）",
+      "x": 926,
+      "y": 2359,
+      "lon": 7.690701,
+      "lat": 51.540323,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "乌纳（Unna，平时师部 · 开局师牌棋位）"
+      },
+      "positionStatus": "开局师牌棋位",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-WG7PGD]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/WG7PGD/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/WG7PGD/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/西德第7装甲掷弹兵师/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/西德第7装甲掷弹兵师/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "德国联邦档案 BH 7-1：西德第1军",
+          "url": "https://archivfinder.de/archive_nodes/7f9b7f77-8671-4918-9041-1c596604154a"
+        },
+        {
+          "title": "德国联邦档案 BH 8-7：第7师",
+          "url": "https://archivfinder.de/archive_nodes/8899c9b0-359a-440a-9df5-acec2f6e642a"
+        },
+        {
+          "title": "BH 9-19：第19旅",
+          "url": "https://portal.ehri-project.eu/units/de-002525-bh_9_19"
+        },
+        {
+          "title": "BH 9-20：第20旅",
+          "url": "https://archivfinder.de/archive_nodes/66ad4303-3977-4582-94cd-634166e3471d"
+        },
+        {
+          "title": "BH 9-21：第21旅",
+          "url": "https://archivfinder.de/archive_nodes/d1de0cab-a3a3-492c-b3d8-df2a89e5e899"
+        },
+        {
+          "title": "装甲兵军官协会：第203坦克营沿革",
+          "url": "https://www.panzertruppe.com/verbaende-einzelansicht/panzerbataillon-203"
+        },
+        {
+          "title": "Relikte：第7师资料",
+          "url": "https://www.relikte.com/nds_heer/div07.htm"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

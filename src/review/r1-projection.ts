@@ -73,7 +73,7 @@ export function projectR1ForSeat(
       id: airbase.id,
       name: airbase.name,
       side: airbase.side,
-      location: { ...airbase.location },
+      location: airbase.location && { ...airbase.location },
       status: airbase.status,
       repairHoursRemaining: airbase.repairHoursRemaining,
     }));

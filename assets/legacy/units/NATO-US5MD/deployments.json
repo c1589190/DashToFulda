@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "entities": [],
+  "metadata": {
+    "motherId": "NATO-US5MD",
+    "legacyMotherId": "NATO-US5MD",
+    "rootId": "NATO-US5MD",
+    "assignedSeat": "blue:hq",
+    "deploymentStatus": "off_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "off_map",
+      "loc": "美国路易斯安那州波尔克堡",
+      "positionStatus": "人员未到 · 预计 H+312 入场",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-US5MD]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "美军返德与换装依据",
+          "path": "../总预备队/美军返德依据.md"
+        },
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/US5MD/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/US5MD/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/美军第5机械化步兵师/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/美军第5机械化步兵师/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "McGrath《The Brigade》旅级沿革表，核对驻地与旅号",
+          "url": "https://webharvest.gov/peth04/20041021234823/http://www.cgsc.army.mil/carl/download/csipubs/mcgrath/Brigade_p159_240.pdf"
+        },
+        {
+          "title": "美国国民警卫局1977财年年报，核对第256旅改编",
+          "url": "http://www.nationalguard.mil/About-the-Guard/Historical-Publications/Annual-Reports/FileId/134551/"
+        },
+        {
+          "title": "本项目美军第2装甲师驻德旅样牌，营级与保障分项估值参照",
+          "url": "../../../game_units/US2AD/state.js"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。",
+    "offMap": {
+      "reason": "not_on_map_at_h0",
+      "status": "美国本土 · 返德者",
+      "note": "人员未到 · 预计 H+312 入场",
+      "timedEntry": {
+        "personnel": 168,
+        "issue": 120,
+        "assembly": 24,
+        "x": 803,
+        "y": 1668,
+        "loc": "梅彭（Meppen）",
+        "str": 80,
+        "morale": "高",
+        "supply": 100,
+        "phase": "人员未到",
+        "finish": 288,
+        "hour": 312,
+        "percent": 0
+      },
+      "notArrived": true,
+      "reserve": true,
+      "returning": true,
+      "readiness": {
+        "initial": null,
+        "nominal": null,
+        "phase": "未到达",
+        "mobilizationHours": 0,
+        "remaining": 0,
+        "arrivalCount": 0,
+        "batches": [],
+        "division": false,
+        "entryHour": 312,
+        "entryRemaining": 312,
+        "entered": false
+      },
+      "entryLocation": {
+        "system": "legacy-board-pixel",
+        "x": 803,
+        "y": 1668,
+        "lon": 7.289599,
+        "lat": 52.690414,
+        "loc": "梅彭（Meppen）",
+        "hour": 312
+      }
+    },
+    "entryLocation": {
+      "system": "legacy-board-pixel",
+      "x": 803,
+      "y": 1668,
+      "lon": 7.289599,
+      "lat": 52.690414,
+      "loc": "梅彭（Meppen）",
+      "hour": 312
+    }
+  }
+}

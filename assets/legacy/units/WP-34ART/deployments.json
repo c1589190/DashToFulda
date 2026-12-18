@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "WP-34ART-main",
+      "name": "苏军第34炮兵师",
+      "side": "red",
+      "kind": "formation",
+      "formationNodeId": "WP-34ART",
+      "location": {
+        "lon": 13.101336,
+        "lat": 52.394889
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 2949,
+          "y": 1884
+        },
+        "legacyLoc": "波茨坦（Potsdam）",
+        "terrain": null,
+        "positionStatus": "待命",
+        "assignedSeat": "red:hq",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "波茨坦（Potsdam）"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "WP-34ART",
+    "legacyMotherId": "WP-34ART",
+    "rootId": "WP-34ART",
+    "assignedSeat": "red:hq",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "波茨坦（Potsdam）",
+      "x": 2949,
+      "y": 1884,
+      "lon": 13.101336,
+      "lat": 52.394889,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "波茨坦（Potsdam）"
+      },
+      "positionStatus": "待命",
+      "displayOffset": [
+        -144,
+        23
+      ]
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-34ART]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [],
+      "references": []
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

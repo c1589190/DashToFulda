@@ -1,0 +1,865 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-US5MD",
+  "aliases": [
+    "NATO-US5MD",
+    "US5MD",
+    "美军第5机械化步兵师"
+  ],
+  "name": "美军第5机械化步兵师",
+  "originalName": "美军第5机械化步兵师",
+  "shortName": "US5MD",
+  "side": "blue",
+  "country": "USA",
+  "system": "us-army",
+  "echelon": "division",
+  "legacyEchelon": "XX",
+  "branch": "mechanizedInfantry",
+  "type": "机械化步兵师",
+  "typeKey": "mechanizedInfantry",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:hq",
+  "homeRegion": "hq",
+  "parentCommand": "NATO-HQ",
+  "commandName": "北约总指挥部直属 · 美军返德者",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "off_map",
+    "loc": "美国路易斯安那州波尔克堡",
+    "positionStatus": "人员未到 · 预计 H+312 入场",
+    "terrain": "—"
+  },
+  "offMap": {
+    "reason": "not_on_map_at_h0",
+    "status": "美国本土 · 返德者",
+    "note": "人员未到 · 预计 H+312 入场",
+    "timedEntry": {
+      "personnel": 168,
+      "issue": 120,
+      "assembly": 24,
+      "x": 803,
+      "y": 1668,
+      "loc": "梅彭（Meppen）",
+      "str": 80,
+      "morale": "高",
+      "supply": 100,
+      "phase": "人员未到",
+      "finish": 288,
+      "hour": 312,
+      "percent": 0
+    },
+    "notArrived": true,
+    "reserve": true,
+    "returning": true,
+    "readiness": {
+      "initial": null,
+      "nominal": null,
+      "phase": "未到达",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": 312,
+      "entryRemaining": 312,
+      "entered": false
+    },
+    "entryLocation": {
+      "system": "legacy-board-pixel",
+      "x": 803,
+      "y": 1668,
+      "lon": 7.289599,
+      "lat": 52.690414,
+      "loc": "梅彭（Meppen）",
+      "hour": 312
+    }
+  },
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "M60A1",
+        "equipmentId": "m60-tank",
+        "name": "M60A1 巴顿",
+        "category": "armor",
+        "legacyGroup": "坦克",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 216
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "北德美军第2装甲师前进旅1980年样牌，同类编制类比",
+        "legacyCountBasis": "4个坦克营各54辆",
+        "legacyOriginalChineseName": "M60A1 巴顿主战坦克〔推算〕"
+      },
+      {
+        "originalModel": "M113",
+        "equipmentId": "m113-apc",
+        "name": "M113",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 486
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "北德美军第2装甲师前进旅1980年样牌，同类编制类比",
+        "legacyCountBasis": "4个坦克营各12辆，6个机步营各73辆，含随车陶式载车",
+        "legacyOriginalChineseName": "M113 装甲输送车〔推算〕"
+      },
+      {
+        "originalModel": "M106",
+        "equipmentId": "m106-mortar",
+        "name": "M106 107毫米自行迫击炮",
+        "category": "artillery",
+        "legacyGroup": "迫击炮",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 40
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "北德美军第2装甲师前进旅1980年样牌，同类编制类比",
+        "legacyCountBasis": "10个机动营各4辆",
+        "legacyOriginalChineseName": "M106 自行迫击炮车〔推算〕"
+      },
+      {
+        "originalModel": "M125",
+        "equipmentId": "m125-mortar",
+        "name": "M125 81毫米自行迫击炮车",
+        "category": "artillery",
+        "legacyGroup": "迫击炮",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "北德美军第2装甲师前进旅1980年样牌，同类编制类比",
+        "legacyCountBasis": "6个机步营各9辆",
+        "legacyOriginalChineseName": "M125 自行迫击炮车〔推算〕"
+      },
+      {
+        "originalModel": "TOW",
+        "equipmentId": "tow-missile",
+        "name": "TOW 陶式反坦克导弹发射器（M113随车）",
+        "category": "antiTank",
+        "legacyGroup": "反坦克导弹发射器",
+        "legacyGroups": [
+          "反坦克导弹发射器"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 148
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "北德美军第2装甲师前进旅1980年样牌，同类编制类比",
+        "legacyCountBasis": "4个坦克营各4具，6个机步营各22具",
+        "legacyOriginalChineseName": "TOW 陶式发射器〔推算〕"
+      },
+      {
+        "originalModel": "Dragon",
+        "equipmentId": "dragon-missile",
+        "name": "Dragon 龙式便携发射器〔推算〕",
+        "category": "antiTank",
+        "legacyGroup": "反坦克导弹发射器",
+        "legacyGroups": [
+          "反坦克导弹发射器"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 162
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "北德美军第2装甲师前进旅1980年样牌，同类编制类比",
+        "legacyCountBasis": "6个机步营各27具",
+        "legacyOriginalChineseName": "Dragon 龙式发射器〔推算〕"
+      },
+      {
+        "originalModel": "M109",
+        "equipmentId": "m109-howitzer",
+        "name": "M109 155毫米自行榴弹炮",
+        "category": "artillery",
+        "legacyGroup": "自行火炮",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "北德美军第2装甲师前进旅1980年样牌，同类编制类比",
+        "legacyCountBasis": "3营各18门",
+        "legacyOriginalChineseName": "M109 自行榴弹炮〔推算〕"
+      },
+      {
+        "originalModel": "M110",
+        "equipmentId": "m110",
+        "name": "M110 203毫米自行榴弹炮（英第39团／比利时第20营）",
+        "category": "artillery",
+        "legacyGroup": "自行火炮",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "美军同期重师游戏样板假设，师属型号待核",
+        "legacyCountBasis": "重炮营估12门",
+        "legacyOriginalChineseName": "M110 重型自行榴弹炮〔推算〕"
+      },
+      {
+        "originalModel": "M163",
+        "equipmentId": "m163-vulcan",
+        "name": "M163 火神",
+        "category": "airDefense",
+        "legacyGroup": "自行高炮",
+        "legacyGroups": [
+          "自行高炮"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "美军同期重师游戏样板假设，师属型号待核",
+        "legacyCountBasis": "全师按3份各8辆",
+        "legacyOriginalChineseName": "M163 火神自行高炮〔推算〕"
+      },
+      {
+        "originalModel": "M48",
+        "equipmentId": "m48",
+        "name": "M48 小槲树防空导弹车〔推算〕",
+        "category": "airDefense",
+        "legacyGroup": "近程防空",
+        "legacyGroups": [
+          "近程防空"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "美军同期重师游戏样板假设，师属型号待核",
+        "legacyCountBasis": "全师按3份各8辆",
+        "legacyOriginalChineseName": "M48 小槲树防空导弹车〔推算〕"
+      },
+      {
+        "originalModel": "Redeye",
+        "equipmentId": "redeye-manpads",
+        "name": "Redeye 红眼便携防空发射器〔推算〕",
+        "category": "airDefense",
+        "legacyGroup": "近程防空",
+        "legacyGroups": [
+          "近程防空"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "北德美军第2装甲师前进旅1980年样牌，同类编制类比",
+        "legacyCountBasis": "整师按3个旅份额各12估列",
+        "legacyOriginalChineseName": "Redeye 红眼防空发射器〔推算〕"
+      },
+      {
+        "originalModel": "M113 recce",
+        "equipmentId": "m113-recce",
+        "name": "M113 recce 装甲侦察车〔推算〕",
+        "category": "transport",
+        "legacyGroup": "装甲侦察车",
+        "legacyGroups": [
+          "装甲侦察车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 30
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "北德美军第2装甲师前进旅1980年样牌，同类编制类比",
+        "legacyCountBasis": "整师按3个旅份额各10估列",
+        "legacyOriginalChineseName": "M113 recce 装甲侦察车〔推算〕"
+      },
+      {
+        "originalModel": "AH-1",
+        "equipmentId": "ah-1",
+        "name": "AH-1 眼镜蛇",
+        "category": "air",
+        "legacyGroup": "师属航空",
+        "legacyGroups": [
+          "师属航空"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "北德美军第2装甲师前进旅1980年样牌，同类编制类比",
+        "legacyCountBasis": "整师按3个旅份额各4估列",
+        "legacyOriginalChineseName": "AH-1 眼镜蛇攻击直升机〔推算〕"
+      },
+      {
+        "originalModel": "OH-58",
+        "equipmentId": "oh-58",
+        "name": "OH-58 基奥瓦",
+        "category": "air",
+        "legacyGroup": "师属航空",
+        "legacyGroups": [
+          "师属航空"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "北德美军第2装甲师前进旅1980年样牌，同类编制类比",
+        "legacyCountBasis": "整师按3个旅份额各6估列",
+        "legacyOriginalChineseName": "OH-58 基奥瓦侦察直升机〔推算〕"
+      },
+      {
+        "originalModel": "UH-1",
+        "equipmentId": "uh-1",
+        "name": "UH-1 休伊",
+        "category": "air",
+        "legacyGroup": "师属航空",
+        "legacyGroups": [
+          "师属航空"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "北德美军第2装甲师前进旅1980年样牌，同类编制类比",
+        "legacyCountBasis": "整师按3个旅份额各2估列",
+        "legacyOriginalChineseName": "UH-1 休伊通用直升机〔推算〕"
+      },
+      {
+        "originalModel": "M577",
+        "equipmentId": "m577-command",
+        "name": "M577 装甲指挥车〔推算〕",
+        "category": "command",
+        "legacyGroup": "装甲指挥车",
+        "legacyGroups": [
+          "装甲指挥车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "北德美军第2装甲师前进旅1980年样牌，同类编制类比",
+        "legacyCountBasis": "整师按3个旅份额各18估列",
+        "legacyOriginalChineseName": "M577 装甲指挥车〔推算〕"
+      },
+      {
+        "originalModel": "M548",
+        "equipmentId": "m548-cargo",
+        "name": "M548 履带运输车〔推算〕",
+        "category": "transport",
+        "legacyGroup": "履带运输",
+        "legacyGroups": [
+          "履带运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "北德美军第2装甲师前进旅1980年样牌，同类编制类比",
+        "legacyCountBasis": "整师按3个旅份额各18估列",
+        "legacyOriginalChineseName": "M548 履带运输车〔推算〕"
+      },
+      {
+        "originalModel": "AVLB",
+        "equipmentId": "avlb-bridge",
+        "name": "AVLB 装甲架桥车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "工程装甲车",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "北德美军第2装甲师前进旅1980年样牌，同类编制类比",
+        "legacyCountBasis": "整师按3个旅份额各4估列",
+        "legacyOriginalChineseName": "AVLB 装甲架桥车〔推算〕"
+      },
+      {
+        "originalModel": "M35",
+        "equipmentId": "m35-truck",
+        "name": "Cargo truck ZIL-131／Ural-375D通用卡车（合计）〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 648
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "前进旅保障分类，按美军同期车辆选代表型号，具体配发待核",
+        "legacyCountBasis": "整师按3个旅份额各216估列",
+        "legacyOriginalChineseName": "M35 通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "M151",
+        "equipmentId": "m151",
+        "name": "M151 轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 288
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "前进旅保障分类，按美军同期车辆选代表型号，具体配发待核",
+        "legacyCountBasis": "整师按3个旅份额各96估列",
+        "legacyOriginalChineseName": "M151 轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "M49",
+        "equipmentId": "m49",
+        "name": "M49 油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 108
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "前进旅保障分类，按美军同期车辆选代表型号，具体配发待核",
+        "legacyCountBasis": "整师按3个旅份额各36估列",
+        "legacyOriginalChineseName": "M49 油罐车〔推算〕"
+      },
+      {
+        "originalModel": "M54",
+        "equipmentId": "m54",
+        "name": "M54 弹药运输用卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 90
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "前进旅保障分类，按美军同期车辆选代表型号，具体配发待核",
+        "legacyCountBasis": "整师按3个旅份额各30估列",
+        "legacyOriginalChineseName": "M54 弹药运输用卡车〔推算〕"
+      },
+      {
+        "originalModel": "M88",
+        "equipmentId": "m88-recovery",
+        "name": "M88 装甲抢救车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "前进旅保障分类，按美军同期车辆选代表型号，具体配发待核",
+        "legacyCountBasis": "整师按3个旅份额各18估列",
+        "legacyOriginalChineseName": "M88 装甲抢救车〔推算〕"
+      },
+      {
+        "originalModel": "M725",
+        "equipmentId": "m725",
+        "name": "M725 救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "前进旅保障分类，按美军同期车辆选代表型号，具体配发待核",
+        "legacyCountBasis": "整师按3个旅份额各12估列",
+        "legacyOriginalChineseName": "M725 救护车〔推算〕"
+      },
+      {
+        "originalModel": "M35 van",
+        "equipmentId": "m35-van",
+        "name": "M35 van 通信厢式车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "前进旅保障分类，按美军同期车辆选代表型号，具体配发待核",
+        "legacyCountBasis": "整师按3个旅份额各18估列",
+        "legacyOriginalChineseName": "M35 van 通信厢式车〔推算〕"
+      },
+      {
+        "originalModel": "M817",
+        "equipmentId": "m817",
+        "name": "M817 工程自卸车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "前进旅保障分类，按美军同期车辆选代表型号，具体配发待核",
+        "legacyCountBasis": "整师按3个旅份额各12估列",
+        "legacyOriginalChineseName": "M817 工程自卸车〔推算〕"
+      },
+      {
+        "originalModel": "M818",
+        "equipmentId": "m818",
+        "name": "M818 半挂牵引车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "牵引车",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "前进旅保障分类，按美军同期车辆选代表型号，具体配发待核",
+        "legacyCountBasis": "整师按3个旅份额各12估列，参照工程车辆规模",
+        "legacyOriginalChineseName": "M818 半挂牵引车〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": null,
+    "morale": "待核",
+    "log": "待定",
+    "contact": 0,
+    "task": "返德者预备队，按整师接收。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "1980年8月整师游戏编制〔推算〕。分项均已计入总数，开局未判定到场。",
+    "readinessBasis": "整备完成后在梅彭（Meppen）入场，初始整备率80%〔推算〕。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": false,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": null,
+      "nominal": null,
+      "phase": "未到达",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": 312,
+      "entryRemaining": 312,
+      "entered": false
+    },
+    "parentCommand": "NATO-HQ",
+    "commandName": "北约总指挥部直属 · 美军返德者"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "师部及通信分队 · 美国路易斯安那州波尔克堡",
+      "name": "师部及通信分队",
+      "location": "美国路易斯安那州波尔克堡",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第1旅 · 美国路易斯安那州波尔克堡",
+      "name": "第1旅",
+      "location": "美国路易斯安那州波尔克堡",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第2旅 · 美国路易斯安那州波尔克堡",
+      "name": "第2旅",
+      "location": "美国路易斯安那州波尔克堡",
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "第256机械化步兵旅（国民警卫队） · 美国路易斯安那州各驻地",
+      "name": "第256机械化步兵旅（国民警卫队）",
+      "location": "美国路易斯安那州各驻地",
+      "note": null
+    },
+    {
+      "index": 4,
+      "original": "师炮兵 · 美国路易斯安那州波尔克堡",
+      "name": "师炮兵",
+      "location": "美国路易斯安那州波尔克堡",
+      "note": null
+    },
+    {
+      "index": 5,
+      "original": "师属骑兵及航空分队 · 美国路易斯安那州波尔克堡",
+      "name": "师属骑兵及航空分队",
+      "location": "美国路易斯安那州波尔克堡",
+      "note": null
+    },
+    {
+      "index": 6,
+      "original": "师属防空分队 · 美国路易斯安那州波尔克堡",
+      "name": "师属防空分队",
+      "location": "美国路易斯安那州波尔克堡",
+      "note": null
+    },
+    {
+      "index": 7,
+      "original": "师工兵、支援司令部及各旅保障合计 · 美国本土各驻地",
+      "name": "师工兵",
+      "location": "美国本土各驻地",
+      "note": null
+    },
+    {
+      "index": 7,
+      "original": "师工兵、支援司令部及各旅保障合计 · 美国本土各驻地",
+      "name": "支援司令部及各旅保障合计",
+      "location": "美国本土各驻地",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "师部及通信分队",
+      "location": "美国路易斯安那州波尔克堡",
+      "counts": {},
+      "note": "〔推算〕代表驻地，车辆统一列入保障分项。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第1旅",
+      "location": "美国路易斯安那州波尔克堡",
+      "counts": {
+        "m60-tank": 108,
+        "m113-apc": 170,
+        "m106-mortar": 16,
+        "m125-mortar": 18,
+        "tow-missile": 52,
+        "dragon-missile": 54
+      },
+      "note": "〔推算〕2个坦克营、2个机步营。仅为整师游戏分组，旅营配属待核。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "第2旅",
+      "location": "美国路易斯安那州波尔克堡",
+      "counts": {
+        "m60-tank": 54,
+        "m113-apc": 158,
+        "m106-mortar": 12,
+        "m125-mortar": 18,
+        "tow-missile": 48,
+        "dragon-missile": 54
+      },
+      "note": "〔推算〕1个坦克营、2个机步营。仅为整师游戏分组，旅营配属待核。",
+      "aggregate": false
+    },
+    {
+      "index": 3,
+      "name": "第256机械化步兵旅（国民警卫队）",
+      "location": "美国路易斯安那州各驻地",
+      "counts": {
+        "m60-tank": 54,
+        "m113-apc": 158,
+        "m106-mortar": 12,
+        "m125-mortar": 18,
+        "tow-missile": 48,
+        "dragon-missile": 54
+      },
+      "note": "〔推算〕1个坦克营、2个机步营。仅为整师游戏分组，旅营配属待核。",
+      "aggregate": false
+    },
+    {
+      "index": 4,
+      "name": "师炮兵",
+      "location": "美国路易斯安那州波尔克堡",
+      "counts": {
+        "m109-howitzer": 54,
+        "m110": 12
+      },
+      "note": "〔推算〕三个常规营与一个重炮营合计，含补编份额。",
+      "aggregate": false
+    },
+    {
+      "index": 5,
+      "name": "师属骑兵及航空分队",
+      "location": "美国路易斯安那州波尔克堡",
+      "counts": {
+        "m113-recce": 30,
+        "ah-1": 12,
+        "oh-58": 18,
+        "uh-1": 6
+      },
+      "note": "〔推算〕地面与航空合列，未加军属航空或战区支援。",
+      "aggregate": false
+    },
+    {
+      "index": 6,
+      "name": "师属防空分队",
+      "location": "美国路易斯安那州波尔克堡",
+      "counts": {
+        "m163-vulcan": 24,
+        "m48": 24,
+        "redeye-manpads": 36
+      },
+      "note": "〔推算〕整师估数，未与各旅重复。",
+      "aggregate": false
+    },
+    {
+      "index": 7,
+      "name": "师工兵、支援司令部及各旅保障合计",
+      "location": "美国本土各驻地",
+      "counts": {
+        "m577-command": 54,
+        "m548-cargo": 54,
+        "avlb-bridge": 12,
+        "m35-truck": 648,
+        "m151": 288,
+        "m49": 108,
+        "m54": 90,
+        "m88-recovery": 54,
+        "m725": 36,
+        "m35-van": 54,
+        "m817": 36,
+        "m818": 36
+      },
+      "note": "〔推算〕按三个旅份额合并，含师部用车，各类专用车从普通运输中分列。",
+      "aggregate": true
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-US5MD]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "美军返德与换装依据",
+        "path": "../总预备队/美军返德依据.md"
+      },
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/US5MD/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/US5MD/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/美军第5机械化步兵师/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/美军第5机械化步兵师/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "McGrath《The Brigade》旅级沿革表，核对驻地与旅号",
+        "url": "https://webharvest.gov/peth04/20041021234823/http://www.cgsc.army.mil/carl/download/csipubs/mcgrath/Brigade_p159_240.pdf"
+      },
+      {
+        "title": "美国国民警卫局1977财年年报，核对第256旅改编",
+        "url": "http://www.nationalguard.mil/About-the-Guard/Historical-Publications/Annual-Reports/FileId/134551/"
+      },
+      {
+        "title": "本项目美军第2装甲师驻德旅样牌，营级与保障分项估值参照",
+        "url": "../../../game_units/US2AD/state.js"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "H+0 不在图或未到场；进入条件/入场时刻见 offMap 与 review.md",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

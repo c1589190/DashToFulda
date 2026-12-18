@@ -1,0 +1,643 @@
+{
+  "schemaVersion": 1,
+  "motherId": "WP-2GTASUP",
+  "aliases": [
+    "WP-2GTASUP",
+    "2GTASUP",
+    "苏第2坦集直属"
+  ],
+  "name": "苏军第2近卫坦克集团军直属部队",
+  "originalName": "苏军第2近卫坦克集团军直属部队",
+  "shortName": "2GTASUP",
+  "side": "red",
+  "country": "USSR",
+  "system": "soviet-army",
+  "echelon": "army",
+  "legacyEchelon": "XXXX",
+  "branch": "armor",
+  "type": "军直属部队群",
+  "typeKey": "armor",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "red:northag",
+  "homeRegion": "northag",
+  "parentCommand": "WP-2GTA",
+  "commandName": "苏军第2近卫坦克集团军",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "施塔茨（Staats，第61防空导弹旅驻区） · 直属牌代表点",
+    "x": 2400,
+    "y": 1802,
+    "lon": 11.624696,
+    "lat": 52.538347,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "施塔茨（Staats，第61防空导弹旅驻区） · 直属牌代表点"
+    },
+    "positionStatus": "直属牌代表点 · 并非集结",
+    "displayOffset": [
+      -110,
+      -55
+    ],
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "Scud-B",
+        "equipmentId": "scud-b",
+        "name": "Scud-B 飞毛腿发射车〔推算〕",
+        "category": "missile",
+        "legacyGroup": "战术导弹发射车",
+        "legacyGroups": [
+          "战术导弹发射车"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "飞毛腿-B 战术导弹发射车"
+      },
+      {
+        "originalModel": "SA-4",
+        "equipmentId": "sa-4",
+        "name": "SA-4 圆圈防空发射车〔推算〕",
+        "category": "airDefense",
+        "legacyGroup": "防空导弹发射车",
+        "legacyGroups": [
+          "防空导弹发射车"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 27
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "SA-4 圆圈防空导弹发射车"
+      },
+      {
+        "originalModel": "SA-13",
+        "equipmentId": "sa-13",
+        "name": "SA-13 金花鼠防空导弹发射车",
+        "category": "airDefense",
+        "legacyGroup": "防空导弹发射车",
+        "legacyGroups": [
+          "防空导弹发射车"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 4
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "SA-13 金花鼠防空导弹发射车"
+      },
+      {
+        "originalModel": "T-62",
+        "equipmentId": "t-62",
+        "name": "T-62 中型坦克〔推算〕",
+        "category": "armor",
+        "legacyGroup": "坦克",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 147
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "T-62 主战坦克"
+      },
+      {
+        "originalModel": "BMP-1",
+        "equipmentId": "bmp-1",
+        "name": "BMP-1",
+        "category": "armor",
+        "legacyGroup": "步战车",
+        "legacyGroups": [
+          "步战车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 10
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "BMP-1 步兵战车"
+      },
+      {
+        "originalModel": "2S1",
+        "equipmentId": "2s1",
+        "name": "2S1 石竹",
+        "category": "artillery",
+        "legacyGroup": "自行火炮",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "2S1 石竹122毫米自行榴弹炮"
+      },
+      {
+        "originalModel": "ZSU-23-4",
+        "equipmentId": "zsu-23-4",
+        "name": "ZSU-23-4 石勒喀",
+        "category": "airDefense",
+        "legacyGroup": "自行高炮",
+        "legacyGroups": [
+          "自行高炮"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 4
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ZSU-23-4 石勒喀自行高炮"
+      },
+      {
+        "originalModel": "Mi-24D",
+        "equipmentId": "mi-24d",
+        "name": "Mi-24D 雌鹿武装直升机",
+        "category": "air",
+        "legacyGroup": "武装直升机",
+        "legacyGroups": [
+          "武装直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 40
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Mi-24D／V 雌鹿武装直升机"
+      },
+      {
+        "originalModel": "Mi-8",
+        "equipmentId": "mi-8",
+        "name": "Mi-8 河马",
+        "category": "air",
+        "legacyGroup": "运输直升机",
+        "legacyGroups": [
+          "运输直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 10
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Mi-8TV 河马运输直升机"
+      },
+      {
+        "originalModel": "BTR command",
+        "equipmentId": "btr-command",
+        "name": "BTR-60PU 装甲指挥车〔推算〕",
+        "category": "command",
+        "legacyGroup": "装甲指挥车",
+        "legacyGroups": [
+          "装甲指挥车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "BTR-60PU 装甲指挥车〔推算〕"
+      },
+      {
+        "originalModel": "Engineer tracked",
+        "equipmentId": "engineer-tracked",
+        "name": "BAT-M 履带工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "工程装甲车",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "BAT-M 履带工程车〔推算〕"
+      },
+      {
+        "originalModel": "BRDM-2",
+        "equipmentId": "brdm-2",
+        "name": "BRDM-2 轮式侦察车",
+        "category": "transport",
+        "legacyGroup": "装甲侦察车",
+        "legacyGroups": [
+          "装甲侦察车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "BRDM-2 轮式侦察车〔推算〕"
+      },
+      {
+        "originalModel": "ZIL/Ural GS",
+        "equipmentId": "zil-ural-gs",
+        "name": "ZIL-131／Ural-375D 通用卡车（合计）〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 336
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ZIL-131／Ural-375D 通用卡车（合计）〔推算〕"
+      },
+      {
+        "originalModel": "UAZ GS",
+        "equipmentId": "uaz-gs",
+        "name": "UAZ-469 轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 96
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "UAZ-469 轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "Fuel truck",
+        "equipmentId": "fuel-truck",
+        "name": "ATZ-5-375 油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 72
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ATZ-5-375 油罐车〔推算〕"
+      },
+      {
+        "originalModel": "Ammo truck",
+        "equipmentId": "ammo-truck",
+        "name": "Ammo truck ZIL-131弹药车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ZIL-131 弹药补给车〔推算〕"
+      },
+      {
+        "originalModel": "Recovery vehicle",
+        "equipmentId": "m88-recovery",
+        "name": "M88 装甲抢救车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MTP-AT 轮式抢修救援车〔推算〕"
+      },
+      {
+        "originalModel": "Ambulance",
+        "equipmentId": "m113-ambulance",
+        "name": "Ambulance Robur LO救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "UAZ-452A 轮式救护车〔推算〕"
+      },
+      {
+        "originalModel": "Signal truck",
+        "equipmentId": "signal-truck",
+        "name": "Bedford MK 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 30
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "R-142N 轮式通信车〔推算〕"
+      },
+      {
+        "originalModel": "Engineer vehicle",
+        "equipmentId": "engineer-vehicle",
+        "name": "AEC Militant 工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ZIL-131 工程车〔推算〕"
+      }
+    ],
+    "textGroups": [
+      {
+        "group": "装备数量口径",
+        "text": "数量为同期编制记载或按编制推定的样板值，不是1980年8月点验；可动量、弹药和实际配属另核。未建数量账的项不是零。",
+        "locator": "game_units/_war_state.js → units[WP-2GTASUP].equip[装备数量口径].text"
+      }
+    ]
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 92,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "平时分驻；开局未指定配属与展开",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "〔推算〕为整牌剧本值，非当月点验；不另加分项。只列本军直属编制，不含师属、集群／BAOR直属、外来配属或未确认的预备部队。牌上数量为同期编制记载或按编制推定的样板值，不是1980年8月点验；未建数量账的项不是零。分项战力按整牌基线记，未单独点验。集团军航空按团列在直属牌下，不新建兵牌，也不给各师重复挂直升机。",
+    "readinessBasis": "按常备直属部分取92%作为样板整备率，不表示各单位已集结或可用装备已查实。预备单位不自动入账。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": 92,
+      "nominal": 92,
+      "phase": "免紧急动员",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "WP-2GTA",
+    "commandName": "苏军第2近卫坦克集团军"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第112近卫导弹旅 · 根茨罗德（Gentzrode）；部分分驻拉特诺",
+      "name": "第112近卫导弹旅",
+      "location": "根茨罗德（Gentzrode）；部分分驻拉特诺",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第61防空导弹旅 · 施塔茨、加德莱根、佩尔莱贝格",
+      "name": "第61防空导弹旅",
+      "location": "施塔茨、加德莱根、佩尔莱贝格",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第221近卫独立坦克团 · 什未林及周边分驻",
+      "name": "第221近卫独立坦克团",
+      "location": "什未林及周边分驻",
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "第172独立直升机团 · 帕尔希姆",
+      "name": "第172独立直升机团",
+      "location": "帕尔希姆",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "第112近卫导弹旅",
+      "location": "根茨罗德（Gentzrode）；部分分驻拉特诺",
+      "counts": {
+        "scud-b": 12
+      },
+      "note": "1963年起属本集团军。1990年点验12辆发射车；1979年评估称驻德三个飞毛腿旅增至18辆，8月实有未核。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第61防空导弹旅",
+      "location": "施塔茨、加德莱根、佩尔莱贝格",
+      "counts": {
+        "sa-4": 27
+      },
+      "note": "1969年起属本军。Krug旅编制27辆发射车；1980年仍是Krug，1988年才换Buk。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "第221近卫独立坦克团",
+      "location": "什未林及周边分驻",
+      "counts": {
+        "t-62": 147,
+        "bmp-1": 10,
+        "2s1": 18,
+        "zsu-23-4": 4,
+        "sa-13": 4
+      },
+      "note": "1976年改编后的独立坦克团：3个坦克营共147辆T-62，另10辆BMP、18门2S1、4辆石勒喀、4辆SA-13。数量取自1985–87年编制描述；1980年8月正值换装，实有分型与可动数未点验。",
+      "aggregate": false
+    },
+    {
+      "index": 3,
+      "name": "第172独立直升机团",
+      "location": "帕尔希姆",
+      "counts": {
+        "mi-24d": 40,
+        "mi-8": 10
+      },
+      "note": "1973年起驻帕尔希姆，Mi-24D自1976年、Mi-24V自1978年、Mi-8TV自1975年在编（[团史](http://www.ww2.dk/new/air%20force/regiment/ovp/172ovp.htm)）；1990年CFE点验40架Mi-24与10架Mi-8，1980年8月实有分型与可动数未点验。",
+      "aggregate": false
+    },
+    {
+      "index": 4,
+      "name": "整牌推算（已含在总账）",
+      "location": "全建制，不另设棋位",
+      "counts": {
+        "btr-command": 24,
+        "engineer-tracked": 6,
+        "brdm-2": 6,
+        "zil-ural-gs": 336,
+        "uaz-gs": 96,
+        "fuel-truck": 72,
+        "ammo-truck": 48,
+        "m88-recovery": 24,
+        "m113-ambulance": 18,
+        "signal-truck": 30,
+        "engineer-vehicle": 18
+      },
+      "note": "仅按已列的军属支援编组与独立坦克团估算，军属航空不重复给师。",
+      "aggregate": true
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-2GTASUP]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/2GTASUP/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/2GTASUP/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/苏军第2近卫坦克集团军直属部队/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/苏军第2近卫坦克集团军直属部队/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "Holm：第112近卫导弹旅",
+        "url": "https://ww2.dk/new/army/rbr/112gvrbr.htm"
+      },
+      {
+        "title": "Holm：第61防空导弹旅",
+        "url": "https://ww2.dk/new/army/zrbr/61zrbr.htm"
+      },
+      {
+        "title": "美方1977年评估：Krug旅27辆发射车",
+        "url": "https://www.cia.gov/readingroom/docs/1977-10-28-A.pdf"
+      },
+      {
+        "title": "美方1984年评估：飞毛腿旅12辆",
+        "url": "https://www.cia.gov/readingroom/docs/1984-10-25.pdf"
+      },
+      {
+        "title": "费斯科夫等：第221近卫独立坦克团，晚期单位账",
+        "url": "https://info.wikireading.ru/250691"
+      },
+      {
+        "title": "独立坦克团编制（147辆、10辆BMP、18门2S1、4辆石勒喀、4辆SA-13）",
+        "url": "https://boardgamegeek.com/thread/2439710/east-german-units"
+      },
+      {
+        "title": "第221团换装：1976–80 T-55、1980–83 T-62、1983–84起T-64",
+        "url": "https://boardgamegeek.com/thread/2525754/iron-curtain-scs-takes-on-world-war-three/page/2"
+      },
+      {
+        "title": "第47营老兵回忆：至1987年仍为T-64B（未采为全团分型）",
+        "url": "http://gsvgshniki.1bb.ru/viewtopic.php?id=261&p=2"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "存在纯文字装备组，未计入数值库存：装备数量口径: 数量为同期编制记载或按编制推定的样板值，不是1980年8月点验；可动量、弹药和实际配属另核。未建数量账的项不是零。",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "entities": [],
+  "metadata": {
+    "motherId": "NATO-NL1MD",
+    "legacyMotherId": "NATO-NL1MD",
+    "rootId": "NATO-NL1MD",
+    "assignedSeat": "blue:hq",
+    "deploymentStatus": "off_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "off_map",
+      "loc": "荷兰本土",
+      "positionStatus": "未到达 · 余 96h（H+96）",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-NL1MD]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "入场时刻与依据",
+          "path": "../总预备队/返德者入场依据.md"
+        },
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/NL1MD/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/NL1MD/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/荷兰第1机械化师/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/荷兰第1机械化师/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "荷兰国家档案馆 2.13.110，1978—1980年各旅修理连和补给连目录，卷307—312、328",
+          "url": "https://www.nationaalarchief.nl/onderzoeken/archief/2.13.110/download/pdf"
+        },
+        {
+          "title": "荷军编制资料，1978—1979年OTAS及改编前坦克营",
+          "url": "https://www.orbat85.nl/reference/unit-organisation-and-equipment.html"
+        },
+        {
+          "title": "荷兰陆军博物馆《Armamentaria》37，百夫长换装沿革",
+          "url": "https://www.orbat85.nl/documents/Armamentaria%2037%20Centuriontank.pdf"
+        },
+        {
+          "title": "《Armamentaria》38，DAF YP-408沿革",
+          "url": "https://www.orbat85.nl/documents/Armamentaria%2038%20DAF%20YP-408.pdf"
+        },
+        {
+          "title": "荷兰国防部，第13旅沿革及1979年改称",
+          "url": "https://www.defensie.nl/organisatie/landmacht/eenheden/13-lichte-brigade/geschiedenis"
+        },
+        {
+          "title": "《Militaire Spectator》1981年9月，第1师历史",
+          "url": "https://militairespectator.nl/sites/default/files/bestanden/uitgaven/MS%201981-09.pdf"
+        },
+        {
+          "title": "ORBAT85 第11旅，1985年名册及改编脚注，仅作旁证",
+          "url": "https://www.orbat85.nl/order-of-battle/royal-army/1-nl-corps/11-painfbrig.html"
+        },
+        {
+          "title": "ORBAT85 第12旅，1985年名册及改编脚注，仅作旁证",
+          "url": "https://www.orbat85.nl/order-of-battle/royal-army/1-nl-corps/12-painfbrig.html"
+        },
+        {
+          "title": "ORBAT85 第13旅，1985年名册及改编脚注，仅作旁证",
+          "url": "https://www.orbat85.nl/order-of-battle/royal-army/1-nl-corps/13-pabrig.html"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。",
+    "offMap": {
+      "reason": "not_on_map_at_h0",
+      "status": "荷兰本土 · 总预备队",
+      "note": "未到达 · 余 96h（H+96）",
+      "timedEntry": {
+        "hour": 96,
+        "x": 1586,
+        "y": 1450,
+        "loc": "罗滕堡（Rotenburg an der Wümme）",
+        "str": 80,
+        "morale": "高",
+        "basis": "按荷军主力约四天的历史估计折算。"
+      },
+      "notArrived": true,
+      "reserve": true,
+      "returning": true,
+      "readiness": {
+        "initial": null,
+        "nominal": null,
+        "phase": "未到达",
+        "mobilizationHours": 0,
+        "remaining": 0,
+        "arrivalCount": 0,
+        "batches": [],
+        "division": false,
+        "entryHour": 96,
+        "entryRemaining": 96,
+        "entered": false
+      },
+      "entryLocation": {
+        "system": "legacy-board-pixel",
+        "x": 1586,
+        "y": 1450,
+        "lon": 9.400666,
+        "lat": 53.109745,
+        "loc": "罗滕堡（Rotenburg an der Wümme）",
+        "hour": 96
+      }
+    },
+    "entryLocation": {
+      "system": "legacy-board-pixel",
+      "x": 1586,
+      "y": 1450,
+      "lon": 9.400666,
+      "lat": 53.109745,
+      "loc": "罗滕堡（Rotenburg an der Wümme）",
+      "hour": 96
+    }
+  }
+}

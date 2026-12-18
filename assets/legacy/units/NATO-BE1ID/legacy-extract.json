@@ -1,0 +1,735 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-BE1ID",
+  "aliases": [
+    "NATO-BE1ID",
+    "1 BE ID",
+    "比利时第1步兵师",
+    "BE1ID",
+    "1re Division d’Infanterie / 1ste Infanteriedivisie"
+  ],
+  "name": "比利时第1步兵师",
+  "originalName": "比利时第1步兵师",
+  "shortName": "1 BE ID",
+  "side": "blue",
+  "country": "BEL",
+  "system": "belgian-army",
+  "echelon": "division",
+  "legacyEchelon": "XX",
+  "branch": "mechanizedInfantry",
+  "type": "机械化步兵师",
+  "typeKey": "mechanizedInfantry",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:northag",
+  "homeRegion": "northag",
+  "parentCommand": "NATO-BE1C",
+  "commandName": "比利时第1军",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "off_map",
+    "loc": "比利时韦尔维耶（Verviers／Stembert） · 师部 · 离图",
+    "positionStatus": "未到达 · 余 120h（H+120）",
+    "terrain": "—"
+  },
+  "offMap": {
+    "reason": "not_on_map_at_h0",
+    "status": "未到达 · 余 120h（H+120）",
+    "note": "未到达 · 余 120h（H+120）",
+    "timedEntry": {
+      "hour": 120,
+      "x": 1325,
+      "y": 2268,
+      "loc": "西德帕德博恩（Paderborn） · 北德南翼后方入场点",
+      "str": 80,
+      "morale": "高",
+      "task": "常备主力与剧本配属的卢森堡轻步兵营入场；尚未接敌或展开"
+    },
+    "notArrived": true,
+    "readiness": {
+      "initial": null,
+      "nominal": null,
+      "phase": "未到达",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": 120,
+      "entryRemaining": 120,
+      "entered": false
+    },
+    "entryLocation": {
+      "system": "legacy-board-pixel",
+      "x": 1325,
+      "y": 2268,
+      "lon": 8.754768,
+      "lat": 51.718114,
+      "loc": "西德帕德博恩（Paderborn） · 北德南翼后方入场点",
+      "hour": 120
+    }
+  },
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "Leopard 1 BE",
+        "equipmentId": "leopard-1-be",
+        "name": "Leopard 1BE 豹1主战坦克（两个枪骑兵团）",
+        "category": "armor",
+        "legacyGroup": "坦克",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 80
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Leopard 1BE 豹1主战坦克（两个枪骑兵团）"
+      },
+      {
+        "originalModel": "AMX-13 VCI",
+        "equipmentId": "amx-13-vci",
+        "name": "AMX-13 VCI 履带式装甲输送车",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 132
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "AMX-13 VCI 履带式装甲输送车"
+      },
+      {
+        "originalModel": "M75",
+        "equipmentId": "m75",
+        "name": "M75 履带式装甲输送车",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 44
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M75 履带式装甲输送车"
+      },
+      {
+        "originalModel": "JPK 90",
+        "equipmentId": "jpk-90",
+        "name": "JPK 90 90毫米自行反坦克炮（KanJPz）",
+        "category": "antiTank",
+        "legacyGroup": "反坦克炮车",
+        "legacyGroups": [
+          "反坦克炮车"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "JPK 90 90毫米自行反坦克炮（KanJPz）"
+      },
+      {
+        "originalModel": "M108 BE",
+        "equipmentId": "m108-be",
+        "name": "M108 105毫米自行榴弹炮（本土编制估值）",
+        "category": "artillery",
+        "legacyGroup": "自行火炮",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M108 105毫米自行榴弹炮（本土编制估值）"
+      },
+      {
+        "originalModel": "81mm",
+        "equipmentId": "81mm",
+        "name": "Brandt Mle 27/31 81毫米迫击炮（含自行型，不重计车体）〔型号推算〕",
+        "category": "artillery",
+        "legacyGroup": "迫击炮",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Brandt Mle 27/31 81毫米迫击炮（含自行型，不重计车体）〔型号推算〕"
+      },
+      {
+        "originalModel": "107mm M30",
+        "equipmentId": "107mm-m30",
+        "name": "107毫米（4.2英寸）重迫击炮",
+        "category": "artillery",
+        "legacyGroup": "迫击炮",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 16
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "107毫米（4.2英寸）重迫击炮"
+      },
+      {
+        "originalModel": "MILAN",
+        "equipmentId": "milan",
+        "name": "MILAN 米兰便携发射器〔推算〕",
+        "category": "antiTank",
+        "legacyGroup": "反坦克导弹发射器",
+        "legacyGroups": [
+          "反坦克导弹发射器"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MILAN 米兰反坦克导弹发射器（1980初配样板）"
+      },
+      {
+        "originalModel": "AVLB",
+        "equipmentId": "avlb-bridge",
+        "name": "AVLB 装甲架桥车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "工程装甲车",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Leopard 1 Biber 架桥车〔推算〕"
+      },
+      {
+        "originalModel": "AMX PC",
+        "equipmentId": "amx-pc",
+        "name": "AMX-13 VCP 装甲指挥车（单列车体）〔推算〕",
+        "category": "command",
+        "legacyGroup": "装甲指挥车",
+        "legacyGroups": [
+          "装甲指挥车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "AMX-13 VCP 装甲指挥车（单列车体）〔推算〕"
+      },
+      {
+        "originalModel": "BE 40mm",
+        "equipmentId": "be-40mm",
+        "name": "Bofors L/70 40毫米牵引高炮〔推算〕",
+        "category": "airDefense",
+        "legacyGroup": "近程防空",
+        "legacyGroups": [
+          "近程防空"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Bofors L/70 40毫米牵引高炮〔推算〕"
+      },
+      {
+        "originalModel": "AA tractor",
+        "equipmentId": "aa-tractor",
+        "name": "FN 4RM/62F 高炮牵引车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "牵引车",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "FN 4RM/62F 高炮牵引车〔推算〕"
+      },
+      {
+        "originalModel": "BE truck GS",
+        "equipmentId": "be-truck-gs",
+        "name": "FN 4RM/62F 通用卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 360
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "FN 4RM/62F 通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "BE light GS",
+        "equipmentId": "be-light-gs",
+        "name": "Minerva TT 轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 156
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Minerva TT 轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "Fuel truck",
+        "equipmentId": "fuel-truck",
+        "name": "ATZ-5-375 油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 42
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MAN 630 油罐车〔推算〕"
+      },
+      {
+        "originalModel": "Ammo truck",
+        "equipmentId": "ammo-truck",
+        "name": "Ammo truck ZIL-131弹药车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "FN 4RM/62F 弹药补给车〔推算〕"
+      },
+      {
+        "originalModel": "Recovery vehicle",
+        "equipmentId": "m88-recovery",
+        "name": "M88 装甲抢救车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M62 轮式救援车〔推算〕"
+      },
+      {
+        "originalModel": "Ambulance",
+        "equipmentId": "m113-ambulance",
+        "name": "Ambulance Robur LO救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Dodge M43 救护车〔推算〕"
+      },
+      {
+        "originalModel": "Signal truck",
+        "equipmentId": "signal-truck",
+        "name": "Bedford MK 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 30
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Unimog 404 S 通信车〔推算〕"
+      },
+      {
+        "originalModel": "Engineer vehicle",
+        "equipmentId": "engineer-vehicle",
+        "name": "AEC Militant 工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MAN 630 工程车〔推算〕"
+      }
+    ],
+    "textGroups": [
+      {
+        "group": "步战车",
+        "text": "1980年8月尚无25mm AIFV-B，本师以AMX-13 VCI与M75履带输送车为主。",
+        "locator": "game_units/_war_state.js → units[NATO-BE1ID].equip[步战车].text"
+      }
+    ]
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": null,
+    "morale": "待核",
+    "log": "待核",
+    "contact": 0,
+    "task": "主力在比利时整备；第1枪骑兵团按剧本归建，卢森堡轻步兵营按剧本配属，两者随师到场",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "〔推算〕为整牌剧本值，非当月点验；不另加分项。装备栏为常备主力的开发编制估值（含机步营输送车、迫击炮、MILAN与旅属反坦克连JPK 90），不是1980年8月点验。到场前不计可用量；1980年尚无AIFV-B或M113A1-B，第1枪骑兵团只记一次，不从第16师及军直属部队复制。",
+    "readinessBasis": "从开战计时，常备主力在H+120进入北德南翼后方；帕德博恩入场点与80%战力是剧本设定，不是历史到场时间或前线部署。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": false,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": null,
+      "nominal": null,
+      "phase": "未到达",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": 120,
+      "entryRemaining": 120,
+      "entered": false
+    },
+    "parentCommand": "NATO-BE1C",
+    "commandName": "比利时第1军"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "师部／师部连／第14通信连 · 韦尔维耶",
+      "name": "师部／师部连／第14通信连",
+      "location": "韦尔维耶",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第1装甲步兵旅 · 利奥波德斯堡（Leopoldsburg）等",
+      "name": "第1装甲步兵旅",
+      "location": "利奥波德斯堡（Leopoldsburg）等",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第7装甲步兵旅 · 马尔什昂法梅讷（Marche-en-Famenne）等，含归建的第1枪骑兵团",
+      "name": "第7装甲步兵旅",
+      "location": "马尔什昂法梅讷（Marche-en-Famenne）等，含归建的第1枪骑兵团",
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "卢森堡轻步兵营（剧本配属） · 卢森堡迪基希（Diekirch） · 开局离图",
+      "name": "卢森堡轻步兵营（剧本配属）",
+      "location": "卢森堡迪基希（Diekirch） · 开局离图",
+      "note": null
+    },
+    {
+      "index": 4,
+      "original": "动员梯队 · 不随本次到场",
+      "name": "动员梯队",
+      "location": "不随本次到场",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "师部、师部连与第14通信连",
+      "location": "比利时韦尔维耶（Stembert）",
+      "counts": {},
+      "note": "1978年自西德撤回；师部连和第14通信连当时仍分列。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第1装甲步兵旅 · 第2枪骑兵团",
+      "location": "比利时利奥波德斯堡（Leopoldsburg）",
+      "counts": {
+        "leopard-1-be": 40
+      },
+      "note": "第2枪骑兵团1976年6月撤回；40辆为单坦克营的游戏估值。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "第1装甲步兵旅 · 解放营与卡宾枪营、第8线列连",
+      "location": "比利时利奥波德斯堡",
+      "counts": {
+        "amx-13-vci": 44,
+        "m75": 44,
+        "jpk-90": 12,
+        "81mm": 6,
+        "107mm-m30": 8,
+        "milan": 6
+      },
+      "note": "解放营（Bevrijding）有1979年驾乘AMX证据，1e Karabiniers Prins Boudewijn 1986年前仍用M75；各配3具MILAN、3门81mm与4门107mm迫击炮。旅属第8线列步兵连（由第1反坦克连改建）计12辆JPK 90。",
+      "aggregate": false
+    },
+    {
+      "index": 3,
+      "name": "第1装甲步兵旅 · 第18骑炮营",
+      "location": "比利时布拉斯哈特（Brasschaat）",
+      "counts": {
+        "m108-be": 18
+      },
+      "note": "第18骑炮营1973年转隶第1旅；改装前以3个射击连各6门作编制估值。",
+      "aggregate": false
+    },
+    {
+      "index": 4,
+      "name": "第7装甲步兵旅 · 第1枪骑兵团",
+      "location": "比利时马尔什昂法梅讷 · 剧本归建地",
+      "counts": {
+        "leopard-1-be": 40
+      },
+      "note": "史实是1980年9月才从西德迪伦迁回；本剧本提前归建，40辆为样板，只随师到场一次。",
+      "aggregate": false
+    },
+    {
+      "index": 5,
+      "name": "第7装甲步兵旅 · 阿登猎兵等两营及反坦克连",
+      "location": "比利时马尔什昂法梅讷、斯帕（Spa）等",
+      "counts": {
+        "amx-13-vci": 88,
+        "jpk-90": 12,
+        "81mm": 6,
+        "107mm-m30": 8,
+        "milan": 6
+      },
+      "note": "第1阿登猎兵营1978年迁回，第12线列步兵营驻斯帕；按2个机步营样板各计44辆AMX-13 VCI、3具MILAN、3门81mm与4门107mm迫，旅属反坦克连样板计12辆JPK 90。第1野战炮兵团的巴斯托涅驻地有据，但1980年8月归属待核，不另计炮兵。",
+      "aggregate": false
+    },
+    {
+      "index": 6,
+      "name": "卢森堡轻步兵营（剧本配属）",
+      "location": "卢森堡迪基希（Diekirch） · 开局离图",
+      "counts": {},
+      "note": "北约盟军机动部队（陆上）为史实归属；本剧本临时配属比利时第1步兵师，H+120随师入场、只计一次。约360人为依据早期366人编制取整的剧本估值，非1980年8月实到数；未核装备不计入师库存。",
+      "aggregate": false
+    },
+    {
+      "index": 7,
+      "name": "动员梯队（当月编成待核）",
+      "location": "比利时本土 · 离图",
+      "counts": {},
+      "note": "后期资料见第12步兵旅动员序列；不把后期编成、平时军属部队或装备倒填。",
+      "aggregate": false
+    },
+    {
+      "index": 8,
+      "name": "整牌推算（已含在总账）",
+      "location": "全建制，不另设棋位",
+      "counts": {
+        "avlb-bridge": 6,
+        "amx-pc": 12,
+        "be-40mm": 6,
+        "aa-tractor": 6,
+        "be-truck-gs": 360,
+        "be-light-gs": 156,
+        "fuel-truck": 42,
+        "ammo-truck": 36,
+        "m88-recovery": 18,
+        "m113-ambulance": 24,
+        "signal-truck": 30,
+        "engineer-vehicle": 18
+      },
+      "note": "按本土两个常备旅及师属支援估算，只随师入场。不计动员预备或卢森堡营未核装备。不计军属猎豹和侦察团。",
+      "aggregate": true
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-BE1ID]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/BE1ID/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/BE1ID/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/比利时第1步兵师/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/比利时第1步兵师/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "韦尔维耶营区沿革：1978年师部回国、1979–81年交接",
+        "url": "https://abl-militaria.blog/2023/12/12/stembert-verviers-quartier-major-cogniaux/"
+      },
+      {
+        "title": "驻欧美军历史汇编：第1师1978年退驻韦尔维耶",
+        "url": "https://usarmygermany.com/Units/Ordnance/I_BE_Corps_Additional.htm"
+      },
+      {
+        "title": "布拉斯哈特营区史：第1旅回国、第18骑炮营转隶与换装",
+        "url": "https://www.het-kamp-van-brasschaat.be/MilSit_KampBrasschaat.html"
+      },
+      {
+        "title": "比军第2枪骑兵团友会沿革：1969年底换装豹1，1976年6月回国",
+        "url": "https://www.2-4l.be/2l-2/"
+      },
+      {
+        "title": "比军旧官网：第67战斗工兵连随第7旅于1978年回国",
+        "url": "https://web.archive.org/web/20040203135733/http://www.mil.be/armycomp/unit.asp?LAN=E&UNIT=G31667"
+      },
+      {
+        "title": "第1枪骑兵团沿革：1980年9月离开迪伦",
+        "url": "https://defencebelgium.com/2022/06/14/le-bataillon-1-3-lanciers-unite-dinfanterie-vers-un-retour-a-ses-origines-de-cavalerie/"
+      },
+      {
+        "title": "第1枪骑兵团沿革：1975年转第7旅",
+        "url": "https://fr.wikipedia.org/wiki?oldid=213618482&title=1er_r%C3%A9giment_de_lanciers_(Belgique)"
+      },
+      {
+        "title": "阿登猎兵团友会：第1营1978年迁回比利时",
+        "url": "https://www.fraternellechasseursardennais.be/onewebmedia/ChA250.pdf"
+      },
+      {
+        "title": "1985年JPRS转译，第9页：第1师驻韦尔维耶，约两旅，少量分驻西德",
+        "url": "https://permanent.fdlp.gov/gpo34297/1985-5-30-ADA355844.pdf#page=9"
+      },
+      {
+        "title": "1986年JPRS西欧报告，第9页：第1师退驻比利时造成部署困难与后备动员说明",
+        "url": "https://apps.dtic.mil/sti/tr/pdf/ADA371346.pdf#page=9"
+      },
+      {
+        "title": "Relikte驻德比军，第9页：1989年时第12旅为动员梯队",
+        "url": "https://www.relikte.com/_basis/docs/bsd-fba-1.pdf#page=9"
+      },
+      {
+        "title": "北约档案：卢森堡轻步兵营分配给盟军机动部队",
+        "url": "https://archives.nato.int/uploads/r/nato-archives-online/4/1/4/41456767014def12bf01d756a708b08887750217be46a79366d8e74c485440ca/LOCOM_8134_ENG_PDP.pdf"
+      },
+      {
+        "title": "卢森堡军史与早期营编制人数",
+        "url": "https://www.globalsecurity.org/military/world/europe/lu-armee.htm"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "存在纯文字装备组，未计入数值库存：步战车: 1980年8月尚无25mm AIFV-B，本师以AMX-13 VCI与M75履带输送车为主。",
+    "H+0 不在图或未到场；进入条件/入场时刻见 offMap 与 review.md",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

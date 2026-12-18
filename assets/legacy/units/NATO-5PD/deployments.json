@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "NATO-5PD-main",
+      "name": "西德第5装甲师",
+      "side": "blue",
+      "kind": "formation",
+      "formationNodeId": "NATO-5PD",
+      "location": {
+        "lon": 7.129643,
+        "lat": 50.613063
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 700,
+          "y": 2900
+        },
+        "legacyLoc": "迪茨（西德）",
+        "terrain": "—",
+        "positionStatus": null,
+        "assignedSeat": "blue:fulda",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "迪茨（西德）"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "NATO-5PD",
+    "legacyMotherId": "NATO-5PD",
+    "rootId": "NATO-5PD",
+    "assignedSeat": "blue:fulda",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "迪茨（西德）",
+      "x": 700,
+      "y": 2900,
+      "lon": 7.129643,
+      "lat": 50.613063,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "迪茨（西德）"
+      },
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-5PD]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "旧版兵牌数据",
+          "path": "../game_units/5PD/数据.json"
+        }
+      ],
+      "references": []
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "entities": [],
+  "metadata": {
+    "motherId": "NATO-USUKAIR",
+    "legacyMotherId": "NATO-USUKAIR",
+    "rootId": "NATO-USUKAIR",
+    "assignedSeat": "blue:northag",
+    "deploymentStatus": "off_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "off_map",
+      "loc": "英国 · 上黑福德、莱肯希思、阿尔康伯里",
+      "positionStatus": "英国本土 · 离图待命",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-USUKAIR]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/USUKAIR/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/USUKAIR/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/美国驻英战术航空兵/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/美国驻英战术航空兵/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "美国空军第20联队沿革",
+          "url": "https://www.dafhistory.af.mil/Sandbox/Fact-Sheets/Display/Article/433641/20-fighter-wing-acc/"
+        },
+        {
+          "title": "美国空军博物馆 · 上黑福德第77中队",
+          "url": "https://www.nationalmuseum.af.mil/Upcoming/Photos/igphoto/2000544005/"
+        },
+        {
+          "title": "第48联队沿革",
+          "url": "https://www.dafhistory.af.mil/Sandbox/Fact-Sheets/Display/Article/433457/48-fighter-wing-usafe/"
+        },
+        {
+          "title": "1978至1980年莱肯希思第492中队及第48联队记录",
+          "url": "https://www.af.mil/About-Us/Biographies/Display/Article/105067/major-general-richard-bh-rick-lewis/"
+        },
+        {
+          "title": "第10联队沿革与1976年缩编",
+          "url": "https://www.usafa.af.mil/About-Us/Fact-Sheets/Article/428281/10th-air-base-wing/"
+        },
+        {
+          "title": "阿尔康伯里基地史 · 1987年改编",
+          "url": "https://www.501csw.usafe.af.mil/News/Article-Display/Article/437404/tri-base-history/"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。",
+    "offMap": {
+      "reason": "not_on_map_at_h0",
+      "status": "英国本土 · 离图待命",
+      "note": "英国本土 · 离图待命",
+      "notArrived": false,
+      "scenarioEarly": true,
+      "readiness": {
+        "initial": 90,
+        "nominal": 90,
+        "phase": "离图待命",
+        "mobilizationHours": 0,
+        "remaining": 0,
+        "arrivalCount": 0,
+        "batches": [],
+        "division": false,
+        "entryHour": null,
+        "entryRemaining": null,
+        "entered": false
+      }
+    }
+  }
+}

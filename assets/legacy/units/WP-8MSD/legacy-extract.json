@@ -1,0 +1,816 @@
+{
+  "schemaVersion": 1,
+  "motherId": "WP-8MSD",
+  "aliases": [
+    "WP-8MSD",
+    "8. MSD",
+    "东德第8摩步师",
+    "8MSD"
+  ],
+  "name": "东德第8摩步师",
+  "originalName": "东德第8摩步师",
+  "shortName": "8. MSD",
+  "side": "red",
+  "country": "GDR",
+  "system": "east-german-army",
+  "echelon": "division",
+  "legacyEchelon": "XX",
+  "branch": "mechanizedInfantry",
+  "type": "摩托化步兵师",
+  "typeKey": "mechanizedInfantry",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "red:northag",
+  "homeRegion": "northag",
+  "parentCommand": "WP-5A",
+  "commandName": "东德第5集团军（平时第5军区）",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "什未林（Schwerin） · 平时师部代表点",
+    "x": 2308,
+    "y": 1130,
+    "lon": 11.348595,
+    "lat": 53.674877,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "什未林（Schwerin） · 平时师部代表点"
+    },
+    "positionStatus": "开局师牌棋位",
+    "displayOffset": [
+      -110,
+      -72
+    ],
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "T-55",
+        "equipmentId": "t-55",
+        "name": "T-55 中型坦克",
+        "category": "armor",
+        "legacyGroup": "坦克",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 187
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "T-55 系列坦克〔推算〕"
+      },
+      {
+        "originalModel": "BMP-1",
+        "equipmentId": "bmp-1",
+        "name": "BMP-1",
+        "category": "armor",
+        "legacyGroup": "步战车",
+        "legacyGroups": [
+          "步战车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 90
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "BMP-1 步兵战车〔推算〕"
+      },
+      {
+        "originalModel": "BTR-60",
+        "equipmentId": "btr-60",
+        "name": "BTR-60 系列装甲输送车〔推算〕",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 120
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "BTR-60 系列装甲输送车〔推算〕"
+      },
+      {
+        "originalModel": "BRDM-2",
+        "equipmentId": "brdm-2",
+        "name": "BRDM-2 轮式侦察车",
+        "category": "transport",
+        "legacyGroup": "装甲侦察车",
+        "legacyGroups": [
+          "装甲侦察车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "BRDM-2 轮式侦察车〔推算〕"
+      },
+      {
+        "originalModel": "Divisional howitzer",
+        "equipmentId": "divisional-howitzer",
+        "name": "D-30 122毫米牵引榴弹炮〔推算〕",
+        "category": "artillery",
+        "legacyGroup": "师属火炮",
+        "legacyGroups": [
+          "师属火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "D-30 122毫米牵引榴弹炮〔推算〕"
+      },
+      {
+        "originalModel": "BM-21",
+        "equipmentId": "bm-21",
+        "name": "BM-21 冰雹",
+        "category": "artillery",
+        "legacyGroup": "火箭炮",
+        "legacyGroups": [
+          "火箭炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "BM-21 系列火箭炮〔推算〕"
+      },
+      {
+        "originalModel": "Divisional SSM",
+        "equipmentId": "divisional-ssm",
+        "name": "9K52 月神-M 战术导弹发射车〔推算〕",
+        "category": "missile",
+        "legacyGroup": "师属导弹",
+        "legacyGroups": [
+          "师属导弹"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 4
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "9K52 月神-M 战术导弹发射车〔推算〕"
+      },
+      {
+        "originalModel": "120-PM-43",
+        "equipmentId": "120-pm-43",
+        "name": "120-PM-43 120毫米迫击炮",
+        "category": "artillery",
+        "legacyGroup": "迫击炮",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 60
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "PM-43 120毫米迫击炮〔推算〕"
+      },
+      {
+        "originalModel": "ATGM portable",
+        "equipmentId": "atgm-portable",
+        "name": "9K111 巴松管便携反坦克导弹发射器〔推算〕",
+        "category": "antiTank",
+        "legacyGroup": "反坦克导弹发射器",
+        "legacyGroups": [
+          "反坦克导弹发射器"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "9K111 巴松管便携反坦克导弹发射器〔推算〕"
+      },
+      {
+        "originalModel": "BRDM AT",
+        "equipmentId": "brdm-at",
+        "name": "9P133 反坦克导弹车（含车载架）〔推算〕",
+        "category": "antiTank",
+        "legacyGroup": "反坦克导弹车",
+        "legacyGroups": [
+          "反坦克导弹车"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 9
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "9P133 反坦克导弹车（含车载架）〔推算〕"
+      },
+      {
+        "originalModel": "AT gun 100",
+        "equipmentId": "at-gun-100",
+        "name": "T-12 100毫米牵引反坦克炮〔推算〕",
+        "category": "antiTank",
+        "legacyGroup": "反坦克炮",
+        "legacyGroups": [
+          "反坦克炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "T-12 100毫米牵引反坦克炮〔推算〕"
+      },
+      {
+        "originalModel": "AT tractor",
+        "equipmentId": "at-tractor",
+        "name": "MT-LB 反坦克炮牵引车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "牵引车",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MT-LB 反坦克炮牵引车〔推算〕"
+      },
+      {
+        "originalModel": "Gun tractor",
+        "equipmentId": "gun-tractor",
+        "name": "Ural-375D 火炮牵引车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "牵引车",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Ural-375D 火炮牵引车〔推算〕"
+      },
+      {
+        "originalModel": "Divisional SAM",
+        "equipmentId": "divisional-sam",
+        "name": "2K12 Kub（SA-6）师属防空发射车〔推算〕",
+        "category": "airDefense",
+        "legacyGroup": "防空",
+        "legacyGroups": [
+          "防空"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 20
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "2K12 Kub（SA-6）师属防空发射车〔推算〕"
+      },
+      {
+        "originalModel": "ZSU-23-4",
+        "equipmentId": "zsu-23-4",
+        "name": "ZSU-23-4 石勒喀",
+        "category": "airDefense",
+        "legacyGroup": "近程防空",
+        "legacyGroups": [
+          "近程防空"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 16
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ZSU-23-4 自行高炮〔推算〕"
+      },
+      {
+        "originalModel": "SA-9",
+        "equipmentId": "sa-9",
+        "name": "SA-9 箭-1 近程防空车",
+        "category": "airDefense",
+        "legacyGroup": "近程防空",
+        "legacyGroups": [
+          "近程防空"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "SA-9 近程防空车〔推算〕"
+      },
+      {
+        "originalModel": "SA-7",
+        "equipmentId": "sa-7",
+        "name": "SA-7 便携防空发射器〔推算〕",
+        "category": "airDefense",
+        "legacyGroup": "单兵防空",
+        "legacyGroups": [
+          "单兵防空"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 60
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "SA-7 便携防空发射器〔推算〕"
+      },
+      {
+        "originalModel": "MTU class",
+        "equipmentId": "mtu-class",
+        "name": "MTU-20 架桥车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "工程装甲车",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MTU-20 装甲架桥车〔推算〕"
+      },
+      {
+        "originalModel": "IFA W50 GS",
+        "equipmentId": "ifa-w50-gs",
+        "name": "IFA W50 LA 通用卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 660
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "IFA W50 LA 通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "UAZ GS",
+        "equipmentId": "uaz-gs",
+        "name": "UAZ-469 轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 144
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "UAZ-469 轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "Fuel truck",
+        "equipmentId": "fuel-truck",
+        "name": "ATZ-5-375 油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 84
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Tatra 148 CA-17 油罐车〔推算〕"
+      },
+      {
+        "originalModel": "Ammo truck",
+        "equipmentId": "ammo-truck",
+        "name": "Ammo truck ZIL-131弹药车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 72
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Ural-375D 弹药补给车〔推算〕"
+      },
+      {
+        "originalModel": "Recovery vehicle",
+        "equipmentId": "m88-recovery",
+        "name": "M88 装甲抢救车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Tatra 813 牵引救援车〔推算〕"
+      },
+      {
+        "originalModel": "Ambulance",
+        "equipmentId": "m113-ambulance",
+        "name": "Ambulance Robur LO救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "UAZ-452A 轮式救护车〔推算〕"
+      },
+      {
+        "originalModel": "Signal truck",
+        "equipmentId": "signal-truck",
+        "name": "Bedford MK 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 42
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Robur LO 2002 A 轮式通信车〔推算〕"
+      },
+      {
+        "originalModel": "Engineer vehicle",
+        "equipmentId": "engineer-vehicle",
+        "name": "AEC Militant 工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 30
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "IFA W50 LA 工程车〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 90,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "各部按平时驻区记录，尚未指定战时任务。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "整牌装备标〔推算〕，不是1980年8月实有量。牵引车及专用车辆不计入通用卡车，车载架不再另计。不含军区直属装备和外部航空支援。",
+    "readinessBasis": "按北德常备部队样板取90%，士气高；不代表当月实有率或各部已集结。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": 90,
+      "nominal": 90,
+      "phase": "免紧急动员",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "WP-5A",
+    "commandName": "东德第5集团军（平时第5军区）"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第27摩步团 · 什未林（Stern Buchholz）",
+      "name": "第27摩步团",
+      "location": "什未林（Stern Buchholz）",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第28摩步团 · 罗斯托克（Rostock）",
+      "name": "第28摩步团",
+      "location": "罗斯托克（Rostock）",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第29摩步团 · 普罗拉／哈格诺",
+      "name": "第29摩步团",
+      "location": "普罗拉／哈格诺",
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "第8坦克团 · 戈尔德贝格（Goldberg）",
+      "name": "第8坦克团",
+      "location": "戈尔德贝格（Goldberg）",
+      "note": null
+    },
+    {
+      "index": 4,
+      "original": "第8炮兵团、第8防空导弹团 · 第8师所属",
+      "name": "第8炮兵团",
+      "location": "第8师所属",
+      "note": null
+    },
+    {
+      "index": 4,
+      "original": "第8炮兵团、第8防空导弹团 · 第8师所属",
+      "name": "第8防空导弹团",
+      "location": "第8师所属",
+      "note": null
+    },
+    {
+      "index": 5,
+      "original": "师属导弹、火箭炮、反坦克、侦察、工兵、通信及保障 · 第8师各驻区",
+      "name": "师属导弹",
+      "location": "第8师各驻区",
+      "note": "旧账描述性分项"
+    },
+    {
+      "index": 5,
+      "original": "师属导弹、火箭炮、反坦克、侦察、工兵、通信及保障 · 第8师各驻区",
+      "name": "师属火箭炮",
+      "location": "第8师各驻区",
+      "note": "旧账描述性分项"
+    },
+    {
+      "index": 5,
+      "original": "师属导弹、火箭炮、反坦克、侦察、工兵、通信及保障 · 第8师各驻区",
+      "name": "师属反坦克",
+      "location": "第8师各驻区",
+      "note": "旧账描述性分项"
+    },
+    {
+      "index": 5,
+      "original": "师属导弹、火箭炮、反坦克、侦察、工兵、通信及保障 · 第8师各驻区",
+      "name": "师属侦察",
+      "location": "第8师各驻区",
+      "note": "旧账描述性分项"
+    },
+    {
+      "index": 5,
+      "original": "师属导弹、火箭炮、反坦克、侦察、工兵、通信及保障 · 第8师各驻区",
+      "name": "师属工兵",
+      "location": "第8师各驻区",
+      "note": "旧账描述性分项"
+    },
+    {
+      "index": 5,
+      "original": "师属导弹、火箭炮、反坦克、侦察、工兵、通信及保障 · 第8师各驻区",
+      "name": "师属通信",
+      "location": "第8师各驻区",
+      "note": "旧账描述性分项"
+    },
+    {
+      "index": 5,
+      "original": "师属导弹、火箭炮、反坦克、侦察、工兵、通信及保障 · 第8师各驻区",
+      "name": "师属保障",
+      "location": "第8师各驻区",
+      "note": "旧账描述性分项"
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "第27摩步团",
+      "location": "什未林（Stern Buchholz）",
+      "counts": {},
+      "note": "师部所在城市。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第28摩步团",
+      "location": "罗斯托克（Rostock）",
+      "counts": {},
+      "note": "与师部分驻。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "第29摩步团",
+      "location": "普罗拉／哈格诺",
+      "counts": {},
+      "note": "1980年移防，八月所在待核，仅记一次。",
+      "aggregate": false
+    },
+    {
+      "index": 3,
+      "name": "第8坦克团",
+      "location": "戈尔德贝格（Goldberg）",
+      "counts": {},
+      "note": "不同于苏军第94近卫摩步师的坦克团。",
+      "aggregate": false
+    },
+    {
+      "index": 4,
+      "name": "第8炮兵团、第8防空导弹团",
+      "location": "第8师所属",
+      "counts": {},
+      "note": "不并入军区直属群。",
+      "aggregate": false
+    },
+    {
+      "index": 5,
+      "name": "师属导弹、火箭炮、反坦克、侦察、工兵、通信及保障",
+      "location": "第8师各驻区",
+      "counts": {},
+      "note": "含第8反坦克营与第8火箭炮营。",
+      "aggregate": false
+    },
+    {
+      "index": 6,
+      "name": "整牌推算（已含在总账）",
+      "location": "全建制，不另设棋位",
+      "counts": {
+        "t-55": 187,
+        "bmp-1": 90,
+        "btr-60": 120,
+        "brdm-2": 24,
+        "divisional-howitzer": 54,
+        "bm-21": 18,
+        "divisional-ssm": 4,
+        "120-pm-43": 60,
+        "atgm-portable": 36,
+        "brdm-at": 9,
+        "at-gun-100": 12,
+        "at-tractor": 12,
+        "gun-tractor": 54,
+        "divisional-sam": 20,
+        "zsu-23-4": 16,
+        "sa-9": 12,
+        "sa-7": 60,
+        "mtu-class": 6,
+        "ifa-w50-gs": 660,
+        "uaz-gs": 144,
+        "fuel-truck": 84,
+        "ammo-truck": 72,
+        "m88-recovery": 36,
+        "m113-ambulance": 36,
+        "signal-truck": 42,
+        "engineer-vehicle": 30
+      },
+      "note": "参照富尔达东德第4、第11摩步师的整师规模。师炮兵按牵引式估算，师属与军属分别列账。",
+      "aggregate": true
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-8MSD]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/8MSD/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/8MSD/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/东德第8摩步师/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/东德第8摩步师/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "德国联邦档案馆 DVH 21：师部及所属部队",
+        "url": "https://open-data.bundesarchiv.de/ddb-bestand/DE-1958_DVH_21.xml"
+      },
+      {
+        "title": "DVH 22-3：第29摩步团沿革",
+        "url": "https://open-data.bundesarchiv.de/ddb-bestand/DE-1958_DVH_22-3.xml"
+      },
+      {
+        "title": "普罗拉地方史：第29团1980年迁出",
+        "url": "https://denkmalprora.de/von-der-heimlichen-aufruestung-zur-friedlichen-revolution/block-ii/motorisiertes-schutzenregiment-msr-29"
+      },
+      {
+        "title": "第8师分驻记录（回忆资料旁证）",
+        "url": "https://pocketbook.de/en/downloadable/download/sample/sample_id/4751104/?bookId=ODQwMDUyNA=="
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

@@ -1,0 +1,553 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-UK24IB",
+  "aliases": [
+    "NATO-UK24IB",
+    "24 UK IB",
+    "英国第24步兵旅",
+    "UK24IB"
+  ],
+  "name": "英国第24步兵旅",
+  "originalName": "英国第24步兵旅",
+  "shortName": "24 UK IB",
+  "side": "blue",
+  "country": "GBR",
+  "system": "british-army",
+  "echelon": "brigade",
+  "legacyEchelon": "X",
+  "branch": "infantry",
+  "type": "轻步兵旅级编组",
+  "typeKey": "infantry",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:northag",
+  "homeRegion": "northag",
+  "parentCommand": "NATO-UK1C",
+  "commandName": "英国第1军",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "奥斯纳布吕克（Osnabrück，Quebec Barracks） · 平时指挥部代表点",
+    "x": 1002,
+    "y": 1915,
+    "lon": 7.855959,
+    "lat": 52.292081,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "奥斯纳布吕克（Osnabrück，Quebec Barracks） · 平时指挥部代表点"
+    },
+    "positionStatus": "开局旅牌棋位",
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "FH70",
+        "equipmentId": "fh70",
+        "name": "FH70 155毫米牵引榴弹炮",
+        "category": "artillery",
+        "legacyGroup": "牵引榴弹炮",
+        "legacyGroups": [
+          "牵引榴弹炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "FH70 155毫米牵引榴弹炮"
+      },
+      {
+        "originalModel": "L16 81mm",
+        "equipmentId": "l16-81mm",
+        "name": "L16 81毫米迫击炮",
+        "category": "artillery",
+        "legacyGroup": "迫击炮",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "L16 81毫米迫击炮〔推算〕"
+      },
+      {
+        "originalModel": "51mm light",
+        "equipmentId": "51mm-light",
+        "name": "2-inch Mk 8 轻迫击炮（约51毫米）〔推算〕",
+        "category": "artillery",
+        "legacyGroup": "迫击炮",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 27
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "2-inch Mk 8 轻迫击炮（约51毫米）〔推算〕"
+      },
+      {
+        "originalModel": "MILAN",
+        "equipmentId": "milan",
+        "name": "MILAN 米兰便携发射器〔推算〕",
+        "category": "antiTank",
+        "legacyGroup": "反坦克导弹发射器",
+        "legacyGroups": [
+          "反坦克导弹发射器"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MILAN 米兰便携发射器〔推算〕"
+      },
+      {
+        "originalModel": "Carl Gustav 84mm",
+        "equipmentId": "carl-gustav-84mm",
+        "name": "卡尔·古斯塔夫 84毫米无后坐力炮〔推算〕",
+        "category": "infantryWeapons",
+        "legacyGroup": "无后坐力炮",
+        "legacyGroups": [
+          "无后坐力炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 27
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "卡尔·古斯塔夫84毫米无后坐力炮〔推算〕"
+      },
+      {
+        "originalModel": "L7 GPMG",
+        "equipmentId": "l7-gpmg",
+        "name": "L7 通用机枪〔推算〕",
+        "category": "infantryWeapons",
+        "legacyGroup": "机枪",
+        "legacyGroups": [
+          "机枪"
+        ],
+        "unit": "挺",
+        "quantity": {
+          "status": "known",
+          "value": 99
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "L7 通用机枪〔推算〕"
+      },
+      {
+        "originalModel": "FH70 tractor",
+        "equipmentId": "fh70-tractor",
+        "name": "Foden 6×6 FH70 牵引车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "牵引车",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Foden 6×6 FH70 牵引车〔推算〕"
+      },
+      {
+        "originalModel": "Blowpipe",
+        "equipmentId": "blowpipe",
+        "name": "Blowpipe 吹管便携防空发射器〔推算〕",
+        "category": "airDefense",
+        "legacyGroup": "近程防空",
+        "legacyGroups": [
+          "近程防空"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Blowpipe 吹管便携防空发射器〔推算〕"
+      },
+      {
+        "originalModel": "Bedford 4t",
+        "equipmentId": "bedford-4t",
+        "name": "Bedford MK 4吨通用卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 120
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Bedford MK 4吨通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "Land Rover GS",
+        "equipmentId": "land-rover-gs",
+        "name": "Land Rover Series III 轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 84
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Land Rover Series III 轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "Fuel truck",
+        "equipmentId": "fuel-truck",
+        "name": "ATZ-5-375 油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Bedford MK 油罐车〔推算〕"
+      },
+      {
+        "originalModel": "Ammo truck",
+        "equipmentId": "ammo-truck",
+        "name": "Ammo truck ZIL-131弹药车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Bedford MK 弹药补给车〔推算〕"
+      },
+      {
+        "originalModel": "Recovery vehicle",
+        "equipmentId": "m88-recovery",
+        "name": "M88 装甲抢救车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Scammell Explorer 轮式救援车〔推算〕"
+      },
+      {
+        "originalModel": "Ambulance",
+        "equipmentId": "m113-ambulance",
+        "name": "Ambulance Robur LO救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Land Rover 101 FC 救护车〔推算〕"
+      },
+      {
+        "originalModel": "Signal truck",
+        "equipmentId": "signal-truck",
+        "name": "Bedford MK 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Bedford MK 通信车〔推算〕"
+      },
+      {
+        "originalModel": "Engineer vehicle",
+        "equipmentId": "engineer-vehicle",
+        "name": "AEC Militant 工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "AEC Militant 工程车〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 90,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "驻西德，编为英国第1军后方地域守备；分驻不等于已集结",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "〔推算〕为整牌剧本值，非当月点验；不另加分项。FH70原账只计一次，其牵引车与通用卡车分列。轻步兵按轮式运输估算，不加整营步战车、坦克或装甲输送车。",
+    "readinessBasis": "以驻德常备核心取90%为开局样板估值，不是实有率或全旅可动率；不计后续年份战时配属的本土预备队。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": 90,
+      "nominal": 90,
+      "phase": "免紧急动员",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "NATO-UK1C",
+    "commandName": "英国第1军"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "编组司令部及通信中队 · 奥斯纳布吕克",
+      "name": "编组司令部及通信中队",
+      "location": "奥斯纳布吕克",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "皇家苏格兰边民团第1营（1 KOSB）",
+      "name": "皇家苏格兰边民团第1营（1 KOSB）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "另两个正规步兵营 · 1980年8月番号及分驻待核",
+      "name": "另两个正规步兵营",
+      "location": "1980年8月番号及分驻待核",
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "第7皇家骑炮团（7 RHA）",
+      "name": "第7皇家骑炮团（7 RHA）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 4,
+      "original": "第73独立野战工兵中队（皇家工兵）",
+      "name": "第73独立野战工兵中队（皇家工兵）",
+      "location": null,
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "第5野战部队司令部及通信中队",
+      "location": "奥斯纳布吕克 · Quebec Barracks",
+      "counts": {},
+      "note": "1980年8月以当年称呼记分项；牌名使用后来恢复的第24步兵旅番号。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "皇家苏格兰边民团第1营（1 KOSB）",
+      "location": "奥斯纳布吕克 · Quebec Barracks",
+      "counts": {},
+      "note": "营区沿革记1980年接替5月离驻的第3伞兵营，承担轻步兵任务；不把两个营同时计入。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "另两个正规步兵营",
+      "location": "当月番号与分驻待核",
+      "counts": {},
+      "note": "三营是时段编制口径；不以其他年份的驻防名单推定1980年8月实到。",
+      "aggregate": false
+    },
+    {
+      "index": 3,
+      "name": "第7皇家骑炮团（7 RHA）",
+      "location": "奥斯纳布吕克 · Roberts Barracks",
+      "counts": {
+        "fh70": 18
+      },
+      "note": "G炮兵连沿革记1978年接收FH70；以三连各6门作团级编制样板，非当月妥善或实有数。",
+      "aggregate": false
+    },
+    {
+      "index": 4,
+      "name": "第73独立野战工兵中队（皇家工兵）",
+      "location": "奥斯纳布吕克驻军资料｜具体分驻待核",
+      "counts": {},
+      "note": "只列本编组工兵单位；不与英军装甲师或军直属工兵重复计。",
+      "aggregate": false
+    },
+    {
+      "index": 5,
+      "name": "整牌推算（已含在总账）",
+      "location": "全建制，不另设棋位",
+      "counts": {
+        "l16-81mm": 18,
+        "51mm-light": 27,
+        "milan": 24,
+        "carl-gustav-84mm": 27,
+        "l7-gpmg": 99,
+        "fh70-tractor": 18,
+        "blowpipe": 6,
+        "bedford-4t": 120,
+        "land-rover-gs": 84,
+        "fuel-truck": 18,
+        "ammo-truck": 12,
+        "m88-recovery": 6,
+        "m113-ambulance": 12,
+        "signal-truck": 12,
+        "engineer-vehicle": 12
+      },
+      "note": "按3个常备轻步兵营及旅部、炮兵和工兵的整旅规模估算；迫击炮和米兰参照英军同剧本步兵基数。机动以轮式车辆为主，不套装甲旅。",
+      "aggregate": true
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-UK24IB]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/UK24IB/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/UK24IB/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/英国第24步兵旅/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/英国第24步兵旅/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "英国议会：第5野战部队恢复旅番号改称第24步兵旅",
+        "url": "https://api.parliament.uk/historic-hansard/written-answers/1980/dec/16/baor"
+      },
+      {
+        "title": "Quebec Barracks：司令部、三营、炮兵与工兵",
+        "url": "https://baor-locations.org/home-3/locations/osnabruck/quebec-barracks/"
+      },
+      {
+        "title": "Roberts Barracks：第7皇家骑炮团驻地",
+        "url": "https://baor-locations.org/home-3/locations/osnabruck/roberts-barracks/"
+      },
+      {
+        "title": "第7皇家骑炮团G连沿革：1978年FH70换装",
+        "url": "https://airbornegunner.org.uk/airborne-1961-2002-g-bty/"
+      },
+      {
+        "title": "1981年炮兵回忆：同型编制每连6门",
+        "url": "https://www.arrse.co.uk/community/threads/baor-orbat-for-the-early-80s.109134/page-3#post-3434883"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

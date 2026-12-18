@@ -1,3 +1,5 @@
+import { attachIntelligence } from './intelligence.js';
+import { assembleTheater } from './theater.js';
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { CampaignState } from "../model/campaign.js";
@@ -29,6 +31,7 @@ import {
 
 export interface ScenarioMeta {
   schemaVersion: number;
+  version?: string;
   campaignId: string;
   name: string;
   synthetic: boolean;
@@ -38,6 +41,10 @@ export interface ScenarioMeta {
   terrainSample: string;
   reconRules?: ReconRules;
   files: {
+    combatRadii?: string;
+    airbases?: string;
+    orbat?: string;
+    intelligence?: string;
     formations: string;
     openingState: string;
     rounds: string[];
@@ -110,10 +117,14 @@ export function loadScenario(assetsDir = resolve(process.cwd(), "assets")): Load
   if (rawState.campaignId !== meta.campaignId) {
     throw new Error("Scenario opening state campaignId mismatch");
   }
-  const openingState: CampaignState = {
-    ...structuredClone(rawState),
-    formations: structuredClone(formations),
+  if (meta.files.airbases) {
+    rawState.airbases = readJson<CampaignState['airbases']>(resolve(scenarioDir, meta.files.airbases));
+  }
+  const base: CampaignState = {
+    ...rawState, formations,
+    ...(meta.version ? { scenarioVersion: meta.version } : {}),
   };
+  const openingState = meta.files.orbat ? assembleTheater(base, resolve(scenarioDir, meta.files.orbat)) : base;
   const rounds = meta.files.rounds.map((file) => readJson<ScenarioRound>(resolve(scenarioDir, file)));
   if (meta.reconRules) {
     for (const round of rounds) {
@@ -123,15 +134,16 @@ export function loadScenario(assetsDir = resolve(process.cwd(), "assets")): Load
       }
     }
   }
-  return {
+  const scenario: LoadedScenario = {
     meta,
-    formations,
+    formations: structuredClone(openingState.formations),
     openingState,
     rounds,
     scenarioDir,
-    terrainMetadataPath: resolve(process.cwd(), meta.terrainSample),
+    terrainMetadataPath: resolve(assetsDir, '..', meta.terrainSample),
     ...(meta.reconRules ? { reconRules: structuredClone(meta.reconRules) } : {}),
   };
+  return meta.files.intelligence ? attachIntelligence(scenario, meta.files.intelligence) : scenario;
 }
 
 export function materializeScenarioOrders(

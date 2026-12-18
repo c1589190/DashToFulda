@@ -245,6 +245,10 @@ export function parseRoundHistory(
     throw new CommitError("STORAGE_READ_ERROR", "轮次历史字段无效");
   }
   history.stateAfter = hydrateState(saveDir, history.stateAfter);
+  if (history.reconPublication?.result) {
+    const { result } = history.reconPublication;
+    result.stateAfter = hydrateState(saveDir, result.stateAfter);
+  }
   verifyHistoryReconBinding(history);
   const expected = computeResultDigest({
     campaignId: history.campaignId,

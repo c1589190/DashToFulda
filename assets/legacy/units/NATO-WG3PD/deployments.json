@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "NATO-WG3PD-main",
+      "name": "西德第3装甲师",
+      "side": "blue",
+      "kind": "formation",
+      "formationNodeId": "NATO-WG3PD",
+      "location": {
+        "lon": 9.69985,
+        "lat": 53.470419
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 1702,
+          "y": 1239
+        },
+        "legacyLoc": "布克斯特胡德（Buxtehude，平时师部 · 开局师牌棋位）",
+        "terrain": "—",
+        "positionStatus": "开局师牌棋位",
+        "assignedSeat": "blue:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "布克斯特胡德（Buxtehude，平时师部 · 开局师牌棋位）"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "NATO-WG3PD",
+    "legacyMotherId": "NATO-WG3PD",
+    "rootId": "NATO-WG3PD",
+    "assignedSeat": "blue:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "布克斯特胡德（Buxtehude，平时师部 · 开局师牌棋位）",
+      "x": 1702,
+      "y": 1239,
+      "lon": 9.69985,
+      "lat": 53.470419,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "布克斯特胡德（Buxtehude，平时师部 · 开局师牌棋位）"
+      },
+      "positionStatus": "开局师牌棋位",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-WG3PD]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/WG3PD/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/WG3PD/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/西德第3装甲师/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/西德第3装甲师/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "德国联邦档案 BH 7-1：西德第1军",
+          "url": "https://archivfinder.de/archive_nodes/7f9b7f77-8671-4918-9041-1c596604154a"
+        },
+        {
+          "title": "德国联邦档案 BH 8-3：第3装甲师",
+          "url": "https://archivfinder.de/archive_nodes/e81eb403-5279-4ec2-9509-171388426fed"
+        },
+        {
+          "title": "BH 9-7：第7旅",
+          "url": "https://archivfinder.de/archive_nodes/23e2a7fc-c24f-43f8-9e6b-b35548889c41"
+        },
+        {
+          "title": "BH 9-8：第8旅",
+          "url": "https://archivfinder.de/archive_nodes/8f95e6c1-726a-4d99-a920-7ea7c645c35a"
+        },
+        {
+          "title": "第83坦克营传统协会：1966年换豹1，1981年换豹2",
+          "url": "https://panzerbataillon83.com/kommandeure-pzbtl-83/"
+        },
+        {
+          "title": "德国联邦档案 BH 9-9：第9旅",
+          "url": "https://open-data.bundesarchiv.de/apex-ead/DE-1958_BH_9-9.xml"
+        },
+        {
+          "title": "装甲兵军官协会：第93教导营沿革",
+          "url": "https://www.panzertruppe.com/verbaende-einzelansicht/panzerlehrbataillon-93"
+        },
+        {
+          "title": "VDI：1979年首辆豹2交付",
+          "url": "https://www.vdi-nachrichten.com/technik/sicherheit-verteidigung/der-leopard-2-begeht-sein-40-dienstjubilaeum/"
+        },
+        {
+          "title": "Relikte：第3师及跨国防区背景",
+          "url": "https://www.relikte.com/nds_heer/div03.htm"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

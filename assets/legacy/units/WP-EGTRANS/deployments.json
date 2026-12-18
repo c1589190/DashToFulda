@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "WP-EGTRANS-main",
+      "name": "东德联合运输航空兵",
+      "side": "red",
+      "kind": "formation",
+      "formationNodeId": "WP-EGTRANS",
+      "location": {
+        "lon": 12.457004,
+        "lat": 52.437693
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 2709,
+          "y": 1861
+        },
+        "legacyLoc": "勃兰登堡－布里斯特（Brandenburg-Briest）· 第34直升机联队代表点",
+        "terrain": "—",
+        "positionStatus": "开局指挥部代表点",
+        "assignedSeat": "red:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "勃兰登堡－布里斯特（Brandenburg-Briest）· 第34直升机联队代表点"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "WP-EGTRANS",
+    "legacyMotherId": "WP-EGTRANS",
+    "rootId": "WP-EGTRANS",
+    "assignedSeat": "red:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "勃兰登堡－布里斯特（Brandenburg-Briest）· 第34直升机联队代表点",
+      "x": 2709,
+      "y": 1861,
+      "lon": 12.457004,
+      "lat": 52.437693,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "勃兰登堡－布里斯特（Brandenburg-Briest）· 第34直升机联队代表点"
+      },
+      "positionStatus": "开局指挥部代表点",
+      "displayOffset": [
+        -48,
+        0
+      ],
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-EGTRANS]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/EGTRANS/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/EGTRANS/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/东德联合运输航空兵/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/东德联合运输航空兵/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "德国联邦档案馆 DVL 4-2，第34联队编制沿革、1980年统计卷及1981年交接目录",
+          "url": "https://open-data.bundesarchiv.de/ddb-bestand/DE-1958_DVL_4-2.xml"
+        },
+        {
+          "title": "勃兰登堡州议会文件 2/1983，第18页布里斯特机场参考点",
+          "url": "https://www.parlamentsdokumentation.brandenburg.de/starweb/LBB/ELVIS/parladoku/w2/drs/ab_1900/1983.pdf#page=18"
+        },
+        {
+          "title": "勃兰登堡应用技术大学纪念文集，布里斯特直升机中队规模",
+          "url": "https://opus4.kobv.de/opus4-fhbrb/frontdoor/deliver/index/docId/10/file/Festschrift2007.pdf"
+        },
+        {
+          "title": "Aviations Militaires，布里斯特驻地沿革及后期机型分布",
+          "url": "https://aviationsmilitaires.net/v3/kb/airfield/show/148/brandenburg-briest"
+        },
+        {
+          "title": "东德米-8机号与转隶记录",
+          "url": "http://hoegelbianca.net/flug/typen/ru/mil/mi-8-ddr.html"
+        },
+        {
+          "title": "东德米-4机号与退役记录",
+          "url": "http://hoegelbianca.net/flug/typen/ru/mil/mi-4-ddr.html"
+        },
+        {
+          "title": "LUROKO，第24运输中队1980年与1982年年表",
+          "url": "http://www.luroko.de/ts24/chronik/chronik.html"
+        },
+        {
+          "title": "LUROKO，第24运输中队机号与处置记录",
+          "url": "http://luroko.de/ts24/flugzeuge/flugzeuge.html"
+        },
+        {
+          "title": "新哈登贝格机场博物馆，第44运输联队史",
+          "url": "https://flugplatzmuseumneuhardenberg.de/fplm/tg444"
+        },
+        {
+          "title": "Wings-Aviation，第44运输联队早期专机编制",
+          "url": "https://www.wings-aviation.ch/55-AirForce/GDR-East-Germany/4-Units/Transport/TG-44.htm"
+        },
+        {
+          "title": "东德图波列夫机队登记与移交日期",
+          "url": "http://hoegelbianca.net/flug/typen/ru/tupolew/tupolew-ddr.html"
+        },
+        {
+          "title": "东德伊尔-62机队登记与移交日期",
+          "url": "http://hoegelbianca.net/flug/typen/ru/iljushin/il-62-ddr.html"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

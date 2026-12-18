@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
-import { loadScenario } from "../src/scenario/index.js";
+import { loadScenario } from "./fixture-scenario.js";
 import { addReport, applyCorrection, intelligenceQuery } from "../src/intelligence/index.js";
 import { runR1GroundPhase } from "../src/simulation/ground-phase.js";
 import { closeSupportBonus } from "../src/simulation/r1-engagement.js";

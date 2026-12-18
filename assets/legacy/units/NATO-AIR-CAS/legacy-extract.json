@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-AIR-CAS",
+  "aliases": [
+    "NATO-AIR-CAS",
+    "4ATAF CAS",
+    "4ATFCAS"
+  ],
+  "name": "美军第4战术航空队·对地",
+  "originalName": "第4战术航空队对地支援部队",
+  "shortName": "4ATAF CAS",
+  "side": "blue",
+  "country": "USA",
+  "system": "us-air-force",
+  "echelon": "division",
+  "legacyEchelon": "XX",
+  "branch": "air",
+  "type": "航空兵·对地",
+  "typeKey": "air",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:fulda",
+  "homeRegion": "fulda",
+  "parentCommand": null,
+  "commandName": null,
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "哈恩 / 英国本特沃特斯（A-10 转场）",
+    "x": 516,
+    "y": 3284,
+    "lon": 6.670025,
+    "lat": 49.951805,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "哈恩 / 英国本特沃特斯（A-10 转场）"
+    },
+    "terrain": "莱茵兰与英国基地"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "A-10A",
+        "equipmentId": "a-10a",
+        "name": "A-10A 雷电 II",
+        "category": "air",
+        "legacyGroup": "攻击机",
+        "legacyGroups": [
+          "攻击机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 72
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "A-10A 雷电 II〔推算〕"
+      },
+      {
+        "originalModel": "F-4E",
+        "equipmentId": "f-4e",
+        "name": "F-4E 鬼怪",
+        "category": "air",
+        "legacyGroup": "战斗轰炸机",
+        "legacyGroups": [
+          "战斗轰炸机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 72
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "F-4E 鬼怪 II〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 100,
+    "morale": "高",
+    "log": "良好",
+    "contact": 0,
+    "task": "近距空中支援，反坦克，遮断苏军后续梯队",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "1980年8月剧本编制。第50联队的F-4E与第81联队的A-10A分别在本牌估列72架。第10联队在1980年承担侦察任务，归入美国驻英战术航空兵。第52联队只在制空牌记账。",
+    "readinessBasis": null,
+    "static": null,
+    "displayOnly": null,
+    "onMap": null,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第50战术战斗机联队（哈恩）",
+      "name": "第50战术战斗机联队（哈恩）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第81战术战斗机联队（英国本特沃特斯）",
+      "name": "第81战术战斗机联队（英国本特沃特斯）",
+      "location": null,
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "第50战术战斗机联队",
+      "location": "哈恩",
+      "counts": {
+        "f-4e": 72
+      },
+      "note": "本牌独立份额〔推算〕",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第81战术战斗机联队",
+      "location": "英国本特沃特斯",
+      "counts": {
+        "a-10a": 72
+      },
+      "note": "本牌独立份额〔推算〕",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-AIR-CAS]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "旧版兵牌数据",
+        "path": "../game_units/4ATFCAS/数据.json"
+      }
+    ],
+    "references": []
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

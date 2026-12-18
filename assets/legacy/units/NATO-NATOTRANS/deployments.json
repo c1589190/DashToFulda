@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "NATO-NATOTRANS-main",
+      "name": "北约联合运输航空兵",
+      "side": "blue",
+      "kind": "formation",
+      "formationNodeId": "NATO-NATOTRANS",
+      "location": {
+        "lon": 9.429539,
+        "lat": 52.454511
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 1586,
+          "y": 1839
+        },
+        "legacyLoc": "文斯托夫（Wunstorf）· 西德第62运输联队代表点",
+        "terrain": "—",
+        "positionStatus": "开局指挥部代表点",
+        "assignedSeat": "blue:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "文斯托夫（Wunstorf）· 西德第62运输联队代表点"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "NATO-NATOTRANS",
+    "legacyMotherId": "NATO-NATOTRANS",
+    "rootId": "NATO-NATOTRANS",
+    "assignedSeat": "blue:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "文斯托夫（Wunstorf）· 西德第62运输联队代表点",
+      "x": 1586,
+      "y": 1839,
+      "lon": 9.429539,
+      "lat": 52.454511,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "文斯托夫（Wunstorf）· 西德第62运输联队代表点"
+      },
+      "positionStatus": "开局指挥部代表点",
+      "displayOffset": [
+        -80,
+        0
+      ],
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-NATOTRANS]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/NATOTRANS/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/NATOTRANS/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/北约联合运输航空兵/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/北约联合运输航空兵/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "美空军历史资料，第435联队及1980年6月隶属调整",
+          "url": "https://www.dafhistory.af.mil/Sandbox/Fact-Sheets/Display/Article/433098/435-air-ground-operations-wing-usafe/"
+        },
+        {
+          "title": "美空军历史资料，第37中队沿革",
+          "url": "https://www.dafhistory.af.mil/About-Us/Fact-Sheets/Display/Article/432782/37-airlift-squadron/"
+        },
+        {
+          "title": "AirHistory，1978年6月法兰克福第435联队C-130E",
+          "url": "https://www.airhistory.net/airframe/98194/382-4357"
+        },
+        {
+          "title": "德国联邦档案馆 BL 19，空运司令部下辖联队与驻地",
+          "url": "https://open-data.bundesarchiv.de/ddb-bestand/DE-1958_BL_19.xml"
+        },
+        {
+          "title": "《Defensa》第35期，1981年3月，西德C-160D的三个联队与兼训职责",
+          "url": "https://www.defensa.com/s-500/el-transall-c-160"
+        },
+        {
+          "title": "德国联邦国防军第62联队馆藏介绍，1978年起驻文斯托夫",
+          "url": "https://zms.bundeswehr.de/de/zmsbw-kanal-forschung-und-bildung/museums-und-sammlungsverbund-der-bundeswehr/militaergeschichtliche-sammlung-lufttransportgeschwader-62-5495678"
+        },
+        {
+          "title": "《Scramble》第47期，1983年4月，Rhein Main机号表，估算参考",
+          "url": "https://scramble.nl/component/archive/?task=magazine.downloadFile&id=486&fileName=U2NyYW1ibGUgNDcgYXByODMucGRm"
+        },
+        {
+          "title": "《Vojenské rozhledy》1987年第1期，西德运输联队中队数与规模，估算参考",
+          "url": "https://vojenskerozhledy.cz/contents/vor/1987/01.pdf"
+        },
+        {
+          "title": "Mapcarta，文斯托夫驻地位置",
+          "url": "https://mapcarta.com/de/18758968"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

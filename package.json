@@ -10,6 +10,8 @@
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.json",
     "test": "npm run build && node --test dist/tests/*.test.js",
+    "scenario:pack": "python3 scripts/package_scenario.py",
+    "play": "npm run build && node dist/src/demo/play.js",
     "demo": "npm run build && node dist/src/demo/run-demo.js",
     "viewer": "npm run build && node dist/src/viewer/run-viewer.js",
     "orbat:sample": "npm run build && node scripts/generate-orbat-sample.mjs",

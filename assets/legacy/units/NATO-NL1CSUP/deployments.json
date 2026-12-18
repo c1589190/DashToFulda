@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "entities": [],
+  "metadata": {
+    "motherId": "NATO-NL1CSUP",
+    "legacyMotherId": "NATO-NL1CSUP",
+    "rootId": "NATO-NL1CSUP",
+    "assignedSeat": "blue:hq",
+    "deploymentStatus": "off_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "off_map",
+      "loc": "荷兰本土",
+      "positionStatus": "未到达 · 余 84h（H+84）",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-NL1CSUP]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "入场时刻与依据",
+          "path": "../总预备队/返德者入场依据.md"
+        },
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/NL1CSUP/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/NL1CSUP/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/荷兰第1军直属群/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/荷兰第1军直属群/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "荷兰议会1980—81年度文件，第1军九旅与车型总数、改编进度",
+          "url": "https://repository.overheid.nl/frbr/sgd/19801981/0000162179/1/pdf/SGD_19801981_0004273.pdf"
+        },
+        {
+          "title": "荷兰国家档案馆2.13.110，卷184—187及军后勤机关改编目录",
+          "url": "https://www.nationaalarchief.nl/onderzoeken/archief/2.13.110/download/pdf"
+        },
+        {
+          "title": "Boersma，第1军编组与1979年动员改革，1985年表仅作旁证",
+          "url": "https://www.orbat85.nl/order-of-battle/royal-army/1-nl-corps/1-lk.html"
+        },
+        {
+          "title": "第103侦察营六十年营史，军直属与塞多夫驻地",
+          "url": "https://www.huzarenvanboreel.nl/wp-content/uploads/2024/06/Boek-60-jaar-103-Verkenningsbataljon-definitief-derde-druk.pdf"
+        },
+        {
+          "title": "第1军炮兵编成及换装注释，1985年旁证",
+          "url": "https://www.orbat85.nl/order-of-battle/royal-army/1-nl-corps/1-lka.html"
+        },
+        {
+          "title": "荷兰《军事观察家》1982年第1期，第129营",
+          "url": "https://www.orbat85.nl/documents/MS_PDF/1982/1982-0037-01-0011.PDF"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。",
+    "offMap": {
+      "reason": "not_on_map_at_h0",
+      "status": "荷兰本土 · 预备队待入场",
+      "note": "未到达 · 余 84h（H+84）",
+      "timedEntry": {
+        "hour": 84,
+        "x": 1285,
+        "y": 1443,
+        "loc": "不来梅（Bremen）",
+        "str": 80,
+        "morale": "高",
+        "basis": "军直属各分队分驻多地，按主要支援分队完成接收时计入。"
+      },
+      "notArrived": true,
+      "reserve": true,
+      "returning": true,
+      "readiness": {
+        "initial": null,
+        "nominal": null,
+        "phase": "未到达",
+        "mobilizationHours": 0,
+        "remaining": 0,
+        "arrivalCount": 0,
+        "batches": [],
+        "division": false,
+        "entryHour": 84,
+        "entryRemaining": 84,
+        "entered": false
+      },
+      "entryLocation": {
+        "system": "legacy-board-pixel",
+        "x": 1285,
+        "y": 1443,
+        "lon": 8.579361,
+        "lat": 53.10399,
+        "loc": "不来梅（Bremen）",
+        "hour": 84
+      }
+    },
+    "entryLocation": {
+      "system": "legacy-board-pixel",
+      "x": 1285,
+      "y": 1443,
+      "lon": 8.579361,
+      "lat": 53.10399,
+      "loc": "不来梅（Bremen）",
+      "hour": 84
+    }
+  }
+}

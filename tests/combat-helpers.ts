@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { addReport } from "../src/intelligence/index.js";
-import { loadScenario } from "../src/scenario/index.js";
+import { loadScenario } from "./fixture-scenario.js";
 
 export const ENGAGEMENT = {
   id: "eng-intel",

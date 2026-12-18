@@ -1,0 +1,1569 @@
+{
+  "WP-WIT": {
+    "id": "WP-WIT",
+    "name": "维茨托克机场",
+    "theater": "northag",
+    "role": "战斗机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-AIR-CAP"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 12.481194,
+      "lat": 53.160084
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-DAM": {
+    "id": "WP-DAM",
+    "name": "达姆加滕机场",
+    "theater": "northag",
+    "role": "战斗机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-AIR-CAP"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 12.4298,
+      "lat": 54.249617
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-FIN": {
+    "id": "WP-FIN",
+    "name": "菲诺机场",
+    "theater": "northag",
+    "role": "战斗机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-AIR-CAP"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 13.689879,
+      "lat": 52.829612
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-LAR": {
+    "id": "WP-LAR",
+    "name": "莱尔茨机场",
+    "theater": "northag",
+    "role": "歼击轰炸机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-AIR-CAS"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 12.750725,
+      "lat": 53.300459
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-TEM": {
+    "id": "WP-TEM",
+    "name": "滕普林/大德伦机场",
+    "theater": "northag",
+    "role": "歼击轰炸机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-AIR-CAS"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 13.499159,
+      "lat": 53.049626
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-NEU": {
+    "id": "WP-NEU",
+    "name": "新鲁平机场",
+    "theater": "northag",
+    "role": "歼击轰炸机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-AIR-CAS"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 12.799767,
+      "lat": 52.929792
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-KOT": {
+    "id": "WP-KOT",
+    "name": "克滕机场",
+    "theater": "fulda",
+    "role": "战斗机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-AIR-CAP"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 11.970678,
+      "lat": 51.749411
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-ZER": {
+    "id": "WP-ZER",
+    "name": "采尔布斯特机场",
+    "theater": "fulda",
+    "role": "战斗机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-AIR-CAP"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 12.080061,
+      "lat": 51.970591
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-ALT": {
+    "id": "WP-ALT",
+    "name": "旧拉格机场",
+    "theater": "fulda",
+    "role": "战斗机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-AIR-CAP"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 12.980784,
+      "lat": 51.999951
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-FAL": {
+    "id": "WP-FAL",
+    "name": "法尔肯贝格机场",
+    "theater": "fulda",
+    "role": "战斗机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-AIR-CAP"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 13.201061,
+      "lat": 51.700502
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-MER": {
+    "id": "WP-MER",
+    "name": "梅泽堡机场",
+    "theater": "fulda",
+    "role": "战斗机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-AIR-CAP"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 11.951002,
+      "lat": 51.360778
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-ALB": {
+    "id": "WP-ALB",
+    "name": "阿尔滕堡机场",
+    "theater": "fulda",
+    "role": "战斗机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-AIR-CAP"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 12.450136,
+      "lat": 50.980443
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-BRA": {
+    "id": "WP-BRA",
+    "name": "布兰德机场",
+    "theater": "fulda",
+    "role": "歼击轰炸机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-AIR-CAS"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 13.20122,
+      "lat": 51.900555
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-GRH": {
+    "id": "WP-GRH",
+    "name": "格罗森海恩机场",
+    "theater": "fulda",
+    "role": "歼击轰炸机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-AIR-CAS"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 13.632741,
+      "lat": 51.278663
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-FSW": {
+    "id": "WP-FSW",
+    "name": "芬斯特瓦尔德机场",
+    "theater": "fulda",
+    "role": "歼击轰炸机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-AIR-CAS"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 13.791362,
+      "lat": 51.581552
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-ALS": {
+    "id": "WP-ALS",
+    "name": "阿尔施泰特机场",
+    "theater": "hq",
+    "role": "侦察",
+    "main": true,
+    "weight": 1.5,
+    "users": [
+      "WP-AIR-SPEC"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 11.400998,
+      "lat": 51.400696
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-WER": {
+    "id": "WP-WER",
+    "name": "韦尔诺伊兴机场",
+    "theater": "hq",
+    "role": "侦察",
+    "main": true,
+    "weight": 1.5,
+    "users": [
+      "WP-AIR-SPEC"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 13.828018,
+      "lat": 52.621515
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-WEL": {
+    "id": "WP-WEL",
+    "name": "韦尔佐机场",
+    "theater": "hq",
+    "role": "侦察",
+    "main": true,
+    "weight": 1.5,
+    "users": [
+      "WP-AIR-SPEC"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 14.1788,
+      "lat": 51.580313
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-SPE": {
+    "id": "WP-SPE",
+    "name": "施佩伦贝格机场",
+    "theater": "hq",
+    "role": "侦察/运输",
+    "main": true,
+    "weight": 1.5,
+    "users": [
+      "WP-AIR-SPEC",
+      "WP-SOVTRANS"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 13.369696,
+      "lat": 52.139784
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-HOL": {
+    "id": "WP-HOL",
+    "name": "霍尔茨多夫机场",
+    "theater": "fulda",
+    "role": "战斗机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-EGAF"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 13.130199,
+      "lat": 51.769641
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-PRE": {
+    "id": "WP-PRE",
+    "name": "普雷申机场",
+    "theater": "fulda",
+    "role": "战斗机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-EGAF"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 14.629401,
+      "lat": 51.650666
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-COT": {
+    "id": "WP-COT",
+    "name": "科特布斯-德雷维茨机场",
+    "theater": "fulda",
+    "role": "战斗机/歼击轰炸机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-EGAF"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 14.53039,
+      "lat": 51.889696
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-MAR": {
+    "id": "WP-MAR",
+    "name": "马克思瓦尔德机场",
+    "theater": "hq",
+    "role": "战斗机/运输",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-EGAF",
+      "WP-EGTRANS"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 14.241342,
+      "lat": 52.60059
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-TRO": {
+    "id": "WP-TRO",
+    "name": "特罗伦哈根机场",
+    "theater": "northag",
+    "role": "战斗机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-3LVD"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 13.310169,
+      "lat": 53.600516
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-PEE": {
+    "id": "WP-PEE",
+    "name": "佩内明德机场",
+    "theater": "northag",
+    "role": "战斗机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "WP-3LVD"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 13.768807,
+      "lat": 54.149764
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-BRB": {
+    "id": "WP-BRB",
+    "name": "勃兰登堡-布里斯特机场",
+    "theater": "hq",
+    "role": "运输/陆航",
+    "main": true,
+    "weight": 1,
+    "users": [
+      "WP-EGTRANS"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 12.459686,
+      "lat": 52.439386
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-DRE": {
+    "id": "WP-DRE",
+    "name": "德累斯顿-克洛切机场",
+    "theater": "hq",
+    "role": "运输",
+    "main": true,
+    "weight": 1,
+    "users": [
+      "WP-EGTRANS"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 13.768719,
+      "lat": 51.130609
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-SXF": {
+    "id": "WP-SXF",
+    "name": "舍讷费尔德（东德运输）",
+    "theater": "hq",
+    "role": "运输",
+    "main": true,
+    "weight": 1,
+    "users": [
+      "WP-EGTRANS"
+    ],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 13.575775,
+      "lat": 52.373328
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-ERF": {
+    "id": "WP-ERF",
+    "name": "爱尔福特机场",
+    "theater": "fulda",
+    "role": "备用",
+    "main": false,
+    "weight": 0.5,
+    "users": [],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 10.982423,
+      "lat": 50.989676
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-GOT": {
+    "id": "WP-GOT",
+    "name": "哥达机场",
+    "theater": "fulda",
+    "role": "备用",
+    "main": false,
+    "weight": 0.5,
+    "users": [],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 10.736187,
+      "lat": 50.961675
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-NOR": {
+    "id": "WP-NOR",
+    "name": "诺德豪森机场",
+    "theater": "fulda",
+    "role": "备用",
+    "main": false,
+    "weight": 0.5,
+    "users": [],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 10.779785,
+      "lat": 51.519634
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-BLG": {
+    "id": "WP-BLG",
+    "name": "巴特朗根萨尔察机场",
+    "theater": "fulda",
+    "role": "备用",
+    "main": false,
+    "weight": 0.5,
+    "users": [],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 10.6557,
+      "lat": 51.124647
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-CBU": {
+    "id": "WP-CBU",
+    "name": "科特布斯（第1防空师师部）",
+    "theater": "fulda",
+    "role": "指挥",
+    "main": false,
+    "weight": 0.5,
+    "users": [],
+    "status": "normal",
+    "side": "red",
+    "location": null,
+    "repairHoursRemaining": 0
+  },
+  "WP-STD": {
+    "id": "WP-STD",
+    "name": "施滕达尔机场",
+    "theater": "northag",
+    "role": "备用",
+    "main": false,
+    "weight": 0.5,
+    "users": [],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 11.850251,
+      "lat": 52.599868
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-PAR": {
+    "id": "WP-PAR",
+    "name": "帕尔希姆机场",
+    "theater": "northag",
+    "role": "支援",
+    "main": false,
+    "weight": 0.5,
+    "users": [],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 11.830211,
+      "lat": 53.420463
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-RAN": {
+    "id": "WP-RAN",
+    "name": "朗斯多夫机场",
+    "theater": "hq",
+    "role": "指挥",
+    "main": false,
+    "weight": 0.5,
+    "users": [],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 13.449063,
+      "lat": 52.299537
+    },
+    "repairHoursRemaining": 0
+  },
+  "WP-REC": {
+    "id": "WP-REC",
+    "name": "雷赫林（第125师师部）",
+    "theater": "northag",
+    "role": "指挥",
+    "main": false,
+    "weight": 0.5,
+    "users": [],
+    "status": "normal",
+    "side": "red",
+    "location": {
+      "lon": 12.720311,
+      "lat": 53.349782
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-BIT": {
+    "id": "NATO-BIT",
+    "name": "比特堡机场",
+    "theater": "fulda",
+    "role": "战斗机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-AIR-CAP"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 6.538845,
+      "lat": 49.929325
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-SPA": {
+    "id": "NATO-SPA",
+    "name": "施潘达勒姆机场",
+    "theater": "fulda",
+    "role": "战斗机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-AIR-CAP"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 6.670025,
+      "lat": 49.951805
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-RAM": {
+    "id": "NATO-RAM",
+    "name": "拉姆施泰因机场",
+    "theater": "fulda",
+    "role": "战斗机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-AIR-CAP"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 7.628268,
+      "lat": 49.429608
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-HAH": {
+    "id": "NATO-HAH",
+    "name": "哈恩机场",
+    "theater": "fulda",
+    "role": "歼击轰炸机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-AIR-CAS"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 7.245968,
+      "lat": 49.940518
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-ZWE": {
+    "id": "NATO-ZWE",
+    "name": "茨魏布吕肯机场",
+    "theater": "fulda",
+    "role": "侦察",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-AIR-SPEC"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 7.400449,
+      "lat": 49.209305
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-RM": {
+    "id": "NATO-RM",
+    "name": "莱茵-美因机场（法兰克福）",
+    "theater": "hq",
+    "role": "运输",
+    "main": true,
+    "weight": 1,
+    "users": [
+      "NATO-NATOTRANS"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 8.581874,
+      "lat": 50.032639
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-SEM": {
+    "id": "NATO-SEM",
+    "name": "森巴赫机场",
+    "theater": "fulda",
+    "role": "支援",
+    "main": false,
+    "weight": 0.5,
+    "users": [],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 7.899027,
+      "lat": 49.50298
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-WIE": {
+    "id": "NATO-WIE",
+    "name": "威斯巴登机场",
+    "theater": "fulda",
+    "role": "支援",
+    "main": false,
+    "weight": 0.5,
+    "users": [],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 8.323486,
+      "lat": 50.051951
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-LEC": {
+    "id": "NATO-LEC",
+    "name": "莱希费尔德机场",
+    "theater": "fulda",
+    "role": "歼击轰炸机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-2LWD"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 10.85877,
+      "lat": 48.179931
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-BUE": {
+    "id": "NATO-BUE",
+    "name": "比歇尔机场",
+    "theater": "fulda",
+    "role": "歼击轰炸机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-2LWD"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 7.023913,
+      "lat": 50.159434
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-MEM": {
+    "id": "NATO-MEM",
+    "name": "梅明根机场",
+    "theater": "fulda",
+    "role": "歼击轰炸机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-2LWD"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 10.238736,
+      "lat": 47.989871
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-NEU": {
+    "id": "NATO-NEU",
+    "name": "诺伊堡机场",
+    "theater": "fulda",
+    "role": "战斗机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-2LWD"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 11.209823,
+      "lat": 48.710653
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-ING": {
+    "id": "NATO-ING",
+    "name": "英戈尔施塔特-曼兴机场",
+    "theater": "fulda",
+    "role": "侦察",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-2LWD"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 11.529425,
+      "lat": 48.720204
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-NOR": {
+    "id": "NATO-NOR",
+    "name": "讷尔弗尼希机场",
+    "theater": "northag",
+    "role": "歼击轰炸机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-4LWD"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 6.660525,
+      "lat": 50.830078
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-PFE": {
+    "id": "NATO-PFE",
+    "name": "普费尔德费尔德机场",
+    "theater": "northag",
+    "role": "歼击轰炸机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-4LWD"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 7.602023,
+      "lat": 49.844137
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-RHE": {
+    "id": "NATO-RHE",
+    "name": "莱讷-霍普斯滕机场",
+    "theater": "northag",
+    "role": "歼击轰炸机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-4LWD"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 7.389445,
+      "lat": 52.29059
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-WIT": {
+    "id": "NATO-WIT",
+    "name": "维特蒙德机场",
+    "theater": "northag",
+    "role": "战斗机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-4LWD"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 7.668781,
+      "lat": 53.550406
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-LCK": {
+    "id": "NATO-LCK",
+    "name": "莱克机场",
+    "theater": "northag",
+    "role": "侦察",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-4LWD"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 8.948907,
+      "lat": 54.790241
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-BAD": {
+    "id": "NATO-BAD",
+    "name": "巴登-索林根机场",
+    "theater": "fulda",
+    "role": "战斗机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-1CAG"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 8.08127,
+      "lat": 48.779188
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-HUS": {
+    "id": "NATO-HUS",
+    "name": "胡苏姆机场",
+    "theater": "northag",
+    "role": "攻击机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-WGNORTHAIR"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 9.088952,
+      "lat": 54.510692
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-OLD": {
+    "id": "NATO-OLD",
+    "name": "奥尔登堡机场",
+    "theater": "northag",
+    "role": "歼击轰炸机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-WGNORTHAIR"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 8.169903,
+      "lat": 53.179235
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-JAG": {
+    "id": "NATO-JAG",
+    "name": "亚格尔机场",
+    "theater": "northag",
+    "role": "攻击机",
+    "main": true,
+    "weight": 1.5,
+    "users": [
+      "NATO-WGNAVAL"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 9.519424,
+      "lat": 54.460037
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-EGG": {
+    "id": "NATO-EGG",
+    "name": "埃格贝克机场",
+    "theater": "northag",
+    "role": "攻击/侦察",
+    "main": true,
+    "weight": 1.5,
+    "users": [
+      "NATO-WGNAVAL"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 9.3499,
+      "lat": 54.630715
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-NOZ": {
+    "id": "NATO-NOZ",
+    "name": "诺德霍尔茨机场",
+    "theater": "northag",
+    "role": "海上巡逻",
+    "main": true,
+    "weight": 1.5,
+    "users": [
+      "NATO-WGNAVAL"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 8.661338,
+      "lat": 53.769237
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-KIE": {
+    "id": "NATO-KIE",
+    "name": "基尔-霍尔特瑙机场",
+    "theater": "northag",
+    "role": "搜救/运输",
+    "main": true,
+    "weight": 1.5,
+    "users": [
+      "NATO-WGNAVAL"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 10.149612,
+      "lat": 54.379682
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-WUN": {
+    "id": "NATO-WUN",
+    "name": "文斯托夫机场",
+    "theater": "hq",
+    "role": "运输",
+    "main": true,
+    "weight": 1,
+    "users": [
+      "NATO-NATOTRANS"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 9.429338,
+      "lat": 52.45957
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-HOH": {
+    "id": "NATO-HOH",
+    "name": "霍恩机场",
+    "theater": "hq",
+    "role": "运输",
+    "main": true,
+    "weight": 1,
+    "users": [
+      "NATO-NATOTRANS"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 9.540068,
+      "lat": 54.309455
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-BRU": {
+    "id": "NATO-BRU",
+    "name": "布吕根机场",
+    "theater": "northag",
+    "role": "歼击轰炸机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-EUROA"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 6.129572,
+      "lat": 51.200742
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-LAA": {
+    "id": "NATO-LAA",
+    "name": "拉尔布鲁赫机场",
+    "theater": "northag",
+    "role": "侦察/攻击",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-EUROA"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 6.140512,
+      "lat": 51.600815
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-WIL": {
+    "id": "NATO-WIL",
+    "name": "维尔登拉特机场",
+    "theater": "northag",
+    "role": "战斗机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-EUROA"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 6.221291,
+      "lat": 51.109886
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-GUT": {
+    "id": "NATO-GUT",
+    "name": "居特斯洛机场",
+    "theater": "northag",
+    "role": "攻击机",
+    "main": true,
+    "weight": 2,
+    "users": [
+      "NATO-EUROA"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 8.310402,
+      "lat": 51.919551
+    },
+    "repairHoursRemaining": 0
+  },
+  "NATO-VOL": {
+    "id": "NATO-VOL",
+    "name": "沃尔克尔机场",
+    "theater": "offmap",
+    "role": "战斗机",
+    "main": true,
+    "weight": 0.3,
+    "users": [
+      "NATO-EUROA"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": null,
+    "repairHoursRemaining": 0
+  },
+  "NATO-LEE": {
+    "id": "NATO-LEE",
+    "name": "吕伐登机场",
+    "theater": "offmap",
+    "role": "战斗机",
+    "main": true,
+    "weight": 0.3,
+    "users": [
+      "NATO-EUROA"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": null,
+    "repairHoursRemaining": 0
+  },
+  "NATO-GIL": {
+    "id": "NATO-GIL",
+    "name": "吉尔泽-赖恩机场",
+    "theater": "offmap",
+    "role": "战斗机",
+    "main": true,
+    "weight": 0.3,
+    "users": [
+      "NATO-EUROA"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": null,
+    "repairHoursRemaining": 0
+  },
+  "NATO-TWE": {
+    "id": "NATO-TWE",
+    "name": "特温特机场",
+    "theater": "offmap",
+    "role": "战斗机",
+    "main": true,
+    "weight": 0.3,
+    "users": [
+      "NATO-EUROA"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": null,
+    "repairHoursRemaining": 0
+  },
+  "NATO-EIN": {
+    "id": "NATO-EIN",
+    "name": "埃因霍温机场",
+    "theater": "offmap",
+    "role": "战斗机",
+    "main": true,
+    "weight": 0.3,
+    "users": [
+      "NATO-EUROA"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": null,
+    "repairHoursRemaining": 0
+  },
+  "NATO-SOE": {
+    "id": "NATO-SOE",
+    "name": "苏斯特贝赫机场",
+    "theater": "offmap",
+    "role": "战斗机",
+    "main": true,
+    "weight": 0.3,
+    "users": [
+      "NATO-EUROA"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": null,
+    "repairHoursRemaining": 0
+  },
+  "NATO-BEA": {
+    "id": "NATO-BEA",
+    "name": "博沃尚机场",
+    "theater": "offmap",
+    "role": "战斗机",
+    "main": true,
+    "weight": 0.3,
+    "users": [
+      "NATO-EUROA"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": null,
+    "repairHoursRemaining": 0
+  },
+  "NATO-KLE": {
+    "id": "NATO-KLE",
+    "name": "克莱讷布罗赫尔机场",
+    "theater": "offmap",
+    "role": "战斗机",
+    "main": true,
+    "weight": 0.3,
+    "users": [
+      "NATO-EUROA"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": null,
+    "repairHoursRemaining": 0
+  },
+  "NATO-BIE": {
+    "id": "NATO-BIE",
+    "name": "比耶尔塞机场",
+    "theater": "offmap",
+    "role": "战斗机",
+    "main": true,
+    "weight": 0.3,
+    "users": [
+      "NATO-EUROA"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": null,
+    "repairHoursRemaining": 0
+  },
+  "NATO-FLO": {
+    "id": "NATO-FLO",
+    "name": "弗洛雷讷机场",
+    "theater": "offmap",
+    "role": "战斗机",
+    "main": true,
+    "weight": 0.3,
+    "users": [
+      "NATO-EUROA"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": null,
+    "repairHoursRemaining": 0
+  },
+  "NATO-SKR": {
+    "id": "NATO-SKR",
+    "name": "斯克吕斯楚普机场",
+    "theater": "offmap",
+    "role": "战斗机",
+    "main": true,
+    "weight": 0.3,
+    "users": [
+      "NATO-EUROA"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": null,
+    "repairHoursRemaining": 0
+  },
+  "NATO-AAL": {
+    "id": "NATO-AAL",
+    "name": "奥尔堡机场",
+    "theater": "offmap",
+    "role": "战斗机",
+    "main": true,
+    "weight": 0.3,
+    "users": [
+      "NATO-EUROA"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": null,
+    "repairHoursRemaining": 0
+  },
+  "NATO-KAR": {
+    "id": "NATO-KAR",
+    "name": "卡鲁普机场",
+    "theater": "offmap",
+    "role": "战斗机",
+    "main": true,
+    "weight": 0.3,
+    "users": [
+      "NATO-EUROA"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": null,
+    "repairHoursRemaining": 0
+  },
+  "NATO-VAE": {
+    "id": "NATO-VAE",
+    "name": "韦勒瑟机场",
+    "theater": "offmap",
+    "role": "运输",
+    "main": true,
+    "weight": 0.3,
+    "users": [
+      "NATO-EUROA"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": null,
+    "repairHoursRemaining": 0
+  },
+  "NATO-UH": {
+    "id": "NATO-UH",
+    "name": "上黑福德机场",
+    "theater": "offmap",
+    "role": "战斗机",
+    "main": true,
+    "weight": 0.3,
+    "users": [
+      "NATO-USUKAIR"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": null,
+    "repairHoursRemaining": 0
+  },
+  "NATO-LAK": {
+    "id": "NATO-LAK",
+    "name": "莱肯希思机场",
+    "theater": "offmap",
+    "role": "战斗机",
+    "main": true,
+    "weight": 0.3,
+    "users": [
+      "NATO-USUKAIR"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": null,
+    "repairHoursRemaining": 0
+  },
+  "NATO-ALC": {
+    "id": "NATO-ALC",
+    "name": "阿尔康伯里机场",
+    "theater": "offmap",
+    "role": "侦察",
+    "main": true,
+    "weight": 0.3,
+    "users": [
+      "NATO-USUKAIR"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": null,
+    "repairHoursRemaining": 0
+  },
+  "NATO-MIL": {
+    "id": "NATO-MIL",
+    "name": "米尔登霍尔机场",
+    "theater": "offmap",
+    "role": "侦察/加油",
+    "main": true,
+    "weight": 0.3,
+    "users": [
+      "NATO-AIR-SPEC",
+      "NATO-NATOAUX"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": null,
+    "repairHoursRemaining": 0
+  },
+  "NATO-BEN": {
+    "id": "NATO-BEN",
+    "name": "本特沃特斯/伍德布里奇机场",
+    "theater": "offmap",
+    "role": "攻击机",
+    "main": true,
+    "weight": 0.3,
+    "users": [
+      "NATO-AIR-CAS"
+    ],
+    "status": "normal",
+    "side": "blue",
+    "location": null,
+    "repairHoursRemaining": 0
+  },
+  "NATO-AUR": {
+    "id": "NATO-AUR",
+    "name": "奥里希（第4航空师师部）",
+    "theater": "northag",
+    "role": "指挥",
+    "main": false,
+    "weight": 0.5,
+    "users": [],
+    "status": "normal",
+    "side": "blue",
+    "location": {
+      "lon": 7.500206,
+      "lat": 53.449662
+    },
+    "repairHoursRemaining": 0
+  },
+  "CIV-FRA": {
+    "id": "CIV-FRA",
+    "name": "法兰克福民航机场",
+    "theater": "hq",
+    "role": "民用",
+    "main": false,
+    "weight": 0.2,
+    "users": [],
+    "status": "normal",
+    "side": "civilian",
+    "location": {
+      "lon": 8.581874,
+      "lat": 50.032639
+    },
+    "repairHoursRemaining": 0
+  },
+  "CIV-CGN": {
+    "id": "CIV-CGN",
+    "name": "科隆/波恩机场",
+    "theater": "hq",
+    "role": "民用",
+    "main": false,
+    "weight": 0.2,
+    "users": [],
+    "status": "normal",
+    "side": "civilian",
+    "location": {
+      "lon": 7.046077,
+      "lat": 50.86364
+    },
+    "repairHoursRemaining": 0
+  },
+  "CIV-SXF": {
+    "id": "CIV-SXF",
+    "name": "柏林舍讷费尔德机场",
+    "theater": "hq",
+    "role": "民用",
+    "main": false,
+    "weight": 0.2,
+    "users": [],
+    "status": "normal",
+    "side": "civilian",
+    "location": {
+      "lon": 13.575775,
+      "lat": 52.373328
+    },
+    "repairHoursRemaining": 0
+  },
+  "CIV-HAM": {
+    "id": "CIV-HAM",
+    "name": "汉堡机场",
+    "theater": "hq",
+    "role": "民用",
+    "main": false,
+    "weight": 0.2,
+    "users": [],
+    "status": "normal",
+    "side": "civilian",
+    "location": {
+      "lon": 9.802269,
+      "lat": 53.667444
+    },
+    "repairHoursRemaining": 0
+  }
+}

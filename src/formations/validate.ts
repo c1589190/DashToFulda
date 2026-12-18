@@ -43,7 +43,17 @@ function validateQuantity(quantity: Quantity, nodeId: string, item: string): voi
 }
 
 /** 校验编制树并返回节点索引；不修改输入。 */
+// Limit index reuse to one synchronous read pass. Mutable trees must be revalidated after writes.
+const readIndexes = new WeakMap<FormationTree, Map<string, FormationNode>>();
+export function withFormationIndex<T>(tree: FormationTree, read: () => T): T {
+  if (readIndexes.has(tree)) return read();
+  readIndexes.set(tree, validateFormationTree(tree));
+  try { return read(); } finally { readIndexes.delete(tree); }
+}
+
 export function validateFormationTree(tree: FormationTree, logger?: Logger): Map<string, FormationNode> {
+  const index = readIndexes.get(tree);
+  if (index && !logger) return index;
   try {
     const nodes = new Map<string, FormationNode>();
     if (!tree || !Array.isArray(tree.nodes) || typeof tree.root_id !== "string") {

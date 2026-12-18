@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "NATO-UK1AD-main",
+      "name": "英国第1装甲师",
+      "side": "blue",
+      "kind": "formation",
+      "formationNodeId": "NATO-UK1AD",
+      "location": {
+        "lon": 9.232613,
+        "lat": 52.922989
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 1521,
+          "y": 1559
+        },
+        "legacyLoc": "费尔登（Verden an der Aller；平时师部 · 开局师牌棋位）",
+        "terrain": "—",
+        "positionStatus": "开局师牌棋位",
+        "assignedSeat": "blue:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "费尔登（Verden an der Aller；平时师部 · 开局师牌棋位）"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "NATO-UK1AD",
+    "legacyMotherId": "NATO-UK1AD",
+    "rootId": "NATO-UK1AD",
+    "assignedSeat": "blue:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "费尔登（Verden an der Aller；平时师部 · 开局师牌棋位）",
+      "x": 1521,
+      "y": 1559,
+      "lon": 9.232613,
+      "lat": 52.922989,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "费尔登（Verden an der Aller；平时师部 · 开局师牌棋位）"
+      },
+      "positionStatus": "开局师牌棋位",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-UK1AD]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/UK1AD/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/UK1AD/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/英国第1装甲师/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/英国第1装甲师/数据.json"
+        }
+      ],
+      "references": []
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

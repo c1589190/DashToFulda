@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "NATO-11ACR-main",
+      "name": "美军第11装甲骑兵团",
+      "side": "blue",
+      "kind": "formation",
+      "formationNodeId": "NATO-11ACR",
+      "location": {
+        "lon": 9.671164,
+        "lat": 50.522333
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 1658,
+          "y": 2982
+        },
+        "legacyLoc": "富尔达 / 巴特基辛根",
+        "terrain": "富尔达河谷 · 约 300m",
+        "positionStatus": null,
+        "assignedSeat": "blue:fulda",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "富尔达 / 巴特基辛根"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "NATO-11ACR",
+    "legacyMotherId": "NATO-11ACR",
+    "rootId": "NATO-11ACR",
+    "assignedSeat": "blue:fulda",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "富尔达 / 巴特基辛根",
+      "x": 1658,
+      "y": 2982,
+      "lon": 9.671164,
+      "lat": 50.522333,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "富尔达 / 巴特基辛根"
+      },
+      "terrain": "富尔达河谷 · 约 300m"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-11ACR]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "旧版兵牌数据",
+          "path": "../game_units/11ACR/数据.json"
+        }
+      ],
+      "references": []
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { addReport } from "../src/intelligence/index.js";
 import { freezeOrders, prepareCandidate, type OrderCandidate, type OrderConfirmation } from "../src/orders/index.js";
-import { loadScenario, materializeScenarioOrders } from "../src/scenario/index.js";
+import { loadScenario, materializeScenarioOrders } from "./fixture-scenario.js";
 import { runTrial } from "../src/simulation/trial.js";
 import { TrialError } from "../src/simulation/errors.js";
 import {

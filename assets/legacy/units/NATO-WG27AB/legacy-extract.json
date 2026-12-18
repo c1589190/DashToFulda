@@ -1,0 +1,393 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-WG27AB",
+  "aliases": [
+    "NATO-WG27AB",
+    "WG27AB",
+    "西德第27空降旅"
+  ],
+  "name": "西德第27空降旅",
+  "originalName": "西德第27空降旅",
+  "shortName": "WG27AB",
+  "side": "blue",
+  "country": "FRG",
+  "system": "west-german-army",
+  "echelon": "brigade",
+  "legacyEchelon": "X",
+  "branch": "airborne",
+  "type": "空降旅",
+  "typeKey": "airborne",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:northag",
+  "homeRegion": "northag",
+  "parentCommand": "NATO-WG1LLD",
+  "commandName": "西德第1空降师",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "利普施塔特（Lippstadt）",
+    "x": 1173,
+    "y": 2289,
+    "lon": 8.348251,
+    "lat": 51.674219,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "利普施塔特（Lippstadt）"
+    },
+    "positionStatus": "开局旅牌棋位",
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "Kraka 640",
+        "equipmentId": "kraka-640",
+        "name": "Kraka 640 轻型载具〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "空降运输",
+        "legacyGroups": [
+          "空降运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 64
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照同期西德轻型旅编制，单旅实配待核",
+        "legacyCountBasis": "两营各估32辆",
+        "legacyOriginalChineseName": "Kraka 640 轻型载具〔推算〕"
+      },
+      {
+        "originalModel": "120mm BW",
+        "equipmentId": "120mm-bw",
+        "name": "120毫米迫击炮〔推算〕",
+        "category": "artillery",
+        "legacyGroup": "迫击炮",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照同期西德轻型旅编制，单旅实配待核",
+        "legacyCountBasis": "两营各估6门",
+        "legacyOriginalChineseName": "120毫米迫击炮〔推算〕"
+      },
+      {
+        "originalModel": "MILAN BW",
+        "equipmentId": "milan-bw",
+        "name": "MILAN 米兰发射器〔推算〕",
+        "category": "antiTank",
+        "legacyGroup": "反坦克导弹发射器",
+        "legacyGroups": [
+          "反坦克导弹发射器"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照同期西德轻型旅编制，单旅实配待核",
+        "legacyCountBasis": "两营各估12具",
+        "legacyOriginalChineseName": "MILAN 米兰发射器〔推算〕"
+      },
+      {
+        "originalModel": "Unimog S404",
+        "equipmentId": "unimog-s404",
+        "name": "Unimog S404 通用卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 96
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照同期西德轻型旅编制，单旅实配待核",
+        "legacyCountBasis": "全旅通用运输份额",
+        "legacyOriginalChineseName": "Unimog S404 通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "VW 181",
+        "equipmentId": "vw-181",
+        "name": "VW 181 轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照同期西德轻型旅编制，单旅实配待核",
+        "legacyCountBasis": "全旅轻车份额",
+        "legacyOriginalChineseName": "VW 181 轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "BW signal",
+        "equipmentId": "bw-signal",
+        "name": "轮式通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信",
+        "legacyGroups": [
+          "通信"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照同期西德轻型旅编制，单旅实配待核",
+        "legacyCountBasis": "全旅通信份额",
+        "legacyOriginalChineseName": "轮式通信车〔推算〕"
+      },
+      {
+        "originalModel": "BW ambulance",
+        "equipmentId": "bw-ambulance",
+        "name": "奔驰轮式救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "医疗",
+        "legacyGroups": [
+          "医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 10
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照同期西德轻型旅编制，单旅实配待核",
+        "legacyCountBasis": "全旅医疗份额",
+        "legacyOriginalChineseName": "轮式救护车〔推算〕"
+      },
+      {
+        "originalModel": "BW repair",
+        "equipmentId": "bw-repair",
+        "name": "轮式抢修车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修",
+        "legacyGroups": [
+          "抢修"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照同期西德轻型旅编制，单旅实配待核",
+        "legacyCountBasis": "全旅抢修份额",
+        "legacyOriginalChineseName": "轮式抢修车〔推算〕"
+      },
+      {
+        "originalModel": "BW fuel",
+        "equipmentId": "bw-fuel",
+        "name": "MAN油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "补给",
+        "legacyGroups": [
+          "补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 8
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照同期西德轻型旅编制，单旅实配待核",
+        "legacyCountBasis": "全旅补给份额",
+        "legacyOriginalChineseName": "油罐车〔推算〕"
+      },
+      {
+        "originalModel": "BW engineer",
+        "equipmentId": "bw-engineer",
+        "name": "MAN工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "工程",
+        "legacyGroups": [
+          "工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照同期西德轻型旅编制，单旅实配待核",
+        "legacyCountBasis": "全旅工兵份额",
+        "legacyOriginalChineseName": "工兵作业车〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 90,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "第27空降旅以第271、272伞兵营为常备骨干，开局驻利普施塔特。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "按1980年8月常备部分估列。未提前套用1980年10月以后的改编，运输航空兵和其他单位的直升机均未并入。",
+    "readinessBasis": "整备率90%取北德常备旅的剧本基准。旅部驻地作为开局棋位，保留各营分驻记录。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": 90,
+      "nominal": 90,
+      "phase": "免紧急动员",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "NATO-WG1LLD",
+    "commandName": "西德第1空降师"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "旅部、旅属通信与勤务分队 · 利普施塔特（Lippstadt）",
+      "name": "旅部",
+      "location": "利普施塔特（Lippstadt）",
+      "note": null
+    },
+    {
+      "index": 0,
+      "original": "旅部、旅属通信与勤务分队 · 利普施塔特（Lippstadt）",
+      "name": "旅属通信与勤务分队",
+      "location": "利普施塔特（Lippstadt）",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第271伞兵营 · 利普施塔特",
+      "name": "第271伞兵营",
+      "location": "利普施塔特",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第272伞兵营 · 维尔德斯豪森",
+      "name": "第272伞兵营",
+      "location": "维尔德斯豪森",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "旅部、旅属通信与勤务分队",
+      "location": "利普施塔特（Lippstadt）",
+      "counts": {
+        "unimog-s404": 96,
+        "vw-181": 48,
+        "bw-signal": 12,
+        "bw-ambulance": 10,
+        "bw-repair": 6,
+        "bw-fuel": 8,
+        "bw-engineer": 6
+      },
+      "note": "保障车辆汇总全旅，未另分摊至各营。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第271伞兵营",
+      "location": "利普施塔特",
+      "counts": {
+        "kraka-640": 32,
+        "120mm-bw": 6,
+        "milan-bw": 12
+      },
+      "note": "按两个常备营的同型样板拆分，驻区沿革仅作参考。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "第272伞兵营",
+      "location": "维尔德斯豪森",
+      "counts": {
+        "kraka-640": 32,
+        "120mm-bw": 6,
+        "milan-bw": 12
+      },
+      "note": "按两个常备营的同型样板拆分，驻区沿革仅作参考。",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-WG27AB]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/WG27AB/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/WG27AB/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/西德第27空降旅/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/西德第27空降旅/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "德国联邦档案馆 BH 8-9 · 第1空降师",
+        "url": "https://open-data.bundesarchiv.de/apex-ead/DE-1958_BH_8-9.xml"
+      },
+      {
+        "title": "德国联邦档案馆 BH 9-27 · 第27空降旅",
+        "url": "https://open-data.bundesarchiv.de/apex-ead/DE-1958_BH_9-27.xml"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

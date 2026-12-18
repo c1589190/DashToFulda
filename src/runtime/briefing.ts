@@ -178,7 +178,7 @@ export function buildSeatBriefing(
       id: airbase.id,
       name: airbase.name,
       side: airbase.side,
-      location: { ...airbase.location },
+      location: airbase.location && { ...airbase.location },
       status: airbase.status,
       repairHoursRemaining: airbase.repairHoursRemaining,
       ...(airbase.mainBases ? { mainBases: structuredClone(airbase.mainBases) } : {}),
@@ -247,12 +247,12 @@ export function buildSeatBriefing(
         name: unit.name,
         location: { ...unit.location },
       })),
-      ownAirbaseLocations: airbases.map((airbase) => ({
+      ownAirbaseLocations: airbases.flatMap((airbase) => airbase.location ? [{
         airbaseId: airbase.id,
         name: airbase.name,
         location: { ...airbase.location },
         status: airbase.status,
-      })),
+      }] : []),
       knownIntelPositions: intelligencePositions,
     },
     intelligence,

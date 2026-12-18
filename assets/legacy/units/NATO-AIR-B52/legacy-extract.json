@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-AIR-B52",
+  "aliases": [
+    "NATO-AIR-B52",
+    "B-52支援",
+    "B52SUP"
+  ],
+  "name": "美军B-52支援群",
+  "originalName": "美军B-52支援群",
+  "shortName": "B-52支援",
+  "side": "blue",
+  "country": "USA",
+  "system": "us-air-force",
+  "echelon": "division",
+  "legacyEchelon": "XX",
+  "branch": "air",
+  "type": "后方航空支援",
+  "typeKey": "air",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:fulda",
+  "homeRegion": "fulda",
+  "parentCommand": null,
+  "commandName": null,
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "off_map",
+    "loc": "离图后方支援区",
+    "x": 0,
+    "y": 0,
+    "terrain": "—"
+  },
+  "offMap": {
+    "reason": "not_on_map_at_h0",
+    "status": "off_map",
+    "note": null,
+    "arrivalBase": {
+      "personnel": 56,
+      "equip": 56,
+      "ready": 56,
+      "full": 56
+    },
+    "arrival": {
+      "personnel": "H+56",
+      "equip": "H+56",
+      "ready": "H+56",
+      "full": "H+56"
+    }
+  },
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "B-52",
+        "equipmentId": "b-52",
+        "name": "B-52",
+        "category": "air",
+        "legacyGroup": "重型轰炸机",
+        "legacyGroups": [
+          "重型轰炸机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 0
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "B-52"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": {
+    "source": {
+      "kind": "legacy",
+      "locator": "game_units/_war_state.js → units[NATO-AIR-B52].plan"
+    },
+    "equipment": [
+      {
+        "originalModel": "B-52",
+        "equipmentId": "b-52",
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 16
+        }
+      }
+    ]
+  },
+  "legacyState": {
+    "str": 0,
+    "morale": "高",
+    "log": "待到位",
+    "contact": 0,
+    "task": "H+56 到齐并可投入；是否使用由蓝方下令。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "剧本编制：B-52 ×16；只计本牌，不并入第4战术航空队。",
+    "readinessBasis": null,
+    "static": null,
+    "displayOnly": null,
+    "onMap": false,
+    "deployed": false,
+    "arrived": false,
+    "commandOnly": null
+  },
+  "legacySubunits": [],
+  "legacySubunitEquip": [],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-AIR-B52]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "旧版兵牌数据",
+        "path": "../game_units/B52SUP/数据.json"
+      }
+    ],
+    "references": []
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "H+0 不在图或未到场；进入条件/入场时刻见 offMap 与 review.md",
+    "部分型号 H+0 数量为零（未到场/未取装），满编计划单列",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md",
+    "旧账未列下级番号明细"
+  ],
+  "readyForPlay": false
+}

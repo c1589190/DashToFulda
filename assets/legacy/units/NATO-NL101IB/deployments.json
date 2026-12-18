@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "entities": [],
+  "metadata": {
+    "motherId": "NATO-NL101IB",
+    "legacyMotherId": "NATO-NL101IB",
+    "rootId": "NATO-NL101IB",
+    "assignedSeat": "blue:northag",
+    "deploymentStatus": "off_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "off_map",
+      "loc": "荷兰本土（阿珀尔多伦为1982年旅部联络址）",
+      "positionStatus": "荷兰本土 · 待动员及入场裁定",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-NL101IB]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/NL101IB/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/NL101IB/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/荷兰第101步兵旅/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/荷兰第101步兵旅/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "荷兰国家档案馆2.13.110，第101旅供应连档案",
+          "url": "https://www.nationaalarchief.nl/onderzoeken/archief/2.13.110/download/pdf"
+        },
+        {
+          "title": "1982年陆军地址名录转录",
+          "url": "https://www.fortificatieforum.nl/viewtopic.php?t=3510&view=print"
+        },
+        {
+          "title": "1983年国防计划，第101旅装甲化",
+          "url": "https://www.orbat85.nl/documents/HTK/1983-1984-Defensienota.pdf"
+        },
+        {
+          "title": "荷兰第1军第101旅后期动员编制",
+          "url": "https://orbat85.nl/order-of-battle/royal-army/1-nl-corps/101-infbrig.html"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。",
+    "offMap": {
+      "reason": "not_on_map_at_h0",
+      "status": "荷兰本土 · 待动员及入场裁定",
+      "note": "荷兰本土 · 待动员及入场裁定",
+      "notArrived": true,
+      "readiness": {
+        "initial": null,
+        "nominal": null,
+        "phase": "未到达",
+        "mobilizationHours": 0,
+        "remaining": 0,
+        "arrivalCount": 0,
+        "batches": [],
+        "division": false,
+        "entryHour": null,
+        "entryRemaining": null,
+        "entered": false
+      }
+    }
+  }
+}

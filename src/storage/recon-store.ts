@@ -2,6 +2,7 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import type { Logger } from "../logging/logger.js";
 import { readJsonFile, writeJsonAtomic } from "./io.js";
+import { hydrateState, serializeStateForStorage } from './resources.js';
 import { verifyReconPublication } from "../reconnaissance/sign.js";
 import {
   ReconError,
@@ -35,6 +36,11 @@ export interface PublishReconOutcome {
   status: "published" | "duplicate";
   pointer: ReconPointer;
   publication: ReconPublication;
+}
+
+export function storedRecon(saveDir: string, publication: ReconPublication): ReconPublication {
+  const { result } = publication;
+  return { ...publication, result: { ...result, stateAfter: serializeStateForStorage(saveDir, result.stateAfter) } };
 }
 
 const RECON_DIR = "recon";
@@ -107,6 +113,8 @@ function readNode(saveDir: string, relativePath: string): ReconPublication {
   ) {
     throw new ReconError("RECON_STORAGE_ERROR", "侦察发布节点结构无效");
   }
+  const { result } = wrapper.publication;
+  result.stateAfter = hydrateState(saveDir, result.stateAfter);
   verifyReconPublication(wrapper.publication);
   return wrapper.publication;
 }
@@ -178,7 +186,7 @@ export function publishReconResult(options: PublishReconOptions): PublishReconOu
     writeJsonAtomic(safeResolve(saveDir, nodePath), {
       schemaVersion: 1,
       kind: "recon-publication",
-      publication,
+      publication: storedRecon(saveDir, publication),
     });
     options.faultInjector?.("after-recon-node");
     const pointer: ReconPointer = {

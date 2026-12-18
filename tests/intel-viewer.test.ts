@@ -90,6 +90,7 @@ test("GM 在浏览器切换节点、修订、预览和撤销，草稿与正式�
   const { saveDir } = fixture();
   const before = hashFiles(saveDir);
   const running = await listenViewerServer({ saveDir, port: 0 });
+  t.after(() => running.close());
   const browser = await launchChromium(executable);
   const click = (selector: string) => browser.evaluate(`document.querySelector('${selector}').click()`);
   const change = async (id: string, value: string) => {
@@ -125,6 +126,5 @@ test("GM 在浏览器切换节点、修订、预览和撤销，草稿与正式�
     assert.deepEqual(hashFiles(saveDir), before);
   } finally {
     await browser.close();
-    await running.close();
   }
 });

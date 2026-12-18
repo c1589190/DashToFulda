@@ -1,0 +1,409 @@
+{
+  "schemaVersion": 1,
+  "motherId": "WP-34ART",
+  "aliases": [
+    "WP-34ART",
+    "苏第34炮兵师"
+  ],
+  "name": "苏军第34炮兵师",
+  "originalName": "苏军第34炮兵师",
+  "shortName": null,
+  "side": "red",
+  "country": "USSR",
+  "system": "soviet-army",
+  "echelon": "armyGroup",
+  "legacyEchelon": "XX",
+  "branch": "artillery",
+  "type": "方面军直属炮兵师",
+  "typeKey": "artillery",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "red:hq",
+  "homeRegion": "hq",
+  "parentCommand": null,
+  "commandName": "驻德苏军集群直属",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "波茨坦（Potsdam）",
+    "x": 2949,
+    "y": 1884,
+    "lon": 13.101336,
+    "lat": 52.394889,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "波茨坦（Potsdam）"
+    },
+    "positionStatus": "待命",
+    "displayOffset": [
+      -144,
+      23
+    ]
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "2S3",
+        "equipmentId": "2s3",
+        "name": "2S3 金合欢",
+        "category": "artillery",
+        "legacyGroup": "自行火炮",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 72
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": "1980本师编制",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "2S3 金合欢 152毫米自行榴弹炮"
+      },
+      {
+        "originalModel": "D-20",
+        "equipmentId": "d-20",
+        "name": "D-20 152毫米加农榴弹炮",
+        "category": "artillery",
+        "legacyGroup": "牵引火炮",
+        "legacyGroups": [
+          "牵引火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 72
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": "1980本师编制",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "D-20 152毫米加农榴弹炮"
+      },
+      {
+        "originalModel": "M-46",
+        "equipmentId": "m-46",
+        "name": "M-46 130毫米加农炮",
+        "category": "artillery",
+        "legacyGroup": "牵引火炮",
+        "legacyGroups": [
+          "牵引火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 72
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": "1980本师编制",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M-46 130毫米加农炮"
+      },
+      {
+        "originalModel": "BM-21",
+        "equipmentId": "bm-21",
+        "name": "BM-21 冰雹",
+        "category": "artillery",
+        "legacyGroup": "火箭炮",
+        "legacyGroups": [
+          "火箭炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": "1980本师编制",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "BM-21 冰雹火箭炮"
+      },
+      {
+        "originalModel": "9P140（BM-27）",
+        "equipmentId": "9p140-bm-27",
+        "name": "9P140（BM-27） 飓风火箭炮",
+        "category": "artillery",
+        "legacyGroup": "火箭炮",
+        "legacyGroups": [
+          "火箭炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": "1980本师编制",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "9P140（BM-27） 飓风火箭炮"
+      },
+      {
+        "originalModel": "KrAZ-255B",
+        "equipmentId": "kraz-255b",
+        "name": "KrAZ-255B 重型火炮牵引车",
+        "category": "logistics",
+        "legacyGroup": "牵引车",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 144
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "KrAZ-255B 重型火炮牵引车"
+      },
+      {
+        "originalModel": "BTR-60PU",
+        "equipmentId": "btr-60pu",
+        "name": "BTR-60PU 装甲指挥车",
+        "category": "command",
+        "legacyGroup": "装甲指挥车",
+        "legacyGroups": [
+          "装甲指挥车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "BTR-60PU 装甲指挥车"
+      },
+      {
+        "originalModel": "ZIL-131／Ural-375D",
+        "equipmentId": "zil-131-ural-375d",
+        "name": "ZIL-131／Ural-375D 通用卡车（合计）",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 360
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ZIL-131／Ural-375D 通用卡车（合计）"
+      },
+      {
+        "originalModel": "UAZ-469",
+        "equipmentId": "uaz-469",
+        "name": "UAZ-469 轻型通用车",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 96
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "UAZ-469 轻型通用车"
+      },
+      {
+        "originalModel": "ATZ-5-375",
+        "equipmentId": "atz-5-375",
+        "name": "ATZ-5-375 油罐车",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ATZ-5-375 油罐车"
+      },
+      {
+        "originalModel": "ZIL-131 Ammo",
+        "equipmentId": "zil-131-ammo",
+        "name": "ZIL-131 弹药补给车",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 144
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ZIL-131 弹药补给车"
+      },
+      {
+        "originalModel": "MTP-AT",
+        "equipmentId": "mtp-at",
+        "name": "MTP-AT 轮式抢修救援车",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MTP-AT 轮式抢修救援车"
+      },
+      {
+        "originalModel": "UAZ-452A",
+        "equipmentId": "uaz-452a",
+        "name": "UAZ-452A 轮式救护车",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "UAZ-452A 轮式救护车"
+      },
+      {
+        "originalModel": "R-142N",
+        "equipmentId": "r-142n",
+        "name": "R-142N 轮式通信车",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "R-142N 轮式通信车"
+      },
+      {
+        "originalModel": "ZIL-131 Engineer",
+        "equipmentId": "zil-131-engineer",
+        "name": "ZIL-131 工程车",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ZIL-131 工程车"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 92,
+    "morale": "—",
+    "log": "—",
+    "contact": null,
+    "task": "总指挥部直辖 · 暂未划归战线",
+    "lossLast": null,
+    "lossTotal": null,
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "四旅1980年编制合计216门身管火炮和72辆火箭炮。牵引和运输车辆另估。",
+    "readinessBasis": "参照北德苏军常备部队，开局整备取92%作为剧本估值。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "commandName": "驻德苏军集群直属"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第286近卫榴弹炮旅",
+      "name": "第286近卫榴弹炮旅",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第288重榴弹炮旅",
+      "name": "第288重榴弹炮旅",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第303近卫加农炮旅",
+      "name": "第303近卫加农炮旅",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "第307火箭炮旅",
+      "name": "第307火箭炮旅",
+      "location": null,
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-34ART]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [],
+    "references": []
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

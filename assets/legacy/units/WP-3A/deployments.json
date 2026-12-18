@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "WP-3A-main",
+      "name": "东德第3集团军直属群",
+      "side": "red",
+      "kind": "headquarters",
+      "formationNodeId": "WP-3A",
+      "location": {
+        "lon": 12.848343,
+        "lat": 51.088079
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 2860,
+          "y": 2650
+        },
+        "legacyLoc": "莱比锡（东德）",
+        "terrain": "—",
+        "positionStatus": null,
+        "assignedSeat": "red:fulda",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "莱比锡（东德）"
+        }
+      },
+      "hq": {
+        "echelon": "army",
+        "type": "集团军直属群",
+        "seatId": "red:fulda",
+        "note": "H+0 旧账代表点；不代表全部下属已集结于同一点。"
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "WP-3A",
+    "legacyMotherId": "WP-3A",
+    "rootId": "WP-3A",
+    "assignedSeat": "red:fulda",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "莱比锡（东德）",
+      "x": 2860,
+      "y": 2650,
+      "lon": 12.848343,
+      "lat": 51.088079,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "莱比锡（东德）"
+      },
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-3A]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "旧版兵牌数据",
+          "path": "../game_units/3A/数据.json"
+        }
+      ],
+      "references": []
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

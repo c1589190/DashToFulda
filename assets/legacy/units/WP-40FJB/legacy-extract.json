@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "motherId": "WP-40FJB",
+  "aliases": [
+    "WP-40FJB",
+    "FJB-40",
+    "东德第40伞兵营",
+    "40FJB"
+  ],
+  "name": "东德第40伞兵营",
+  "originalName": "东德第40伞兵营",
+  "shortName": "FJB-40",
+  "side": "red",
+  "country": "GDR",
+  "system": "east-german-army",
+  "echelon": "battalion",
+  "legacyEchelon": "II",
+  "branch": "airborne",
+  "type": "独立伞兵营",
+  "typeKey": "airborne",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "red:northag",
+  "homeRegion": "northag",
+  "parentCommand": "WP-LaSK",
+  "commandName": "东德陆军司令部直属",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "吕根岛普罗拉（Prora）",
+    "x": 3126,
+    "y": 680,
+    "lon": 13.570432,
+    "lat": 54.439394,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "吕根岛普罗拉（Prora）"
+    },
+    "positionStatus": "开局营牌棋位",
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "Robur LO 2002 A",
+        "equipmentId": "robur-lo-2002-a",
+        "name": "Robur LO 2002 A 通用卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按东德同期通用车辆估列，营级配发待核",
+        "legacyCountBasis": "营属通用运输的剧本份额，专用车独立计数",
+        "legacyOriginalChineseName": "Robur LO 2002 A 通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "IFA W50",
+        "equipmentId": "ifa-w50",
+        "name": "IFA W50 后勤卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 4
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按东德同期通用车辆估列，营级配发待核",
+        "legacyCountBasis": "营属通用运输的剧本份额，专用车独立计数",
+        "legacyOriginalChineseName": "IFA W50 后勤卡车〔推算〕"
+      },
+      {
+        "originalModel": "UAZ-469",
+        "equipmentId": "uaz-469",
+        "name": "UAZ-469 轻型通用车",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按东德同期通用车辆估列，营级配发待核",
+        "legacyCountBasis": "营属轻型车辆的剧本份额，专用车独立计数",
+        "legacyOriginalChineseName": "UAZ-469 轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "Robur signal",
+        "equipmentId": "robur-signal",
+        "name": "Robur 轮式通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信",
+        "legacyGroups": [
+          "通信"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 2
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按东德同期通用车辆估列，营级配发待核",
+        "legacyCountBasis": "营属通信的剧本份额，专用车独立计数",
+        "legacyOriginalChineseName": "Robur 轮式通信车〔推算〕"
+      },
+      {
+        "originalModel": "B1000 ambulance",
+        "equipmentId": "b1000-ambulance",
+        "name": "Barkas B1000 救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 2
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按东德同期通用车辆估列，营级配发待核",
+        "legacyCountBasis": "营属抢修与医疗的剧本份额，专用车独立计数",
+        "legacyOriginalChineseName": "Barkas B1000 救护车〔推算〕"
+      },
+      {
+        "originalModel": "W50 workshop",
+        "equipmentId": "w50-workshop",
+        "name": "IFA W50 抢修车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 1
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按东德同期通用车辆估列，营级配发待核",
+        "legacyCountBasis": "营属抢修与医疗的剧本份额，专用车独立计数",
+        "legacyOriginalChineseName": "IFA W50 抢修车〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 90,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "驻普罗拉待命，归东德陆军司令部直属。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "同期记录确认营级番号与驻区。营属保障车辆按同类轻步兵营推算，具体连级编制与个人携行装备待核。运输机、直升机由所属航空单位单独记账。",
+    "readinessBasis": "按东德常备单位的剧本基准取90%，营部驻地为代表点。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": 90,
+      "nominal": 90,
+      "phase": "免紧急动员",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "WP-LaSK",
+    "commandName": "东德陆军司令部直属"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "营部及伞兵分队 · 吕根岛普罗拉（Prora）",
+      "name": "营部及伞兵分队",
+      "location": "吕根岛普罗拉（Prora）",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "营属通信、运输和医疗分队 · 吕根岛普罗拉（Prora）",
+      "name": "营属通信",
+      "location": "吕根岛普罗拉（Prora）",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "营属通信、运输和医疗分队 · 吕根岛普罗拉（Prora）",
+      "name": "运输和医疗分队",
+      "location": "吕根岛普罗拉（Prora）",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "营部及伞兵分队",
+      "location": "吕根岛普罗拉（Prora）",
+      "counts": {},
+      "note": "1980年按独立营建制，具体连数待核。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "营属通信、运输和医疗分队",
+      "location": "吕根岛普罗拉（Prora）",
+      "counts": {
+        "robur-lo-2002-a": 12,
+        "ifa-w50": 4,
+        "uaz-469": 6,
+        "robur-signal": 2,
+        "b1000-ambulance": 2,
+        "w50-workshop": 1
+      },
+      "note": "全营随行车辆合计。运输航空兵另计。",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-40FJB]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/40FJB/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/40FJB/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/东德第40伞兵营/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/东德第40伞兵营/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "联邦档案馆 DVH 22-3 · 普罗拉1980／81训练年度记录",
+        "url": "https://open-data.bundesarchiv.de/ddb-bestand/DE-1958_DVH_22-3.xml"
+      },
+      {
+        "title": "德国数字图书馆 · 联邦档案馆所藏第40部队沿革",
+        "url": "https://www.deutsche-digitale-bibliothek.de/item/GF7KDOH4IOSJB74OD6EMDCJZTE4PDLHV"
+      },
+      {
+        "title": "普罗拉纪念项目 · 1982年迁驻记录",
+        "url": "https://denkmalprora.de/von-der-heimlichen-aufruestung-zur-friedlichen-revolution/block-v/nordlicher-abschnitt/fallschirmjager"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

@@ -80,8 +80,9 @@ export function dossier(box, n, u, select, nodes, visit) {
   const units = n.state.units,
     f = u.formation;
   add(box, "h3", u.name);
-  add(box, "small", `${u.symbol?.label ?? u.id}　${u.location.lon}°E · ${u.location.lat}°N`);
+  add(box, 'small', u.location ? `${u.symbol?.label ?? u.id}　${u.location.lon}°E · ${u.location.lat}°N` : `${u.id} · 场外`);
   if (!f) {
+    if (u.role) add(box, 'p', `${u.side === 'civilian' ? '民用' : u.side === 'blue' ? '蓝方' : '红方'} · ${u.role} · ${u.main ? '主用' : '非主用'}`);
     add(
       box,
       "p",
@@ -89,7 +90,7 @@ export function dossier(box, n, u, select, nodes, visit) {
     );
     return;
   }
-  if (u.combatRadiusKm) add(box, "p", `作战半径 ${u.combatRadiusKm} km · 合成示意`);
+  if (u.combatRadiusKm) add(box, 'p', `作战半径 ${u.combatRadiusKm} km · ${u.radiusEstimated ? '估算示意' : '地图示意'}`);
   const parent = units.find((v) => v.formation.nodeId === f.parentId);
   if (parent) link(box, parent, select, `建制上级　${parent.name}`);
   else add(box, "p", `建制上级　${f.parent ?? "无"}`);

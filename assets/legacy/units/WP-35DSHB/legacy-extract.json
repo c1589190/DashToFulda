@@ -1,0 +1,477 @@
+{
+  "schemaVersion": 1,
+  "motherId": "WP-35DSHB",
+  "aliases": [
+    "WP-35DSHB",
+    "35 DShB",
+    "35DSHB"
+  ],
+  "name": "苏军第35空突旅",
+  "originalName": "第35独立近卫空降突击旅",
+  "shortName": "35 DShB",
+  "side": "red",
+  "country": "USSR",
+  "system": "soviet-army",
+  "echelon": "brigade",
+  "legacyEchelon": "X",
+  "branch": "airborne",
+  "type": "空降突击旅",
+  "typeKey": "airborne",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "red:fulda",
+  "homeRegion": "fulda",
+  "parentCommand": null,
+  "commandName": null,
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "科特布斯（Cottbus）",
+    "x": 3395,
+    "y": 2315,
+    "lon": 14.278762,
+    "lat": 51.642032,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "科特布斯（Cottbus）"
+    },
+    "terrain": "北德平原 · 约 70m"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "known",
+    "value": 2300,
+    "source": {
+      "kind": "legacy",
+      "title": "旧版富尔达兵牌数据.json",
+      "locator": "game_units/35DSHB/数据.json → men",
+      "note": "旧版兵牌显示/剧本数值，非1980年8月历史实有或可用数"
+    }
+  },
+  "personnelReferences": [
+    {
+      "source": "game_units/35DSHB/数据.json",
+      "field": "men",
+      "value": 2300
+    }
+  ],
+  "totals": {
+    "personnel": {
+      "status": "known",
+      "value": 2300,
+      "source": {
+        "kind": "legacy",
+        "title": "旧版富尔达兵牌数据.json",
+        "locator": "game_units/35DSHB/数据.json → men",
+        "note": "旧版兵牌显示/剧本数值，非1980年8月历史实有或可用数"
+      }
+    },
+    "equipment": [
+      {
+        "originalModel": "BTR-D",
+        "equipmentId": "btr-d",
+        "name": "BTR-D",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 20
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "BTR-D"
+      },
+      {
+        "originalModel": "D-30 122mm",
+        "equipmentId": "d-30-122mm",
+        "name": "D-30",
+        "category": "artillery",
+        "legacyGroup": "榴弹炮",
+        "legacyGroups": [
+          "榴弹炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "D-30"
+      },
+      {
+        "originalModel": "120mm",
+        "equipmentId": "120mm",
+        "name": "120mm 迫击炮",
+        "category": "artillery",
+        "legacyGroup": "迫击炮",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "120mm 迫击炮"
+      },
+      {
+        "originalModel": "ZU-23-2",
+        "equipmentId": "zu-23-2",
+        "name": "ZU-23-2",
+        "category": "airDefense",
+        "legacyGroup": "高炮",
+        "legacyGroups": [
+          "高炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ZU-23-2"
+      },
+      {
+        "originalModel": "SA-7/SA-9",
+        "equipmentId": "sa-7-sa-9",
+        "name": "SA-7/SA-9",
+        "category": "airDefense",
+        "legacyGroup": "单兵防空",
+        "legacyGroups": [
+          "单兵防空"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 20
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "SA-7/SA-9"
+      },
+      {
+        "originalModel": "9K111",
+        "equipmentId": "9k111",
+        "name": "9K111 便携发射器〔推算〕",
+        "category": "antiTank",
+        "legacyGroup": "反坦克导弹",
+        "legacyGroups": [
+          "反坦克导弹"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "9K111 便携发射器〔推算〕"
+      },
+      {
+        "originalModel": "AGS-17",
+        "equipmentId": "ags-17",
+        "name": "AGS-17 自动榴弹发射器",
+        "category": "infantryWeapons",
+        "legacyGroup": "自动榴弹发射器",
+        "legacyGroups": [
+          "自动榴弹发射器"
+        ],
+        "unit": "挺",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "AGS-17 自动榴弹发射器〔推算〕"
+      },
+      {
+        "originalModel": "Gun tractor",
+        "equipmentId": "gun-tractor",
+        "name": "Ural-375D 火炮牵引车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "牵引车",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "火炮牵引车〔推算〕"
+      },
+      {
+        "originalModel": "Cargo truck",
+        "equipmentId": "m35-truck",
+        "name": "Cargo truck ZIL-131／Ural-375D通用卡车（合计）〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 96
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ZIL/Ural 通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "Light utility",
+        "equipmentId": "light-utility",
+        "name": "Light utility UAZ-469轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "UAZ 轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "Fuel tanker",
+        "equipmentId": "fuel-tanker",
+        "name": "ATZ-5-375 油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "油罐车〔推算〕"
+      },
+      {
+        "originalModel": "Ammo truck",
+        "equipmentId": "ammo-truck",
+        "name": "Ammo truck ZIL-131弹药车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "弹药补给车〔推算〕"
+      },
+      {
+        "originalModel": "Recovery vehicle",
+        "equipmentId": "m88-recovery",
+        "name": "M88 装甲抢救车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "抢修救援车〔推算〕"
+      },
+      {
+        "originalModel": "Ambulance",
+        "equipmentId": "m113-ambulance",
+        "name": "Ambulance Robur LO救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "轮式救护车〔推算〕"
+      },
+      {
+        "originalModel": "通信车",
+        "equipmentId": "legacy-12696dcc85",
+        "name": "R-142N 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "轮式通信车〔推算〕"
+      },
+      {
+        "originalModel": "Engineer truck",
+        "equipmentId": "engineer-truck",
+        "name": "ZIL-131 工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "轮式工程车〔推算〕"
+      }
+    ],
+    "textGroups": [
+      {
+        "group": "伞兵战车",
+        "text": "BMD-1 ×30（第4营）",
+        "locator": "game_units/_war_state.js → units[WP-35DSHB].equip[伞兵战车].text"
+      },
+      {
+        "group": "运输直升机",
+        "text": "Mi-8 ×40（方面军配属）",
+        "locator": "game_units/_war_state.js → units[WP-35DSHB].equip[运输直升机].text"
+      },
+      {
+        "group": "武装直升机",
+        "text": "Mi-24 ×20（护航/火力支援）",
+        "locator": "game_units/_war_state.js → units[WP-35DSHB].equip[武装直升机].text"
+      }
+    ]
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 100,
+    "morale": "极高",
+    "log": "良好",
+    "contact": 0,
+    "task": "方面军配属，机降夺取富尔达河/韦拉河桥梁",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "〔推算〕为整牌剧本估值，非1980年8月点验。按旅总账估算地面车辆，不代表随空突分队到场；方面军配属机仍沿用原专账。",
+    "readinessBasis": null,
+    "static": null,
+    "displayOnly": null,
+    "onMap": null,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第1空降营",
+      "name": "第1空降营",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第2空降营",
+      "name": "第2空降营",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第3空降营",
+      "name": "第3空降营",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "第4空降突击营（车辆）",
+      "name": "第4空降突击营（车辆）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 4,
+      "original": "炮兵营",
+      "name": "炮兵营",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 5,
+      "original": "防空炮兵营",
+      "name": "防空炮兵营",
+      "location": null,
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-35DSHB]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "旧版兵牌数据",
+        "path": "../game_units/35DSHB/数据.json"
+      }
+    ],
+    "references": []
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "存在纯文字装备组，未计入数值库存：伞兵战车: BMD-1 ×30（第4营）；运输直升机: Mi-8 ×40（方面军配属）；武装直升机: Mi-24 ×20（护航/火力支援）",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

@@ -1,0 +1,414 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-US3CSUP",
+  "aliases": [
+    "NATO-US3CSUP",
+    "US3CSUP",
+    "美军第3军直属群"
+  ],
+  "name": "美军第3军直属群",
+  "originalName": "美军第3军直属群",
+  "shortName": "US3CSUP",
+  "side": "blue",
+  "country": "USA",
+  "system": "us-army",
+  "echelon": "regiment",
+  "legacyEchelon": "直属",
+  "branch": "support",
+  "type": "军直属支援群",
+  "typeKey": "support",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:hq",
+  "homeRegion": "hq",
+  "parentCommand": "NATO-HQ",
+  "commandName": "北约总指挥部直属 · 美军返德者",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "off_map",
+    "loc": "美国本土",
+    "positionStatus": "人员未到 · 预计 H+96 入场",
+    "terrain": "—"
+  },
+  "offMap": {
+    "reason": "not_on_map_at_h0",
+    "status": "美国本土 · 预备队待入场",
+    "note": "人员未到 · 预计 H+96 入场",
+    "timedEntry": {
+      "personnel": 48,
+      "issue": 36,
+      "assembly": 12,
+      "x": 624,
+      "y": 2163,
+      "loc": "博尔肯（Borken）",
+      "str": 85,
+      "morale": "高",
+      "supply": 100,
+      "phase": "人员未到",
+      "finish": 84,
+      "hour": 96,
+      "percent": 0
+    },
+    "notArrived": true,
+    "reserve": true,
+    "returning": true,
+    "readiness": {
+      "initial": null,
+      "nominal": null,
+      "phase": "未到达",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": 96,
+      "entryRemaining": 96,
+      "entered": false
+    },
+    "entryLocation": {
+      "system": "legacy-board-pixel",
+      "x": 624,
+      "y": 2163,
+      "lon": 6.859418,
+      "lat": 51.845665,
+      "loc": "博尔肯（Borken）",
+      "hour": 96
+    }
+  },
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "Signal truck",
+        "equipmentId": "signal-truck",
+        "name": "Bedford MK 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 72
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照游戏第11装甲骑兵团同类装备，通用车辆取同期美军代表车型",
+        "legacyCountBasis": "按游戏编组估列，军部及第3通信旅 72，共72。",
+        "legacyOriginalChineseName": "轮式通信车〔推算〕"
+      },
+      {
+        "originalModel": "Engineer truck",
+        "equipmentId": "engineer-truck",
+        "name": "ZIL-131 工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照游戏第11装甲骑兵团同类装备，通用车辆取同期美军代表车型",
+        "legacyCountBasis": "按游戏编组估列，第13军支援司令部第62工兵营 36，共36。",
+        "legacyOriginalChineseName": "工程车〔推算〕"
+      },
+      {
+        "originalModel": "M35",
+        "equipmentId": "m35-truck",
+        "name": "Cargo truck ZIL-131／Ural-375D通用卡车（合计）〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 546
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照游戏第11装甲骑兵团同类装备，通用车辆取同期美军代表车型",
+        "legacyCountBasis": "按游戏编组估列，军部及第3通信旅 54、第13军支援司令部第62工兵营 60、第13军支援司令部其余保障分队 432，共546。",
+        "legacyOriginalChineseName": "通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "M151",
+        "equipmentId": "m151",
+        "name": "M151 轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 246
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照游戏第11装甲骑兵团同类装备，通用车辆取同期美军代表车型",
+        "legacyCountBasis": "按游戏编组估列，军部及第3通信旅 36、第13军支援司令部第62工兵营 18、第13军支援司令部其余保障分队 192，共246。",
+        "legacyOriginalChineseName": "轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "Fuel tanker",
+        "equipmentId": "fuel-tanker",
+        "name": "ATZ-5-375 油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 72
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照游戏第11装甲骑兵团同类装备，通用车辆取同期美军代表车型",
+        "legacyCountBasis": "按游戏编组估列，第13军支援司令部其余保障分队 72，共72。",
+        "legacyOriginalChineseName": "油罐车〔推算〕"
+      },
+      {
+        "originalModel": "Ammo truck",
+        "equipmentId": "ammo-truck",
+        "name": "Ammo truck ZIL-131弹药车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 60
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照游戏第11装甲骑兵团同类装备，通用车辆取同期美军代表车型",
+        "legacyCountBasis": "按游戏编组估列，第13军支援司令部其余保障分队 60，共60。",
+        "legacyOriginalChineseName": "弹药补给车〔推算〕"
+      },
+      {
+        "originalModel": "Recovery vehicle",
+        "equipmentId": "m88-recovery",
+        "name": "M88 装甲抢救车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照游戏第11装甲骑兵团同类装备，通用车辆取同期美军代表车型",
+        "legacyCountBasis": "按游戏编组估列，第13军支援司令部其余保障分队 36，共36。",
+        "legacyOriginalChineseName": "抢救车〔推算〕"
+      },
+      {
+        "originalModel": "Ambulance",
+        "equipmentId": "m113-ambulance",
+        "name": "Ambulance Robur LO救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照游戏第11装甲骑兵团同类装备，通用车辆取同期美军代表车型",
+        "legacyCountBasis": "按游戏编组估列，第13军支援司令部其余保障分队 24，共24。",
+        "legacyOriginalChineseName": "救护车〔推算〕"
+      },
+      {
+        "originalModel": "M52",
+        "equipmentId": "m52",
+        "name": "运输牵引车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "牵引车",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按1980年前后美军同类装备系列代列，具体改型待核",
+        "legacyCountBasis": "按游戏编组估列，第13军支援司令部其余保障分队 48，共48。",
+        "legacyOriginalChineseName": "运输牵引车〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": null,
+    "morale": "待核",
+    "log": "待定",
+    "contact": 0,
+    "task": "军部与第3通信旅、第13军支援司令部所属工程、运输及卫生单位合列一牌。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "军部不另加库存。第62工兵营从保障项分列一次。第3装甲骑兵团、第212野战炮兵旅及其他独立牌和各师自有车辆均不计入。",
+    "readinessBasis": "整备完成后在博尔肯（Borken）入场，初始整备率85%〔推算〕。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": false,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": null,
+      "nominal": null,
+      "phase": "未到达",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": 96,
+      "entryRemaining": 96,
+      "entered": false
+    },
+    "parentCommand": "NATO-HQ",
+    "commandName": "北约总指挥部直属 · 美军返德者"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "军部及第3通信旅 · 得克萨斯州胡德堡",
+      "name": "军部",
+      "location": "得克萨斯州胡德堡",
+      "note": null
+    },
+    {
+      "index": 0,
+      "original": "军部及第3通信旅 · 得克萨斯州胡德堡",
+      "name": "第3通信旅",
+      "location": "得克萨斯州胡德堡",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第13军支援司令部第62工兵营 · 得克萨斯州胡德堡",
+      "name": "第13军支援司令部第62工兵营",
+      "location": "得克萨斯州胡德堡",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第13军支援司令部其余保障分队 · 得克萨斯州胡德堡",
+      "name": "第13军支援司令部其余保障分队",
+      "location": "得克萨斯州胡德堡",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "军部及第3通信旅",
+      "location": "得克萨斯州胡德堡",
+      "counts": {
+        "signal-truck": 72,
+        "m35-truck": 54,
+        "m151": 36
+      },
+      "note": "通信车辆按三个营等值估算，每营24辆。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第13军支援司令部第62工兵营",
+      "location": "得克萨斯州胡德堡",
+      "counts": {
+        "engineer-truck": 36,
+        "m35-truck": 60,
+        "m151": 18
+      },
+      "note": "按一个工程营估算，驻地报纸仅证实隶属。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "第13军支援司令部其余保障分队",
+      "location": "得克萨斯州胡德堡",
+      "counts": {
+        "m35-truck": 432,
+        "m151": 192,
+        "fuel-tanker": 72,
+        "ammo-truck": 60,
+        "m88-recovery": 36,
+        "m113-ambulance": 24,
+        "m52": 48
+      },
+      "note": "运输、维修及卫生按两个旅级保障车队等值估算。",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-US3CSUP]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "美军返德与换装依据",
+        "path": "../总预备队/美军返德依据.md"
+      },
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/US3CSUP/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/US3CSUP/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/美军第3军直属群/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/美军第3军直属群/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "美陆军通信兵谱系，第3通信旅旅部1979年成立记录（后出汇编）",
+        "url": "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo50646/pdf/GOVPUB-D114-PURL-gpo50646.pdf"
+      },
+      {
+        "title": "《胡德堡哨兵报》1980年9月18日第7页，第62工兵营隶属旁证",
+        "url": "https://texashistory.unt.edu/ark:/67531/metapth309468/m1/7/"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "H+0 不在图或未到场；进入条件/入场时刻见 offMap 与 review.md",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

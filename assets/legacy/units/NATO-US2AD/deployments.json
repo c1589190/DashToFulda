@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "NATO-US2AD-main",
+      "name": "美军第2装甲师（前进）",
+      "side": "blue",
+      "kind": "formation",
+      "formationNodeId": "NATO-US2AD",
+      "location": {
+        "lon": 8.698236,
+        "lat": 53.268141
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 1332,
+          "y": 1347
+        },
+        "legacyLoc": "加尔施泰特（Garlstedt）· 克莱营区 · 第3旅平时驻地",
+        "terrain": "—",
+        "positionStatus": "前进旅在位 · 整师预计 H+144",
+        "assignedSeat": "blue:hq",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "加尔施泰特（Garlstedt）· 克莱营区 · 第3旅平时驻地"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "NATO-US2AD",
+    "legacyMotherId": "NATO-US2AD",
+    "rootId": "NATO-US2AD",
+    "assignedSeat": "blue:hq",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "加尔施泰特（Garlstedt）· 克莱营区 · 第3旅平时驻地",
+      "x": 1332,
+      "y": 1347,
+      "lon": 8.698236,
+      "lat": 53.268141,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "加尔施泰特（Garlstedt）· 克莱营区 · 第3旅平时驻地"
+      },
+      "positionStatus": "前进旅在位 · 整师预计 H+144",
+      "displayOffset": [
+        -34,
+        -54
+      ],
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-US2AD]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "美军返德与换装依据",
+          "path": "../总预备队/美军返德依据.md"
+        },
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/US2AD/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/US2AD/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/美军第2装甲师/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/美军第2装甲师/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "1979年美陆军《Army Logistician》：第3旅赴加尔施泰特常驻",
+          "url": "https://babel.hathitrust.org/cgi/ssd?id=uva.x001765438;page=ssd;view=plaintext;seq=48;num=40"
+        },
+        {
+          "title": "1980年9月矛尖演习编成：第1、2旅为REFORGER部队；第3旅驻加尔施泰特",
+          "url": "https://military-database.de/1980-spearpoint-datenblatt/"
+        },
+        {
+          "title": "美国陆军战史：加尔施泰特驻德第3旅及1992年撤编",
+          "url": "https://webdoc.sub.gwdg.de/ebook/p/2005/CMH_2/www.army.mil/cmh-pg/books/lineage/m-f/alf.htm"
+        },
+        {
+          "title": "驻德旅下属单位旁证",
+          "url": "https://www.usarmygermany.com/units/2nd%20Armd%20Div/USAREUR_2nd%20ArmdDivFwd.htm"
+        },
+        {
+          "title": "克莱营区地理坐标",
+          "url": "https://commons.wikimedia.org/wiki/Category:Lucius_D._Clay_Kaserne_(Garlstedt)"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

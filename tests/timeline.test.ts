@@ -7,7 +7,7 @@ import { buildTimeline } from "../src/review/timeline.js";
 import {
   loadScenario,
   materializeScenarioOrders,
-} from "../src/scenario/index.js";
+} from "./fixture-scenario.js";
 import { runTrial } from "../src/simulation/trial.js";
 import { TrialError } from "../src/simulation/errors.js";
 import {

@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "entities": [],
+  "metadata": {
+    "motherId": "NATO-NL5MD",
+    "legacyMotherId": "NATO-NL5MD",
+    "rootId": "NATO-NL5MD",
+    "assignedSeat": "blue:hq",
+    "deploymentStatus": "off_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "off_map",
+      "loc": "荷兰本土",
+      "positionStatus": "未到达 · 余 144h（H+144）",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-NL5MD]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "入场时刻与依据",
+          "path": "../总预备队/返德者入场依据.md"
+        },
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/NL5MD/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/NL5MD/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/荷兰第5机械化师/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/荷兰第5机械化师/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "荷兰议会1980—81年度文件，第1军九旅与车型总数、改编进度",
+          "url": "https://repository.overheid.nl/frbr/sgd/19801981/0000162179/1/pdf/SGD_19801981_0004273.pdf"
+        },
+        {
+          "title": "荷兰国家档案馆2.13.110，卷184—187及军后勤机关改编目录",
+          "url": "https://www.nationaalarchief.nl/onderzoeken/archief/2.13.110/download/pdf"
+        },
+        {
+          "title": "Boersma，第1军编组与1979年动员改革，1985年表仅作旁证",
+          "url": "https://www.orbat85.nl/order-of-battle/royal-army/1-nl-corps/1-lk.html"
+        },
+        {
+          "title": "荷兰《军事观察家》2007年第1期，第5师机械化沿革",
+          "url": "https://militairespectator.nl/sites/default/files/bestanden/uitgaven/MS%201_2007.pdf"
+        },
+        {
+          "title": "Armamentaria 37，荷军百夫长坦克营沿革",
+          "url": "https://www.orbat85.nl/documents/Armamentaria%2037%20Centuriontank.pdf"
+        },
+        {
+          "title": "第42旅注释，战时第44营转隶旁证",
+          "url": "https://www.orbat85.nl/order-of-battle/royal-army/1-nl-corps/42-painfbrig.html"
+        },
+        {
+          "title": "荷兰骑兵团沿革，第51、52、53旅",
+          "url": "https://huzarenvanboreel.nl/index.php/1950-1990-na-oorlogse-eenheden-van-het-regiment-huzaren-van-boreel/"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。",
+    "offMap": {
+      "reason": "not_on_map_at_h0",
+      "status": "荷兰本土 · 预备队待入场",
+      "note": "未到达 · 余 144h（H+144）",
+      "timedEntry": {
+        "hour": 144,
+        "x": 1359,
+        "y": 1698,
+        "loc": "苏林根（Sulingen）",
+        "str": 75,
+        "morale": "高",
+        "basis": "1979年起分三批召集，整师到场按主力之后再预留两天。"
+      },
+      "notArrived": true,
+      "reserve": true,
+      "returning": true,
+      "readiness": {
+        "initial": null,
+        "nominal": null,
+        "phase": "未到达",
+        "mobilizationHours": 0,
+        "remaining": 0,
+        "arrivalCount": 0,
+        "batches": [],
+        "division": false,
+        "entryHour": 144,
+        "entryRemaining": 144,
+        "entered": false
+      },
+      "entryLocation": {
+        "system": "legacy-board-pixel",
+        "x": 1359,
+        "y": 1698,
+        "lon": 8.80403,
+        "lat": 52.680169,
+        "loc": "苏林根（Sulingen）",
+        "hour": 144
+      }
+    },
+    "entryLocation": {
+      "system": "legacy-board-pixel",
+      "x": 1359,
+      "y": 1698,
+      "lon": 8.80403,
+      "lat": 52.680169,
+      "loc": "苏林根（Sulingen）",
+      "hour": 144
+    }
+  }
+}

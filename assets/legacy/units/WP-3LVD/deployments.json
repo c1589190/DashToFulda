@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "WP-3LVD-main",
+      "name": "东德第3防空师",
+      "side": "red",
+      "kind": "formation",
+      "formationNodeId": "WP-3LVD",
+      "location": {
+        "lon": 13.310169,
+        "lat": 53.600516
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 3027,
+          "y": 1175
+        },
+        "legacyLoc": "特罗伦哈根（Trollenhagen，新勃兰登堡北）",
+        "terrain": "—",
+        "positionStatus": "开局指挥部代表点",
+        "assignedSeat": "red:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "特罗伦哈根（Trollenhagen，新勃兰登堡北）"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "WP-3LVD",
+    "legacyMotherId": "WP-3LVD",
+    "rootId": "WP-3LVD",
+    "assignedSeat": "red:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "特罗伦哈根（Trollenhagen，新勃兰登堡北）",
+      "x": 3027,
+      "y": 1175,
+      "lon": 13.310169,
+      "lat": 53.600516,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "特罗伦哈根（Trollenhagen，新勃兰登堡北）"
+      },
+      "positionStatus": "开局指挥部代表点",
+      "displayOffset": [
+        0,
+        -111
+      ],
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-3LVD]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/3LVD/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/3LVD/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/东德第3防空师/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/东德第3防空师/数据.json"
+        }
+      ],
+      "references": []
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

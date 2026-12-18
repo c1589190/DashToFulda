@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "NATO-8ID-main",
+      "name": "美军第8步兵师（机械化）",
+      "side": "blue",
+      "kind": "formation",
+      "formationNodeId": "NATO-8ID",
+      "location": {
+        "lon": 7.851065,
+        "lat": 49.880041
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 963,
+          "y": 3344
+        },
+        "legacyLoc": "巴特克罗伊茨纳赫",
+        "terrain": "纳厄河谷 · 约 150m",
+        "positionStatus": null,
+        "assignedSeat": "blue:fulda",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "巴特克罗伊茨纳赫"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "NATO-8ID",
+    "legacyMotherId": "NATO-8ID",
+    "rootId": "NATO-8ID",
+    "assignedSeat": "blue:fulda",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "巴特克罗伊茨纳赫",
+      "x": 963,
+      "y": 3344,
+      "lon": 7.851065,
+      "lat": 49.880041,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "巴特克罗伊茨纳赫"
+      },
+      "terrain": "纳厄河谷 · 约 150m"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-8ID]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "旧版兵牌数据",
+          "path": "../game_units/8ID/数据.json"
+        }
+      ],
+      "references": []
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

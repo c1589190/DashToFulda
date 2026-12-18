@@ -1,0 +1,707 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-NL5MD",
+  "aliases": [
+    "NATO-NL5MD",
+    "NL5MD",
+    "荷兰第5机械化师"
+  ],
+  "name": "荷兰第5机械化师",
+  "originalName": "荷兰第5机械化师",
+  "shortName": "NL5MD",
+  "side": "blue",
+  "country": "NLD",
+  "system": "royal-netherlands-army",
+  "echelon": "division",
+  "legacyEchelon": "XX",
+  "branch": "mechanizedInfantry",
+  "type": "机械化步兵师",
+  "typeKey": "mechanizedInfantry",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:hq",
+  "homeRegion": "hq",
+  "parentCommand": "NATO-RESERVE",
+  "commandName": "北约预备队 · 返德者",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "off_map",
+    "loc": "荷兰本土",
+    "positionStatus": "未到达 · 余 144h（H+144）",
+    "terrain": "—"
+  },
+  "offMap": {
+    "reason": "not_on_map_at_h0",
+    "status": "荷兰本土 · 预备队待入场",
+    "note": "未到达 · 余 144h（H+144）",
+    "timedEntry": {
+      "hour": 144,
+      "x": 1359,
+      "y": 1698,
+      "loc": "苏林根（Sulingen）",
+      "str": 75,
+      "morale": "高",
+      "basis": "1979年起分三批召集，整师到场按主力之后再预留两天。"
+    },
+    "notArrived": true,
+    "reserve": true,
+    "returning": true,
+    "readiness": {
+      "initial": null,
+      "nominal": null,
+      "phase": "未到达",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": 144,
+      "entryRemaining": 144,
+      "entered": false
+    },
+    "entryLocation": {
+      "system": "legacy-board-pixel",
+      "x": 1359,
+      "y": 1698,
+      "lon": 8.80403,
+      "lat": 52.680169,
+      "loc": "苏林根（Sulingen）",
+      "hour": 144
+    }
+  },
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "Leopard 1 NL",
+        "equipmentId": "leopard-1-nl",
+        "name": "Leopard 1 豹1主战坦克〔推算〕",
+        "category": "armor",
+        "legacyGroup": "坦克",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 106
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "荷军坦克沿革及原NL41AB样板",
+        "legacyCountBasis": "两个营各53",
+        "legacyOriginalChineseName": "豹1主战坦克〔推算〕"
+      },
+      {
+        "originalModel": "Centurion",
+        "equipmentId": "centurion",
+        "name": "百夫长主战坦克〔推算〕",
+        "category": "armor",
+        "legacyGroup": "坦克",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 106
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "Armamentaria 37 第52、58营沿革",
+        "legacyCountBasis": "两个营各53，具体旅别待核",
+        "legacyOriginalChineseName": "百夫长主战坦克〔推算〕"
+      },
+      {
+        "originalModel": "YPR-765 PRI",
+        "equipmentId": "ypr-765-pri",
+        "name": "YPR-765 PRI／PRCO-B 履带式步战车（25毫米机炮）〔推算〕",
+        "category": "armor",
+        "legacyGroup": "步战车",
+        "legacyGroups": [
+          "步战车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 126
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "议会车型总数及原NL41AB",
+        "legacyCountBasis": "三个营各42",
+        "legacyOriginalChineseName": "履带步战车〔推算〕"
+      },
+      {
+        "originalModel": "YPR-765",
+        "equipmentId": "ypr-765",
+        "name": "YPR-765 输送／指挥／侦察型（不含PRAT、PRMR）〔推算〕",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "议会车型总数及原NL41AB",
+        "legacyCountBasis": "三个营各18，不再计专用底盘",
+        "legacyOriginalChineseName": "输送及指挥车〔推算〕"
+      },
+      {
+        "originalModel": "YP-408",
+        "equipmentId": "yp-408",
+        "name": "YP-408 轮式装甲输送车〔推算〕",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 120
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "议会车型总数，按履带营车辆总量折算",
+        "legacyCountBasis": "两个营各60，含指挥型",
+        "legacyOriginalChineseName": "轮式装甲输送车〔推算〕"
+      },
+      {
+        "originalModel": "M109 NL",
+        "equipmentId": "m109-nl",
+        "name": "M109 155毫米自行榴弹炮（荷军）〔推算〕",
+        "category": "artillery",
+        "legacyGroup": "自行火炮",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "1980—81年议会计划，实际进度待核",
+        "legacyCountBasis": "三个旅炮兵营各18，按换装计划估列",
+        "legacyOriginalChineseName": "自行榴弹炮〔推算〕"
+      },
+      {
+        "originalModel": "MO-120-RT",
+        "equipmentId": "mo-120-rt",
+        "name": "MO-120-RT 120毫米迫击炮（含PRMR牵引）〔推算〕",
+        "category": "artillery",
+        "legacyGroup": "迫击炮",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 45
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "原NL41AB机步营样板",
+        "legacyCountBasis": "五个机步营各9",
+        "legacyOriginalChineseName": "重迫击炮〔推算〕"
+      },
+      {
+        "originalModel": "TOW",
+        "equipmentId": "tow-missile",
+        "name": "TOW 陶式反坦克导弹发射器（M113随车）",
+        "category": "antiTank",
+        "legacyGroup": "反坦克导弹发射器",
+        "legacyGroups": [
+          "反坦克导弹发射器"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 60
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "原NL41AB类推，轮式营配发待核",
+        "legacyCountBasis": "五个机步营各12，载车不另计",
+        "legacyOriginalChineseName": "陶式发射器〔推算〕"
+      },
+      {
+        "originalModel": "Carl Gustav 84mm",
+        "equipmentId": "carl-gustav-84mm",
+        "name": "卡尔·古斯塔夫 84毫米无后坐力炮〔推算〕",
+        "category": "infantryWeapons",
+        "legacyGroup": "无后坐力炮",
+        "legacyGroups": [
+          "无后坐力炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 135
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "原NL41AB机步营样板",
+        "legacyCountBasis": "五个机步营各27",
+        "legacyOriginalChineseName": "卡尔·古斯塔夫无后坐力炮〔推算〕"
+      },
+      {
+        "originalModel": "PRTL",
+        "equipmentId": "prtl",
+        "name": "PRTL 猎豹双35毫米自行高炮〔推算〕",
+        "category": "airDefense",
+        "legacyGroup": "自行高炮",
+        "legacyGroups": [
+          "自行高炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 27
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "原NL41AB配属样板",
+        "legacyCountBasis": "每旅估9，换装到位数待核",
+        "legacyOriginalChineseName": "自行高炮〔推算〕"
+      },
+      {
+        "originalModel": "M548",
+        "equipmentId": "m548-cargo",
+        "name": "M548 履带运输车〔推算〕",
+        "category": "transport",
+        "legacyGroup": "履带运输",
+        "legacyGroups": [
+          "履带运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "原NL41AB保障样板",
+        "legacyCountBasis": "每旅18",
+        "legacyOriginalChineseName": "履带运输车〔推算〕"
+      },
+      {
+        "originalModel": "AVLB",
+        "equipmentId": "avlb-bridge",
+        "name": "AVLB 装甲架桥车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "工程装甲车",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "原NL41AB保障样板",
+        "legacyCountBasis": "每旅4",
+        "legacyOriginalChineseName": "装甲架桥车〔推算〕"
+      },
+      {
+        "originalModel": "M113 engineer",
+        "equipmentId": "m113-engineer",
+        "name": "M113 工兵输送车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "工程装甲车",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "原NL41AB保障样板",
+        "legacyCountBasis": "每旅8",
+        "legacyOriginalChineseName": "工兵输送车〔推算〕"
+      },
+      {
+        "originalModel": "DAF GS",
+        "equipmentId": "daf-gs",
+        "name": "DAF 通用卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 630
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "原NL41AB同类车辆样板，型号细分待核",
+        "legacyCountBasis": "三个旅各估210辆",
+        "legacyOriginalChineseName": "通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "NL light GS",
+        "equipmentId": "nl-light-gs",
+        "name": "荷军轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 270
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "原NL41AB同类车辆样板，型号细分待核",
+        "legacyCountBasis": "三个旅各估90辆",
+        "legacyOriginalChineseName": "轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "Fuel truck",
+        "equipmentId": "fuel-truck",
+        "name": "ATZ-5-375 油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 90
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "原NL41AB同类车辆样板，型号细分待核",
+        "legacyCountBasis": "三个旅各估30辆",
+        "legacyOriginalChineseName": "油罐车〔推算〕"
+      },
+      {
+        "originalModel": "Ammo truck",
+        "equipmentId": "ammo-truck",
+        "name": "Ammo truck ZIL-131弹药车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 72
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "原NL41AB同类车辆样板，型号细分待核",
+        "legacyCountBasis": "三个旅各估24辆",
+        "legacyOriginalChineseName": "弹药补给车〔推算〕"
+      },
+      {
+        "originalModel": "Recovery vehicle",
+        "equipmentId": "m88-recovery",
+        "name": "M88 装甲抢救车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "原NL41AB同类车辆样板，型号细分待核",
+        "legacyCountBasis": "三个旅各估12辆",
+        "legacyOriginalChineseName": "抢修救援车〔推算〕"
+      },
+      {
+        "originalModel": "Ambulance",
+        "equipmentId": "m113-ambulance",
+        "name": "Ambulance Robur LO救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "原NL41AB同类车辆样板，型号细分待核",
+        "legacyCountBasis": "三个旅各估12辆",
+        "legacyOriginalChineseName": "救护车〔推算〕"
+      },
+      {
+        "originalModel": "Signal truck",
+        "equipmentId": "signal-truck",
+        "name": "Bedford MK 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "原NL41AB同类车辆样板，型号细分待核",
+        "legacyCountBasis": "三个旅各估18辆",
+        "legacyOriginalChineseName": "通信指挥车〔推算〕"
+      },
+      {
+        "originalModel": "Engineer vehicle",
+        "equipmentId": "engineer-vehicle",
+        "name": "AEC Militant 工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "原NL41AB同类车辆样板，型号细分待核",
+        "legacyCountBasis": "三个旅各估12辆",
+        "legacyOriginalChineseName": "工程作业车〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": null,
+    "morale": "待核",
+    "log": "待定",
+    "contact": 0,
+    "task": "本土动员师，由第51装甲旅和第52、第53机械化步兵旅组成，按四个坦克营、五个机步营合列。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "1980—81年度议会文件列全军12个坦克营、15个机步营，其中7个履带、8个轮式。扣除第1、第4师合计4履带6轮式，本师估列3履带2轮式。按战时归属将第44机步营只计入第52旅。第101步兵旅、第41装甲旅、军直属营均不在本师。",
+    "readinessBasis": "H+144 · 苏林根（Sulingen） · 到场整备 75%〔推算〕。1979年起分三批召集，整师到场按主力之后再预留两天。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": false,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": null,
+      "nominal": null,
+      "phase": "未到达",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": 144,
+      "entryRemaining": 144,
+      "entered": false
+    },
+    "parentCommand": "NATO-RESERVE",
+    "commandName": "北约预备队 · 返德者"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第5师师部 · 荷兰本土",
+      "name": "第5师师部",
+      "location": "荷兰本土",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第51装甲旅 · 荷兰本土",
+      "name": "第51装甲旅",
+      "location": "荷兰本土",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第52机械化步兵旅 · 荷兰本土",
+      "name": "第52机械化步兵旅",
+      "location": "荷兰本土",
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "第53机械化步兵旅 · 荷兰本土",
+      "name": "第53机械化步兵旅",
+      "location": "荷兰本土",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "第5师师部",
+      "location": "荷兰本土",
+      "counts": {},
+      "note": "档案卷186可核师部改编。后期师部驻斯特鲁，1980年具体营区待核，不另估车辆。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第51装甲旅",
+      "location": "荷兰本土",
+      "counts": {
+        "leopard-1-nl": 106,
+        "ypr-765-pri": 42,
+        "ypr-765": 18,
+        "m109-nl": 18,
+        "mo-120-rt": 9,
+        "tow-missile": 12,
+        "carl-gustav-84mm": 27,
+        "prtl": 9,
+        "m548-cargo": 18,
+        "avlb-bridge": 4,
+        "m113-engineer": 8,
+        "daf-gs": 210,
+        "nl-light-gs": 90,
+        "fuel-truck": 30,
+        "ammo-truck": 24,
+        "m88-recovery": 12,
+        "m113-ambulance": 12,
+        "signal-truck": 18,
+        "engineer-vehicle": 12
+      },
+      "note": "按两个坦克营、一个履带机步营及旅属炮兵估列。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "第52机械化步兵旅",
+      "location": "荷兰本土",
+      "counts": {
+        "centurion": 53,
+        "yp-408": 120,
+        "m109-nl": 18,
+        "mo-120-rt": 18,
+        "tow-missile": 24,
+        "carl-gustav-84mm": 54,
+        "prtl": 9,
+        "m548-cargo": 18,
+        "avlb-bridge": 4,
+        "m113-engineer": 8,
+        "daf-gs": 210,
+        "nl-light-gs": 90,
+        "fuel-truck": 30,
+        "ammo-truck": 24,
+        "m88-recovery": 12,
+        "m113-ambulance": 12,
+        "signal-truck": 18,
+        "engineer-vehicle": 12
+      },
+      "note": "一个坦克营、两个轮式机步营及旅属炮兵。第44机步营按后期战时转隶关系回推。",
+      "aggregate": false
+    },
+    {
+      "index": 3,
+      "name": "第53机械化步兵旅",
+      "location": "荷兰本土",
+      "counts": {
+        "centurion": 53,
+        "ypr-765-pri": 84,
+        "ypr-765": 36,
+        "m109-nl": 18,
+        "mo-120-rt": 18,
+        "tow-missile": 24,
+        "carl-gustav-84mm": 54,
+        "prtl": 9,
+        "m548-cargo": 18,
+        "avlb-bridge": 4,
+        "m113-engineer": 8,
+        "daf-gs": 210,
+        "nl-light-gs": 90,
+        "fuel-truck": 30,
+        "ammo-truck": 24,
+        "m88-recovery": 12,
+        "m113-ambulance": 12,
+        "signal-truck": 18,
+        "engineer-vehicle": 12
+      },
+      "note": "一个坦克营、两个履带机步营及旅属炮兵。两旅车型分配为推算。",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-NL5MD]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "入场时刻与依据",
+        "path": "../总预备队/返德者入场依据.md"
+      },
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/NL5MD/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/NL5MD/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/荷兰第5机械化师/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/荷兰第5机械化师/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "荷兰议会1980—81年度文件，第1军九旅与车型总数、改编进度",
+        "url": "https://repository.overheid.nl/frbr/sgd/19801981/0000162179/1/pdf/SGD_19801981_0004273.pdf"
+      },
+      {
+        "title": "荷兰国家档案馆2.13.110，卷184—187及军后勤机关改编目录",
+        "url": "https://www.nationaalarchief.nl/onderzoeken/archief/2.13.110/download/pdf"
+      },
+      {
+        "title": "Boersma，第1军编组与1979年动员改革，1985年表仅作旁证",
+        "url": "https://www.orbat85.nl/order-of-battle/royal-army/1-nl-corps/1-lk.html"
+      },
+      {
+        "title": "荷兰《军事观察家》2007年第1期，第5师机械化沿革",
+        "url": "https://militairespectator.nl/sites/default/files/bestanden/uitgaven/MS%201_2007.pdf"
+      },
+      {
+        "title": "Armamentaria 37，荷军百夫长坦克营沿革",
+        "url": "https://www.orbat85.nl/documents/Armamentaria%2037%20Centuriontank.pdf"
+      },
+      {
+        "title": "第42旅注释，战时第44营转隶旁证",
+        "url": "https://www.orbat85.nl/order-of-battle/royal-army/1-nl-corps/42-painfbrig.html"
+      },
+      {
+        "title": "荷兰骑兵团沿革，第51、52、53旅",
+        "url": "https://huzarenvanboreel.nl/index.php/1950-1990-na-oorlogse-eenheden-van-het-regiment-huzaren-van-boreel/"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "H+0 不在图或未到场；进入条件/入场时刻见 offMap 与 review.md",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

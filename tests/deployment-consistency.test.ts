@@ -7,7 +7,7 @@ import {
   reattachFormation,
   validateOperationalConsistency,
 } from "../src/deployment/index.js";
-import { loadScenario } from "../src/scenario/index.js";
+import { loadScenario } from "./fixture-scenario.js";
 import { resolve } from "node:path";
 import { smallCampaignState } from "./deployment-fixture.js";
 import { deployedTotals, expectDeploymentError, snapshot } from "./deployment-helpers.js";

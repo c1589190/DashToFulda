@@ -94,7 +94,7 @@ export function checkReconFeasibility(
   }
   for (const air of request.force?.air ?? []) {
     const base = state.airbases[air.baseId];
-    if (!base) continue;
+    if (!base?.location) continue;
     const observationPost = nearestPointForArea(base.location, request.area);
     const distanceKm = distanceToAreaKm(base.location, request.area);
     const airSpeed = rules.airSpeedKmPerHour ?? 600;

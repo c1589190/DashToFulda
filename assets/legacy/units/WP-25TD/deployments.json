@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "WP-25TD-main",
+      "name": "苏军第25坦克师",
+      "side": "red",
+      "kind": "formation",
+      "formationNodeId": "WP-25TD",
+      "location": {
+        "lon": 13.36676,
+        "lat": 53.0575
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 3047,
+          "y": 1494
+        },
+        "legacyLoc": "福格尔桑（Vogelsang） · 平时师部代表点",
+        "terrain": "—",
+        "positionStatus": "开局师牌棋位",
+        "assignedSeat": "red:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "福格尔桑（Vogelsang） · 平时师部代表点"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "WP-25TD",
+    "legacyMotherId": "WP-25TD",
+    "rootId": "WP-25TD",
+    "assignedSeat": "red:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "福格尔桑（Vogelsang） · 平时师部代表点",
+      "x": 3047,
+      "y": 1494,
+      "lon": 13.36676,
+      "lat": 53.0575,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "福格尔桑（Vogelsang） · 平时师部代表点"
+      },
+      "positionStatus": "开局师牌棋位",
+      "displayOffset": [
+        112,
+        38
+      ],
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-25TD]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/25TD/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/25TD/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/苏军第25坦克师/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/苏军第25坦克师/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "Holm：该师的1980年编制和1979年装备栏",
+          "url": "https://ww2.dk/new/army/td/25td.htm"
+        },
+        {
+          "title": "Holm：所属集团军1980年栏（与师页为同一汇编）",
+          "url": "https://ww2.dk/new/army/armies/2gvta.htm"
+        },
+        {
+          "title": "Hryciuk：换装与两份不同时期的驻德序列",
+          "url": "https://wbh.wp.mil.pl/c/pages/atts/2025/10/b2.7.Grzegorz_Hryciuk_A_my_stoimy_tu_z_misja.pdf"
+        },
+        {
+          "title": "驻德苏军逐年编制中文汇编，见1980–81年栏（辅助旁证）",
+          "url": "http://warsawto.org/bbs/simple/index.php?t47156.html"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "NATO-UK24IB-main",
+      "name": "英国第24步兵旅",
+      "side": "blue",
+      "kind": "formation",
+      "formationNodeId": "NATO-UK24IB",
+      "location": {
+        "lon": 7.855959,
+        "lat": 52.292081
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 1002,
+          "y": 1915
+        },
+        "legacyLoc": "奥斯纳布吕克（Osnabrück，Quebec Barracks） · 平时指挥部代表点",
+        "terrain": "—",
+        "positionStatus": "开局旅牌棋位",
+        "assignedSeat": "blue:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "奥斯纳布吕克（Osnabrück，Quebec Barracks） · 平时指挥部代表点"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "NATO-UK24IB",
+    "legacyMotherId": "NATO-UK24IB",
+    "rootId": "NATO-UK24IB",
+    "assignedSeat": "blue:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "奥斯纳布吕克（Osnabrück，Quebec Barracks） · 平时指挥部代表点",
+      "x": 1002,
+      "y": 1915,
+      "lon": 7.855959,
+      "lat": 52.292081,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "奥斯纳布吕克（Osnabrück，Quebec Barracks） · 平时指挥部代表点"
+      },
+      "positionStatus": "开局旅牌棋位",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-UK24IB]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/UK24IB/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/UK24IB/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/英国第24步兵旅/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/英国第24步兵旅/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "英国议会：第5野战部队恢复旅番号改称第24步兵旅",
+          "url": "https://api.parliament.uk/historic-hansard/written-answers/1980/dec/16/baor"
+        },
+        {
+          "title": "Quebec Barracks：司令部、三营、炮兵与工兵",
+          "url": "https://baor-locations.org/home-3/locations/osnabruck/quebec-barracks/"
+        },
+        {
+          "title": "Roberts Barracks：第7皇家骑炮团驻地",
+          "url": "https://baor-locations.org/home-3/locations/osnabruck/roberts-barracks/"
+        },
+        {
+          "title": "第7皇家骑炮团G连沿革：1978年FH70换装",
+          "url": "https://airbornegunner.org.uk/airborne-1961-2002-g-bty/"
+        },
+        {
+          "title": "1981年炮兵回忆：同型编制每连6门",
+          "url": "https://www.arrse.co.uk/community/threads/baor-orbat-for-the-early-80s.109134/page-3#post-3434883"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

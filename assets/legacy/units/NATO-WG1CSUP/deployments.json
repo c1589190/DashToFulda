@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "NATO-WG1CSUP-main",
+      "name": "西德第1军直属部队",
+      "side": "blue",
+      "kind": "headquarters",
+      "formationNodeId": "NATO-WG1CSUP",
+      "location": {
+        "lon": 7.625473,
+        "lat": 51.962839
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 910,
+          "y": 2107
+        },
+        "legacyLoc": "明斯特（Münster，军指挥部） · 直属牌代表点",
+        "terrain": "—",
+        "positionStatus": "直属牌代表点 · 并非集结",
+        "assignedSeat": "blue:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "明斯特（Münster，军指挥部） · 直属牌代表点"
+        }
+      },
+      "hq": {
+        "echelon": "corps",
+        "type": "军直属部队群",
+        "seatId": "blue:northag",
+        "note": "H+0 旧账代表点；不代表全部下属已集结于同一点。"
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "NATO-WG1CSUP",
+    "legacyMotherId": "NATO-WG1CSUP",
+    "rootId": "NATO-WG1CSUP",
+    "assignedSeat": "blue:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "明斯特（Münster，军指挥部） · 直属牌代表点",
+      "x": 910,
+      "y": 2107,
+      "lon": 7.625473,
+      "lat": 51.962839,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "明斯特（Münster，军指挥部） · 直属牌代表点"
+      },
+      "positionStatus": "直属牌代表点 · 并非集结",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-WG1CSUP]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/WG1CSUP/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/WG1CSUP/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/西德第1军直属部队/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/西德第1军直属部队/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "德国联邦档案馆：第1军档案目录",
+          "url": "https://open-data.bundesarchiv.de/ddb-ead/Findbuch3/DE-1958_7f9b7f77-8671-4918-9041-1c596604154a.xml"
+        },
+        {
+          "title": "Dreifke：第1军炮兵与第150营、第110营沿革",
+          "url": "http://usarmygermany.com/units/Ordnance/USAREUR_59thOrdBde%202.htm#IGECorps"
+        },
+        {
+          "title": "第110野战炮兵营沿革：FH 105、3个射击连、1980年第四季度缩编",
+          "url": "http://rheinisch-westfaelische-artillerie.de/FArtBtl110.html"
+        },
+        {
+          "title": "莱茵－威斯特法伦炮兵沿革：110营1980年秋调动",
+          "url": "http://rheinisch-westfaelische-artillerie.de/2015%20Info-Schrift%20Zusammenfassung.pdf"
+        },
+        {
+          "title": "明斯特地区驻军史：110防空营现役与格雷芬预备",
+          "url": "https://traditionsverband-logistik-rheine.info/data/documents/Bw-im-Muensterland.pdf"
+        },
+        {
+          "title": "第110防空营沿革（1970年组建）",
+          "url": "https://gemhflatr.de/joomla/images/bogenschuetze/2020_1/Kap06_Fla100_2020_I.pdf"
+        },
+        {
+          "title": "预备高炮营每连6门40毫米L/70",
+          "url": "http://microarmormayhem.com/BW_OOB.pdf"
+        },
+        {
+          "title": "第1工兵司令部沿革",
+          "url": "https://de.wikipedia.org/wiki/Pionierkommando_1"
+        },
+        {
+          "title": "第1通信司令部沿革",
+          "url": "https://de.wikipedia.org/wiki/Fernmeldekommando_1"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

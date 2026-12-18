@@ -10,6 +10,7 @@ import {
 } from "../simulation/signing.js";
 import type { RefereeInput, TrialResult } from "../simulation/types.js";
 import type { ReconPublication } from "../reconnaissance/types.js";
+import { storedRecon } from './recon-store.js';
 import { verifyCommitReconBinding } from "./recon-binding.js";
 import { digestOf } from "./digest.js";
 import { CommitError, SigningError } from "./errors.js";
@@ -182,7 +183,7 @@ export function commitTrial(options: CommitOptions): CommitOutcome {
       ordersDigest: result.ordersDigest,
       refereeDigest: result.refereeDigest,
       ...(result.reconDigest ? { reconDigest: result.reconDigest } : {}),
-      ...(options.reconPublication ? { reconPublication: options.reconPublication } : {}),
+      ...(options.reconPublication ? { reconPublication: storedRecon(saveDir, options.reconPublication) } : {}),
       frozenOrders,
       refereeInput,
       phases: storedPhases,

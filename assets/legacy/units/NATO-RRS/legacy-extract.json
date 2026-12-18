@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-RRS",
+  "aliases": [
+    "NATO-RRS",
+    "RR 支援",
+    "RRS"
+  ],
+  "name": "美军 RAPID REACTOR 支援群",
+  "originalName": "美军 RAPID REACTOR 支援群",
+  "shortName": "RR 支援",
+  "side": "blue",
+  "country": "USA",
+  "system": "us-air-force",
+  "echelon": "division",
+  "legacyEchelon": "XX",
+  "branch": "air",
+  "type": "战术航空兵群",
+  "typeKey": "air",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:fulda",
+  "homeRegion": "fulda",
+  "parentCommand": null,
+  "commandName": null,
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "off_map",
+    "loc": "Bergstrom AFB（美国本土）",
+    "x": -100,
+    "y": -100,
+    "terrain": "—"
+  },
+  "offMap": {
+    "reason": "not_on_map_at_h0",
+    "status": "off_map",
+    "note": null,
+    "arrivalBase": {
+      "personnel": 72,
+      "equip": 72,
+      "ready": 72,
+      "full": 72
+    },
+    "arrival": {
+      "personnel": "H+72",
+      "equip": "H+72",
+      "ready": "H+72",
+      "full": "H+72"
+    }
+  },
+  "personnel": {
+    "status": "known",
+    "value": 264,
+    "source": {
+      "kind": "legacy",
+      "title": "旧版富尔达兵牌数据.json",
+      "locator": "game_units/RRS/数据.json → men",
+      "note": "旧版兵牌显示/剧本数值，非1980年8月历史实有或可用数"
+    }
+  },
+  "personnelReferences": [
+    {
+      "source": "game_units/RRS/数据.json",
+      "field": "men",
+      "value": 264
+    }
+  ],
+  "totals": {
+    "personnel": {
+      "status": "known",
+      "value": 264,
+      "source": {
+        "kind": "legacy",
+        "title": "旧版富尔达兵牌数据.json",
+        "locator": "game_units/RRS/数据.json → men",
+        "note": "旧版兵牌显示/剧本数值，非1980年8月历史实有或可用数"
+      }
+    },
+    "equipment": [
+      {
+        "originalModel": "RF-4C",
+        "equipmentId": "rf-4c",
+        "name": "RF-4C 侦察鬼怪",
+        "category": "air",
+        "legacyGroup": "作战飞机",
+        "legacyGroups": [
+          "作战飞机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 0
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "RF-4C 侦察鬼怪"
+      },
+      {
+        "originalModel": "F-111F",
+        "equipmentId": "f-111f",
+        "name": "F-111F 土豚",
+        "category": "air",
+        "legacyGroup": "作战飞机",
+        "legacyGroups": [
+          "作战飞机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 0
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "F-111F 土豚"
+      },
+      {
+        "originalModel": "A-10A",
+        "equipmentId": "a-10a",
+        "name": "A-10A 雷电 II",
+        "category": "air",
+        "legacyGroup": "作战飞机",
+        "legacyGroups": [
+          "作战飞机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 0
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "A-10A 雷电 II"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": {
+    "source": {
+      "kind": "legacy",
+      "locator": "game_units/_war_state.js → units[NATO-RRS].plan"
+    },
+    "equipment": [
+      {
+        "originalModel": "RF-4C",
+        "equipmentId": "rf-4c",
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        }
+      },
+      {
+        "originalModel": "F-111F",
+        "equipmentId": "f-111f",
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        }
+      },
+      {
+        "originalModel": "A-10A",
+        "equipmentId": "a-10a",
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        }
+      }
+    ]
+  },
+  "legacyState": {
+    "str": 0,
+    "morale": "高",
+    "log": "境外",
+    "contact": 0,
+    "task": "RAPID REACTOR 增援，M+3 转场欧洲",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": null,
+    "readinessBasis": null,
+    "static": null,
+    "displayOnly": null,
+    "onMap": null,
+    "deployed": false,
+    "arrived": false,
+    "commandOnly": null
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第363侦察联队、第366战斗机联队、第10航空队预备役",
+      "name": "第363侦察联队",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 0,
+      "original": "第363侦察联队、第366战斗机联队、第10航空队预备役",
+      "name": "第366战斗机联队",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 0,
+      "original": "第363侦察联队、第366战斗机联队、第10航空队预备役",
+      "name": "第10航空队预备役",
+      "location": null,
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-RRS]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "旧版兵牌数据",
+        "path": "../game_units/RRS/数据.json"
+      }
+    ],
+    "references": []
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "H+0 不在图或未到场；进入条件/入场时刻见 offMap 与 review.md",
+    "部分型号 H+0 数量为零（未到场/未取装），满编计划单列",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

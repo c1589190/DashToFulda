@@ -1,0 +1,483 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-US212FA",
+  "aliases": [
+    "NATO-US212FA",
+    "US212FA",
+    "美军第212野战炮兵旅"
+  ],
+  "name": "美军第212野战炮兵旅",
+  "originalName": "美军第212野战炮兵旅",
+  "shortName": "US212FA",
+  "side": "blue",
+  "country": "USA",
+  "system": "us-army",
+  "echelon": "brigade",
+  "legacyEchelon": "X",
+  "branch": "artillery",
+  "type": "野战炮兵旅",
+  "typeKey": "artillery",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:hq",
+  "homeRegion": "hq",
+  "parentCommand": "NATO-HQ",
+  "commandName": "北约总指挥部直属 · 美军返德者",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "off_map",
+    "loc": "美国本土",
+    "positionStatus": "人员未到 · 预计 H+192 入场",
+    "terrain": "—"
+  },
+  "offMap": {
+    "reason": "not_on_map_at_h0",
+    "status": "美国本土 · 预备队待入场",
+    "note": "人员未到 · 预计 H+192 入场",
+    "timedEntry": {
+      "personnel": 96,
+      "issue": 72,
+      "assembly": 24,
+      "x": 848,
+      "y": 1915,
+      "loc": "赖讷（Rheine）",
+      "str": 85,
+      "morale": "高",
+      "supply": 100,
+      "phase": "人员未到",
+      "finish": 168,
+      "hour": 192,
+      "percent": 0
+    },
+    "notArrived": true,
+    "reserve": true,
+    "returning": true,
+    "readiness": {
+      "initial": null,
+      "nominal": null,
+      "phase": "未到达",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": 192,
+      "entryRemaining": 192,
+      "entered": false
+    },
+    "entryLocation": {
+      "system": "legacy-board-pixel",
+      "x": 848,
+      "y": 1915,
+      "lon": 7.438943,
+      "lat": 52.280304,
+      "loc": "赖讷（Rheine）",
+      "hour": 192
+    }
+  },
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "Signal truck",
+        "equipmentId": "signal-truck",
+        "name": "Bedford MK 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照游戏第11装甲骑兵团同类装备，通用车辆取同期美军代表车型",
+        "legacyCountBasis": "按游戏编组估列，旅部及旅部连 6、第17野战炮兵团第2营 4、第18野战炮兵团第2营 4、第18野战炮兵团第3营 4，共18。",
+        "legacyOriginalChineseName": "轮式通信车〔推算〕"
+      },
+      {
+        "originalModel": "M35",
+        "equipmentId": "m35-truck",
+        "name": "Cargo truck ZIL-131／Ural-375D通用卡车（合计）〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 120
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照游戏第11装甲骑兵团同类装备，通用车辆取同期美军代表车型",
+        "legacyCountBasis": "按游戏编组估列，旅部及旅部连 12、第17野战炮兵团第2营 36、第18野战炮兵团第2营 36、第18野战炮兵团第3营 36，共120。",
+        "legacyOriginalChineseName": "通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "M151",
+        "equipmentId": "m151",
+        "name": "M151 轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照游戏第11装甲骑兵团同类装备，通用车辆取同期美军代表车型",
+        "legacyCountBasis": "按游戏编组估列，旅部及旅部连 12、第17野战炮兵团第2营 12、第18野战炮兵团第2营 12、第18野战炮兵团第3营 12，共48。",
+        "legacyOriginalChineseName": "轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "Fuel tanker",
+        "equipmentId": "fuel-tanker",
+        "name": "ATZ-5-375 油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照游戏第11装甲骑兵团同类装备，通用车辆取同期美军代表车型",
+        "legacyCountBasis": "按游戏编组估列，第17野战炮兵团第2营 4、第18野战炮兵团第2营 4、第18野战炮兵团第3营 4，共12。",
+        "legacyOriginalChineseName": "油罐车〔推算〕"
+      },
+      {
+        "originalModel": "Ammo truck",
+        "equipmentId": "ammo-truck",
+        "name": "Ammo truck ZIL-131弹药车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照游戏第11装甲骑兵团同类装备，通用车辆取同期美军代表车型",
+        "legacyCountBasis": "按游戏编组估列，第17野战炮兵团第2营 12、第18野战炮兵团第2营 12、第18野战炮兵团第3营 12，共36。",
+        "legacyOriginalChineseName": "弹药补给车〔推算〕"
+      },
+      {
+        "originalModel": "Recovery vehicle",
+        "equipmentId": "m88-recovery",
+        "name": "M88 装甲抢救车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照游戏第11装甲骑兵团同类装备，通用车辆取同期美军代表车型",
+        "legacyCountBasis": "按游戏编组估列，第17野战炮兵团第2营 2、第18野战炮兵团第2营 2、第18野战炮兵团第3营 2，共6。",
+        "legacyOriginalChineseName": "抢救车〔推算〕"
+      },
+      {
+        "originalModel": "Ambulance",
+        "equipmentId": "m113-ambulance",
+        "name": "Ambulance Robur LO救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 8
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照游戏第11装甲骑兵团同类装备，通用车辆取同期美军代表车型",
+        "legacyCountBasis": "按游戏编组估列，旅部及旅部连 2、第17野战炮兵团第2营 2、第18野战炮兵团第2营 2、第18野战炮兵团第3营 2，共8。",
+        "legacyOriginalChineseName": "救护车〔推算〕"
+      },
+      {
+        "originalModel": "M577",
+        "equipmentId": "m577-command",
+        "name": "M577 装甲指挥车〔推算〕",
+        "category": "command",
+        "legacyGroup": "装甲指挥车",
+        "legacyGroups": [
+          "装甲指挥车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 14
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照游戏第11装甲骑兵团同类装备，通用车辆取同期美军代表车型",
+        "legacyCountBasis": "按游戏编组估列，旅部及旅部连 2、第17野战炮兵团第2营 4、第18野战炮兵团第2营 4、第18野战炮兵团第3营 4，共14。",
+        "legacyOriginalChineseName": "装甲指挥车〔推算〕"
+      },
+      {
+        "originalModel": "M548",
+        "equipmentId": "m548-cargo",
+        "name": "M548 履带运输车〔推算〕",
+        "category": "transport",
+        "legacyGroup": "履带运输",
+        "legacyGroups": [
+          "履带运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 42
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照游戏第11装甲骑兵团同类装备，通用车辆取同期美军代表车型",
+        "legacyCountBasis": "按游戏编组估列，第17野战炮兵团第2营 18、第18野战炮兵团第2营 12、第18野战炮兵团第3营 12，共42。",
+        "legacyOriginalChineseName": "履带运输车〔推算〕"
+      },
+      {
+        "originalModel": "M109A1",
+        "equipmentId": "m109-howitzer",
+        "name": "M109 155毫米自行榴弹炮",
+        "category": "artillery",
+        "legacyGroup": "自行火炮",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参照游戏第11装甲骑兵团同类装备，通用车辆取同期美军代表车型",
+        "legacyCountBasis": "按游戏编组估列，第17野战炮兵团第2营 18，共18。",
+        "legacyOriginalChineseName": "自行榴弹炮〔推算〕"
+      },
+      {
+        "originalModel": "M110",
+        "equipmentId": "m110",
+        "name": "M110 203毫米自行榴弹炮（英第39团／比利时第20营）",
+        "category": "artillery",
+        "legacyGroup": "自行火炮",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按1980年前后美军同类装备系列代列，具体改型待核",
+        "legacyCountBasis": "按游戏编组估列，第18野战炮兵团第2营 12、第18野战炮兵团第3营 12，共24。",
+        "legacyOriginalChineseName": "重型自行榴弹炮〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": null,
+    "morale": "待核",
+    "log": "待定",
+    "contact": 0,
+    "task": "旅部与三个野战炮兵营合为一牌，运输和保障车辆随各分项记账。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "按西尔堡1970年代迁驻与归建记录估列三个营，1980年8月各营实有编制待核。已调离的第30野战炮兵团第1营不计。营别与车型对应均为剧本假设。",
+    "readinessBasis": "整备完成后在赖讷（Rheine）入场，初始整备率85%〔推算〕。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": false,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": null,
+      "nominal": null,
+      "phase": "未到达",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": 192,
+      "entryRemaining": 192,
+      "entered": false
+    },
+    "parentCommand": "NATO-HQ",
+    "commandName": "北约总指挥部直属 · 美军返德者"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "旅部及旅部连 · 俄克拉何马州西尔堡",
+      "name": "旅部及旅部连",
+      "location": "俄克拉何马州西尔堡",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第17野战炮兵团第2营 · 俄克拉何马州西尔堡",
+      "name": "第17野战炮兵团第2营",
+      "location": "俄克拉何马州西尔堡",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第18野战炮兵团第2营 · 俄克拉何马州西尔堡",
+      "name": "第18野战炮兵团第2营",
+      "location": "俄克拉何马州西尔堡",
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "第18野战炮兵团第3营 · 俄克拉何马州西尔堡",
+      "name": "第18野战炮兵团第3营",
+      "location": "俄克拉何马州西尔堡",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "旅部及旅部连",
+      "location": "俄克拉何马州西尔堡",
+      "counts": {
+        "signal-truck": 6,
+        "m35-truck": 12,
+        "m151": 12,
+        "m113-ambulance": 2,
+        "m577-command": 2
+      },
+      "note": "旅级通信、运输与卫生车辆合列。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第17野战炮兵团第2营",
+      "location": "俄克拉何马州西尔堡",
+      "counts": {
+        "signal-truck": 4,
+        "m35-truck": 36,
+        "m151": 12,
+        "fuel-tanker": 4,
+        "ammo-truck": 12,
+        "m88-recovery": 2,
+        "m113-ambulance": 2,
+        "m577-command": 4,
+        "m548-cargo": 18,
+        "m109-howitzer": 18
+      },
+      "note": "按一个中型自行炮营等值估算。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "第18野战炮兵团第2营",
+      "location": "俄克拉何马州西尔堡",
+      "counts": {
+        "signal-truck": 4,
+        "m35-truck": 36,
+        "m151": 12,
+        "fuel-tanker": 4,
+        "ammo-truck": 12,
+        "m88-recovery": 2,
+        "m113-ambulance": 2,
+        "m577-command": 4,
+        "m548-cargo": 12,
+        "m110": 12
+      },
+      "note": "按一个重型自行炮营等值估算。",
+      "aggregate": false
+    },
+    {
+      "index": 3,
+      "name": "第18野战炮兵团第3营",
+      "location": "俄克拉何马州西尔堡",
+      "counts": {
+        "signal-truck": 4,
+        "m35-truck": 36,
+        "m151": 12,
+        "fuel-tanker": 4,
+        "ammo-truck": 12,
+        "m88-recovery": 2,
+        "m113-ambulance": 2,
+        "m577-command": 4,
+        "m548-cargo": 12,
+        "m110": 12
+      },
+      "note": "按一个重型自行炮营等值估算。",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-US212FA]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "美军返德与换装依据",
+        "path": "../总预备队/美军返德依据.md"
+      },
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/US212FA/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/US212FA/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/美军第212野战炮兵旅/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/美军第212野战炮兵旅/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "美陆军军史中心《Field Artillery》第一卷第199页，1980年7月改称旅（后出汇编）",
+        "url": "https://www.sonsoflibertymuseum.org/docs/CMH_Pub_60-11_pt1.pdf"
+      },
+      {
+        "title": "第212旅沿革汇编，1972至1976年迁驻归建及1980年9月记录（后期资料，仅作旁证）",
+        "url": "https://en.wikipedia.org/wiki/212th_Field_Artillery_Brigade"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "H+0 不在图或未到场；进入条件/入场时刻见 offMap 与 review.md",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

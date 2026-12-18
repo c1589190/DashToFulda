@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "WP-10GTD-main",
+      "name": "苏军第10近卫坦克师",
+      "side": "red",
+      "kind": "formation",
+      "formationNodeId": "WP-10GTD",
+      "location": {
+        "lon": 13.050622,
+        "lat": 52.458368
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 2930,
+          "y": 1847
+        },
+        "legacyLoc": "克兰普尼茨（Krampnitz，波茨坦附近） · 平时师部代表点",
+        "terrain": "—",
+        "positionStatus": "开局师牌棋位",
+        "assignedSeat": "red:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "克兰普尼茨（Krampnitz，波茨坦附近） · 平时师部代表点"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "WP-10GTD",
+    "legacyMotherId": "WP-10GTD",
+    "rootId": "WP-10GTD",
+    "assignedSeat": "red:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "克兰普尼茨（Krampnitz，波茨坦附近） · 平时师部代表点",
+      "x": 2930,
+      "y": 1847,
+      "lon": 13.050622,
+      "lat": 52.458368,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "克兰普尼茨（Krampnitz，波茨坦附近） · 平时师部代表点"
+      },
+      "positionStatus": "开局师牌棋位",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-10GTD]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/10GTD/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/10GTD/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/苏军第10近卫坦克师/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/苏军第10近卫坦克师/数据.json"
+        }
+      ],
+      "references": []
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

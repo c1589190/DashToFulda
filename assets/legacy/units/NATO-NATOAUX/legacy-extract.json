@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-NATOAUX",
+  "aliases": [
+    "NATO-NATOAUX",
+    "NATOAUX",
+    "北约联合航空保障群"
+  ],
+  "name": "北约联合航空保障群",
+  "originalName": "北约联合航空保障群",
+  "shortName": "NATOAUX",
+  "side": "blue",
+  "country": "MULTI",
+  "system": "multinational",
+  "echelon": "regiment",
+  "legacyEchelon": "航空群",
+  "branch": "air",
+  "type": "离图航空支援",
+  "typeKey": "air",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:northag",
+  "homeRegion": "northag",
+  "parentCommand": "NATO-AIRSUPPORT",
+  "commandName": "北约航空保障（剧本编组）",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "off_map",
+    "loc": "英国 · 米尔登霍尔、马勒姆",
+    "positionStatus": "英国本土 · 离图待命",
+    "terrain": "—"
+  },
+  "offMap": {
+    "reason": "not_on_map_at_h0",
+    "status": "英国本土 · 离图待命",
+    "note": "英国本土 · 离图待命",
+    "notArrived": false,
+    "scenarioEarly": true,
+    "readiness": {
+      "initial": 90,
+      "nominal": 90,
+      "phase": "离图待命",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    }
+  },
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "KC-135A",
+        "equipmentId": "kc-135a",
+        "name": "KC-135A 同温层油船〔推算〕",
+        "category": "air",
+        "legacyGroup": "空中加油机",
+        "legacyGroups": [
+          "空中加油机"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "米尔登霍尔基地史记载KC-135轮驻，A型为剧本代表",
+        "legacyCountBasis": "德国方向分配一支轮驻分队，估12架",
+        "legacyOriginalChineseName": "KC-135A 同温层油船〔推算〕"
+      },
+      {
+        "originalModel": "Victor K.2",
+        "equipmentId": "victor-k-2",
+        "name": "Victor K.2 胜利者〔推算〕",
+        "category": "air",
+        "legacyGroup": "空中加油机",
+        "legacyGroups": [
+          "空中加油机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "英军1982年航空史料旁证该型机队",
+        "legacyCountBasis": "本土机队拨出部分份额，估6架",
+        "legacyOriginalChineseName": "Victor K.2 胜利者〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 90,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "以英国本土为驻地，出动由裁判另行判定。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "本牌仅估分给德国方向的英美空中加油份额。欧罗巴联合空域联队的英国驻德分队及北约联合运输航空兵均另计。",
+    "readinessBasis": "开局整备率90%为剧本估值。保留本土驻地，未设到场倒计时，未自动投入。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": false,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": 90,
+      "nominal": 90,
+      "phase": "离图待命",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "NATO-AIRSUPPORT",
+    "commandName": "北约航空保障（剧本编组）"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "美军第306战略联队 · 欧洲轮驻加油机分队 · 米尔登霍尔",
+      "name": "美军第306战略联队",
+      "location": "欧洲轮驻加油机分队 · 米尔登霍尔",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "英国皇家空军 · 本土加油机分队 · 马勒姆",
+      "name": "英国皇家空军",
+      "location": "本土加油机分队 · 马勒姆",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "美军第306战略联队 · 欧洲轮驻加油机分队",
+      "location": "米尔登霍尔",
+      "counts": {
+        "kc-135a": 12
+      },
+      "note": "德国方向分配一支轮驻分队，估12架。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "英国皇家空军 · 本土加油机分队",
+      "location": "马勒姆",
+      "counts": {
+        "victor-k-2": 6
+      },
+      "note": "本土机队拨出部分份额，估6架。",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-NATOAUX]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/NATOAUX/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/NATOAUX/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/北约联合航空保障群/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/北约联合航空保障群/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "美国空军米尔登霍尔基地史 · 1976至1978年轮驻及改隶",
+        "url": "https://www.mildenhall.af.mil/About-Us/Fact-Sheets/Display/Article/270389/raf-mildenhall-history/"
+      },
+      {
+        "title": "英国空军历史处 · 1982年加油机队，近年旁证",
+        "url": "https://raf.mod.uk/what-we-do/our-history/air-historical-branch/regional-studies-post-coldwar-narratives/raf-operations-during-the-falklands-conflict-1982/"
+      },
+      {
+        "title": "美国空军第552联队史 · 1980年12月9日条目",
+        "url": "https://www.552acw.acc.af.mil/Portals/109/Docs/AFD-101209-036.pdf"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "H+0 不在图或未到场；进入条件/入场时刻见 offMap 与 review.md",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

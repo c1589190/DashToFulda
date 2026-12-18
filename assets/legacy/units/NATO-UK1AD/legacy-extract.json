@@ -1,0 +1,682 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-UK1AD",
+  "aliases": [
+    "NATO-UK1AD",
+    "1 UK AD",
+    "UK1AD"
+  ],
+  "name": "英国第1装甲师",
+  "originalName": "英国第1装甲师",
+  "shortName": "1 UK AD",
+  "side": "blue",
+  "country": "GBR",
+  "system": "british-army",
+  "echelon": "division",
+  "legacyEchelon": "XX",
+  "branch": "armor",
+  "type": "装甲师",
+  "typeKey": "armor",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:northag",
+  "homeRegion": "northag",
+  "parentCommand": "NATO-UK1C",
+  "commandName": "英国第1军",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "费尔登（Verden an der Aller；平时师部 · 开局师牌棋位）",
+    "x": 1521,
+    "y": 1559,
+    "lon": 9.232613,
+    "lat": 52.922989,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "费尔登（Verden an der Aller；平时师部 · 开局师牌棋位）"
+    },
+    "positionStatus": "开局师牌棋位",
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "Chieftain",
+        "equipmentId": "chieftain",
+        "name": "Chieftain 酋长主战坦克",
+        "category": "armor",
+        "legacyGroup": "坦克",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 148
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Chieftain 酋长主战坦克"
+      },
+      {
+        "originalModel": "FV432",
+        "equipmentId": "fv432",
+        "name": "FV432 履带式装甲输送车",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 144
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "FV432 履带式装甲输送车"
+      },
+      {
+        "originalModel": "Abbot",
+        "equipmentId": "abbot",
+        "name": "Abbot 教士105毫米自行榴弹炮",
+        "category": "artillery",
+        "legacyGroup": "自行火炮",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Abbot 教士105毫米自行榴弹炮"
+      },
+      {
+        "originalModel": "M109",
+        "equipmentId": "m109-howitzer",
+        "name": "M109 155毫米自行榴弹炮",
+        "category": "artillery",
+        "legacyGroup": "自行火炮",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M109 155毫米自行榴弹炮"
+      },
+      {
+        "originalModel": "L16 81mm",
+        "equipmentId": "l16-81mm",
+        "name": "L16 81毫米迫击炮",
+        "category": "artillery",
+        "legacyGroup": "迫击炮",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "L16 81毫米迫击炮"
+      },
+      {
+        "originalModel": "MILAN",
+        "equipmentId": "milan",
+        "name": "MILAN 米兰便携发射器〔推算〕",
+        "category": "antiTank",
+        "legacyGroup": "反坦克导弹发射器",
+        "legacyGroups": [
+          "反坦克导弹发射器"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MILAN 米兰反坦克导弹发射器"
+      },
+      {
+        "originalModel": "FV438",
+        "equipmentId": "fv438",
+        "name": "FV438 摆火反坦克导弹车",
+        "category": "antiTank",
+        "legacyGroup": "反坦克导弹车",
+        "legacyGroups": [
+          "反坦克导弹车"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 8
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "FV438 摆火反坦克导弹车"
+      },
+      {
+        "originalModel": "Scout AH.1",
+        "equipmentId": "scout-ah-1",
+        "name": "Scout AH.1 侦察兵轻型直升机（SS.11）",
+        "category": "air",
+        "legacyGroup": "师属航空",
+        "legacyGroups": [
+          "师属航空"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Scout AH.1 侦察兵轻型直升机（SS.11）"
+      },
+      {
+        "originalModel": "Gazelle AH.1",
+        "equipmentId": "gazelle-ah-1",
+        "name": "Gazelle AH.1 小羚羊侦察直升机",
+        "category": "air",
+        "legacyGroup": "师属航空",
+        "legacyGroups": [
+          "师属航空"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Gazelle AH.1 小羚羊侦察直升机"
+      },
+      {
+        "originalModel": "CVR(T) recce",
+        "equipmentId": "cvr-t-recce",
+        "name": "FV101 蝎式／FV107 弯刀侦察车（合计）〔推算〕",
+        "category": "transport",
+        "legacyGroup": "装甲侦察车",
+        "legacyGroups": [
+          "装甲侦察车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "FV101 蝎式／FV107 弯刀侦察车（合计）〔推算〕"
+      },
+      {
+        "originalModel": "FV432 CP",
+        "equipmentId": "fv432-cp",
+        "name": "FV432 指挥型（另计车体）〔推算〕",
+        "category": "command",
+        "legacyGroup": "装甲指挥车",
+        "legacyGroups": [
+          "装甲指挥车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "FV432 指挥型（另计车体）〔推算〕"
+      },
+      {
+        "originalModel": "Blowpipe",
+        "equipmentId": "blowpipe",
+        "name": "Blowpipe 吹管便携防空发射器〔推算〕",
+        "category": "airDefense",
+        "legacyGroup": "近程防空",
+        "legacyGroups": [
+          "近程防空"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Blowpipe 吹管便携防空发射器〔推算〕"
+      },
+      {
+        "originalModel": "Carl Gustav 84mm",
+        "equipmentId": "carl-gustav-84mm",
+        "name": "卡尔·古斯塔夫 84毫米无后坐力炮〔推算〕",
+        "category": "infantryWeapons",
+        "legacyGroup": "无后坐力炮",
+        "legacyGroups": [
+          "无后坐力炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 27
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "卡尔·古斯塔夫84毫米无后坐力炮〔推算〕"
+      },
+      {
+        "originalModel": "AVLB",
+        "equipmentId": "avlb-bridge",
+        "name": "AVLB 装甲架桥车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "工程装甲车",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Centurion Mk 5 AVLB 装甲架桥车〔推算〕"
+      },
+      {
+        "originalModel": "Bedford 4t",
+        "equipmentId": "bedford-4t",
+        "name": "Bedford MK 4吨通用卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 480
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Bedford MK 4吨通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "Land Rover GS",
+        "equipmentId": "land-rover-gs",
+        "name": "Land Rover Series III 轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 240
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Land Rover Series III 轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "Fuel truck",
+        "equipmentId": "fuel-truck",
+        "name": "ATZ-5-375 油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 72
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Bedford MK 油罐车〔推算〕"
+      },
+      {
+        "originalModel": "Ammo truck",
+        "equipmentId": "ammo-truck",
+        "name": "Ammo truck ZIL-131弹药车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Bedford MK 弹药补给车〔推算〕"
+      },
+      {
+        "originalModel": "Recovery vehicle",
+        "equipmentId": "m88-recovery",
+        "name": "M88 装甲抢救车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Scammell Explorer 轮式救援车〔推算〕"
+      },
+      {
+        "originalModel": "Ambulance",
+        "equipmentId": "m113-ambulance",
+        "name": "Ambulance Robur LO救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Land Rover 101 FC 救护车〔推算〕"
+      },
+      {
+        "originalModel": "Signal truck",
+        "equipmentId": "signal-truck",
+        "name": "Bedford MK 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Bedford MK 通信车〔推算〕"
+      },
+      {
+        "originalModel": "Engineer vehicle",
+        "equipmentId": "engineer-vehicle",
+        "name": "AEC Militant 工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 30
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "AEC Militant 工程车〔推算〕"
+      }
+    ],
+    "textGroups": [
+      {
+        "group": "步战车",
+        "text": "本测试编成不配独立步战车；FV432 按输送车计，不提前列 Warrior 武士步兵战车。",
+        "locator": "game_units/_war_state.js → units[NATO-UK1AD].equip[步战车].text"
+      }
+    ]
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 90,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "按平时驻区记录，未设定集结或前出",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "〔推算〕为整牌剧本值，非当月点验；不另加分项。下列师属数字为 H+0 开发测试值，不是1980年8月实有点验数或可动量。反坦克导弹栏按发射器／车辆计，不把弹药和载车混算。 Alpha／Bravo 配属未核，分项暂按占位团营。",
+    "readinessBasis": "BAOR现役驻德；样板按九成整备开局，不单设紧急动员。军团级缺员记录不用于细分各师，未默认到齐或100%可用。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": 90,
+      "nominal": 90,
+      "phase": "免紧急动员",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "NATO-UK1C",
+    "commandName": "英国第1军"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "Alpha 特遣队（索尔陶）",
+      "name": "Alpha 特遣队（索尔陶）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "Bravo 特遣队（霍讷）",
+      "name": "Bravo 特遣队（霍讷）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "师属支援（逐团营及配属待核）",
+      "name": "师属支援（逐团营及配属待核）",
+      "location": null,
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "装甲团 A（占位）",
+      "location": "未按同期名册分拨",
+      "counts": {
+        "chieftain": 74,
+        "fv438": 4
+      },
+      "note": "按测试编配；导弹车独立于机步营FV432数量。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "装甲团 B（占位）",
+      "location": "未按同期名册分拨",
+      "counts": {
+        "chieftain": 74,
+        "fv438": 4
+      },
+      "note": "按测试编配；导弹车独立于机步营FV432数量。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "机械化步兵第1营（占位）",
+      "location": "未按同期名册分拨",
+      "counts": {
+        "fv432": 48,
+        "l16-81mm": 6,
+        "milan": 8
+      },
+      "note": "样板中的载炮车包含于48辆FV432，不另加车。",
+      "aggregate": false
+    },
+    {
+      "index": 3,
+      "name": "机械化步兵第2营（占位）",
+      "location": "未按同期名册分拨",
+      "counts": {
+        "fv432": 48,
+        "l16-81mm": 6,
+        "milan": 8
+      },
+      "note": "样板中的载炮车包含于48辆FV432，不另加车。",
+      "aggregate": false
+    },
+    {
+      "index": 4,
+      "name": "机械化步兵第3营（占位）",
+      "location": "未按同期名册分拨",
+      "counts": {
+        "fv432": 48,
+        "l16-81mm": 6,
+        "milan": 8
+      },
+      "note": "样板中的载炮车包含于48辆FV432，不另加车。",
+      "aggregate": false
+    },
+    {
+      "index": 5,
+      "name": "师属炮兵（样板合计）",
+      "location": "团别、驻地和配属待核",
+      "counts": {
+        "abbot": 18,
+        "m109-howitzer": 18
+      },
+      "note": "炮兵型号和数量仅作预览假设，不指派给某个已核团。",
+      "aggregate": false
+    },
+    {
+      "index": 6,
+      "name": "师属防空／工兵",
+      "location": "待核",
+      "counts": {},
+      "note": "清单及数量待核。",
+      "aggregate": false
+    },
+    {
+      "index": 7,
+      "name": "师属陆军航空中队（第1团AAC）",
+      "location": "德特莫尔德／索斯特方向；中队分驻待核",
+      "counts": {
+        "scout-ah-1": 6,
+        "gazelle-ah-1": 6
+      },
+      "note": "1980–82年英军装甲师编有师属陆航团，含1个反坦克中队与1个侦察中队；按每师6架侦察兵（SS.11）与6架小羚羊的编制样板计。1978年起小羚羊逐步换装为 Lynx AH.1（TOW），本牌统一按1980年编制表列Scout／Gazelle，不另计Lynx。",
+      "aggregate": false
+    },
+    {
+      "index": 8,
+      "name": "整牌推算（已含在总账）",
+      "location": "全建制，不另设棋位",
+      "counts": {
+        "cvr-t-recce": 36,
+        "fv432-cp": 18,
+        "blowpipe": 24,
+        "carl-gustav-84mm": 27,
+        "avlb-bridge": 6,
+        "bedford-4t": 480,
+        "land-rover-gs": 240,
+        "fuel-truck": 72,
+        "ammo-truck": 48,
+        "m88-recovery": 36,
+        "m113-ambulance": 36,
+        "signal-truck": 48,
+        "engineer-vehicle": 30
+      },
+      "note": "按两支装甲团、三个机步营及师属支援估算。师属装甲指挥车不占机步营FV432名额；军属防空和航空不转入。",
+      "aggregate": true
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-UK1AD]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/UK1AD/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/UK1AD/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/英国第1装甲师/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/英国第1装甲师/数据.json"
+      }
+    ],
+    "references": []
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "存在纯文字装备组，未计入数值库存：步战车: 本测试编成不配独立步战车；FV432 按输送车计，不提前列 Warrior 武士步兵战车。",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

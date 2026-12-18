@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "NATO-WG1PGD-main",
+      "name": "西德第1装甲掷弹兵师",
+      "side": "blue",
+      "kind": "formation",
+      "formationNodeId": "NATO-WG1PGD",
+      "location": {
+        "lon": 9.617967,
+        "lat": 52.405225
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 1655,
+          "y": 1870
+        },
+        "legacyLoc": "汉诺威（Hannover，平时师部 · 开局师牌棋位）",
+        "terrain": "—",
+        "positionStatus": "开局师牌棋位",
+        "assignedSeat": "blue:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "汉诺威（Hannover，平时师部 · 开局师牌棋位）"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "NATO-WG1PGD",
+    "legacyMotherId": "NATO-WG1PGD",
+    "rootId": "NATO-WG1PGD",
+    "assignedSeat": "blue:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "汉诺威（Hannover，平时师部 · 开局师牌棋位）",
+      "x": 1655,
+      "y": 1870,
+      "lon": 9.617967,
+      "lat": 52.405225,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "汉诺威（Hannover，平时师部 · 开局师牌棋位）"
+      },
+      "positionStatus": "开局师牌棋位",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-WG1PGD]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/WG1PGD/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/WG1PGD/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/西德第1装甲掷弹兵师/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/西德第1装甲掷弹兵师/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "德国联邦档案 BH 7-1：西德第1军",
+          "url": "https://archivfinder.de/archive_nodes/7f9b7f77-8671-4918-9041-1c596604154a"
+        },
+        {
+          "title": "德国联邦档案 BH 8-1：第1师",
+          "url": "https://archivfinder.de/archive_nodes/ad43a18d-18c8-4ff5-ad49-4e279b56e688"
+        },
+        {
+          "title": "BH 9-1：第1旅",
+          "url": "https://archivfinder.de/archive_nodes/de5eed21-a5f5-4429-8ef9-599600b95ffa"
+        },
+        {
+          "title": "BH 9-2：第2旅",
+          "url": "https://archivfinder.de/archive_nodes/337f8c45-15a9-4f56-ac76-86b72c002dee"
+        },
+        {
+          "title": "BH 9-3：第3旅",
+          "url": "https://portal.ehri-project.eu/units/de-002525-bh_9_3"
+        },
+        {
+          "title": "Relikte：第1师资料",
+          "url": "https://www.relikte.com/nds_heer/div01.htm"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

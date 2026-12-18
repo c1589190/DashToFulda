@@ -2,6 +2,8 @@
 
 排在 [A 决策人研判与通信](dm-agent-deliberation.md) 之后。目标是恢复原版七天战役的范围和初始条件，产出新版可独立加载的剧本。保留合成样例用于回归。先读 [旧版数据字典](legacy-data-model.md)、[原版回合流程](turn-workflow.md) 和 [R1 规程](combat-resolution.md)。
 
+部队录入按 [H+0 部队数据补齐标准与样例](unit-completion.md) 执行，逐个母建制核对人员、型号和部署。**当前进度：** 旧版 H+0 的 111 个母建制已全部提取到 [assets/legacy/units/](../assets/legacy/units/)，每个目录交付 `legacy-extract.json`、`formation.json`、`deployments.json` 和 `review.md`；母账逐型号对账一致，逐分队为编制模板估算，历史实有与 R1 初值保留 `readyForPlay=false`，待 GM 审签。`assets/scenario/scenario.json` 已直接引用该清单，正式开局与两轮自动推演使用同一套估算编制。开局 88 个母建制在图，23 个场外母建制保留完整编制与到达资料。剧本以母 ID 关联命令、地图部署、侦察目标和战损。
+
 ## 迁移顺序
 
 1. **资产清单**。只读盘点 `old/` 中的 `富尔达1980_H16/` 与 `atlas1980/`。按文件和字段白名单提取开局资料，记录来源、年代、许可、估算依据、冲突及缺口。私令、模型会话、凭据、裁判工作区和历史存档与新版剧本隔离。未明确授权再分发的资产单列处理。

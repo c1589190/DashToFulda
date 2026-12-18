@@ -1,0 +1,627 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-WBGD",
+  "aliases": [
+    "NATO-WBGD",
+    "WBGD",
+    "西柏林卫戍师"
+  ],
+  "name": "西柏林卫戍师",
+  "originalName": "西柏林卫戍师",
+  "shortName": "WBGD",
+  "side": "blue",
+  "country": "UNKNOWN",
+  "system": "unknown",
+  "echelon": "division",
+  "legacyEchelon": "XX",
+  "branch": "infantry",
+  "type": "多国卫戍师",
+  "typeKey": "infantry",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:northag",
+  "homeRegion": "northag",
+  "parentCommand": "NATO-BERLIN",
+  "commandName": "西柏林盟军驻军（剧本合编）",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "西德 · BR16 西侧（已撤出西柏林）",
+    "x": 1628,
+    "y": 1715,
+    "lon": 9.534767,
+    "lat": 52.665486,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "西德 · BR16 西侧（已撤出西柏林）"
+    },
+    "positionStatus": "局势升级期间已撤出西柏林，H+0 在 BR16 西侧",
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "M60A1 US",
+        "equipmentId": "m60a1-us",
+        "name": "美军 M60A1 主战坦克〔推算〕",
+        "category": "armor",
+        "legacyGroup": "坦克",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 22
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按三国同期陆军代表型号推算，柏林分队实配待核",
+        "legacyCountBasis": "按撤出后随队份额估列，未另加师属重装备",
+        "legacyOriginalChineseName": "美军 M60A1 主战坦克〔推算〕"
+      },
+      {
+        "originalModel": "Chieftain UK",
+        "equipmentId": "chieftain-uk",
+        "name": "英军 Chieftain 酋长主战坦克〔推算〕",
+        "category": "armor",
+        "legacyGroup": "坦克",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按三国同期陆军代表型号推算，柏林分队实配待核",
+        "legacyCountBasis": "按撤出后随队份额估列，未另加师属重装备",
+        "legacyOriginalChineseName": "英军 Chieftain 酋长主战坦克〔推算〕"
+      },
+      {
+        "originalModel": "AMX-30 FR",
+        "equipmentId": "amx-30-fr",
+        "name": "法军 AMX-30 主战坦克〔推算〕",
+        "category": "armor",
+        "legacyGroup": "坦克",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按三国同期陆军代表型号推算，柏林分队实配待核",
+        "legacyCountBasis": "按撤出后随队份额估列，未另加师属重装备",
+        "legacyOriginalChineseName": "法军 AMX-30 主战坦克〔推算〕"
+      },
+      {
+        "originalModel": "M113 US",
+        "equipmentId": "m113-us",
+        "name": "美军 M113 履带式输送车〔推算〕",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按三国同期陆军代表型号推算，柏林分队实配待核",
+        "legacyCountBasis": "按撤出后随队份额估列，未另加师属重装备",
+        "legacyOriginalChineseName": "美军 M113 履带式输送车〔推算〕"
+      },
+      {
+        "originalModel": "FV432 UK",
+        "equipmentId": "fv432-uk",
+        "name": "英军 FV432 履带式输送车〔推算〕",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按三国同期陆军代表型号推算，柏林分队实配待核",
+        "legacyCountBasis": "按撤出后随队份额估列，未另加师属重装备",
+        "legacyOriginalChineseName": "英军 FV432 履带式输送车〔推算〕"
+      },
+      {
+        "originalModel": "AMX VCI FR",
+        "equipmentId": "amx-vci-fr",
+        "name": "法军 AMX-VCI 履带式输送车〔推算〕",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 30
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按三国同期陆军代表型号推算，柏林分队实配待核",
+        "legacyCountBasis": "按撤出后随队份额估列，未另加师属重装备",
+        "legacyOriginalChineseName": "法军 AMX-VCI 履带式输送车〔推算〕"
+      },
+      {
+        "originalModel": "M109 US",
+        "equipmentId": "m109-us",
+        "name": "美军 M109 自行榴弹炮〔推算〕",
+        "category": "artillery",
+        "legacyGroup": "自行火炮",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "按三国同期陆军代表型号推算，柏林分队实配待核",
+        "legacyCountBasis": "按撤出后随队份额估列，未另加师属重装备",
+        "legacyOriginalChineseName": "美军 M109 自行榴弹炮〔推算〕"
+      },
+      {
+        "originalModel": "US truck",
+        "equipmentId": "us-truck",
+        "name": "美军 M35通用卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 180
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "分国别估列，专用车具体型别待核",
+        "legacyCountBasis": "按各驻军随行保障规模推算，三国分项只计一次",
+        "legacyOriginalChineseName": "美军 M35通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "UK truck",
+        "equipmentId": "uk-truck",
+        "name": "英军 Bedford MK通用卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 144
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "分国别估列，专用车具体型别待核",
+        "legacyCountBasis": "按各驻军随行保障规模推算，三国分项只计一次",
+        "legacyOriginalChineseName": "英军 Bedford MK通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "FR truck",
+        "equipmentId": "fr-truck",
+        "name": "法军 Berliet GBC 8 KT通用卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 120
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "分国别估列，专用车具体型别待核",
+        "legacyCountBasis": "按各驻军随行保障规模推算，三国分项只计一次",
+        "legacyOriginalChineseName": "法军 Berliet GBC 8 KT通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "US utility",
+        "equipmentId": "us-utility",
+        "name": "美军 M151轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 96
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "分国别估列，专用车具体型别待核",
+        "legacyCountBasis": "按各驻军随行保障规模推算，三国分项只计一次",
+        "legacyOriginalChineseName": "美军 M151轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "UK utility",
+        "equipmentId": "uk-utility",
+        "name": "英军 Land Rover轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 90
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "分国别估列，专用车具体型别待核",
+        "legacyCountBasis": "按各驻军随行保障规模推算，三国分项只计一次",
+        "legacyOriginalChineseName": "英军 Land Rover轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "FR utility",
+        "equipmentId": "fr-utility",
+        "name": "法军 Hotchkiss M201轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 60
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "分国别估列，专用车具体型别待核",
+        "legacyCountBasis": "按各驻军随行保障规模推算，三国分项只计一次",
+        "legacyOriginalChineseName": "法军 Hotchkiss M201轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "US signal",
+        "equipmentId": "us-signal",
+        "name": "美军 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信",
+        "legacyGroups": [
+          "通信"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "分国别估列，专用车具体型别待核",
+        "legacyCountBasis": "按各驻军随行保障规模推算，三国分项只计一次",
+        "legacyOriginalChineseName": "美军 通信车〔推算〕"
+      },
+      {
+        "originalModel": "UK signal",
+        "equipmentId": "uk-signal",
+        "name": "英军 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信",
+        "legacyGroups": [
+          "通信"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "分国别估列，专用车具体型别待核",
+        "legacyCountBasis": "按各驻军随行保障规模推算，三国分项只计一次",
+        "legacyOriginalChineseName": "英军 通信车〔推算〕"
+      },
+      {
+        "originalModel": "FR signal",
+        "equipmentId": "fr-signal",
+        "name": "法军 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信",
+        "legacyGroups": [
+          "通信"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 9
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "分国别估列，专用车具体型别待核",
+        "legacyCountBasis": "按各驻军随行保障规模推算，三国分项只计一次",
+        "legacyOriginalChineseName": "法军 通信车〔推算〕"
+      },
+      {
+        "originalModel": "US ambulance",
+        "equipmentId": "us-ambulance",
+        "name": "美军 救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "医疗",
+        "legacyGroups": [
+          "医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "分国别估列，专用车具体型别待核",
+        "legacyCountBasis": "按各驻军随行保障规模推算，三国分项只计一次",
+        "legacyOriginalChineseName": "美军 救护车〔推算〕"
+      },
+      {
+        "originalModel": "UK ambulance",
+        "equipmentId": "uk-ambulance",
+        "name": "英军 救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "医疗",
+        "legacyGroups": [
+          "医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 9
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "分国别估列，专用车具体型别待核",
+        "legacyCountBasis": "按各驻军随行保障规模推算，三国分项只计一次",
+        "legacyOriginalChineseName": "英军 救护车〔推算〕"
+      },
+      {
+        "originalModel": "FR ambulance",
+        "equipmentId": "fr-ambulance",
+        "name": "法军 救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "医疗",
+        "legacyGroups": [
+          "医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "分国别估列，专用车具体型别待核",
+        "legacyCountBasis": "按各驻军随行保障规模推算，三国分项只计一次",
+        "legacyOriginalChineseName": "法军 救护车〔推算〕"
+      },
+      {
+        "originalModel": "US recovery",
+        "equipmentId": "us-recovery",
+        "name": "美军 抢修车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修",
+        "legacyGroups": [
+          "抢修"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "分国别估列，专用车具体型别待核",
+        "legacyCountBasis": "按各驻军随行保障规模推算，三国分项只计一次",
+        "legacyOriginalChineseName": "美军 抢修车〔推算〕"
+      },
+      {
+        "originalModel": "UK recovery",
+        "equipmentId": "uk-recovery",
+        "name": "英军 抢修车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修",
+        "legacyGroups": [
+          "抢修"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "分国别估列，专用车具体型别待核",
+        "legacyCountBasis": "按各驻军随行保障规模推算，三国分项只计一次",
+        "legacyOriginalChineseName": "英军 抢修车〔推算〕"
+      },
+      {
+        "originalModel": "FR recovery",
+        "equipmentId": "fr-recovery",
+        "name": "法军 抢修车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修",
+        "legacyGroups": [
+          "抢修"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 4
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "分国别估列，专用车具体型别待核",
+        "legacyCountBasis": "按各驻军随行保障规模推算，三国分项只计一次",
+        "legacyOriginalChineseName": "法军 抢修车〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 90,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "局势升级期间，美、英、法三支驻军已撤出西柏林，合编为西柏林卫戍师。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "三国分项合为一份师账。1980年8月实装清册及假定撤出数量无法点验，车型和随行量均标〔推算〕。",
+    "readinessBasis": "整备率90%取北德常备旅的剧本基准。三国部队在开战前已撤出，开局同处一格。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": 90,
+      "nominal": 90,
+      "phase": "免紧急动员",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "NATO-BERLIN",
+    "commandName": "西柏林盟军驻军（剧本合编）"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "美军柏林旅 · 原西柏林美占区",
+      "name": "美军柏林旅",
+      "location": "原西柏林美占区",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "英军柏林步兵旅 · 原西柏林英占区",
+      "name": "英军柏林步兵旅",
+      "location": "原西柏林英占区",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "法军柏林驻军（剧本旅级分队） · 原西柏林法占区",
+      "name": "法军柏林驻军（剧本旅级分队）",
+      "location": "原西柏林法占区",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "美军柏林旅",
+      "location": "原西柏林美占区",
+      "counts": {
+        "m60a1-us": 22,
+        "m113-us": 48,
+        "m109-us": 6,
+        "us-truck": 180,
+        "us-utility": 96,
+        "us-signal": 12,
+        "us-ambulance": 12,
+        "us-recovery": 6
+      },
+      "note": "以第6步兵团驻柏林各营及支援分队为骨干，已随师撤出。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "英军柏林步兵旅",
+      "location": "原西柏林英占区",
+      "counts": {
+        "chieftain-uk": 18,
+        "fv432-uk": 36,
+        "uk-truck": 144,
+        "uk-utility": 90,
+        "uk-signal": 12,
+        "uk-ambulance": 9,
+        "uk-recovery": 6
+      },
+      "note": "以驻柏林步兵营及轮驻支援分队合计，与英国第1军各牌分账。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "法军柏林驻军（剧本旅级分队）",
+      "location": "原西柏林法占区",
+      "counts": {
+        "amx-30-fr": 18,
+        "amx-vci-fr": 30,
+        "fr-truck": 120,
+        "fr-utility": 60,
+        "fr-signal": 9,
+        "fr-ambulance": 6,
+        "fr-recovery": 4
+      },
+      "note": "保留法军驻柏林部队的史实名称，按剧本与英美两旅同牌。",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-WBGD]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/WBGD/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/WBGD/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/西柏林卫戍师/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/西柏林卫戍师/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "盟军博物馆 · 西柏林美英法驻军联合活动，1989年旁证",
+        "url": "https://www.alliiertenmuseum.de/sammlung-online/objekt/52436/"
+      },
+      {
+        "title": "美国柏林旅沿革",
+        "url": "https://en.wikipedia.org/wiki/Berlin_Brigade"
+      },
+      {
+        "title": "法军驻柏林部队沿革",
+        "url": "https://en.wikipedia.org/wiki/French_Forces_in_Berlin"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

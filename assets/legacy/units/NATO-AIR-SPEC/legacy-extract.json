@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-AIR-SPEC",
+  "aliases": [
+    "NATO-AIR-SPEC",
+    "4ATAF RECCE",
+    "4ATFRECCE"
+  ],
+  "name": "美军第4战术航空队·侦察",
+  "originalName": "第4战术航空队侦察与电子战部队",
+  "shortName": "4ATAF RECCE",
+  "side": "blue",
+  "country": "USA",
+  "system": "us-air-force",
+  "echelon": "brigade",
+  "legacyEchelon": "X",
+  "branch": "recon",
+  "type": "航空兵·特种",
+  "typeKey": "recon",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:fulda",
+  "homeRegion": "fulda",
+  "parentCommand": null,
+  "commandName": null,
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "茨魏布吕肯 / 森巴赫 / 英国米尔登霍尔",
+    "x": 800,
+    "y": 3743,
+    "lon": 7.439949,
+    "lat": 49.194919,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "茨魏布吕肯 / 森巴赫 / 英国米尔登霍尔"
+    },
+    "terrain": "莱茵兰与英国基地"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "RF-4C",
+        "equipmentId": "rf-4c",
+        "name": "RF-4C 侦察鬼怪",
+        "category": "air",
+        "legacyGroup": "战术侦察机",
+        "legacyGroups": [
+          "战术侦察机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 30
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "RF-4C 侦察鬼怪"
+      },
+      {
+        "originalModel": "EC-130",
+        "equipmentId": "ec-130",
+        "name": "EC-130H 罗盘呼叫",
+        "category": "air",
+        "legacyGroup": "电子战机",
+        "legacyGroups": [
+          "电子战机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 5
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "EC-130H 罗盘呼叫"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 100,
+    "morale": "高",
+    "log": "良好",
+    "contact": 0,
+    "task": "战术侦察、电子压制、通信干扰",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": null,
+    "readinessBasis": null,
+    "static": null,
+    "displayOnly": null,
+    "onMap": null,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第26战术侦察联队（茨魏布吕肯 Zweibrücken，RF-4C）",
+      "name": "第26战术侦察联队（茨魏布吕肯 Zweibrücken，RF-4C）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第66电子战联队（英国米尔登霍尔 RAF Mildenhall，EC-130H）",
+      "name": "第66电子战联队（英国米尔登霍尔 RAF Mildenhall，EC-130H）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第601战术控制联队（森巴赫 Sembach，雷达与指挥）",
+      "name": "第601战术控制联队（森巴赫 Sembach，雷达与指挥）",
+      "location": null,
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-AIR-SPEC]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "旧版兵牌数据",
+        "path": "../game_units/4ATFRECCE/数据.json"
+      }
+    ],
+    "references": []
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "WP-40FJB-main",
+      "name": "东德第40伞兵营",
+      "side": "red",
+      "kind": "formation",
+      "formationNodeId": "WP-40FJB",
+      "location": {
+        "lon": 13.570432,
+        "lat": 54.439394
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 3126,
+          "y": 680
+        },
+        "legacyLoc": "吕根岛普罗拉（Prora）",
+        "terrain": "—",
+        "positionStatus": "开局营牌棋位",
+        "assignedSeat": "red:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "吕根岛普罗拉（Prora）"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "WP-40FJB",
+    "legacyMotherId": "WP-40FJB",
+    "rootId": "WP-40FJB",
+    "assignedSeat": "red:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "吕根岛普罗拉（Prora）",
+      "x": 3126,
+      "y": 680,
+      "lon": 13.570432,
+      "lat": 54.439394,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "吕根岛普罗拉（Prora）"
+      },
+      "positionStatus": "开局营牌棋位",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-40FJB]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/40FJB/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/40FJB/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/东德第40伞兵营/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/东德第40伞兵营/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "联邦档案馆 DVH 22-3 · 普罗拉1980／81训练年度记录",
+          "url": "https://open-data.bundesarchiv.de/ddb-bestand/DE-1958_DVH_22-3.xml"
+        },
+        {
+          "title": "德国数字图书馆 · 联邦档案馆所藏第40部队沿革",
+          "url": "https://www.deutsche-digitale-bibliothek.de/item/GF7KDOH4IOSJB74OD6EMDCJZTE4PDLHV"
+        },
+        {
+          "title": "普罗拉纪念项目 · 1982年迁驻记录",
+          "url": "https://denkmalprora.de/von-der-heimlichen-aufruestung-zur-friedlichen-revolution/block-v/nordlicher-abschnitt/fallschirmjager"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

@@ -1,3 +1,4 @@
+import { cluster } from './counter-index.js';
 export const shortName = (item) => item.name.replace(/^(蓝方|红方)/, "").replace("合成", "");
 const ranks = {
   battalion: "II",
@@ -8,26 +9,11 @@ const ranks = {
   army: "XXXX",
   armyGroup: "XXXXX",
 };
-const colors = { blue: "#a1bdd1", red: "#dca099" };
+const colors = { blue: "#a1bdd1", red: "#dca099", civilian: '#d5d3bc' };
 
-// Group only when minimum-size counters of the same side would overlap.
-function cluster(items, screen, w, h, participants) {
-  const groups = [];
-  for (const item of items) {
-    const [x, y] = screen(item.location);
-    if (x < 0 || y < 0 || x > w || y > h) continue;
-    const key = participants.has(item)
-      ? `participant-${item.id}`
-      : item.side + (item.status ? "air" : item.symbol?.arm === "headquarters" ? "hq" : "field");
-    const near =
-      !item.status && groups.find((g) => g.key === key && Math.abs(g.x - x) < 40 && Math.abs(g.y - y) < 38);
-    if (near) {
-      const n = near.items.push(item);
-      near.x += (x - near.x) / n;
-      near.y += (y - near.y) / n;
-    } else groups.push({ key, x, y, items: [item] });
-  }
-  return groups;
+const offsets = [[0, 0]];
+for (let r = 1; r < 10; r++) {
+  for (let j = 0; j < 12; j++) offsets.push([Math.cos(j * Math.PI / 6) * r * 20, Math.sin(j * Math.PI / 6) * r * 20]);
 }
 function layout(groups, w, h, point) {
   const placed = point ? [{ x: point[0], y: point[1], width: 56, height: 56 }] : [];
@@ -47,10 +33,10 @@ function layout(groups, w, h, point) {
     let best = Infinity;
     for (let k = 0; k < variants.length; k++) {
       const [width, height] = variants[k];
-      for (let r = 0; r < 10; r++)
-        for (let j = 0; j < (r ? 12 : 1); j++) {
-          const x = Math.max(width / 2, Math.min(w - width / 2, g.ax + Math.cos((j * Math.PI) / 6) * r * 20));
-          const y = Math.max(height / 2, Math.min(h - height / 2, g.ay + Math.sin((j * Math.PI) / 6) * r * 20));
+      if (k * 8 >= best) break;
+      for (const [dx, dy] of offsets) {
+          const x = Math.max(width / 2, Math.min(w - width / 2, g.ax + dx));
+          const y = Math.max(height / 2, Math.min(h - height / 2, g.ay + dy));
           const score = Math.hypot(x - g.ax, y - g.ay) + k * 8;
           if (
             score >= best ||
@@ -62,6 +48,7 @@ function layout(groups, w, h, point) {
             continue;
           Object.assign(g, { x, y, width, height });
           best = score;
+          if (dx === 0 && dy === 0) break;
         }
     }
     if (!g.width) [g.width, g.height] = variants.at(-1);
@@ -160,9 +147,9 @@ function paint(c, g, selected) {
   }
   c.restore();
 }
-export function counters(c, items, screen, w, h, selected, battle) {
+export function counters(c, points, zoom, w, h, selected, battle) {
   const participants = new Set(battle?.units);
-  const groups = layout(cluster(items, screen, w, h, participants), w, h, battle?.point);
+  const groups = layout(cluster(points, zoom, participants), w, h, battle?.point);
   if (battle) {
     c.save();
     c.setLineDash([8, 5]);

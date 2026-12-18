@@ -1,0 +1,263 @@
+{
+  "schemaVersion": 1,
+  "motherId": "WP-SOVTRANS",
+  "aliases": [
+    "WP-SOVTRANS",
+    "SOVTRANS",
+    "苏军驻德运输航空兵"
+  ],
+  "name": "苏军驻德运输航空兵",
+  "originalName": "苏军驻德运输航空兵",
+  "shortName": "SOVTRANS",
+  "side": "red",
+  "country": "USSR",
+  "system": "soviet-air-force",
+  "echelon": "battalion",
+  "legacyEchelon": "直属",
+  "branch": "air",
+  "type": "航空兵",
+  "typeKey": "air",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "red:northag",
+  "homeRegion": "northag",
+  "parentCommand": "WP-VVS-GSFG",
+  "commandName": "驻德苏军集群空军",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "施佩伦贝格（Sperenberg）· 第226独立混合航空团驻地",
+    "x": 3026,
+    "y": 2033,
+    "lon": 13.305514,
+    "lat": 52.138732,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "施佩伦贝格（Sperenberg）· 第226独立混合航空团驻地"
+    },
+    "positionStatus": "开局指挥部代表点",
+    "displayOffset": [
+      56,
+      56
+    ],
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "An-12",
+        "equipmentId": "an-12",
+        "name": "An-12 安-12运输机〔推算〕",
+        "category": "air",
+        "legacyGroup": "运输机",
+        "legacyGroups": [
+          "运输机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 16
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "第226团沿革自1972年列装安-12。",
+        "legacyCountBasis": "参照同团早期安-8分队8架的规模，按两个同等规模分队估16架，低于后期约20架。",
+        "legacyOriginalChineseName": "An-12 安-12运输机〔推算〕"
+      },
+      {
+        "originalModel": "An-26",
+        "equipmentId": "an-26",
+        "name": "An-26 安-26运输机〔推算〕",
+        "category": "air",
+        "legacyGroup": "运输机",
+        "legacyGroups": [
+          "运输机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 8
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "第226团沿革自1972年列装安-26。",
+        "legacyCountBasis": "参照同团早期8至9架的运输分队，取8架，后期资料约10架。专用改型不另加。",
+        "legacyOriginalChineseName": "An-26 安-26运输机〔推算〕"
+      },
+      {
+        "originalModel": "An-24",
+        "equipmentId": "an-24",
+        "name": "An-24 安-24客运机〔推算〕",
+        "category": "uncategorized",
+        "legacyGroup": "客运与联络机",
+        "legacyGroups": [
+          "客运与联络机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 2
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "团史列安-24，施佩伦贝格专题记录该团客运机。",
+        "legacyCountBasis": "按后期2架客运机的规模回估，保留客运用途，不再按第113中队机组另计。",
+        "legacyOriginalChineseName": "An-24 安-24客运机〔推算〕"
+      },
+      {
+        "originalModel": "An-2",
+        "equipmentId": "an-2",
+        "name": "An-2 安-2轻型联络机〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "客运与联络机",
+        "legacyGroups": [
+          "客运与联络机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 2
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "第226团机型年表列1965至1994年使用安-2。",
+        "legacyCountBasis": "同团1970年有7架，后期仅见1架，按混合分队保留一对联络机估2架。",
+        "legacyOriginalChineseName": "An-2 安-2轻型联络机〔推算〕"
+      },
+      {
+        "originalModel": "Mi-8",
+        "equipmentId": "mi-8",
+        "name": "Mi-8 河马",
+        "category": "air",
+        "legacyGroup": "运输与联络直升机",
+        "legacyGroups": [
+          "运输与联络直升机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 10
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "第226团自1972年列米-8，驻地资料记有客舱型与运输型。",
+        "legacyCountBasis": "参照同团1970年11架米-4和1990年11架米-8的机队规模，取整估10架，含要员联络份额。",
+        "legacyOriginalChineseName": "Mi-8 米-8运输与联络直升机〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 90,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "驻德苏军集群的人员、货物运输与联络。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "第226团估列固定翼28架、直升机10架，共38架。客运、联络及专用机均在总数内，不折算成同等货运能力。排除过境飞机、第113独立混合航空中队、第39独立侦察航空分队、第239近卫独立直升机团及各集团军陆航。",
+    "readinessBasis": "开局整备率按剧本估为90%。棋位取第226团平时驻地，显示偏移避开东德第1摩步师和苏军第14近卫摩步师。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": 90,
+      "nominal": 90,
+      "phase": "免紧急动员",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "WP-VVS-GSFG",
+    "commandName": "驻德苏军集群空军"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第226独立混合航空团（226 OSAP） · 施佩伦贝格",
+      "name": "第226独立混合航空团（226 OSAP）",
+      "location": "施佩伦贝格",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "第226独立混合航空团（226 OSAP）",
+      "location": "施佩伦贝格（Sperenberg）",
+      "counts": {
+        "an-12": 16,
+        "an-26": 8,
+        "an-24": 2,
+        "an-2": 2,
+        "mi-8": 10
+      },
+      "note": "只计该团常驻机队。客运、联络与专用机占用本团份额，未按机场全部驻机数计账。",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-SOVTRANS]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/SOVTRANS/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/SOVTRANS/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/苏军驻德运输航空兵/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/苏军驻德运输航空兵/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "Michael Holm，第226独立混合航空团沿革、驻地与编制",
+        "url": "https://www.ww2.dk/new/air%20force/regiment/tap/226osap.htm"
+      },
+      {
+        "title": "16VA，施佩伦贝格驻地与第226团后期机队",
+        "url": "https://16va.be/3.5_le_transport_part1.html"
+      },
+      {
+        "title": "16VA，运输机与专用改型",
+        "url": "https://16va.be/3.5_le_transport_part2.html"
+      },
+      {
+        "title": "16VA，第113中队人员回忆与安-10专机归属",
+        "url": "https://16va.be/3.5_le_transport_part3_eng.html"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

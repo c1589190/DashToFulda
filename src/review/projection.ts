@@ -12,7 +12,7 @@ export const DEFAULT_SYNTHETIC_NOTICE =
 
 export interface ViewerProjection {
   campaignId: string;
-  synthetic: true;
+  synthetic: boolean;
   notice: string;
   currentHour: number;
   currentLabel: string;
@@ -33,16 +33,18 @@ export interface BuildProjectionOptions {
   notice?: string;
 }
 
-function readNotice(scenarioDir: string | undefined): string | undefined {
+function readScenario(scenarioDir: string | undefined, campaignId: string) {
   if (!scenarioDir) return undefined;
   const metaPath = resolve(scenarioDir, "scenario.json");
   if (!existsSync(metaPath)) return undefined;
   try {
     const meta = JSON.parse(readFileSync(metaPath, "utf8")) as {
+      campaignId?: string;
       notice?: string;
       synthetic?: boolean;
+      files?: { combatRadii?: string };
     };
-    return meta.synthetic && meta.notice ? meta.notice : undefined;
+    return meta.campaignId === campaignId ? meta : undefined;
   } catch {
     return undefined;
   }
@@ -57,13 +59,27 @@ export function buildViewerProjection(
     readFileSync(resolve(terrainDir, "metadata.json"), "utf8"),
   ) as TerrainMetadata;
   const timeline = buildTimeline(options.saveDir);
-  const notice =
-    options.notice ??
-    readNotice(options.scenarioDir) ??
-    DEFAULT_SYNTHETIC_NOTICE;
+  const scenario = readScenario(options.scenarioDir, timeline.campaignId);
+  const notice = options.notice ?? scenario?.notice ?? DEFAULT_SYNTHETIC_NOTICE;
+  // Display metadata can be revised without rewriting signed campaign history.
+  if (scenario?.files?.combatRadii && options.scenarioDir) {
+    const file = resolve(options.scenarioDir, scenario.files.combatRadii);
+    const radii: Record<string, { combatRadiusKm: number | null; status: string }> = JSON.parse(readFileSync(file, 'utf8'));
+    for (const { state } of timeline.nodes) {
+      for (const unit of state.units) {
+        const entry = radii[unit.formation.nodeId];
+        if (!entry || !['estimated', 'documented'].includes(entry.status)) continue;
+        const km = entry.combatRadiusKm;
+        if (km !== null && Number.isFinite(km) && km > 0 && unit.combatRadiusKm === undefined) {
+          unit.combatRadiusKm = km;
+          unit.radiusEstimated = entry.status === 'estimated';
+        }
+      }
+    }
+  }
   return {
     campaignId: timeline.campaignId,
-    synthetic: true,
+    synthetic: scenario?.synthetic ?? true,
     notice,
     currentHour: timeline.currentHour,
     currentLabel: timeline.currentLabel,

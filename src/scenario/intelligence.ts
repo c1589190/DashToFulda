@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { seedIntelligence, type IntelSeed, type ReportDraft } from '../intelligence/index.js';
-import { loadScenario, type ScenarioReconSubmission } from '../scenario/index.js';
+import type { LoadedScenario, ScenarioReconSubmission } from './loader.js';
 import type { ReconRefereeInput } from '../reconnaissance/index.js';
 
 interface DemoReconRound {
@@ -10,11 +10,9 @@ interface DemoReconRound {
   observations: ReportDraft[];
 }
 
-/** Keep the legacy no-recon fixture usable for independent core tests. */
-export function loadDemoScenario(assetsDir: string) {
-  const scenario = loadScenario(assetsDir);
+export function attachIntelligence(scenario: LoadedScenario, directory: string) {
   const read = <T>(name: string): T => JSON.parse(
-    readFileSync(join(scenario.scenarioDir, 'intelligence', name), 'utf8'),
+    readFileSync(join(scenario.scenarioDir, directory, name), 'utf8'),
   );
   scenario.openingState = seedIntelligence(scenario.openingState, read<IntelSeed>('opening.json'));
   for (const round of scenario.rounds) {

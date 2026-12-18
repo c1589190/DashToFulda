@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "WP-2GTASUP-main",
+      "name": "苏军第2近卫坦克集团军直属部队",
+      "side": "red",
+      "kind": "headquarters",
+      "formationNodeId": "WP-2GTASUP",
+      "location": {
+        "lon": 11.624696,
+        "lat": 52.538347
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 2400,
+          "y": 1802
+        },
+        "legacyLoc": "施塔茨（Staats，第61防空导弹旅驻区） · 直属牌代表点",
+        "terrain": "—",
+        "positionStatus": "直属牌代表点 · 并非集结",
+        "assignedSeat": "red:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "施塔茨（Staats，第61防空导弹旅驻区） · 直属牌代表点"
+        }
+      },
+      "hq": {
+        "echelon": "army",
+        "type": "军直属部队群",
+        "seatId": "red:northag",
+        "note": "H+0 旧账代表点；不代表全部下属已集结于同一点。"
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "WP-2GTASUP",
+    "legacyMotherId": "WP-2GTASUP",
+    "rootId": "WP-2GTASUP",
+    "assignedSeat": "red:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "施塔茨（Staats，第61防空导弹旅驻区） · 直属牌代表点",
+      "x": 2400,
+      "y": 1802,
+      "lon": 11.624696,
+      "lat": 52.538347,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "施塔茨（Staats，第61防空导弹旅驻区） · 直属牌代表点"
+      },
+      "positionStatus": "直属牌代表点 · 并非集结",
+      "displayOffset": [
+        -110,
+        -55
+      ],
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-2GTASUP]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/2GTASUP/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/2GTASUP/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/苏军第2近卫坦克集团军直属部队/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/苏军第2近卫坦克集团军直属部队/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "Holm：第112近卫导弹旅",
+          "url": "https://ww2.dk/new/army/rbr/112gvrbr.htm"
+        },
+        {
+          "title": "Holm：第61防空导弹旅",
+          "url": "https://ww2.dk/new/army/zrbr/61zrbr.htm"
+        },
+        {
+          "title": "美方1977年评估：Krug旅27辆发射车",
+          "url": "https://www.cia.gov/readingroom/docs/1977-10-28-A.pdf"
+        },
+        {
+          "title": "美方1984年评估：飞毛腿旅12辆",
+          "url": "https://www.cia.gov/readingroom/docs/1984-10-25.pdf"
+        },
+        {
+          "title": "费斯科夫等：第221近卫独立坦克团，晚期单位账",
+          "url": "https://info.wikireading.ru/250691"
+        },
+        {
+          "title": "独立坦克团编制（147辆、10辆BMP、18门2S1、4辆石勒喀、4辆SA-13）",
+          "url": "https://boardgamegeek.com/thread/2439710/east-german-units"
+        },
+        {
+          "title": "第221团换装：1976–80 T-55、1980–83 T-62、1983–84起T-64",
+          "url": "https://boardgamegeek.com/thread/2525754/iron-curtain-scs-takes-on-world-war-three/page/2"
+        },
+        {
+          "title": "第47营老兵回忆：至1987年仍为T-64B（未采为全团分型）",
+          "url": "http://gsvgshniki.1bb.ru/viewtopic.php?id=261&p=2"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

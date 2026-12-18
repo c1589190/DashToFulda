@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "WP-GKN-main",
+      "name": "东德北方边防司令部",
+      "side": "red",
+      "kind": "headquarters",
+      "formationNodeId": "WP-GKN",
+      "location": {
+        "lon": 11.860969,
+        "lat": 52.604974
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 2488,
+          "y": 1763
+        },
+        "legacyLoc": "施滕达尔（Stendal）",
+        "terrain": "—",
+        "positionStatus": "开局指挥部代表点",
+        "assignedSeat": "red:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "施滕达尔（Stendal）"
+        }
+      },
+      "hq": {
+        "echelon": "battalion",
+        "type": "边防司令部及下属部队",
+        "seatId": "red:northag",
+        "note": "H+0 旧账代表点；不代表全部下属已集结于同一点。"
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "WP-GKN",
+    "legacyMotherId": "WP-GKN",
+    "rootId": "WP-GKN",
+    "assignedSeat": "red:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "施滕达尔（Stendal）",
+      "x": 2488,
+      "y": 1763,
+      "lon": 11.860969,
+      "lat": 52.604974,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "施滕达尔（Stendal）"
+      },
+      "positionStatus": "开局指挥部代表点",
+      "displayOffset": [
+        0,
+        -114
+      ],
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-GKN]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/GKN/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/GKN/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/东德北方边防司令部/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/东德北方边防司令部/数据.json"
+        }
+      ],
+      "references": []
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

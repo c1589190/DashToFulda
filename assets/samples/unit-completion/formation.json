@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "documentId": "demo-tank-company-h0",
+  "root_id": "demo-tank-co",
+  "metadata": {
+    "synthetic": true,
+    "openingHour": 0,
+    "scope": "虚构坦克连，仅演示编制录入与数量核对，未分配给任何历史部队",
+    "controlTotals": { "personnel": 62, "equipment": { "m60-tank": 14 } }
+  },
+  "nodes": [
+    {
+      "id": "demo-tank-co", "parent_id": null, "name": "示例坦克连", "short_name": "示例连",
+      "side": "blue", "country": "USA", "system": "us-army", "echelon": "company", "branch": "armor", "type": "tank",
+      "source": { "kind": "synthetic", "note": "连部直属数，含连部车组" },
+      "direct": {
+        "personnel": { "status": "known", "value": 14 },
+        "equipment": {
+          "m60-tank": { "status": "known", "value": 2 },
+          "m35-truck": { "status": "unknown", "note": "连部运输车辆未报" },
+          "m88-recovery": { "status": "ambiguous", "note": "两份模拟表分别记为0辆和1辆，待确认是否临时配属" }
+        }
+      }
+    },
+    {
+      "id": "demo-tank-p1", "parent_id": "demo-tank-co", "name": "第1坦克排", "short_name": "1排",
+      "side": "blue", "country": "USA", "system": "us-army", "echelon": "platoon", "branch": "armor", "type": "tank",
+      "source": { "kind": "synthetic", "note": "示例点验表第1行" },
+      "direct": {
+        "personnel": { "status": "known", "value": 16 },
+        "equipment": { "m60-tank": { "status": "known", "value": 4 }, "m35-truck": { "status": "known", "value": 0 } }
+      }
+    },
+    {
+      "id": "demo-tank-p2", "parent_id": "demo-tank-co", "name": "第2坦克排", "short_name": "2排",
+      "side": "blue", "country": "USA", "system": "us-army", "echelon": "platoon", "branch": "armor", "type": "tank",
+      "source": { "kind": "synthetic", "note": "示例点验表第2行" },
+      "direct": {
+        "personnel": { "status": "known", "value": 16 },
+        "equipment": { "m60-tank": { "status": "known", "value": 4 } }
+      }
+    },
+    {
+      "id": "demo-tank-p3", "parent_id": "demo-tank-co", "name": "第3坦克排", "short_name": "3排",
+      "side": "blue", "country": "USA", "system": "us-army", "echelon": "platoon", "branch": "armor", "type": "tank",
+      "source": { "kind": "synthetic", "note": "示例点验表第3行只列车辆" },
+      "direct": {
+        "personnel": { "status": "estimated", "value": 16, "basis": "示例假定4辆车各4人，无排属额外人员" },
+        "equipment": { "m60-tank": { "status": "known", "value": 4 } }
+      }
+    }
+  ]
+}

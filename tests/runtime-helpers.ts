@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { initializeStore } from "../src/storage/campaign-store.js";
-import { loadScenario, type ScenarioRound } from "../src/scenario/index.js";
+import { loadScenario, type ScenarioRound } from "./fixture-scenario.js";
 import { seedIntelligence, type IntelSeed } from "../src/intelligence/index.js";
 import { Logger } from "../src/logging/index.js";
 import { DecisionRuntimeService } from "../src/runtime/service.js";

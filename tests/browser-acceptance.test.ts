@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { executeScenarioRound } from "../src/campaign/service.js";
-import { loadScenario } from "../src/scenario/index.js";
+import { loadScenario } from "./fixture-scenario.js";
 import { initializeStore } from "../src/storage/campaign-store.js";
 import { listenViewerServer } from "../src/viewer/index.js";
 import { findChromium, launchChromium } from "./browser-helpers.js";
@@ -66,6 +66,7 @@ test("4.4 浏览器切换 H+0/H+4/H+8 核对状态差异、离线点查与只读
     scenarioDir,
     port: 0,
   });
+  t.after(() => running.close());
   const browser = await launchChromium(executable);
   const snapshots: Record<number, PageSnapshot> = {};
   try {
@@ -267,27 +268,16 @@ test("4.4 浏览器切换 H+0/H+4/H+8 核对状态差异、离线点查与只读
       ),
       ["blue-11acr", "blue-3ad", "blue-central-hq"],
     );
-    await browser.evaluate(
-      `document.querySelector('#formation [data-mode="table"]').click();document.querySelector('#formation [data-mode="sample"]').click()`,
-    );
-    await browser.waitFor(`document.querySelector('#formation .attributes')?.dataset.nodeId==='us-3ad'`);
-    const expanded = await browser.evaluate<number>(`(() => {
-      const select=document.querySelector('#formation select');select.value='platoon';select.dispatchEvent(new Event('change'));
-      return document.querySelectorAll('#formation .orbat-node').length;
-    })()`);
-    assert.equal(expanded, 426);
+    await browser.evaluate(`document.querySelector('#formation [data-mode="table"]').click()`);
+    assert.equal(await browser.evaluate(`document.querySelector('#formation [data-mode="sample"], a[href="/legacy"]') === null`), true);
+    await browser.evaluate(`document.querySelector('#formation [data-id="blue-3ad"] button').click()`);
+    await browser.waitFor(`document.querySelector('#formation .attributes')?.dataset.nodeId==='blue-3ad'`);
     await browser.evaluate(`document.querySelector('#formation button[data-action="locate"]').click()`);
-    assert.equal(
-      await browser.evaluate(
-        `!document.querySelector('#sample-pin').hidden && document.querySelector('#terrain-query').innerText.includes('样例驻地')`,
-      ),
-      true,
-    );
+    await browser.waitFor(`document.querySelector('#formation').hidden`);
     // 页面只发本地请求，浏览器阅读前后存档不变。
     assert.deepEqual(listFilesRecursive(saveDir), beforeFiles);
     assert.deepEqual(hashFiles(saveDir), beforeHash);
   } finally {
     await browser.close();
-    await running.close();
   }
 });

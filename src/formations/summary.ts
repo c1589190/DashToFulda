@@ -86,7 +86,8 @@ export function summarizeNodeIds(
   }
   const personnel = emptyAggregate();
   const equipment = new Map<string, AggregateQuantity>();
-  const ordered = tree.nodes.filter((node) => unique.includes(node.id));
+  const selected = new Set(unique);
+  const ordered = tree.nodes.filter((node) => selected.has(node.id));
   for (const node of ordered) {
     addQuantity(personnel, node.direct.personnel, node.id, "personnel");
     for (const [rawKey, quantity] of Object.entries(node.direct.equipment ?? {})) {

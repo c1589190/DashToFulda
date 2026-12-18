@@ -50,9 +50,17 @@ function publishedFrames(saveDir: string) {
 
 // 阵营综合按席位已收内容取并集。保持单份估计完整，不拼接多席的推断。
 export function intelligenceFrame(saveDir: string, key: string, view: string) {
+  return intelligenceReader(saveDir)(key, view);
+}
+
+export function intelligenceReader(saveDir: string) {
+  const frames = publishedFrames(saveDir);
+  return (key: string, view: string) => projectFrame(frames, key, view);
+}
+
+function projectFrame(frames: Frame[], key: string, view: string) {
   const gm = view === "gm";
   if (!gm && view !== "red" && view !== "blue" && !isSeatId(view)) return null;
-  const frames = publishedFrames(saveDir);
   const frame = frames.find((f) => f.key === key);
   if (!frame) return null;
   const { state, hour, recon } = frame;

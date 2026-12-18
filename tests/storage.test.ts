@@ -8,7 +8,7 @@ import { freezeOrders } from "../src/orders/index.js";
 import {
   loadScenario,
   materializeScenarioOrders,
-} from "../src/scenario/index.js";
+} from "./fixture-scenario.js";
 import { signTrial } from "../src/simulation/signing.js";
 import { runTrial } from "../src/simulation/trial.js";
 import { CommitError } from "../src/storage/errors.js";

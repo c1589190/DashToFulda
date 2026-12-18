@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "NATO-WGNAVAL-main",
+      "name": "西德海军航空师",
+      "side": "blue",
+      "kind": "formation",
+      "formationNodeId": "NATO-WGNAVAL",
+      "location": {
+        "lon": 10.14409,
+        "lat": 54.379589
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 1881,
+          "y": 703
+        },
+        "legacyLoc": "基尔－霍尔特瑙（Kiel-Holtenau）· 海军航空师代表点",
+        "terrain": "—",
+        "positionStatus": "开局指挥部代表点",
+        "assignedSeat": "blue:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "基尔－霍尔特瑙（Kiel-Holtenau）· 海军航空师代表点"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "NATO-WGNAVAL",
+    "legacyMotherId": "NATO-WGNAVAL",
+    "rootId": "NATO-WGNAVAL",
+    "assignedSeat": "blue:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "基尔－霍尔特瑙（Kiel-Holtenau）· 海军航空师代表点",
+      "x": 1881,
+      "y": 703,
+      "lon": 10.14409,
+      "lat": 54.379589,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "基尔－霍尔特瑙（Kiel-Holtenau）· 海军航空师代表点"
+      },
+      "positionStatus": "开局指挥部代表点",
+      "displayOffset": [
+        0,
+        0
+      ],
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-WGNAVAL]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/WGNAVAL/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/WGNAVAL/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/西德海军航空师/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/西德海军航空师/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "德国联邦档案馆 BM 6，海军航空师名称、隶属和1980年改编",
+          "url": "https://portal.ehri-project.eu/units/de-002525-bm_6"
+        },
+        {
+          "title": "德国联邦档案馆 BM 24，第1、4联队沿革及第5联队同期档案目录",
+          "url": "https://open-data.bundesarchiv.de/ddb-bestand/DE-1958_BM_24.xml"
+        },
+        {
+          "title": "《波罗的海入口的海上安全》附录M，转引1982年手册西德海航统计",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/The_maritime_security_of_the_Baltic_Approaches-_NATO_and_the_Warsaw_Pact_%28IA_maritimesecurity00gaud%29.pdf"
+        },
+        {
+          "title": "第2联队年表，1978—1981年",
+          "url": "http://www.rolfferch.de/F104G/Geschwaderchronik_MFG2.pdf"
+        },
+        {
+          "title": "AirHistory，1980年6月2日第2联队RF-104G",
+          "url": "https://www.airhistory.net/airframe/126345"
+        },
+        {
+          "title": "AirHistory，大西洋机队20架中5架改装",
+          "url": "https://www.airhistory.net/photo/544134"
+        },
+        {
+          "title": "航空安全网，1978年4月25日大西洋61+07注销",
+          "url": "https://aviation-safety.net/asndb/328882"
+        },
+        {
+          "title": "AirHistory，海山猫接收年份",
+          "url": "https://www.airhistory.net/photo/97641/8312"
+        },
+        {
+          "title": "霍尔特瑙联队史，1972年引入Do 28，1975年海王接替搜救任务",
+          "url": "https://seeflieger.de/geschichte/geschichte1.php"
+        },
+        {
+          "title": "奥地利AIRPOWER，海军接收20架Do 28 D-2",
+          "url": "https://www.airpower.gv.at/dornier-do-28/?lang=en"
+        },
+        {
+          "title": "德国直升机博物馆，海王采购数",
+          "url": "https://www.hubschraubermuseum.de/index.php/de/?view=article&id=117&catid=14"
+        },
+        {
+          "title": "基尔机场，霍尔特瑙位置",
+          "url": "https://www.airport-kiel.de/files/Airport/Downloads/Airport%20Kiel%20-%20web%20DE.pdf"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

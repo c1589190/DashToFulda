@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "NATO-WGNORTHAIR-main",
+      "name": "西德北方航空兵",
+      "side": "blue",
+      "kind": "formation",
+      "formationNodeId": "NATO-WGNORTHAIR",
+      "location": {
+        "lon": 6.290319,
+        "lat": 51.740533
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 411,
+          "y": 2214
+        },
+        "legacyLoc": "卡尔卡尔（Kalkar）· 西德第3航空师代表点",
+        "terrain": "—",
+        "positionStatus": "开局指挥部代表点",
+        "assignedSeat": "blue:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "卡尔卡尔（Kalkar）· 西德第3航空师代表点"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "NATO-WGNORTHAIR",
+    "legacyMotherId": "NATO-WGNORTHAIR",
+    "rootId": "NATO-WGNORTHAIR",
+    "assignedSeat": "blue:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "卡尔卡尔（Kalkar）· 西德第3航空师代表点",
+      "x": 411,
+      "y": 2214,
+      "lon": 6.290319,
+      "lat": 51.740533,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "卡尔卡尔（Kalkar）· 西德第3航空师代表点"
+      },
+      "positionStatus": "开局指挥部代表点",
+      "displayOffset": [
+        0,
+        0
+      ],
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-WGNORTHAIR]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/WGNORTHAIR/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/WGNORTHAIR/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/西德北方航空兵/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/西德北方航空兵/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "联邦档案馆BL15改编序列",
+          "url": "https://www.archivportal-d.de/item/FIKQC2SCXICI4QNPWPMVTVGPNKXEOZX3?isThumbnailFiltered="
+        },
+        {
+          "title": "西德联邦议会1981年装备议案",
+          "url": "https://dserver.bundestag.de/btd/09/008/0900882.pdf"
+        },
+        {
+          "title": "第43联队沿革",
+          "url": "http://www.10wtac.be/Jagdbombergeschwader%2043.html"
+        },
+        {
+          "title": "《Klassiker der Luftfahrt》，第41联队换装史",
+          "url": "https://www.archive.org/download/kdf-2015-07/KDF-2015-02_text.pdf"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

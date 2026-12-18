@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "NATO-EUROA-main",
+      "name": "欧罗巴联合空域联队",
+      "side": "blue",
+      "kind": "formation",
+      "formationNodeId": "NATO-EUROA",
+      "location": {
+        "lon": 6.360501,
+        "lat": 51.16011
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 423,
+          "y": 2561
+        },
+        "legacyLoc": "赖因达伦（Rheindahlen）· 英国驻德空军总部代表点",
+        "terrain": "—",
+        "positionStatus": "开局指挥部代表点",
+        "assignedSeat": "blue:northag",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "赖因达伦（Rheindahlen）· 英国驻德空军总部代表点"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "NATO-EUROA",
+    "legacyMotherId": "NATO-EUROA",
+    "rootId": "NATO-EUROA",
+    "assignedSeat": "blue:northag",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "赖因达伦（Rheindahlen）· 英国驻德空军总部代表点",
+      "x": 423,
+      "y": 2561,
+      "lon": 6.360501,
+      "lat": 51.16011,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "赖因达伦（Rheindahlen）· 英国驻德空军总部代表点"
+      },
+      "positionStatus": "开局指挥部代表点",
+      "displayOffset": [
+        0,
+        0
+      ],
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-EUROA]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/EUROA/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/EUROA/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/欧罗巴联合空域联队/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/欧罗巴联合空域联队/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "RAF Air Historical Branch，驻德航空兵规模",
+          "url": "https://raf.mod.uk/what-we-do/our-history/air-historical-branch/regional-studies-post-coldwar-narratives/british-defence-policy-and-the-royal-air-force-may1979-april1988/"
+        },
+        {
+          "title": "荷兰国防部，吕伐登及F-16换装",
+          "url": "https://www.defensie.nl/defensieonderdelen/koninklijke-luchtmacht/vliegbases-en-luchtmachtonderdelen/leeuwarden/geschiedenis"
+        },
+        {
+          "title": "荷兰军事史研究所，第306中队F-104G",
+          "url": "https://data.collectienederland.nl/page/aggregation/nimh/2157-015977"
+        },
+        {
+          "title": "荷兰军事期刊，驻德防空导弹群",
+          "url": "https://militairespectator.nl/sites/default/files/bestanden/uitgaven/MS%201988-06.pdf"
+        },
+        {
+          "title": "西班牙国防部《Ejército》，比利时服役飞机近年对照",
+          "url": "https://publicaciones.defensa.gob.es/media/downloadable/files/links/r/e/revista_ejercito_490.pdf"
+        },
+        {
+          "title": "比利时议会，驻西德防空部队回顾",
+          "url": "https://www.lachambre.be/QRVA/pdf/55/55K0051.pdf"
+        },
+        {
+          "title": "荷兰第12群沿革表（1975—1988年）",
+          "url": "https://voaweb.nl/wp-content/uploads/2020/08/SB_2016_03.pdf"
+        },
+        {
+          "title": "丹麦国防军 · 第727中队1980年率先换装",
+          "url": "https://www.forsvaret.dk/da/nyheder/2022/eskadrille-f35/"
+        },
+        {
+          "title": "丹麦国防军 · 1980年1月18日首次接机",
+          "url": "https://www.forsvaret.dk/da/nyhedsarkiv/flyverstaben/2005/forsvarsminister-soren-gade-lander-i-f-16/"
+        },
+        {
+          "title": "Scramble · 丹麦空军中队及基地沿革",
+          "url": "https://scramble.nl/planning/orbats/denmark/denmark-defence-forces-history"
+        },
+        {
+          "title": "美国空军 · 1979年12月至1980年6月第32中队驻荷记录",
+          "url": "https://www.af.mil/DesktopModules/ArticleCS/Print.aspx?PortalId=1&ModuleId=858&Article=108858"
+        },
+        {
+          "title": "美国空军 · 1981年第32中队沿革旁证",
+          "url": "https://www.af.mil/About-Us/Biographies/Display/Article/105587/About-Us/brigadier-general-garryl-c-sipple/"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

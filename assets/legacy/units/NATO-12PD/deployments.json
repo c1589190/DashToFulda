@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "NATO-12PD-main",
+      "name": "西德第12装甲师",
+      "side": "blue",
+      "kind": "formation",
+      "formationNodeId": "NATO-12PD",
+      "location": {
+        "lon": 9.812021,
+        "lat": 49.727044
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 1710,
+          "y": 3450
+        },
+        "legacyLoc": "维尔茨堡（西德）",
+        "terrain": "—",
+        "positionStatus": null,
+        "assignedSeat": "blue:fulda",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "维尔茨堡（西德）"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "NATO-12PD",
+    "legacyMotherId": "NATO-12PD",
+    "rootId": "NATO-12PD",
+    "assignedSeat": "blue:fulda",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "维尔茨堡（西德）",
+      "x": 1710,
+      "y": 3450,
+      "lon": 9.812021,
+      "lat": 49.727044,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "维尔茨堡（西德）"
+      },
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-12PD]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "旧版兵牌数据",
+          "path": "../game_units/12PD/数据.json"
+        }
+      ],
+      "references": []
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

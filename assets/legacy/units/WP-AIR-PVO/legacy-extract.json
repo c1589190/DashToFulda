@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "motherId": "WP-AIR-PVO",
+  "aliases": [
+    "WP-AIR-PVO",
+    "国土防空支援",
+    "PVOSUP"
+  ],
+  "name": "苏军国土防空军支援群",
+  "originalName": "苏军国土防空军支援群",
+  "shortName": "国土防空支援",
+  "side": "red",
+  "country": "USSR",
+  "system": "soviet-air-force",
+  "echelon": "division",
+  "legacyEchelon": "XX",
+  "branch": "airDefense",
+  "type": "后方航空支援",
+  "typeKey": "airDefense",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "red:fulda",
+  "homeRegion": "fulda",
+  "parentCommand": null,
+  "commandName": null,
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "off_map",
+    "loc": "离图后方支援区",
+    "x": 0,
+    "y": 0,
+    "terrain": "—"
+  },
+  "offMap": {
+    "reason": "not_on_map_at_h0",
+    "status": "off_map",
+    "note": null,
+    "arrivalBase": {
+      "personnel": 38,
+      "equip": 38,
+      "ready": 38,
+      "full": 38
+    },
+    "arrival": {
+      "personnel": "H+38",
+      "equip": "H+38",
+      "ready": "H+38",
+      "full": "H+38"
+    }
+  },
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "Su-15",
+        "equipmentId": "su-15",
+        "name": "苏-15",
+        "category": "uncategorized",
+        "legacyGroup": "截击机",
+        "legacyGroups": [
+          "截击机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 0
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "苏-15"
+      },
+      {
+        "originalModel": "Tu-128",
+        "equipmentId": "tu-128",
+        "name": "图-128",
+        "category": "uncategorized",
+        "legacyGroup": "截击机",
+        "legacyGroups": [
+          "截击机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 0
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "图-128"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": {
+    "source": {
+      "kind": "legacy",
+      "locator": "game_units/_war_state.js → units[WP-AIR-PVO].plan"
+    },
+    "equipment": [
+      {
+        "originalModel": "Su-15",
+        "equipmentId": "su-15",
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 42
+        }
+      },
+      {
+        "originalModel": "Tu-128",
+        "equipmentId": "tu-128",
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 8
+        }
+      }
+    ]
+  },
+  "legacyState": {
+    "str": 0,
+    "morale": "高",
+    "log": "待到位",
+    "contact": 0,
+    "task": "H+38 到齐并可投入；是否使用由红方下令。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "剧本编制：苏-15 ×42、图-128 ×8；两型分别记账，不并入第16航空集团军。",
+    "readinessBasis": null,
+    "static": null,
+    "displayOnly": null,
+    "onMap": false,
+    "deployed": false,
+    "arrived": false,
+    "commandOnly": null
+  },
+  "legacySubunits": [],
+  "legacySubunitEquip": [],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-AIR-PVO]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "旧版兵牌数据",
+        "path": "../game_units/PVOSUP/数据.json"
+      }
+    ],
+    "references": []
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "H+0 不在图或未到场；进入条件/入场时刻见 offMap 与 review.md",
+    "部分型号 H+0 数量为零（未到场/未取装），满编计划单列",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md",
+    "旧账未列下级番号明细"
+  ],
+  "readyForPlay": false
+}

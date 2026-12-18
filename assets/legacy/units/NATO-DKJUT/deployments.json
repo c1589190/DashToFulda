@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "entities": [],
+  "metadata": {
+    "motherId": "NATO-DKJUT",
+    "legacyMotherId": "NATO-DKJUT",
+    "rootId": "NATO-DKJUT",
+    "assignedSeat": "blue:northag",
+    "deploymentStatus": "off_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "off_map",
+      "loc": "丹麦弗雷德里西亚（Fredericia）",
+      "positionStatus": "丹麦本土 · 入场待裁定",
+      "terrain": "—"
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-DKJUT]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [
+        {
+          "title": "单位简介",
+          "path": "../北德兵牌/game_units/DKJUT/简介.md"
+        },
+        {
+          "title": "经历",
+          "path": "../北德兵牌/game_units/DKJUT/经历.md"
+        },
+        {
+          "title": "史料与估值依据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/丹麦日德兰师/史料核对.md"
+        },
+        {
+          "title": "北德母版数据",
+          "path": "../北德兵牌/初始部队状态/游戏母版数据/丹麦日德兰师/数据.json"
+        }
+      ],
+      "references": [
+        {
+          "title": "丹麦军事史期刊，1973年改革与豹1换装",
+          "url": "https://tidsskrift.dk/frakrigogfred/article/download/163893/205304/364051"
+        },
+        {
+          "title": "丹麦国家档案馆军队全宗目录（1660–1980）",
+          "url": "https://slaegtsbibliotek.dk/900261.pdf"
+        },
+        {
+          "title": "西班牙国防部《Ejército》，1981年初丹麦采购进度",
+          "url": "https://bibliotecavirtual.defensa.gob.es/BVMDefensa/es/catalogo_imagenes/grupo.do?path=71651"
+        },
+        {
+          "title": "日德兰师沿革及1975年迁驻",
+          "url": "https://de.wikipedia.org/wiki/J%C3%BCtland-Division"
+        }
+      ]
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。",
+    "offMap": {
+      "reason": "not_on_map_at_h0",
+      "status": "丹麦本土 · 入场待裁定",
+      "note": "丹麦本土 · 入场待裁定",
+      "notArrived": true,
+      "readiness": {
+        "initial": null,
+        "nominal": null,
+        "phase": "未到达",
+        "mobilizationHours": 0,
+        "remaining": 0,
+        "arrivalCount": 0,
+        "batches": [],
+        "division": false,
+        "entryHour": null,
+        "entryRemaining": null,
+        "entered": false
+      }
+    }
+  }
+}

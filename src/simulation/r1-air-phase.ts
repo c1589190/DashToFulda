@@ -154,7 +154,7 @@ function resolveCard(
     throw new TrialError("UNKNOWN_AIRBASE", "3A", `航空牌 ${index} 引用未知机场`);
   }
   const side = raw.side ?? base.side;
-  if (side !== base.side) {
+  if (side === 'civilian' || side !== base.side) {
     throw new TrialError("INVALID_REFEREE_INPUT", "3A", "航空牌阵营与机场不一致");
   }
   if (raw.side && raw.side !== side) {

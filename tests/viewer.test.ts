@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { sha256Hex } from "../src/storage/digest.js";
 import { executeScenarioRound } from "../src/campaign/service.js";
 import { buildTimeline } from "../src/review/timeline.js";
-import { loadScenario } from "../src/scenario/index.js";
+import { loadScenario } from "./fixture-scenario.js";
 import { initializeStore } from "../src/storage/campaign-store.js";
 import { lonLatToSamplePixel } from "../src/terrain/index.js";
 import { listenViewerServer } from "../src/viewer/index.js";
@@ -104,6 +104,7 @@ test("4.2 只读复盘服务提供分层设色投影、地形点查与兵牌定�
           assert.ok(pixel.col >= 0 && pixel.col < 320 && pixel.row >= 0 && pixel.row < 256, unit.id);
       }
       for (const airbase of node.state.airbases) {
+        assert.ok(airbase.location);
         const pixel = lonLatToSamplePixel(projection.terrain, airbase.location.lon, airbase.location.lat);
         if (airbase.id === "blue-northag-ab") {
           assert.ok(

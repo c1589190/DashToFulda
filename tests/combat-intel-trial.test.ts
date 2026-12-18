@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { addReport, type EngagementIntelInput } from "../src/intelligence/index.js";
-import { loadScenario, materializeScenarioOrders } from "../src/scenario/index.js";
+import { loadScenario, materializeScenarioOrders } from "./fixture-scenario.js";
 import { freezeOrders } from "../src/orders/index.js";
 import { runTrial } from "../src/simulation/trial.js";
 import { TrialError } from "../src/simulation/errors.js";

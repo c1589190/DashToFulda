@@ -1,0 +1,715 @@
+{
+  "schemaVersion": 1,
+  "motherId": "WP-6GMRD",
+  "aliases": [
+    "WP-6GMRD",
+    "苏第6近摩师"
+  ],
+  "name": "苏军第6近卫摩步师",
+  "originalName": "苏军第6近卫摩步师",
+  "shortName": null,
+  "side": "red",
+  "country": "USSR",
+  "system": "soviet-army",
+  "echelon": "division",
+  "legacyEchelon": "XX",
+  "branch": "mechanizedInfantry",
+  "type": "摩托化步兵师",
+  "typeKey": "mechanizedInfantry",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "red:hq",
+  "homeRegion": "hq",
+  "parentCommand": null,
+  "commandName": "苏军第20近卫集团军",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "贝尔瑙（Bernau）",
+    "x": 3130,
+    "y": 1714,
+    "lon": 13.589286,
+    "lat": 52.680504,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "贝尔瑙（Bernau）"
+    },
+    "positionStatus": "待命",
+    "displayOffset": [
+      -56,
+      -22
+    ]
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "T-64A",
+        "equipmentId": "t-64a",
+        "name": "T-64A 主战坦克",
+        "category": "armor",
+        "legacyGroup": "坦克",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 190
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "1979见T-64，子型推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "T-64A 主战坦克"
+      },
+      {
+        "originalModel": "T-55",
+        "equipmentId": "t-55",
+        "name": "T-55 中型坦克",
+        "category": "armor",
+        "legacyGroup": "坦克",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 76
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "1979本师",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "T-55 中型坦克"
+      },
+      {
+        "originalModel": "PT-76",
+        "equipmentId": "pt-76",
+        "name": "PT-76 两栖侦察坦克",
+        "category": "armor",
+        "legacyGroup": "两栖侦察坦克",
+        "legacyGroups": [
+          "两栖侦察坦克"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 15
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "PT-76 两栖侦察坦克"
+      },
+      {
+        "originalModel": "BMP-1",
+        "equipmentId": "bmp-1",
+        "name": "BMP-1",
+        "category": "armor",
+        "legacyGroup": "步战车",
+        "legacyGroups": [
+          "步战车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 103
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "1979见BMP，子型推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "BMP-1 步兵战车"
+      },
+      {
+        "originalModel": "BTR-60PB",
+        "equipmentId": "btr-60pb",
+        "name": "BTR-60",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 210
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "BTR-60PB 轮式装甲输送车"
+      },
+      {
+        "originalModel": "BRDM-2",
+        "equipmentId": "brdm-2",
+        "name": "BRDM-2 轮式侦察车",
+        "category": "transport",
+        "legacyGroup": "装甲侦察车",
+        "legacyGroups": [
+          "装甲侦察车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "BRDM-2 轮式侦察车"
+      },
+      {
+        "originalModel": "2S1",
+        "equipmentId": "2s1",
+        "name": "2S1 石竹",
+        "category": "artillery",
+        "legacyGroup": "自行火炮",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "原表有歧义，推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "2S1 石竹 122毫米自行榴弹炮"
+      },
+      {
+        "originalModel": "2S3",
+        "equipmentId": "2s3",
+        "name": "2S3 金合欢",
+        "category": "artillery",
+        "legacyGroup": "自行火炮",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "原表有歧义，推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "2S3 金合欢 152毫米自行榴弹炮"
+      },
+      {
+        "originalModel": "BM-21",
+        "equipmentId": "bm-21",
+        "name": "BM-21 冰雹",
+        "category": "artillery",
+        "legacyGroup": "火箭炮",
+        "legacyGroups": [
+          "火箭炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "BM-21 冰雹火箭炮"
+      },
+      {
+        "originalModel": "9K52",
+        "equipmentId": "9k52",
+        "name": "9K52 月神-M 发射车〔通表〕",
+        "category": "missile",
+        "legacyGroup": "师属导弹",
+        "legacyGroups": [
+          "师属导弹"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 4
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "9K52 月神-M 战术导弹发射车"
+      },
+      {
+        "originalModel": "PM-43",
+        "equipmentId": "pm-43",
+        "name": "PM-43 120毫米迫击炮",
+        "category": "artillery",
+        "legacyGroup": "迫击炮",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "PM-43 120毫米迫击炮"
+      },
+      {
+        "originalModel": "AGS-17",
+        "equipmentId": "ags-17",
+        "name": "AGS-17 自动榴弹发射器",
+        "category": "infantryWeapons",
+        "legacyGroup": "自动榴弹发射器",
+        "legacyGroups": [
+          "自动榴弹发射器"
+        ],
+        "unit": "挺",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "1980驻德苏军，配属推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "AGS-17 自动榴弹发射器"
+      },
+      {
+        "originalModel": "9K111",
+        "equipmentId": "9k111",
+        "name": "9K111 便携发射器〔推算〕",
+        "category": "antiTank",
+        "legacyGroup": "反坦克导弹",
+        "legacyGroups": [
+          "反坦克导弹"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "9K111 巴松管便携发射器"
+      },
+      {
+        "originalModel": "9P148",
+        "equipmentId": "9p148",
+        "name": "9P148 反坦克导弹车（含车载架）",
+        "category": "antiTank",
+        "legacyGroup": "反坦克导弹",
+        "legacyGroups": [
+          "反坦克导弹"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 9
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "9P148 反坦克导弹车（含车载架）"
+      },
+      {
+        "originalModel": "MT-12",
+        "equipmentId": "mt-12",
+        "name": "MT-12 100毫米牵引反坦克炮",
+        "category": "antiTank",
+        "legacyGroup": "反坦克炮",
+        "legacyGroups": [
+          "反坦克炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MT-12 100毫米牵引反坦克炮"
+      },
+      {
+        "originalModel": "MT-LB",
+        "equipmentId": "mt-lb",
+        "name": "MT-LB 反坦克炮牵引车",
+        "category": "logistics",
+        "legacyGroup": "牵引车",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MT-LB 反坦克炮牵引车"
+      },
+      {
+        "originalModel": "SA-8",
+        "equipmentId": "sa-8",
+        "name": "SA-8 黄蜂防空导弹发射车",
+        "category": "airDefense",
+        "legacyGroup": "防空导弹车",
+        "legacyGroups": [
+          "防空导弹车"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 20
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "1979本师",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "SA-8 黄蜂防空导弹车"
+      },
+      {
+        "originalModel": "SA-9",
+        "equipmentId": "sa-9",
+        "name": "SA-9 箭-1 近程防空车",
+        "category": "airDefense",
+        "legacyGroup": "防空导弹车",
+        "legacyGroups": [
+          "防空导弹车"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 16
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "1979师内有记录",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "SA-9 箭-1 近程防空车"
+      },
+      {
+        "originalModel": "ZSU-23-4",
+        "equipmentId": "zsu-23-4",
+        "name": "ZSU-23-4 石勒喀",
+        "category": "airDefense",
+        "legacyGroup": "自行高炮",
+        "legacyGroups": [
+          "自行高炮"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 16
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ZSU-23-4 石勒喀自行高炮"
+      },
+      {
+        "originalModel": "SA-7",
+        "equipmentId": "sa-7",
+        "name": "SA-7 便携防空发射器〔推算〕",
+        "category": "airDefense",
+        "legacyGroup": "单兵防空",
+        "legacyGroups": [
+          "单兵防空"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 60
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "SA-7 箭-2 便携防空发射器"
+      },
+      {
+        "originalModel": "MTU-20",
+        "equipmentId": "mtu-20",
+        "name": "MTU-20 装甲架桥车",
+        "category": "engineer",
+        "legacyGroup": "工程装甲车",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 10
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MTU-20 装甲架桥车"
+      },
+      {
+        "originalModel": "BTS-4",
+        "equipmentId": "bts-4",
+        "name": "BTS-4 履带抢救车",
+        "category": "uncategorized",
+        "legacyGroup": "装甲救援车",
+        "legacyGroups": [
+          "装甲救援车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 9
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "BTS-4 履带抢救车"
+      },
+      {
+        "originalModel": "ZIL-131／Ural-375D",
+        "equipmentId": "zil-131-ural-375d",
+        "name": "ZIL-131／Ural-375D 通用卡车（合计）",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 720
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ZIL-131／Ural-375D 通用卡车（合计）"
+      },
+      {
+        "originalModel": "UAZ-469",
+        "equipmentId": "uaz-469",
+        "name": "UAZ-469 轻型通用车",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 144
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "UAZ-469 轻型通用车"
+      },
+      {
+        "originalModel": "ATZ-5-375",
+        "equipmentId": "atz-5-375",
+        "name": "ATZ-5-375 油罐车",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 96
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ATZ-5-375 油罐车"
+      },
+      {
+        "originalModel": "ZIL-131 Ammo",
+        "equipmentId": "zil-131-ammo",
+        "name": "ZIL-131 弹药补给车",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 84
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ZIL-131 弹药补给车"
+      },
+      {
+        "originalModel": "MTP-AT",
+        "equipmentId": "mtp-at",
+        "name": "MTP-AT 轮式抢修救援车",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 27
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MTP-AT 轮式抢修救援车"
+      },
+      {
+        "originalModel": "UAZ-452A",
+        "equipmentId": "uaz-452a",
+        "name": "UAZ-452A 轮式救护车",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "UAZ-452A 轮式救护车"
+      },
+      {
+        "originalModel": "R-142N",
+        "equipmentId": "r-142n",
+        "name": "R-142N 轮式通信车",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "R-142N 轮式通信车"
+      },
+      {
+        "originalModel": "ZIL-131 Engineer",
+        "equipmentId": "zil-131-engineer",
+        "name": "ZIL-131 工程车",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 30
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "剧本推算",
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "ZIL-131 工程车"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 92,
+    "morale": "—",
+    "log": "—",
+    "contact": null,
+    "task": "总指挥部直辖 · 暂未划归战线",
+    "lossLast": null,
+    "lossTotal": null,
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "第82近卫摩步团有1979年BMP记录。第400炮兵团的口径与型号记载冲突，两个炮型均保留推算。 1980年通用摩步师表列坦克281辆，含两栖侦察坦克15辆，余266辆含独立坦克营。",
+    "readinessBasis": "参照北德苏军常备部队，开局整备取92%作为剧本估值。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "commandName": "苏军第20近卫集团军"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第16、81、82近卫摩步团",
+      "name": "第16近卫摩步团",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 0,
+      "original": "第16、81、82近卫摩步团",
+      "name": "第81近卫摩步团",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 0,
+      "original": "第16、81、82近卫摩步团",
+      "name": "第82近卫摩步团",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第68近卫坦克团",
+      "name": "第68近卫坦克团",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第400炮兵团",
+      "name": "第400炮兵团",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "第288近卫防空导弹团",
+      "name": "第288近卫防空导弹团",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 4,
+      "original": "第10独立坦克营及师属保障部队",
+      "name": "第10独立坦克营及师属保障部队",
+      "location": null,
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-6GMRD]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [],
+    "references": []
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

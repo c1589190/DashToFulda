@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "entities": [
+    {
+      "id": "WP-20GASUP-main",
+      "name": "苏军第20近卫集团军直属群",
+      "side": "red",
+      "kind": "headquarters",
+      "formationNodeId": "WP-20GASUP",
+      "location": {
+        "lon": 13.819178,
+        "lat": 52.829916
+      },
+      "source": "legacy-derived",
+      "metadata": {
+        "legacyPixel": {
+          "x": 3215,
+          "y": 1625
+        },
+        "legacyLoc": "埃伯斯瓦尔德（Eberswalde）",
+        "terrain": null,
+        "positionStatus": "待命",
+        "assignedSeat": "red:hq",
+        "coordinateConversion": {
+          "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+          "source": "old/.../地图/affine_quad.json",
+          "placeNameCrossCheck": "埃伯斯瓦尔德（Eberswalde）"
+        }
+      },
+      "hq": {
+        "echelon": "army",
+        "type": "集团军直属群",
+        "seatId": "red:hq",
+        "note": "H+0 旧账代表点；不代表全部下属已集结于同一点。"
+      }
+    }
+  ],
+  "metadata": {
+    "motherId": "WP-20GASUP",
+    "legacyMotherId": "WP-20GASUP",
+    "rootId": "WP-20GASUP",
+    "assignedSeat": "red:hq",
+    "deploymentStatus": "on_map",
+    "position": {
+      "system": "legacy-board-pixel",
+      "status": "on_map",
+      "loc": "埃伯斯瓦尔德（Eberswalde）",
+      "x": 3215,
+      "y": 1625,
+      "lon": 13.819178,
+      "lat": 52.829916,
+      "conversion": {
+        "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+        "source": "old/.../地图/affine_quad.json",
+        "placeNameCrossCheck": "埃伯斯瓦尔德（Eberswalde）"
+      },
+      "positionStatus": "待命",
+      "displayOffset": [
+        68,
+        -15
+      ]
+    },
+    "source": {
+      "kind": "legacy",
+      "title": "《富尔达 1980》0.7.0 H+0 统一账",
+      "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-20GASUP]",
+      "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+      "documents": [],
+      "references": []
+    },
+    "note": "H+0 母建制独立部署；未列出的下级默认继承根部署位置。"
+  }
+}

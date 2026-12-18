@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "motherId": "WP-2GTA",
+  "aliases": [
+    "WP-2GTA",
+    "2GTA",
+    "苏第2近卫坦集"
+  ],
+  "name": "苏军第2近卫坦克集团军",
+  "originalName": "苏军第2近卫坦克集团军",
+  "shortName": "2GTA",
+  "side": "red",
+  "country": "USSR",
+  "system": "soviet-army",
+  "echelon": "army",
+  "legacyEchelon": "XXXX",
+  "branch": "armor",
+  "type": "集团军指挥部",
+  "typeKey": "armor",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "red:northag",
+  "homeRegion": "northag",
+  "parentCommand": null,
+  "commandName": null,
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "菲尔斯滕贝格（Fürstenberg/Havel） · 集团军指挥部代表点",
+    "x": 2957,
+    "y": 1423,
+    "lon": 13.122982,
+    "lat": 53.179935,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "菲尔斯滕贝格（Fürstenberg/Havel） · 集团军指挥部代表点"
+    },
+    "positionStatus": "集团军指挥部代表点",
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [],
+    "textGroups": [
+      {
+        "group": "口径",
+        "text": "本牌不计库存；直属部队与各师另列。",
+        "locator": "game_units/_war_state.js → units[WP-2GTA].equip[口径].text"
+      }
+    ]
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": null,
+    "morale": "—",
+    "log": "待定",
+    "contact": 0,
+    "task": "按平时驻地记录；未设定战时展开",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "只把司令部作为指挥节点；军直属编制另见直属兵牌，不汇总直属部队或各师。",
+    "readinessBasis": "只记录指挥位置，不推定集团军整体战力或士气。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": true,
+    "readiness": {
+      "initial": null,
+      "nominal": null,
+      "phase": "仅指挥部",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    }
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第12近卫坦克师 · 诺伊鲁平",
+      "name": "第12近卫坦克师",
+      "location": "诺伊鲁平",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第16近卫坦克师 · 新施特雷利茨",
+      "name": "第16近卫坦克师",
+      "location": "新施特雷利茨",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第25坦克师 · 福格尔桑",
+      "name": "第25坦克师",
+      "location": "福格尔桑",
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "第21摩步师 · 佩尔莱贝格",
+      "name": "第21摩步师",
+      "location": "佩尔莱贝格",
+      "note": null
+    },
+    {
+      "index": 4,
+      "original": "第94近卫摩步师 · 什未林（施韦林）",
+      "name": "第94近卫摩步师",
+      "location": "什未林（施韦林）",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "第12近卫坦克师",
+      "location": "诺伊鲁平",
+      "counts": {},
+      "note": "建制有据，具体装备或当月数量未赋值。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第16近卫坦克师",
+      "location": "新施特雷利茨",
+      "counts": {},
+      "note": "建制有据，具体装备或当月数量未赋值。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "第25坦克师",
+      "location": "福格尔桑",
+      "counts": {},
+      "note": "建制有据，具体装备或当月数量未赋值。",
+      "aggregate": false
+    },
+    {
+      "index": 3,
+      "name": "第21摩步师",
+      "location": "佩尔莱贝格",
+      "counts": {},
+      "note": "建制有据，具体装备或当月数量未赋值。",
+      "aggregate": false
+    },
+    {
+      "index": 4,
+      "name": "第94近卫摩步师",
+      "location": "什未林（施韦林）",
+      "counts": {},
+      "note": "建制有据，具体装备或当月数量未赋值。",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[WP-2GTA]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/2GTA/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/2GTA/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/苏军第2近卫坦克集团军/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/苏军第2近卫坦克集团军/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "Holm：本集团军1980年编制与驻地",
+        "url": "https://ww2.dk/new/army/armies/2gvta.htm"
+      },
+      {
+        "title": "Holm：另一集团军1980年与改编栏",
+        "url": "https://ww2.dk/new/army/armies/3oa.htm"
+      },
+      {
+        "title": "Hryciuk：1979书目、后期重组和装备换装",
+        "url": "https://wbh.wp.mil.pl/c/pages/atts/2025/10/b2.7.Grzegorz_Hryciuk_A_my_stoimy_tu_z_misja.pdf"
+      },
+      {
+        "title": "中文逐年编制旁证（1980、1981年栏）",
+        "url": "http://warsawto.org/bbs/simple/index.php?t47156.html"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "存在纯文字装备组，未计入数值库存：口径: 本牌不计库存；直属部队与各师另列。",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

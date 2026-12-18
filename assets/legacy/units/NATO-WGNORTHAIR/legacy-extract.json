@@ -1,0 +1,251 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-WGNORTHAIR",
+  "aliases": [
+    "NATO-WGNORTHAIR",
+    "WGNORTHAIR",
+    "西德北方航空兵"
+  ],
+  "name": "西德北方航空兵",
+  "originalName": "西德北方航空兵",
+  "shortName": "WGNORTHAIR",
+  "side": "blue",
+  "country": "FRG",
+  "system": "west-german-air-force",
+  "echelon": "battalion",
+  "legacyEchelon": "直属",
+  "branch": "air",
+  "type": "航空兵",
+  "typeKey": "air",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:northag",
+  "homeRegion": "northag",
+  "parentCommand": "NATO-WGAF",
+  "commandName": "西德空军",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "卡尔卡尔（Kalkar）· 西德第3航空师代表点",
+    "x": 411,
+    "y": 2214,
+    "lon": 6.290319,
+    "lat": 51.740533,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "卡尔卡尔（Kalkar）· 西德第3航空师代表点"
+    },
+    "positionStatus": "开局指挥部代表点",
+    "displayOffset": [
+      0,
+      0
+    ],
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "Fiat G.91R/3",
+        "equipmentId": "fiat-g-91r-3",
+        "name": "Fiat G.91R/3 轻型战斗轰炸机〔推算〕",
+        "category": "air",
+        "legacyGroup": "轻型战斗轰炸机",
+        "legacyGroups": [
+          "轻型战斗轰炸机"
+        ],
+        "unit": "架",
+        "quantity": {
+          "status": "known",
+          "value": 72
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "第41、43联队换装沿革",
+        "legacyCountBasis": "两联队各估36架",
+        "legacyOriginalChineseName": "Fiat G.91R/3 轻型战斗轰炸机〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 90,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "第41、第43联队合列开局新增库存，北方其他已列联队与富尔达共用原账。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "西德第3航空师和第4航空师属北部编成。富尔达第4航空师已经列第31、第36、第71、第52等单位，本牌只补第41和第43联队的72架G.91。每联队按两个中队、每队18架估列。训练与导弹部队按独立编制保留。",
+    "readinessBasis": "开局整备率按剧本取90%。地图棋位以平时指挥部为代表点。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": 90,
+      "nominal": 90,
+      "phase": "免紧急动员",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "NATO-WGAF",
+    "commandName": "西德空军"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第41轻型战斗联队（LeKG 41） · 胡苏姆",
+      "name": "第41轻型战斗联队（LeKG 41）",
+      "location": "胡苏姆",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第43战斗轰炸联队（JaboG 43） · 奥尔登堡",
+      "name": "第43战斗轰炸联队（JaboG 43）",
+      "location": "奥尔登堡",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第31、第36战斗轰炸联队和第52侦察联队 · 内尔弗尼希、莱讷、莱克",
+      "name": "第31战斗轰炸联队",
+      "location": "内尔弗尼希、莱讷、莱克",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第31、第36战斗轰炸联队和第52侦察联队 · 内尔弗尼希、莱讷、莱克",
+      "name": "第36战斗轰炸联队",
+      "location": "内尔弗尼希、莱讷、莱克",
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第31、第36战斗轰炸联队和第52侦察联队 · 内尔弗尼希、莱讷、莱克",
+      "name": "第52侦察联队",
+      "location": "内尔弗尼希、莱讷、莱克",
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "第4航空师及第71歼击联队 · 奥里希、维特蒙德",
+      "name": "第4航空师",
+      "location": "奥里希、维特蒙德",
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "第4航空师及第71歼击联队 · 奥里希、维特蒙德",
+      "name": "第71歼击联队",
+      "location": "奥里希、维特蒙德",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "第41轻型战斗联队（LeKG 41）",
+      "location": "胡苏姆",
+      "counts": {
+        "fiat-g-91r-3": 36
+      },
+      "note": "早期80年代换装Alpha Jet，开局沿用G.91。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第43战斗轰炸联队（JaboG 43）",
+      "location": "奥尔登堡",
+      "counts": {
+        "fiat-g-91r-3": 36
+      },
+      "note": "1979年改用JaboG番号，首架Alpha Jet于1980年10月交付。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "第31、第36战斗轰炸联队和第52侦察联队",
+      "location": "内尔弗尼希、莱讷、莱克",
+      "counts": {},
+      "note": "史实属北方第3航空师，游戏飞机库存由富尔达第4航空师牌记账。",
+      "aggregate": false
+    },
+    {
+      "index": 3,
+      "name": "第4航空师及第71歼击联队",
+      "location": "奥里希、维特蒙德",
+      "counts": {},
+      "note": "列出北方防空编成，游戏库存由富尔达第4航空师牌记账。",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-WGNORTHAIR]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/WGNORTHAIR/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/WGNORTHAIR/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/西德北方航空兵/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/西德北方航空兵/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "联邦档案馆BL15改编序列",
+        "url": "https://www.archivportal-d.de/item/FIKQC2SCXICI4QNPWPMVTVGPNKXEOZX3?isThumbnailFiltered="
+      },
+      {
+        "title": "西德联邦议会1981年装备议案",
+        "url": "https://dserver.bundestag.de/btd/09/008/0900882.pdf"
+      },
+      {
+        "title": "第43联队沿革",
+        "url": "http://www.10wtac.be/Jagdbombergeschwader%2043.html"
+      },
+      {
+        "title": "《Klassiker der Luftfahrt》，第41联队换装史",
+        "url": "https://www.archive.org/download/kdf-2015-07/KDF-2015-02_text.pdf"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

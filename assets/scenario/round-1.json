@@ -3,33 +3,33 @@
   "orderSubmissions": [
     {
       "id": "r1-red-fulda", "publicIntent":"advance",
-      "campaignId": "fulda-synthetic-1980",
+      "campaignId": "fulda-1980",
       "seat": "red:fulda",
       "kind": "command",
-      "units": ["red-1st-armor", "red-2nd-mech"],
+      "units": ["WP-79GTD", "WP-39GMRD"],
       "text": "合成私令：红方富尔达集群继续向富尔达压迫（PRIVATE_ORDER_R1_RED_FULDA）",
       "preparedBy": { "id": "ga-red-fulda", "role": "ga", "seat": "red:fulda" },
       "confirmedBy": { "id": "dm-red-fulda", "role": "dm", "seat": "red:fulda" }
     },
     {
       "id": "r1-red-northag", "publicIntent":"contact",
-      "campaignId": "fulda-synthetic-1980",
+      "campaignId": "fulda-1980",
       "seat": "red:northag",
       "kind": "command",
-      "units": ["red-northag-regiment"],
-      "text": "合成私令：红方北德团维持接触（PRIVATE_ORDER_R1_RED_NORTHAG）",
+      "units": ["WP-47GTD"],
+      "text": "合成私令：红方北德坦克师维持接触（PRIVATE_ORDER_R1_RED_NORTHAG）",
       "preparedBy": { "id": "ga-red-northag", "role": "ga", "seat": "red:northag" },
       "confirmedBy": { "id": "dm-red-northag", "role": "dm", "seat": "red:northag" }
     },
     {
       "id": "r1-red-hq",
-      "campaignId": "fulda-synthetic-1980",
+      "campaignId": "fulda-1980",
       "seat": "red:hq",
       "kind": "hold",
       "airOrders": [
-        { "shareId": "r1-red-cap", "theater": "fulda", "mission": "cap", "sorties": 6, "baseId": "red-werra-ab" },
-        { "shareId": "r1-red-cas", "theater": "northag", "mission": "close-support", "sorties": 8, "baseId": "red-werra-ab" },
-        { "shareId": "r1-red-strike", "theater": "northag", "mission": "independent-strike", "sorties": 6, "baseId": "red-werra-ab" }
+        { "shareId": "r1-red-cap", "theater": "fulda", "mission": "cap", "sorties": 6, "baseId": "WP-MER" },
+        { "shareId": "r1-red-cas", "theater": "northag", "mission": "close-support", "sorties": 8, "baseId": "WP-LAR" },
+        { "shareId": "r1-red-strike", "theater": "northag", "mission": "independent-strike", "sorties": 6, "baseId": "WP-BRA" }
       ],
       "units": [],
       "text": "维持现状",
@@ -38,33 +38,33 @@
     },
     {
       "id": "r1-blue-fulda", "publicIntent":"redeploy",
-      "campaignId": "fulda-synthetic-1980",
+      "campaignId": "fulda-1980",
       "seat": "blue:fulda",
       "kind": "command",
-      "units": ["blue-11acr", "blue-3ad"],
+      "units": ["NATO-11ACR", "NATO-3AD"],
       "text": "合成私令：蓝方富尔达集群调整部署（PRIVATE_ORDER_R1_BLUE_FULDA）",
       "preparedBy": { "id": "ga-blue-fulda", "role": "ga", "seat": "blue:fulda" },
       "confirmedBy": { "id": "dm-blue-fulda", "role": "dm", "seat": "blue:fulda" }
     },
     {
       "id": "r1-blue-northag", "publicIntent":"defend",
-      "campaignId": "fulda-synthetic-1980",
+      "campaignId": "fulda-1980",
       "seat": "blue:northag",
       "kind": "command",
-      "units": ["blue-northag-bde"],
-      "text": "合成私令：蓝方北德旅继续固守（PRIVATE_ORDER_R1_BLUE_NORTHAG）",
+      "units": ["NATO-WG1PGD"],
+      "text": "合成私令：西德第1装甲掷弹兵师继续固守（PRIVATE_ORDER_R1_BLUE_NORTHAG）",
       "preparedBy": { "id": "ga-blue-northag", "role": "ga", "seat": "blue:northag" },
       "confirmedBy": { "id": "dm-blue-northag", "role": "dm", "seat": "blue:northag" }
     },
     {
       "id": "r1-blue-hq",
-      "campaignId": "fulda-synthetic-1980",
+      "campaignId": "fulda-1980",
       "seat": "blue:hq",
       "kind": "hold",
       "airOrders": [
-        { "shareId": "r1-blue-cap", "theater": "fulda", "mission": "cap", "sorties": 8, "baseId": "blue-fulda-ab" },
-        { "shareId": "r1-blue-cas", "theater": "fulda", "mission": "close-support", "sorties": 10, "baseId": "blue-fulda-ab" },
-        { "shareId": "r1-blue-strike", "theater": "fulda", "mission": "independent-strike", "sorties": 10, "baseId": "blue-fulda-ab" }
+        { "shareId": "r1-blue-cap", "theater": "fulda", "mission": "cap", "sorties": 8, "baseId": "NATO-RAM" },
+        { "shareId": "r1-blue-cas", "theater": "fulda", "mission": "close-support", "sorties": 10, "baseId": "NATO-HAH" },
+        { "shareId": "r1-blue-strike", "theater": "fulda", "mission": "independent-strike", "sorties": 10, "baseId": "NATO-ZWE" }
       ],
       "units": [],
       "text": "维持现状",
@@ -89,7 +89,7 @@
           "theater": "fulda",
           "mission": "cap",
           "sorties": 6,
-          "baseId": "red-werra-ab"
+          "baseId": "WP-MER"
         },
         {
           "shareId": "r1-red-cas",
@@ -97,7 +97,7 @@
           "theater": "northag",
           "mission": "close-support",
           "sorties": 8,
-          "baseId": "red-werra-ab"
+          "baseId": "WP-LAR"
         },
         {
           "shareId": "r1-red-strike",
@@ -105,7 +105,7 @@
           "theater": "northag",
           "mission": "independent-strike",
           "sorties": 6,
-          "baseId": "red-werra-ab"
+          "baseId": "WP-BRA"
         },
         {
           "shareId": "r1-blue-cap",
@@ -113,7 +113,7 @@
           "theater": "fulda",
           "mission": "cap",
           "sorties": 8,
-          "baseId": "blue-fulda-ab"
+          "baseId": "NATO-RAM"
         },
         {
           "shareId": "r1-blue-cas",
@@ -121,7 +121,7 @@
           "theater": "fulda",
           "mission": "close-support",
           "sorties": 10,
-          "baseId": "blue-fulda-ab"
+          "baseId": "NATO-HAH"
         },
         {
           "shareId": "r1-blue-strike",
@@ -129,26 +129,26 @@
           "theater": "fulda",
           "mission": "independent-strike",
           "sorties": 10,
-          "baseId": "blue-fulda-ab"
+          "baseId": "NATO-ZWE"
         }
       ]
     },
     "ground": {
       "movements": [
         {
-          "unitId": "blue-11acr",
+          "unitId": "NATO-11ACR",
           "to": { "lon": 9.66, "lat": 50.57 },
           "startHour": 4.5,
           "endHour": 6.5
         },
         {
-          "unitId": "red-1st-armor",
+          "unitId": "WP-79GTD",
           "to": { "lon": 9.84, "lat": 50.56 },
           "startHour": 5,
           "endHour": 7
         },
         {
-          "unitId": "blue-3ad",
+          "unitId": "NATO-3AD",
           "to": { "lon": 9.56, "lat": 50.47 },
           "startHour": 4.5,
           "endHour": 6
@@ -159,24 +159,24 @@
           "id": "eng-r1-a",
           "site":{"name":"富尔达东郊","lon":9.74,"lat":50.56},
           "theater": "fulda",
-          "attackerUnit": "red-1st-armor",
-          "defenderUnit": "blue-11acr",
+          "attackerUnit": "WP-79GTD",
+          "defenderUnit": "NATO-11ACR",
           "shareIds": ["r1-blue-cas"],
           "startHour": 6,
           "endHour": 7.5,
-          "attackerLoss": { "personnel": 7, "equipment": { "tank": 1 } },
-          "defenderLoss": { "personnel": 8, "equipment": { "tank": 1 } }
+          "attackerLoss": { "personnel": 7, "equipment": { "t-64a-b": 1 } },
+          "defenderLoss": { "personnel": 8, "equipment": { "m60-tank": 1 } }
         },
         {
           "id": "eng-r1-b",
           "site":{"name":"赫尔姆施泰特东北","lon":11.01,"lat":52.29},
           "theater": "northag",
-          "attackerUnit": "blue-northag-bde",
-          "defenderUnit": "red-northag-regiment",
+          "attackerUnit": "NATO-WG1PGD",
+          "defenderUnit": "WP-47GTD",
           "shareIds": ["r1-red-cas"],
           "startHour": 6.5,
           "endHour": 7.75,
-          "attackerLoss": { "personnel": 3, "equipment": { "ifv": 1 } },
+          "attackerLoss": { "personnel": 3, "equipment": { "marder": 1 } },
           "defenderLoss": { "personnel": 5 }
         }
       ]
@@ -187,7 +187,7 @@
         "theater": "fulda",
         "side": "blue",
         "shareIds": ["r1-blue-strike"],
-        "targetAirbaseId": "red-werra-ab",
+        "targetAirbaseId": "WP-MER",
         "startHour": 7,
         "endHour": 8,
         "damage": { "status": "damaged", "repairHours": 8 }
@@ -197,7 +197,7 @@
         "theater": "northag",
         "side": "red",
         "shareIds": ["r1-red-strike"],
-        "targetAirbaseId": "blue-northag-ab",
+        "targetAirbaseId": "NATO-NOR",
         "startHour": 7,
         "endHour": 8,
         "damage": { "status": "damaged", "repairHours": 8 }

@@ -27,7 +27,7 @@ import {
   releaseTemporaryCommand,
   type DeploymentStateView,
 } from "../src/deployment/index.js";
-import { loadScenario } from "../src/scenario/index.js";
+import { loadScenario } from "./fixture-scenario.js";
 import { smallCampaignState } from "./deployment-fixture.js";
 
 test("B1 整师集中部署、旅/营/连独立部署、多级嵌套、归建与兵力去重", () => {

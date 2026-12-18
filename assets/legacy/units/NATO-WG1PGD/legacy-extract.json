@@ -1,0 +1,715 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-WG1PGD",
+  "aliases": [
+    "NATO-WG1PGD",
+    "1 WG PzGrenDiv",
+    "西德第1装掷师",
+    "1. Panzergrenadierdivision"
+  ],
+  "name": "西德第1装甲掷弹兵师",
+  "originalName": "西德第1装甲掷弹兵师",
+  "shortName": "1 WG PzGrenDiv",
+  "side": "blue",
+  "country": "FRG",
+  "system": "west-german-army",
+  "echelon": "division",
+  "legacyEchelon": "XX",
+  "branch": "mechanizedInfantry",
+  "type": "装甲掷弹兵师",
+  "typeKey": "mechanizedInfantry",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:northag",
+  "homeRegion": "northag",
+  "parentCommand": "NATO-WG1C",
+  "commandName": "西德第1军",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "on_map",
+    "loc": "汉诺威（Hannover，平时师部 · 开局师牌棋位）",
+    "x": 1655,
+    "y": 1870,
+    "lon": 9.617967,
+    "lat": 52.405225,
+    "conversion": {
+      "method": "legacy affine_quad.json quadratic polynomial (lon/lat)",
+      "source": "old/.../地图/affine_quad.json",
+      "placeNameCrossCheck": "汉诺威（Hannover，平时师部 · 开局师牌棋位）"
+    },
+    "positionStatus": "开局师牌棋位",
+    "terrain": "—"
+  },
+  "offMap": null,
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "Leopard 1",
+        "equipmentId": "leopard-1",
+        "name": "Leopard 1 豹1主战坦克",
+        "category": "armor",
+        "legacyGroup": "坦克",
+        "legacyGroups": [
+          "坦克"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 270
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Leopard 1 豹1主战坦克"
+      },
+      {
+        "originalModel": "Marder",
+        "equipmentId": "marder",
+        "name": "Marder 黄鼠狼步兵战车",
+        "category": "armor",
+        "legacyGroup": "步战车",
+        "legacyGroups": [
+          "步战车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 180
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Marder 黄鼠狼步兵战车"
+      },
+      {
+        "originalModel": "M113",
+        "equipmentId": "m113-apc",
+        "name": "M113",
+        "category": "transport",
+        "legacyGroup": "装甲输送车",
+        "legacyGroups": [
+          "装甲输送车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M113 履带式装甲输送／支援车"
+      },
+      {
+        "originalModel": "M109G 155mm",
+        "equipmentId": "m109g-155mm",
+        "name": "M109G",
+        "category": "artillery",
+        "legacyGroup": "自行火炮",
+        "legacyGroups": [
+          "自行火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 54
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "M109G 155毫米自行榴弹炮"
+      },
+      {
+        "originalModel": "LARS 1",
+        "equipmentId": "lars-1",
+        "name": "LARS 1 110毫米多管火箭炮",
+        "category": "artillery",
+        "legacyGroup": "火箭炮",
+        "legacyGroups": [
+          "火箭炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 16
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "LARS 1 110毫米多管火箭炮"
+      },
+      {
+        "originalModel": "120mm",
+        "equipmentId": "120mm",
+        "name": "120mm 迫击炮",
+        "category": "artillery",
+        "legacyGroup": "迫击炮",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 30
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Panzermörser M113 120毫米迫击炮（含载车）〔型号推算〕"
+      },
+      {
+        "originalModel": "MILAN",
+        "equipmentId": "milan",
+        "name": "MILAN 米兰便携发射器〔推算〕",
+        "category": "antiTank",
+        "legacyGroup": "反坦克导弹发射器",
+        "legacyGroups": [
+          "反坦克导弹发射器"
+        ],
+        "unit": "具",
+        "quantity": {
+          "status": "known",
+          "value": 180
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MILAN 米兰反坦克导弹发射器（黄鼠狼随车）"
+      },
+      {
+        "originalModel": "Gepard",
+        "equipmentId": "gepard",
+        "name": "Gepard 猎豹双35毫米自行高炮（比利时14A／35A）",
+        "category": "airDefense",
+        "legacyGroup": "防空",
+        "legacyGroups": [
+          "防空"
+        ],
+        "unit": "部",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Gepard 猎豹自行高炮"
+      },
+      {
+        "originalModel": "Luchs",
+        "equipmentId": "luchs",
+        "name": "Luchs 山猫侦察车〔推算〕",
+        "category": "transport",
+        "legacyGroup": "装甲侦察车",
+        "legacyGroups": [
+          "装甲侦察车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": false,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Spähpanzer 2 Luchs 山猫装甲侦察车"
+      },
+      {
+        "originalModel": "Jagdpanzer mixed",
+        "equipmentId": "jagdpanzer-mixed",
+        "name": "Kanonenjagdpanzer／Raketenjagdpanzer 2 坦克歼击车（合计）〔推算〕",
+        "category": "antiTank",
+        "legacyGroup": "反坦克车辆",
+        "legacyGroups": [
+          "反坦克车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Kanonenjagdpanzer／Raketenjagdpanzer 2 坦克歼击车（合计）〔推算〕"
+      },
+      {
+        "originalModel": "Div heavy 155",
+        "equipmentId": "div-heavy-155",
+        "name": "FH70（FH 155-1）155毫米牵引榴弹炮〔推算〕",
+        "category": "uncategorized",
+        "legacyGroup": "师属重炮",
+        "legacyGroups": [
+          "师属重炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "FH70（FH 155-1）155毫米牵引榴弹炮〔推算〕"
+      },
+      {
+        "originalModel": "Heavy tractor",
+        "equipmentId": "heavy-tractor",
+        "name": "MAN KAT I 牵引卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "牵引车",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MAN KAT I 牵引卡车〔推算〕"
+      },
+      {
+        "originalModel": "Biber",
+        "equipmentId": "biber",
+        "name": "Biber 海狸架桥车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "工程装甲车",
+        "legacyGroups": [
+          "工程装甲车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 6
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Biber 海狸架桥车〔推算〕"
+      },
+      {
+        "originalModel": "BW Lkw GS",
+        "equipmentId": "bw-lkw-gs",
+        "name": "MAN 630 L2A／奔驰 LG 315 通用卡车（合计）〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 720
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MAN 630 L2A／奔驰 LG 315 通用卡车（合计）〔推算〕"
+      },
+      {
+        "originalModel": "BW light GS",
+        "equipmentId": "bw-light-gs",
+        "name": "VW 181 轻型通用车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 300
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "VW 181 轻型通用车〔推算〕"
+      },
+      {
+        "originalModel": "Fuel truck",
+        "equipmentId": "fuel-truck",
+        "name": "ATZ-5-375 油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 96
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MAN 630 油罐车〔推算〕"
+      },
+      {
+        "originalModel": "Ammo truck",
+        "equipmentId": "ammo-truck",
+        "name": "Ammo truck ZIL-131弹药车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 72
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MAN KAT I 5吨弹药车〔推算〕"
+      },
+      {
+        "originalModel": "Recovery vehicle",
+        "equipmentId": "m88-recovery",
+        "name": "M88 装甲抢救车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Faun L 912/21 轮式救援车〔推算〕"
+      },
+      {
+        "originalModel": "Ambulance",
+        "equipmentId": "m113-ambulance",
+        "name": "Ambulance Robur LO救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 48
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Unimog 404 S 轮式救护车〔推算〕"
+      },
+      {
+        "originalModel": "Signal truck",
+        "equipmentId": "signal-truck",
+        "name": "Bedford MK 通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 60
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "Unimog 404 S 通信方舱车〔推算〕"
+      },
+      {
+        "originalModel": "Engineer vehicle",
+        "equipmentId": "engineer-vehicle",
+        "name": "AEC Militant 工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 36
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": null,
+        "legacyCountBasis": null,
+        "legacyOriginalChineseName": "MAN KAT I 工程车〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": 65,
+    "morale": "高",
+    "log": "待定",
+    "contact": 0,
+    "task": "西德第1军 · 1980年8月编制样板；尚未设定开局任务",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "〔推算〕为整牌剧本值，非当月点验；不另加分项。1980年8月框架下的开发测试值；MILAN随黄鼠狼编配，车上／下车是同一具，不计导弹库存。120毫米迫击炮按整建制机步营估算，不另加M113底盘；反坦克车辆仅估车体，不额外计车载发射器。",
+    "readinessBasis": "参照富尔达西德第2装甲掷弹兵师；现役部分先用，预备役及车辆逐批补入。1981年改编番号不回填。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": true,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "mobilize": {
+      "initial": 65,
+      "ready": 0,
+      "full": 96
+    },
+    "readiness": {
+      "initial": 65,
+      "nominal": 65,
+      "phase": "待下令动员",
+      "mobilizationHours": 96,
+      "remaining": 96,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "NATO-WG1C",
+    "commandName": "西德第1军"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "第1装甲掷弹兵旅（希尔德斯海姆）",
+      "name": "第1装甲掷弹兵旅（希尔德斯海姆）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "第2装甲掷弹兵旅（不伦瑞克）",
+      "name": "第2装甲掷弹兵旅（不伦瑞克）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 2,
+      "original": "第3装甲旅（宁堡-朗根达姆）",
+      "name": "第3装甲旅（宁堡-朗根达姆）",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "师属：第1炮兵团、第1装甲侦察营及师属防空、工兵、通信、勤务单位",
+      "name": "第1炮兵团",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "师属：第1炮兵团、第1装甲侦察营及师属防空、工兵、通信、勤务单位",
+      "name": "第1装甲侦察营",
+      "location": null,
+      "note": null
+    },
+    {
+      "index": 3,
+      "original": "师属：第1炮兵团、第1装甲侦察营及师属防空、工兵、通信、勤务单位",
+      "name": "师属防空",
+      "location": null,
+      "note": "旧账描述性分项"
+    },
+    {
+      "index": 3,
+      "original": "师属：第1炮兵团、第1装甲侦察营及师属防空、工兵、通信、勤务单位",
+      "name": "师属工兵",
+      "location": null,
+      "note": "旧账描述性分项"
+    },
+    {
+      "index": 3,
+      "original": "师属：第1炮兵团、第1装甲侦察营及师属防空、工兵、通信、勤务单位",
+      "name": "师属通信",
+      "location": null,
+      "note": "旧账描述性分项"
+    },
+    {
+      "index": 3,
+      "original": "师属：第1炮兵团、第1装甲侦察营及师属防空、工兵、通信、勤务单位",
+      "name": "师属勤务",
+      "location": null,
+      "note": "旧账描述性分项"
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "第1装甲掷弹兵旅",
+      "location": "希尔德斯海姆（Hildesheim）",
+      "counts": {
+        "leopard-1": 54,
+        "marder": 72,
+        "m113-apc": 12,
+        "m109g-155mm": 18,
+        "milan": 72,
+        "120mm": 12
+      },
+      "note": "以1个坦克营、2个装甲掷弹兵营作估值基数。 MILAN按样板黄鼠狼一车一具，迫击炮按完整机步营每营6门。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "第2装甲掷弹兵旅",
+      "location": "不伦瑞克（Braunschweig）",
+      "counts": {
+        "leopard-1": 108,
+        "marder": 72,
+        "m113-apc": 12,
+        "m109g-155mm": 18,
+        "milan": 72,
+        "120mm": 12
+      },
+      "note": "按试编之后、正式改编之前的2个坦克营、2个装甲掷弹兵营估算；同号第23机步营与坦克营不混。 MILAN按样板黄鼠狼一车一具，迫击炮按完整机步营每营6门。",
+      "aggregate": false
+    },
+    {
+      "index": 2,
+      "name": "第3装甲旅",
+      "location": "宁堡-朗根达姆（Nienburg-Langendamm）",
+      "counts": {
+        "leopard-1": 108,
+        "marder": 36,
+        "m113-apc": 12,
+        "m109g-155mm": 18,
+        "milan": 36,
+        "120mm": 6
+      },
+      "note": "以2个坦克营和1个装甲掷弹兵营估算；第334坦克营不在第33旅重复计入。 MILAN按样板黄鼠狼一车一具，迫击炮按完整机步营每营6门。",
+      "aggregate": false
+    },
+    {
+      "index": 3,
+      "name": "第1炮兵团",
+      "location": "师直属",
+      "counts": {
+        "lars-1": 16
+      },
+      "note": "暂按2个发射连、每连8辆纳入常规火箭炮测试账；师属重炮型号、数量另待核，不视为无。",
+      "aggregate": false
+    },
+    {
+      "index": 4,
+      "name": "第1师属防空单位",
+      "location": "师直属",
+      "counts": {
+        "gepard": 36
+      },
+      "note": "按6个射击连、每连6辆作测试上限；并非同期实到。",
+      "aggregate": false
+    },
+    {
+      "index": 5,
+      "name": "第1装甲侦察营",
+      "location": "师直属",
+      "counts": {
+        "luchs": 24
+      },
+      "note": "只计样板侦察车；侦察营的坦克、其他车辆不纳入当前估值。",
+      "aggregate": false
+    },
+    {
+      "index": 6,
+      "name": "整牌推算（已含在总账）",
+      "location": "全建制，不另设棋位",
+      "counts": {
+        "jagdpanzer-mixed": 36,
+        "div-heavy-155": 18,
+        "heavy-tractor": 18,
+        "biber": 6,
+        "bw-lkw-gs": 720,
+        "bw-light-gs": 300,
+        "fuel-truck": 96,
+        "ammo-truck": 72,
+        "m88-recovery": 48,
+        "m113-ambulance": 48,
+        "signal-truck": 60,
+        "engineer-vehicle": 36
+      },
+      "note": "按三个旅及师直属支援估算；反坦克车按每旅一个12辆的混合额度，不强定换装型号，师属牵引重炮与旅属自行炮分列。",
+      "aggregate": true
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-WG1PGD]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/WG1PGD/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/WG1PGD/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/西德第1装甲掷弹兵师/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/西德第1装甲掷弹兵师/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "德国联邦档案 BH 7-1：西德第1军",
+        "url": "https://archivfinder.de/archive_nodes/7f9b7f77-8671-4918-9041-1c596604154a"
+      },
+      {
+        "title": "德国联邦档案 BH 8-1：第1师",
+        "url": "https://archivfinder.de/archive_nodes/ad43a18d-18c8-4ff5-ad49-4e279b56e688"
+      },
+      {
+        "title": "BH 9-1：第1旅",
+        "url": "https://archivfinder.de/archive_nodes/de5eed21-a5f5-4429-8ef9-599600b95ffa"
+      },
+      {
+        "title": "BH 9-2：第2旅",
+        "url": "https://archivfinder.de/archive_nodes/337f8c45-15a9-4f56-ac76-86b72c002dee"
+      },
+      {
+        "title": "BH 9-3：第3旅",
+        "url": "https://portal.ehri-project.eu/units/de-002525-bh_9_3"
+      },
+      {
+        "title": "Relikte：第1师资料",
+        "url": "https://www.relikte.com/nds_heer/div01.htm"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

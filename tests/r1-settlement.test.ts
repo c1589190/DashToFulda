@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
-import { loadScenario } from "../src/scenario/index.js";
+import { loadScenario } from "./fixture-scenario.js";
 import { addReport } from "../src/intelligence/index.js";
 import { settleMorale } from "../src/simulation/r1-morale.js";
 import { applyMoraleStep, moraleAllowsOperation } from "../src/simulation/r1-morale.js";

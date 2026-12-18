@@ -1,0 +1,437 @@
+{
+  "schemaVersion": 1,
+  "motherId": "NATO-NL101IB",
+  "aliases": [
+    "NATO-NL101IB",
+    "NL101IB",
+    "荷兰第101步兵旅"
+  ],
+  "name": "荷兰第101步兵旅",
+  "originalName": "荷兰第101步兵旅",
+  "shortName": "NL101IB",
+  "side": "blue",
+  "country": "NLD",
+  "system": "royal-netherlands-army",
+  "echelon": "brigade",
+  "legacyEchelon": "X",
+  "branch": "infantry",
+  "type": "动员步兵旅",
+  "typeKey": "infantry",
+  "openingHour": 0,
+  "campaignTurn": "H+0",
+  "assignedSeat": "blue:northag",
+  "homeRegion": "northag",
+  "parentCommand": "NATO-NL1C",
+  "commandName": "荷兰第1军",
+  "position": {
+    "system": "legacy-board-pixel",
+    "status": "off_map",
+    "loc": "荷兰本土（阿珀尔多伦为1982年旅部联络址）",
+    "positionStatus": "荷兰本土 · 待动员及入场裁定",
+    "terrain": "—"
+  },
+  "offMap": {
+    "reason": "not_on_map_at_h0",
+    "status": "荷兰本土 · 待动员及入场裁定",
+    "note": "荷兰本土 · 待动员及入场裁定",
+    "notArrived": true,
+    "readiness": {
+      "initial": null,
+      "nominal": null,
+      "phase": "未到达",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    }
+  },
+  "personnel": {
+    "status": "unknown",
+    "note": "旧版 H+0 统一账未列人员总数"
+  },
+  "personnelReferences": [],
+  "totals": {
+    "personnel": {
+      "status": "unknown",
+      "note": "旧版 H+0 统一账未列人员总数"
+    },
+    "equipment": [
+      {
+        "originalModel": "M114 NL",
+        "equipmentId": "m114-nl",
+        "name": "M114 155毫米牵引榴弹炮〔推算〕",
+        "category": "artillery",
+        "legacyGroup": "牵引火炮",
+        "legacyGroups": [
+          "牵引火炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参考后期动员编制，1980年配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "M114 155毫米牵引榴弹炮〔推算〕"
+      },
+      {
+        "originalModel": "81mm NL",
+        "equipmentId": "81mm-nl",
+        "name": "81毫米迫击炮〔推算〕",
+        "category": "artillery",
+        "legacyGroup": "迫击炮",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参考后期动员编制，1980年配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "81毫米迫击炮〔推算〕"
+      },
+      {
+        "originalModel": "120mm NL",
+        "equipmentId": "120mm-nl",
+        "name": "120毫米迫击炮〔推算〕",
+        "category": "artillery",
+        "legacyGroup": "迫击炮",
+        "legacyGroups": [
+          "迫击炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参考后期动员编制，1980年配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "120毫米迫击炮〔推算〕"
+      },
+      {
+        "originalModel": "M40 NL",
+        "equipmentId": "m40-nl",
+        "name": "M40 106毫米无后坐力炮〔推算〕",
+        "category": "infantryWeapons",
+        "legacyGroup": "无后坐力炮",
+        "legacyGroups": [
+          "无后坐力炮"
+        ],
+        "unit": "门",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参考后期动员编制，1980年配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "M40 106毫米无后坐力炮〔推算〕"
+      },
+      {
+        "originalModel": "DAF YA tractor",
+        "equipmentId": "daf-ya-tractor",
+        "name": "DAF 火炮牵引卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "牵引车",
+        "legacyGroups": [
+          "牵引车"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参考后期动员编制，1980年配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "DAF 火炮牵引卡车〔推算〕"
+      },
+      {
+        "originalModel": "DAF truck",
+        "equipmentId": "daf-truck",
+        "name": "DAF 通用卡车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "通用运输",
+        "legacyGroups": [
+          "通用运输"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 240
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参考后期动员编制，1980年配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "DAF 通用卡车〔推算〕"
+      },
+      {
+        "originalModel": "DAF YA126",
+        "equipmentId": "daf-ya126",
+        "name": "DAF YA-126／同类轻型车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "轻型车辆",
+        "legacyGroups": [
+          "轻型车辆"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 90
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参考后期动员编制，1980年配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "DAF YA-126／同类轻型车〔推算〕"
+      },
+      {
+        "originalModel": "NL fuel",
+        "equipmentId": "nl-fuel",
+        "name": "油罐车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参考后期动员编制，1980年配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "油罐车〔推算〕"
+      },
+      {
+        "originalModel": "NL ammo",
+        "equipmentId": "nl-ammo",
+        "name": "弹药补给车〔推算〕",
+        "category": "logistics",
+        "legacyGroup": "专用补给",
+        "legacyGroups": [
+          "专用补给"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参考后期动员编制，1980年配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "弹药补给车〔推算〕"
+      },
+      {
+        "originalModel": "NL recovery",
+        "equipmentId": "nl-recovery",
+        "name": "抢修救援车〔推算〕",
+        "category": "maintenance",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 12
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参考后期动员编制，1980年配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "抢修救援车〔推算〕"
+      },
+      {
+        "originalModel": "NL ambulance",
+        "equipmentId": "nl-ambulance",
+        "name": "轮式救护车〔推算〕",
+        "category": "medical",
+        "legacyGroup": "抢修与医疗",
+        "legacyGroups": [
+          "抢修与医疗"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参考后期动员编制，1980年配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "轮式救护车〔推算〕"
+      },
+      {
+        "originalModel": "NL signal",
+        "equipmentId": "nl-signal",
+        "name": "通信车〔推算〕",
+        "category": "signal",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 24
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参考后期动员编制，1980年配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "通信车〔推算〕"
+      },
+      {
+        "originalModel": "NL engineer",
+        "equipmentId": "nl-engineer",
+        "name": "工程车〔推算〕",
+        "category": "engineer",
+        "legacyGroup": "通信与工程",
+        "legacyGroups": [
+          "通信与工程"
+        ],
+        "unit": "辆",
+        "quantity": {
+          "status": "known",
+          "value": 18
+        },
+        "legacyEstimateFlag": true,
+        "legacyTypeSource": "参考后期动员编制，1980年配发待核",
+        "legacyCountBasis": "按整牌规模估列，不分摊到营",
+        "legacyOriginalChineseName": "工程车〔推算〕"
+      }
+    ],
+    "textGroups": []
+  },
+  "plannedTotals": null,
+  "legacyState": {
+    "str": null,
+    "morale": "待核",
+    "log": "待定",
+    "contact": 0,
+    "task": "荷兰本土动员旅，战时随荷兰第1军赴西德。",
+    "lossLast": "无",
+    "lossTotal": "无",
+    "lastDeductTurn": "H+0",
+    "inventoryNote": "开局装备为待动员的旅级估值。1975至1979年荷兰国家档案列第101旅供应连。1983年国防计划提出给其中两个步兵营增配装甲车辆，开局按卡车输送的轻步兵旅列账。待裁判录入动员和入场时点后，再计图上兵力。",
+    "readinessBasis": "待裁判记录完成接收和入场时间。荷兰本土（阿珀尔多伦为1982年旅部联络址）。",
+    "static": null,
+    "displayOnly": true,
+    "onMap": false,
+    "deployed": null,
+    "arrived": null,
+    "commandOnly": null,
+    "readiness": {
+      "initial": null,
+      "nominal": null,
+      "phase": "未到达",
+      "mobilizationHours": 0,
+      "remaining": 0,
+      "arrivalCount": 0,
+      "batches": [],
+      "division": false,
+      "entryHour": null,
+      "entryRemaining": null,
+      "entered": false
+    },
+    "parentCommand": "NATO-NL1C",
+    "commandName": "荷兰第1军"
+  },
+  "legacySubunits": [
+    {
+      "index": 0,
+      "original": "旅部与步兵营 · 荷兰本土",
+      "name": "旅部与步兵营",
+      "location": "荷兰本土",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "炮兵、工兵和保障 · 荷兰本土",
+      "name": "炮兵",
+      "location": "荷兰本土",
+      "note": null
+    },
+    {
+      "index": 1,
+      "original": "炮兵、工兵和保障 · 荷兰本土",
+      "name": "工兵和保障",
+      "location": "荷兰本土",
+      "note": null
+    }
+  ],
+  "legacySubunitEquip": [
+    {
+      "index": 0,
+      "name": "旅部与步兵营",
+      "location": "荷兰本土",
+      "counts": {},
+      "note": "动员单位。1982年地址名录的联系点为阿珀尔多伦。",
+      "aggregate": false
+    },
+    {
+      "index": 1,
+      "name": "炮兵、工兵和保障",
+      "location": "荷兰本土",
+      "counts": {},
+      "note": "近年供应分队档案和后期资料可佐证编成，具体营号与动员库待核。",
+      "aggregate": false
+    }
+  ],
+  "source": {
+    "kind": "legacy",
+    "title": "《富尔达 1980》0.7.0 H+0 统一账",
+    "locator": "old/unpacked/woran_精简可运行包/woran/富尔达1980_H16/game_units/_war_state.js → units[NATO-NL101IB]",
+    "method": "只读提取 H+0 母建制字段、装备组与兵牌/分布资料；未修改旧包",
+    "documents": [
+      {
+        "title": "单位简介",
+        "path": "../北德兵牌/game_units/NL101IB/简介.md"
+      },
+      {
+        "title": "经历",
+        "path": "../北德兵牌/game_units/NL101IB/经历.md"
+      },
+      {
+        "title": "史料与估值依据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/荷兰第101步兵旅/史料核对.md"
+      },
+      {
+        "title": "北德母版数据",
+        "path": "../北德兵牌/初始部队状态/游戏母版数据/荷兰第101步兵旅/数据.json"
+      }
+    ],
+    "references": [
+      {
+        "title": "荷兰国家档案馆2.13.110，第101旅供应连档案",
+        "url": "https://www.nationaalarchief.nl/onderzoeken/archief/2.13.110/download/pdf"
+      },
+      {
+        "title": "1982年陆军地址名录转录",
+        "url": "https://www.fortificatieforum.nl/viewtopic.php?t=3510&view=print"
+      },
+      {
+        "title": "1983年国防计划，第101旅装甲化",
+        "url": "https://www.orbat85.nl/documents/HTK/1983-1984-Defensienota.pdf"
+      },
+      {
+        "title": "荷兰第1军第101旅后期动员编制",
+        "url": "https://orbat85.nl/order-of-battle/royal-army/1-nl-corps/101-infbrig.html"
+      }
+    ]
+  },
+  "scope": "H+0 母账全量数值库存与旧版开局面板；不把旧账估算当作1980年实有历史点验",
+  "gaps": [
+    "旧账未列人员总数；编制中的人员为按同类编制估算，非实有数",
+    "H+0 不在图或未到场；进入条件/入场时刻见 offMap 与 review.md",
+    "历史真实性、1980年8月实有数与可动数待考；逐分队分配为编制模板估算，见 review.md"
+  ],
+  "readyForPlay": false
+}

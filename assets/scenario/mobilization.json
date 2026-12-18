@@ -1,0 +1,2319 @@
+{
+  "schemaVersion": 1,
+  "planVersion": "mobilization-0.1.0",
+  "generatedAt": "2026-12-18",
+  "notice": "版本化开局动员计划。仅 approved 计划参与正式推演；pending 为调查差异值，不启用。",
+  "counts": {
+    "total": 111,
+    "red": 50,
+    "blue": 61,
+    "approved": 1,
+    "pending": 12,
+    "notRequired": 83,
+    "excluded": 0,
+    "unknown": 15
+  },
+  "pending": [
+    {
+      "motherId": "NATO-12PD",
+      "approval": "pending",
+      "reason": "史料复核批次未完成；保留差异表数值但不作为正式启用参数"
+    },
+    {
+      "motherId": "NATO-2PGD",
+      "approval": "pending",
+      "reason": "史料复核批次未完成；保留差异表数值但不作为正式启用参数"
+    },
+    {
+      "motherId": "NATO-BE10IB",
+      "approval": "unknown",
+      "reason": null
+    },
+    {
+      "motherId": "NATO-BE12IB",
+      "approval": "unknown",
+      "reason": null
+    },
+    {
+      "motherId": "NATO-BE16AD",
+      "approval": "pending",
+      "reason": "缺少经核定目标（旧账 plannedTotals 为空；旧账动员牌总数与 H+0 到位口径冲突，禁止反推）"
+    },
+    {
+      "motherId": "NATO-BE1ID",
+      "approval": "unknown",
+      "reason": null
+    },
+    {
+      "motherId": "NATO-DKJUT",
+      "approval": "unknown",
+      "reason": null
+    },
+    {
+      "motherId": "NATO-NL101IB",
+      "approval": "unknown",
+      "reason": null
+    },
+    {
+      "motherId": "NATO-NL1CSUP",
+      "approval": "unknown",
+      "reason": null
+    },
+    {
+      "motherId": "NATO-NL1MD",
+      "approval": "unknown",
+      "reason": null
+    },
+    {
+      "motherId": "NATO-NL4MD",
+      "approval": "unknown",
+      "reason": null
+    },
+    {
+      "motherId": "NATO-NL5MD",
+      "approval": "unknown",
+      "reason": null
+    },
+    {
+      "motherId": "NATO-US1CD",
+      "approval": "unknown",
+      "reason": null
+    },
+    {
+      "motherId": "NATO-US212FA",
+      "approval": "unknown",
+      "reason": null
+    },
+    {
+      "motherId": "NATO-US3ACR",
+      "approval": "unknown",
+      "reason": null
+    },
+    {
+      "motherId": "NATO-US3CSUP",
+      "approval": "unknown",
+      "reason": null
+    },
+    {
+      "motherId": "NATO-US5MD",
+      "approval": "unknown",
+      "reason": null
+    },
+    {
+      "motherId": "NATO-WG11PGD",
+      "approval": "pending",
+      "reason": "缺少经核定目标（旧账 plannedTotals 为空；旧账动员牌总数与 H+0 到位口径冲突，禁止反推）"
+    },
+    {
+      "motherId": "NATO-WG1PGD",
+      "approval": "pending",
+      "reason": "缺少经核定目标（旧账 plannedTotals 为空；旧账动员牌总数与 H+0 到位口径冲突，禁止反推）"
+    },
+    {
+      "motherId": "NATO-WG3PD",
+      "approval": "pending",
+      "reason": "缺少经核定目标（旧账 plannedTotals 为空；旧账动员牌总数与 H+0 到位口径冲突，禁止反推）"
+    },
+    {
+      "motherId": "NATO-WG6PGD",
+      "approval": "pending",
+      "reason": "缺少经核定目标（旧账 plannedTotals 为空；旧账动员牌总数与 H+0 到位口径冲突，禁止反推）"
+    },
+    {
+      "motherId": "NATO-WG7PGD",
+      "approval": "pending",
+      "reason": "缺少经核定目标（旧账 plannedTotals 为空；旧账动员牌总数与 H+0 到位口径冲突，禁止反推）"
+    },
+    {
+      "motherId": "WP-10MSD",
+      "approval": "pending",
+      "reason": "缺少经核定目标（旧账 plannedTotals 为空；旧账动员牌总数与 H+0 到位口径冲突，禁止反推）"
+    },
+    {
+      "motherId": "WP-17MSD",
+      "approval": "pending",
+      "reason": "缺少经核定目标（旧账 plannedTotals 为空；旧账动员牌总数与 H+0 到位口径冲突，禁止反推）"
+    },
+    {
+      "motherId": "WP-19MSD",
+      "approval": "pending",
+      "reason": "缺少经核定目标（旧账 plannedTotals 为空；旧账动员牌总数与 H+0 到位口径冲突，禁止反推）"
+    },
+    {
+      "motherId": "WP-20MSD",
+      "approval": "pending",
+      "reason": "缺少经核定目标（旧账 plannedTotals 为空；旧账动员牌总数与 H+0 到位口径冲突，禁止反推）"
+    },
+    {
+      "motherId": "WP-2GTA",
+      "approval": "unknown",
+      "reason": null
+    }
+  ],
+  "plans": [
+    {
+      "planId": "NATO-11ACR",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-11ACR",
+      "nodeId": "NATO-11ACR",
+      "side": "blue",
+      "country": "USA",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-11ACR/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-12PD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-12PD",
+      "nodeId": "NATO-12PD",
+      "side": "blue",
+      "country": "FRG",
+      "approval": "pending",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-12PD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "史料复核批次未完成；保留差异表数值但不作为正式启用参数",
+      "arrived": {
+        "personnel": 21300,
+        "equipment": {
+          "120mm": 14,
+          "ammo-truck": 42,
+          "biber": 3,
+          "engineer-truck": 21,
+          "fuel-tanker": 56,
+          "gepard": 21,
+          "lars": 10,
+          "legacy-12696dcc85": 35,
+          "legacy-bb1c1f62de": 21,
+          "leopard-1": 185,
+          "light-utility": 174,
+          "luchs": 14,
+          "m109g-155mm": 31,
+          "m110-203mm": 10,
+          "m113-ambulance": 28,
+          "m113-apc": 21,
+          "m35-truck": 417,
+          "m88-recovery": 28,
+          "marder": 116,
+          "milan": 116
+        }
+      },
+      "target": {
+        "personnel": 38727,
+        "equipment": {
+          "120mm": 24,
+          "ammo-truck": 72,
+          "biber": 6,
+          "engineer-truck": 36,
+          "fuel-tanker": 96,
+          "gepard": 36,
+          "lars": 18,
+          "legacy-12696dcc85": 60,
+          "legacy-bb1c1f62de": 36,
+          "leopard-1": 320,
+          "light-utility": 300,
+          "luchs": 24,
+          "m109g-155mm": 54,
+          "m110-203mm": 18,
+          "m113-ambulance": 48,
+          "m113-apc": 36,
+          "m35-truck": 720,
+          "m88-recovery": 48,
+          "marder": 200,
+          "milan": 200
+        }
+      },
+      "normalHours": 120.0,
+      "initialRatio": 0.55,
+      "targetBasis": "调查差异值：装备取旧版 plan；人员按旧账到位比例推算一次（估值，未启用）。"
+    },
+    {
+      "planId": "NATO-1CAG",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-1CAG",
+      "nodeId": "NATO-1CAG",
+      "side": "blue",
+      "country": "CAN",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-1CAG/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-2ACR",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-2ACR",
+      "nodeId": "NATO-2ACR",
+      "side": "blue",
+      "country": "USA",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-2ACR/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      }
+    },
+    {
+      "planId": "NATO-2LWD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-2LWD",
+      "nodeId": "NATO-2LWD",
+      "side": "blue",
+      "country": "FRG",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-2LWD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-2PGD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-2PGD",
+      "nodeId": "NATO-2PGD",
+      "side": "blue",
+      "country": "FRG",
+      "approval": "pending",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-2PGD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "史料复核批次未完成；保留差异表数值但不作为正式启用参数",
+      "arrived": {
+        "personnel": 19800,
+        "equipment": {
+          "120mm": 21,
+          "ammo-truck": 49,
+          "biber": 4,
+          "engineer-truck": 25,
+          "fuel-tanker": 66,
+          "gepard": 25,
+          "lars": 12,
+          "legacy-12696dcc85": 41,
+          "legacy-bb1c1f62de": 25,
+          "leopard-1": 151,
+          "light-utility": 205,
+          "luchs": 16,
+          "m109g-155mm": 37,
+          "m110-203mm": 12,
+          "m113-ambulance": 33,
+          "m113-apc": 25,
+          "m35-truck": 493,
+          "m88-recovery": 33,
+          "marder": 171,
+          "milan": 171
+        }
+      },
+      "target": {
+        "personnel": 30462,
+        "equipment": {
+          "120mm": 30,
+          "ammo-truck": 72,
+          "biber": 6,
+          "engineer-truck": 36,
+          "fuel-tanker": 96,
+          "gepard": 36,
+          "lars": 18,
+          "legacy-12696dcc85": 60,
+          "legacy-bb1c1f62de": 36,
+          "leopard-1": 220,
+          "light-utility": 300,
+          "luchs": 24,
+          "m109g-155mm": 54,
+          "m110-203mm": 18,
+          "m113-ambulance": 48,
+          "m113-apc": 36,
+          "m35-truck": 720,
+          "m88-recovery": 48,
+          "marder": 250,
+          "milan": 250
+        }
+      },
+      "normalHours": 96.0,
+      "initialRatio": 0.65,
+      "targetBasis": "调查差异值：装备取旧版 plan；人员按旧账到位比例推算一次（估值，未启用）。"
+    },
+    {
+      "planId": "NATO-3AD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-3AD",
+      "nodeId": "NATO-3AD",
+      "side": "blue",
+      "country": "USA",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-3AD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-3ID",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-3ID",
+      "nodeId": "NATO-3ID",
+      "side": "blue",
+      "country": "USA",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-3ID/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      }
+    },
+    {
+      "planId": "NATO-4ID",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-4ID",
+      "nodeId": "NATO-4ID",
+      "side": "blue",
+      "country": "USA",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-4ID/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-4LWD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-4LWD",
+      "nodeId": "NATO-4LWD",
+      "side": "blue",
+      "country": "FRG",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-4LWD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-5PD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-5PD",
+      "nodeId": "NATO-5PD",
+      "side": "blue",
+      "country": "FRG",
+      "approval": "approved",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-5PD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "notes": [
+        "剧本示例核定：H+0 下令，旧账 60% 到位量与旧版 plan 目标均按剧本参数；历史实有与征召时限仍待 GM 复核。"
+      ],
+      "orderedHour": 0,
+      "normalHours": 120.0,
+      "arrived": {
+        "personnel": 21300,
+        "equipment": {
+          "120mm": 15,
+          "ammo-truck": 45,
+          "biber": 4,
+          "engineer-truck": 23,
+          "fuel-tanker": 61,
+          "gepard": 23,
+          "lars": 11,
+          "legacy-12696dcc85": 38,
+          "legacy-bb1c1f62de": 23,
+          "leopard-1": 202,
+          "light-utility": 189,
+          "luchs": 15,
+          "m109g-155mm": 34,
+          "m110-203mm": 11,
+          "m113-ambulance": 30,
+          "m113-apc": 23,
+          "m35-truck": 455,
+          "m88-recovery": 30,
+          "marder": 126,
+          "milan": 126
+        }
+      },
+      "target": {
+        "personnel": 35500,
+        "equipment": {
+          "120mm": 24,
+          "ammo-truck": 72,
+          "biber": 6,
+          "engineer-truck": 36,
+          "fuel-tanker": 96,
+          "gepard": 36,
+          "lars": 18,
+          "legacy-12696dcc85": 60,
+          "legacy-bb1c1f62de": 36,
+          "leopard-1": 320,
+          "light-utility": 300,
+          "luchs": 24,
+          "m109g-155mm": 54,
+          "m110-203mm": 18,
+          "m113-ambulance": 48,
+          "m113-apc": 36,
+          "m35-truck": 720,
+          "m88-recovery": 48,
+          "marder": 200,
+          "milan": 200
+        }
+      },
+      "initialRatio": 0.6,
+      "targetBasis": "装备取旧版 plan 满编额；人员由旧账 21300 与 60% 到位率按同一比例推算一次（估值）。",
+      "basis": "旧账 mobilize.initial=60、full=120，旧版 plan 装备目标。"
+    },
+    {
+      "planId": "NATO-8ID",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-8ID",
+      "nodeId": "NATO-8ID",
+      "side": "blue",
+      "country": "USA",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-8ID/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-AIR-B52",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-AIR-B52",
+      "nodeId": "NATO-AIR-B52",
+      "side": "blue",
+      "country": "USA",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-AIR-B52/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-AIR-CAP",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-AIR-CAP",
+      "nodeId": "NATO-AIR-CAP",
+      "side": "blue",
+      "country": "USA",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-AIR-CAP/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-AIR-CAS",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-AIR-CAS",
+      "nodeId": "NATO-AIR-CAS",
+      "side": "blue",
+      "country": "USA",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-AIR-CAS/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-AIR-SPEC",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-AIR-SPEC",
+      "nodeId": "NATO-AIR-SPEC",
+      "side": "blue",
+      "country": "USA",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-AIR-SPEC/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-BE10IB",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-BE10IB",
+      "nodeId": "NATO-BE10IB",
+      "side": "blue",
+      "country": "BEL",
+      "approval": "unknown",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-BE10IB/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      }
+    },
+    {
+      "planId": "NATO-BE12IB",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-BE12IB",
+      "nodeId": "NATO-BE12IB",
+      "side": "blue",
+      "country": "BEL",
+      "approval": "unknown",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-BE12IB/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      }
+    },
+    {
+      "planId": "NATO-BE16AD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-BE16AD",
+      "nodeId": "NATO-BE16AD",
+      "side": "blue",
+      "country": "BEL",
+      "approval": "pending",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-BE16AD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "缺少经核定目标（旧账 plannedTotals 为空；旧账动员牌总数与 H+0 到位口径冲突，禁止反推）",
+      "normalHours": 72.0,
+      "initialRatio": 0.8
+    },
+    {
+      "planId": "NATO-BE1ID",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-BE1ID",
+      "nodeId": "NATO-BE1ID",
+      "side": "blue",
+      "country": "BEL",
+      "approval": "unknown",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-BE1ID/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      }
+    },
+    {
+      "planId": "NATO-CCA",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-CCA",
+      "nodeId": "NATO-CCA",
+      "side": "blue",
+      "country": "USA",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-CCA/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-CCF",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-CCF",
+      "nodeId": "NATO-CCF",
+      "side": "blue",
+      "country": "USA",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-CCF/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-DKJUT",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-DKJUT",
+      "nodeId": "NATO-DKJUT",
+      "side": "blue",
+      "country": "DNK",
+      "approval": "unknown",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-DKJUT/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      }
+    },
+    {
+      "planId": "NATO-EUROA",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-EUROA",
+      "nodeId": "NATO-EUROA",
+      "side": "blue",
+      "country": "MULTI",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-EUROA/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-IIICORPS",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-IIICORPS",
+      "nodeId": "NATO-IIICORPS",
+      "side": "blue",
+      "country": "FRG",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-IIICORPS/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-NATOAUX",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-NATOAUX",
+      "nodeId": "NATO-NATOAUX",
+      "side": "blue",
+      "country": "MULTI",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-NATOAUX/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-NATOTRANS",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-NATOTRANS",
+      "nodeId": "NATO-NATOTRANS",
+      "side": "blue",
+      "country": "MULTI",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-NATOTRANS/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-NL101IB",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-NL101IB",
+      "nodeId": "NATO-NL101IB",
+      "side": "blue",
+      "country": "NLD",
+      "approval": "unknown",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-NL101IB/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      }
+    },
+    {
+      "planId": "NATO-NL1CSUP",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-NL1CSUP",
+      "nodeId": "NATO-NL1CSUP",
+      "side": "blue",
+      "country": "NLD",
+      "approval": "unknown",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-NL1CSUP/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      }
+    },
+    {
+      "planId": "NATO-NL1MD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-NL1MD",
+      "nodeId": "NATO-NL1MD",
+      "side": "blue",
+      "country": "NLD",
+      "approval": "unknown",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-NL1MD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      }
+    },
+    {
+      "planId": "NATO-NL4MD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-NL4MD",
+      "nodeId": "NATO-NL4MD",
+      "side": "blue",
+      "country": "NLD",
+      "approval": "unknown",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-NL4MD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      }
+    },
+    {
+      "planId": "NATO-NL5MD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-NL5MD",
+      "nodeId": "NATO-NL5MD",
+      "side": "blue",
+      "country": "NLD",
+      "approval": "unknown",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-NL5MD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      }
+    },
+    {
+      "planId": "NATO-RRF",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-RRF",
+      "nodeId": "NATO-RRF",
+      "side": "blue",
+      "country": "USA",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-RRF/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-RRS",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-RRS",
+      "nodeId": "NATO-RRS",
+      "side": "blue",
+      "country": "USA",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-RRS/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-SAM",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-SAM",
+      "nodeId": "NATO-SAM",
+      "side": "blue",
+      "country": "USA",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-SAM/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-UK1AD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-UK1AD",
+      "nodeId": "NATO-UK1AD",
+      "side": "blue",
+      "country": "GBR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-UK1AD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-UK1ART",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-UK1ART",
+      "nodeId": "NATO-UK1ART",
+      "side": "blue",
+      "country": "GBR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-UK1ART/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-UK1CSUP",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-UK1CSUP",
+      "nodeId": "NATO-UK1CSUP",
+      "side": "blue",
+      "country": "MULTI",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-UK1CSUP/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-UK24IB",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-UK24IB",
+      "nodeId": "NATO-UK24IB",
+      "side": "blue",
+      "country": "GBR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-UK24IB/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-UK2AD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-UK2AD",
+      "nodeId": "NATO-UK2AD",
+      "side": "blue",
+      "country": "GBR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-UK2AD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-UK3AD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-UK3AD",
+      "nodeId": "NATO-UK3AD",
+      "side": "blue",
+      "country": "GBR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-UK3AD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-UK4AD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-UK4AD",
+      "nodeId": "NATO-UK4AD",
+      "side": "blue",
+      "country": "GBR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-UK4AD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-US1CD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-US1CD",
+      "nodeId": "NATO-US1CD",
+      "side": "blue",
+      "country": "USA",
+      "approval": "unknown",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-US1CD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      }
+    },
+    {
+      "planId": "NATO-US212FA",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-US212FA",
+      "nodeId": "NATO-US212FA",
+      "side": "blue",
+      "country": "USA",
+      "approval": "unknown",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-US212FA/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      }
+    },
+    {
+      "planId": "NATO-US2AD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-US2AD",
+      "nodeId": "NATO-US2AD",
+      "side": "blue",
+      "country": "USA",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-US2AD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-US3ACR",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-US3ACR",
+      "nodeId": "NATO-US3ACR",
+      "side": "blue",
+      "country": "USA",
+      "approval": "unknown",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-US3ACR/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      }
+    },
+    {
+      "planId": "NATO-US3CSUP",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-US3CSUP",
+      "nodeId": "NATO-US3CSUP",
+      "side": "blue",
+      "country": "USA",
+      "approval": "unknown",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-US3CSUP/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      }
+    },
+    {
+      "planId": "NATO-US5MD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-US5MD",
+      "nodeId": "NATO-US5MD",
+      "side": "blue",
+      "country": "USA",
+      "approval": "unknown",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-US5MD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      }
+    },
+    {
+      "planId": "NATO-USUKAIR",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-USUKAIR",
+      "nodeId": "NATO-USUKAIR",
+      "side": "blue",
+      "country": "USA",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-USUKAIR/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-VCORPS",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-VCORPS",
+      "nodeId": "NATO-VCORPS",
+      "side": "blue",
+      "country": "USA",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-VCORPS/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-WBGD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-WBGD",
+      "nodeId": "NATO-WBGD",
+      "side": "blue",
+      "country": "UNKNOWN",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-WBGD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-WG11PGD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-WG11PGD",
+      "nodeId": "NATO-WG11PGD",
+      "side": "blue",
+      "country": "FRG",
+      "approval": "pending",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-WG11PGD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "缺少经核定目标（旧账 plannedTotals 为空；旧账动员牌总数与 H+0 到位口径冲突，禁止反推）",
+      "normalHours": 96.0,
+      "initialRatio": 0.65
+    },
+    {
+      "planId": "NATO-WG1CSUP",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-WG1CSUP",
+      "nodeId": "NATO-WG1CSUP",
+      "side": "blue",
+      "country": "FRG",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-WG1CSUP/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-WG1PGD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-WG1PGD",
+      "nodeId": "NATO-WG1PGD",
+      "side": "blue",
+      "country": "FRG",
+      "approval": "pending",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-WG1PGD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "缺少经核定目标（旧账 plannedTotals 为空；旧账动员牌总数与 H+0 到位口径冲突，禁止反推）",
+      "normalHours": 96.0,
+      "initialRatio": 0.65
+    },
+    {
+      "planId": "NATO-WG26AB",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-WG26AB",
+      "nodeId": "NATO-WG26AB",
+      "side": "blue",
+      "country": "FRG",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-WG26AB/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-WG27AB",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-WG27AB",
+      "nodeId": "NATO-WG27AB",
+      "side": "blue",
+      "country": "FRG",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-WG27AB/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-WG3PD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-WG3PD",
+      "nodeId": "NATO-WG3PD",
+      "side": "blue",
+      "country": "FRG",
+      "approval": "pending",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-WG3PD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "缺少经核定目标（旧账 plannedTotals 为空；旧账动员牌总数与 H+0 到位口径冲突，禁止反推）",
+      "normalHours": 96.0,
+      "initialRatio": 0.7
+    },
+    {
+      "planId": "NATO-WG6PGD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-WG6PGD",
+      "nodeId": "NATO-WG6PGD",
+      "side": "blue",
+      "country": "FRG",
+      "approval": "pending",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-WG6PGD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "缺少经核定目标（旧账 plannedTotals 为空；旧账动员牌总数与 H+0 到位口径冲突，禁止反推）",
+      "normalHours": 96.0,
+      "initialRatio": 0.65
+    },
+    {
+      "planId": "NATO-WG7PGD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-WG7PGD",
+      "nodeId": "NATO-WG7PGD",
+      "side": "blue",
+      "country": "FRG",
+      "approval": "pending",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-WG7PGD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "缺少经核定目标（旧账 plannedTotals 为空；旧账动员牌总数与 H+0 到位口径冲突，禁止反推）",
+      "normalHours": 120.0,
+      "initialRatio": 0.6
+    },
+    {
+      "planId": "NATO-WGNAVAL",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-WGNAVAL",
+      "nodeId": "NATO-WGNAVAL",
+      "side": "blue",
+      "country": "FRG",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-WGNAVAL/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "NATO-WGNORTHAIR",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "NATO-WGNORTHAIR",
+      "nodeId": "NATO-WGNORTHAIR",
+      "side": "blue",
+      "country": "FRG",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/NATO-WGNORTHAIR/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-10GTD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-10GTD",
+      "nodeId": "WP-10GTD",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-10GTD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-10MSD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-10MSD",
+      "nodeId": "WP-10MSD",
+      "side": "red",
+      "country": "GDR",
+      "approval": "pending",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-10MSD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "缺少经核定目标（旧账 plannedTotals 为空；旧账动员牌总数与 H+0 到位口径冲突，禁止反推）",
+      "normalHours": 96.0,
+      "initialRatio": 0.4
+    },
+    {
+      "planId": "WP-11GTD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-11GTD",
+      "nodeId": "WP-11GTD",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-11GTD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-11MSD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-11MSD",
+      "nodeId": "WP-11MSD",
+      "side": "red",
+      "country": "GDR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-11MSD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-12GTD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-12GTD",
+      "nodeId": "WP-12GTD",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-12GTD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-14GMRD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-14GMRD",
+      "nodeId": "WP-14GMRD",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-14GMRD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-16GTD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-16GTD",
+      "nodeId": "WP-16GTD",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-16GTD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-17MSD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-17MSD",
+      "nodeId": "WP-17MSD",
+      "side": "red",
+      "country": "GDR",
+      "approval": "pending",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-17MSD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "缺少经核定目标（旧账 plannedTotals 为空；旧账动员牌总数与 H+0 到位口径冲突，禁止反推）",
+      "normalHours": 96.0,
+      "initialRatio": 0.4
+    },
+    {
+      "planId": "WP-19MSD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-19MSD",
+      "nodeId": "WP-19MSD",
+      "side": "red",
+      "country": "GDR",
+      "approval": "pending",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-19MSD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "缺少经核定目标（旧账 plannedTotals 为空；旧账动员牌总数与 H+0 到位口径冲突，禁止反推）",
+      "normalHours": 120.0,
+      "initialRatio": 0.25
+    },
+    {
+      "planId": "WP-1GTAHQ",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-1GTAHQ",
+      "nodeId": "WP-1GTAHQ",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-1GTAHQ/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-1MSD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-1MSD",
+      "nodeId": "WP-1MSD",
+      "side": "red",
+      "country": "GDR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-1MSD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-207MRD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-207MRD",
+      "nodeId": "WP-207MRD",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-207MRD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-20GASUP",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-20GASUP",
+      "nodeId": "WP-20GASUP",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-20GASUP/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-20GMRD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-20GMRD",
+      "nodeId": "WP-20GMRD",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-20GMRD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-20MSD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-20MSD",
+      "nodeId": "WP-20MSD",
+      "side": "red",
+      "country": "GDR",
+      "approval": "pending",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-20MSD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "缺少经核定目标（旧账 plannedTotals 为空；旧账动员牌总数与 H+0 到位口径冲突，禁止反推）",
+      "normalHours": 96.0,
+      "initialRatio": 0.4
+    },
+    {
+      "planId": "WP-21MRD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-21MRD",
+      "nodeId": "WP-21MRD",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-21MRD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-25TD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-25TD",
+      "nodeId": "WP-25TD",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-25TD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-27GMRD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-27GMRD",
+      "nodeId": "WP-27GMRD",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-27GMRD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-2GTA",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-2GTA",
+      "nodeId": "WP-2GTA",
+      "side": "red",
+      "country": "USSR",
+      "approval": "unknown",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-2GTA/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      }
+    },
+    {
+      "planId": "WP-2GTASUP",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-2GTASUP",
+      "nodeId": "WP-2GTASUP",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-2GTASUP/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-34ART",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-34ART",
+      "nodeId": "WP-34ART",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-34ART/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-35DSHB",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-35DSHB",
+      "nodeId": "WP-35DSHB",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-35DSHB/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-35MRD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-35MRD",
+      "nodeId": "WP-35MRD",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-35MRD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-39GMRD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-39GMRD",
+      "nodeId": "WP-39GMRD",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-39GMRD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-3A",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-3A",
+      "nodeId": "WP-3A",
+      "side": "red",
+      "country": "GDR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-3A/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-3CAASUP",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-3CAASUP",
+      "nodeId": "WP-3CAASUP",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-3CAASUP/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-3LVD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-3LVD",
+      "nodeId": "WP-3LVD",
+      "side": "red",
+      "country": "GDR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-3LVD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-40FJB",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-40FJB",
+      "nodeId": "WP-40FJB",
+      "side": "red",
+      "country": "GDR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-40FJB/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-47GTD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-47GTD",
+      "nodeId": "WP-47GTD",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-47GTD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-4MSD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-4MSD",
+      "nodeId": "WP-4MSD",
+      "side": "red",
+      "country": "GDR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-4MSD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-57GMRD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-57GMRD",
+      "nodeId": "WP-57GMRD",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-57GMRD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-5ASUP",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-5ASUP",
+      "nodeId": "WP-5ASUP",
+      "side": "red",
+      "country": "GDR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-5ASUP/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-6GMRD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-6GMRD",
+      "nodeId": "WP-6GMRD",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-6GMRD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-6OMSB",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-6OMSB",
+      "nodeId": "WP-6OMSB",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-6OMSB/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-79GTD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-79GTD",
+      "nodeId": "WP-79GTD",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-79GTD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-7GTD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-7GTD",
+      "nodeId": "WP-7GTD",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-7GTD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-7PD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-7PD",
+      "nodeId": "WP-7PD",
+      "side": "red",
+      "country": "GDR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-7PD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-8GA",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-8GA",
+      "nodeId": "WP-8GA",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-8GA/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-8MSD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-8MSD",
+      "nodeId": "WP-8MSD",
+      "side": "red",
+      "country": "GDR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-8MSD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-94GMRD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-94GMRD",
+      "nodeId": "WP-94GMRD",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-94GMRD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-9PD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-9PD",
+      "nodeId": "WP-9PD",
+      "side": "red",
+      "country": "GDR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-9PD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-9TD",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-9TD",
+      "nodeId": "WP-9TD",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-9TD/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-AIR-CAP",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-AIR-CAP",
+      "nodeId": "WP-AIR-CAP",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-AIR-CAP/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-AIR-CAS",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-AIR-CAS",
+      "nodeId": "WP-AIR-CAS",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-AIR-CAS/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-AIR-PVO",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-AIR-PVO",
+      "nodeId": "WP-AIR-PVO",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-AIR-PVO/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-AIR-SPEC",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-AIR-SPEC",
+      "nodeId": "WP-AIR-SPEC",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-AIR-SPEC/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-EGAF",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-EGAF",
+      "nodeId": "WP-EGAF",
+      "side": "red",
+      "country": "GDR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-EGAF/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-EGTRANS",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-EGTRANS",
+      "nodeId": "WP-EGTRANS",
+      "side": "red",
+      "country": "GDR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-EGTRANS/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-GKN",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-GKN",
+      "nodeId": "WP-GKN",
+      "side": "red",
+      "country": "GDR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-GKN/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    },
+    {
+      "planId": "WP-SOVTRANS",
+      "planVersion": "mobilization-0.1.0",
+      "motherId": "WP-SOVTRANS",
+      "nodeId": "WP-SOVTRANS",
+      "side": "red",
+      "country": "USSR",
+      "approval": "not-required",
+      "configStatus": "pending",
+      "source": {
+        "kind": "legacy",
+        "title": "《富尔达 1980》0.7.0 H+0 统一账",
+        "locator": "assets/legacy/units/WP-SOVTRANS/legacy-extract.json",
+        "date": "2026-12-18",
+        "credibility": "scenario-estimate"
+      },
+      "pendingReason": "未纳入动员计划；旧账整备率仅作调查线索，缺编不自动触发动员"
+    }
+  ]
+}

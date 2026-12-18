@@ -129,6 +129,8 @@ export interface RefereeInput {
   rulesDigest?: string;
   rules?: import("./r1-types.js").R1Rules;
   r1?: import("./r1-types.js").R1WorksheetInput;
+  mobilizationRulings?: unknown[];
+  mobilizationActivations?: unknown[];
   rulings?: import("./r1-types.js").R1RulingInput[];
   events?: import("./r1-types.js").R1EventInput[];
   dice?: Record<string, import("./r1-types.js").DicePairInput>;

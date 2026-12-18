@@ -4,7 +4,7 @@ import { effectiveSeat } from "../formations/assignment.js";
 import { queryIntelligence } from "../intelligence/query.js";
 import { loadPublishedChain } from "../storage/campaign-store.js";
 import { loadPublishedRecon } from "../storage/recon-store.js";
-import { projectR1ForSeat } from "../review/r1-projection.js";
+import { projectR1ForSeat, unitMobilizationView } from "../review/r1-projection.js";
 import type { CampaignState } from "../model/campaign.js";
 import type { RunContext } from "./core.js";
 import { RuntimeError } from "./errors.js";
@@ -76,8 +76,9 @@ function defaultAtHour(
   return round.openingHour;
 }
 
-function unitView(unit: CampaignState["units"][string]) {
+function unitView(state: CampaignState, unit: CampaignState["units"][string]) {
   const raw = unit as unknown as Record<string, unknown>;
+  const mobilization = unitMobilizationView(state, unit.formationNodeId);
   return {
     id: unit.id,
     name: unit.name,
@@ -94,6 +95,7 @@ function unitView(unit: CampaignState["units"][string]) {
     ...(unit.combatRadiusKm !== undefined ? { combatRadiusKm: unit.combatRadiusKm } : {}),
     ...(typeof raw.morale === "string" ? { morale: raw.morale } : {}),
     ...(typeof raw.currentCombatPower === "number" ? { currentCombatPower: raw.currentCombatPower } : {}),
+    ...(mobilization ? { mobilization } : {}),
   };
 }
 
@@ -111,7 +113,7 @@ export function commandableUnitsForSeat(state: CampaignState, seat: SeatId) {
     }
     if (assigned !== seat) continue;
     assignedNodes.add(unit.formationNodeId);
-    units.push(unitView(unit));
+    units.push(unitView(state, unit));
   }
   return units.sort((a, b) => a.id.localeCompare(b.id));
 }

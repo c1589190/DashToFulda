@@ -28,6 +28,7 @@ import {
   confirmReconCandidate,
   prepareReconCandidate,
 } from "../reconnaissance/index.js";
+import { attachMobilizationFile } from "../mobilization/plan.js";
 
 export interface ScenarioMeta {
   schemaVersion: number;
@@ -45,10 +46,12 @@ export interface ScenarioMeta {
     airbases?: string;
     orbat?: string;
     intelligence?: string;
+    mobilization?: string;
     formations: string;
     openingState: string;
     rounds: string[];
   };
+  mobilization?: string;
 }
 
 export interface ScenarioOrderSubmission {
@@ -125,6 +128,10 @@ export function loadScenario(assetsDir = resolve(process.cwd(), "assets")): Load
     ...(meta.version ? { scenarioVersion: meta.version } : {}),
   };
   const openingState = meta.files.orbat ? assembleTheater(base, resolve(scenarioDir, meta.files.orbat)) : base;
+  const mobilizationFile = meta.files.mobilization ?? meta.mobilization;
+  if (mobilizationFile) {
+    attachMobilizationFile(openingState, readJson(resolve(scenarioDir, mobilizationFile)));
+  }
   const rounds = meta.files.rounds.map((file) => readJson<ScenarioRound>(resolve(scenarioDir, file)));
   if (meta.reconRules) {
     for (const round of rounds) {

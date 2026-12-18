@@ -26,6 +26,8 @@ import {
 } from "./r1-decisions.js";
 import { resolveR1Rules } from "./r1-rules.js";
 import { ensureR1UnitProfiles } from "./r1-units.js";
+import { prepareMobilizationRound } from "../mobilization/prepare.js";
+import type { MobilizationRoundResult } from "../mobilization/types.js";
 import { marchSpeedFactorBySide } from "./r1-supply.js";
 import {
   applyReinforcementSchedule,
@@ -434,6 +436,12 @@ export function runR1Trial(
     const constraints = resolved.constraints;
     ensureR1UnitProfiles(working, rules.rules, referee);
     applyReinforcementSchedule(working, referee);
+    const mobilizationRuntime = prepareMobilizationRound(
+      working,
+      referee as unknown as Record<string, unknown>,
+      window,
+      { ...(logger ? { logger } : {}), trialId, phase: "summary" },
+    );
 
     logger?.info("trial.started", {
       ...logBase,
@@ -504,6 +512,17 @@ export function runR1Trial(
     const replay = runR1Replay(working, openingHour, window, scheduled, {
       receipts,
       rulings,
+      ...(mobilizationRuntime
+        ? {
+            beforeEvent: (context) => {
+              mobilizationRuntime.applyForReplayEvent(
+                context.state,
+                context.event.effectiveHour,
+                "summary",
+              );
+            },
+          }
+        : {}),
     });
     const stateAfterReplay = replay.state;
 
@@ -674,7 +693,12 @@ export function runR1Trial(
             rules.rules,
             strikeRuntime,
             engagement.startHour,
+            mobilizationRuntime
+              ? (state, _strike, hour) =>
+                  mobilizationRuntime.applyDueUpTo(state, hour, "3B")
+              : undefined,
           );
+          mobilizationRuntime?.applyDueUpTo(snapshot, engagement.startHour, "3B");
         },
         resolveDice: (eventId, purpose, inputDice) => {
           const fallback =
@@ -757,6 +781,12 @@ export function runR1Trial(
           ...(phase3A.outcome.interceptions
             ? { prelistedInterceptions: phase3A.outcome.interceptions }
             : {}),
+          ...(mobilizationRuntime
+            ? {
+                beforeStrike: (state, _strike, hour) =>
+                  mobilizationRuntime.applyDueUpTo(state, hour, "3C"),
+              }
+            : {}),
         },
       );
       for (const damage of outcome.facilityDamages) {
@@ -777,6 +807,11 @@ export function runR1Trial(
 
     currentPhase = "summary";
     const finalState = stateAfterReplay;
+    const mobilizationResult: MobilizationRoundResult | undefined = mobilizationRuntime?.finalize(
+      finalState,
+      window.endHour,
+      "summary",
+    );
     finalState.airbases = transitionFacilitiesR1(
       openingState.airbases,
       finalState.airbases,
@@ -883,12 +918,14 @@ export function runR1Trial(
       receipts,
       rulings: rulings as unknown as Array<Record<string, unknown>>,
       auditLog: baseAuditLog,
+      ...(mobilizationResult ? { mobilization: mobilizationResult } : {}),
     });
     const auditLog = settlement.auditLog;
     const r1: R1TrialSummary = {
       rulesVersion: rules.version,
       rulesDigest: rules.digest,
       rulesContentDigest: rules.contentDigest,
+      ...(mobilizationResult ? { mobilization: mobilizationResult } : {}),
       decisions: normalizedDecisions.decisions,
       rulings,
       events: replay.events,

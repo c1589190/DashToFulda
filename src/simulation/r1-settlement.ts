@@ -1,7 +1,7 @@
 import type { CampaignState } from "../model/campaign.js";
 import type { Side, SeatId } from "../model/types.js";
 import { isSide, SEAT_IDS } from "../model/types.js";
-import { projectR1ForSeat } from "../review/r1-projection.js";
+import { projectR1ForSeat, unitMobilizationView } from "../review/r1-projection.js";
 import { settleMorale } from "./r1-morale.js";
 import { settleSupply } from "./r1-supply.js";
 import { ensureR1UnitProfile, moraleModifier } from "./r1-units.js";
@@ -13,6 +13,7 @@ import type {
   R1Rules,
   R1SettlementSummary,
 } from "./r1-types.js";
+import type { MobilizationRoundResult } from "../mobilization/types.js";
 import type {
   AirPhaseOutcome,
   GroundPhaseOutcome,
@@ -365,6 +366,7 @@ export interface SettleR1RoundInput {
   receipts: Map<string, R1OrderReceipt>;
   rulings?: Array<Record<string, unknown>>;
   auditLog?: Array<Record<string, string | number | boolean>>;
+  mobilization?: MobilizationRoundResult;
 }
 
 function buildReports(
@@ -450,6 +452,30 @@ function buildReports(
           equipment: loss.equipment,
         });
       }
+      const ownMobilization = Object.values(state.units)
+        .filter((unit) => unit.side === side)
+        .sort((a, b) => a.id.localeCompare(b.id))
+        .map((unit) => ({ unit, view: unitMobilizationView(state, unit.formationNodeId) }))
+        .filter((item) => item.view !== undefined);
+      for (const { unit, view } of ownMobilization) {
+        const mobilizing = view!;
+        facts.push({
+          kind: "own-mobilization",
+          theater,
+          unitId: unit.id,
+          status: mobilizing.status,
+          progressPercent: Math.round(mobilizing.progressPercent * 10) / 10,
+          personnel: unit.personnel,
+          equipment: Object.values(unit.equipment).reduce((sum, value) => sum + value, 0),
+          ...(mobilizing.expectedCompletionHour !== undefined
+            ? { expectedCompletionHour: mobilizing.expectedCompletionHour }
+            : {}),
+          ...(mobilizing.reductionThisRound !== undefined
+            ? { reductionThisRound: mobilizing.reductionThisRound }
+            : {}),
+          ...(mobilizing.stopReason ? { stopReason: mobilizing.stopReason } : {}),
+        });
+      }
       reports.push({
         reportId: `${theater}-${side}-H${input.window.endHour}`,
         theater,
@@ -533,6 +559,7 @@ export function settleR1Round(input: SettleR1RoundInput): R1SettlementSummary {
       reinforcements: reinforcements.length,
       reports: reports.length,
       facilityEvents: facilityEvents.length,
+      ...(input.mobilization ? { mobilizationNodes: input.mobilization.totals.nodes } : {}),
     },
   ];
   const seatProjections: Record<string, unknown> = {};
@@ -547,6 +574,7 @@ export function settleR1Round(input: SettleR1RoundInput): R1SettlementSummary {
   return {
     hour: window.endHour,
     ...(state.victory ? { victories: structuredClone(state.victory) } : {}),
+    ...(input.mobilization ? { mobilization: structuredClone(input.mobilization) } : {}),
     objectives: objectives.map((item) => ({ ...item })),
     moraleChanges: moraleChanges.map((item) => ({ ...item })),
     supply,

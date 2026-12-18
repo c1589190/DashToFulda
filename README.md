@@ -142,7 +142,7 @@ DASHTOFULDA_TOKEN=<参与者凭据> node dist/src/mcp/serve.js --save <存档目
 | `src/review/` | 只读时间线、相邻节点变化摘要与复盘投影 |
 | `src/viewer/` | 本机只读 HTTP 服务与静态页面 |
 | `src/demo/`、`src/scenario/` | 正式开局、剧本加载、两轮自动演示与续推 |
-| `assets/scenario/`、`assets/samples/` | 富尔达 1980 剧本与编制样例 |
+| `assets/scenario/`、`assets/samples/` | 富尔达 1980 剧本、版本化动员计划与编制样例 |
 | `assets/legacy/` | 旧版《富尔达 1980》H+0 111 个母建制的采集表、实编树、部署与复核（见 [H+0 部队数据补齐标准](docs/unit-completion.md)） |
 | `assets/terrain/` | 富尔达局部 320×256 高程/坡度样例与来源许可元数据（见 [地形样例](docs/terrain-sample.md)） |
 | `docs/` | 调查文档、日志/编制样例/地形/浏览器验收说明 |
@@ -158,6 +158,6 @@ DASHTOFULDA_TOKEN=<参与者凭据> node dist/src/mcp/serve.js --save <存档目
 
 - [初期调查与复用范围](docs/initial-research.md)
 - [旧版战役数据字典](docs/legacy-data-model.md) 与 [回合流程](docs/turn-workflow.md)
-- [编制样例字段说明](docs/formation-sample.md)、[地形样例与配准](docs/terrain-sample.md)、[日志说明](docs/logging.md)
+- [编制样例字段说明](docs/formation-sample.md)、[地形样例与配准](docs/terrain-sample.md)、[日志说明](docs/logging.md)、[动员规则表](docs/mobilization-rules.md)、[动员剧本字段](docs/formation-mobilization.md)、[动员资料核查](docs/mobilization-research.md)
 - [H+0 部队数据补齐标准](docs/unit-completion.md) 与全量旧账目录 [assets/legacy/README.md](assets/legacy/README.md)
 - 主规范位于 `openspec/specs/`；首个里程碑变更位于 `openspec/changes/bootstrap-campaign-core/`，情报与侦察变更位于 `openspec/changes/implement-intelligence-recon/`，DM–GM 应用服务与共享 MCP 变更位于 `openspec/changes/implement-decision-runtime/`，DM Agent 研判与通信变更位于 `openspec/changes/implement-dm-agent-deliberation/`。可用 `openspec validate --all --strict` 检查规范格式。

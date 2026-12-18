@@ -6,6 +6,7 @@ import type { GeoPoint, Side } from "./types.js";
 import type { IntelligenceState } from "../intelligence/types.js";
 import type { ReconCampaignState } from "../reconnaissance/types.js";
 import type { R1CampaignState } from "../simulation/r1-types.js";
+import type { MobilizationState } from "../mobilization/types.js";
 
 export interface UnitLosses {
   personnel: number;
@@ -79,6 +80,8 @@ export interface CampaignState {
   recon?: ReconCampaignState;
   /** 可选：R1 跨轮态势（制空继承、基线、士气、补给、桥梁、持续任务）。 */
   r1?: R1CampaignState;
+  /** 可选：开局动员计划与节点状态；旧存档缺省保持原行为。 */
+  mobilization?: MobilizationState;
   units: Record<string, OperationalUnit>;
   airbases: Record<string, AirbaseState>;
 }

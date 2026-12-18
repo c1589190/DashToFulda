@@ -544,6 +544,7 @@ export function runR1Replay(
     receipts?: Map<string, R1OrderReceipt>;
     rulings?: R1RulingRecord[];
     resolveDice?: R1ReplayContext["resolveDice"];
+    beforeEvent?: (context: R1ReplayContext) => void;
   } = {},
 ): R1ReplayResult {
   validateEventGraph(scheduled);
@@ -587,6 +588,8 @@ export function runR1Replay(
     for (const scheduledEvent of group) {
       const record = events.get(scheduledEvent.record.eventId)!;
       const context: R1ReplayContext = { ...contextBase, event: record };
+      options.beforeEvent?.(context);
+      contextBase.state = context.state;
       const beforeLength = context.effects.length;
       if (scheduledEvent.apply) {
         scheduledEvent.apply(context);

@@ -570,6 +570,16 @@ export interface R1StrikeExtension {
 }
 
 export interface R1WorksheetInput {
+  mobilization?: {
+    activations?: unknown[];
+    rulings?: unknown[];
+    adjudications?: unknown[];
+    interference?: unknown[];
+    [key: string]: unknown;
+  };
+  mobilizationActivations?: unknown[];
+  mobilizationRulings?: unknown[];
+  mobilizationAdjudications?: unknown[];
   rulings?: R1RulingInput[];
   events?: R1EventInput[];
   decisions?: Array<Record<string, unknown>>;
@@ -699,6 +709,7 @@ export interface R1BattleReport {
 
 export interface R1SettlementSummary {
   hour: number;
+  mobilization?: import("../mobilization/types.js").MobilizationRoundResult;
   victories?: unknown;
   objectives: Array<Record<string, unknown>>;
   moraleChanges: Array<Record<string, unknown>>;
@@ -713,6 +724,7 @@ export interface R1SettlementSummary {
 
 export interface R1TrialSummary {
   rulesVersion: string;
+  mobilization?: import("../mobilization/types.js").MobilizationRoundResult;
   rulesDigest: string;
   rulesContentDigest: string;
   decisions: R1DecisionRecord[];

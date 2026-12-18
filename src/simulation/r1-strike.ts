@@ -59,6 +59,11 @@ export interface R1StrikeOptions {
   runtime?: R1StrikeRuntime;
   receipts?: Map<string, R1OrderReceipt>;
   prelistedInterceptions?: R1AirDefenseInput[];
+  beforeStrike?: (
+    state: CampaignState,
+    strike: StrikeInput & R1StrikeExtension,
+    effectiveHour: number,
+  ) => void;
 }
 
 function normalizeStatus(strike: StrikeInput & R1StrikeExtension): string {
@@ -249,6 +254,11 @@ export function applyDueR1StrikeLossesUpTo(
   rules: R1Rules,
   runtime: R1StrikeRuntime,
   upToHour: number,
+  beforeStrike?: (
+    state: CampaignState,
+    strike: StrikeInput & R1StrikeExtension,
+    hour: number,
+  ) => void,
 ): void {
   const sorted = [...(referee.strikes ?? [])]
     .map((item) => item as StrikeInput & R1StrikeExtension)
@@ -262,6 +272,7 @@ export function applyDueR1StrikeLossesUpTo(
     validateTimeInterval(strike.startHour, strike.endHour, window, "3C");
     const effectiveHour = strikeEffectiveHour(strike);
     if (toGameSeconds(effectiveHour) > upTo) break;
+    beforeStrike?.(state, strike, effectiveHour);
     applyStrikeUnitEffects(state, referee, rules, runtime, strike, effectiveHour);
   }
 }
@@ -522,6 +533,7 @@ export function runR1StrikePhase(
 
       // 单位/装备损失：若时间轴钩子已应用则跳过，否则在此应用。
       if (!cancelledBeforeStart) {
+        options.beforeStrike?.(working, strike, effectiveHour);
         applyStrikeUnitEffects(
           working,
           referee,

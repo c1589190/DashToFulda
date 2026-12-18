@@ -25,6 +25,7 @@
       "round-1.json"
     ],
     "intelligence": "intelligence",
+    "mobilization": "mobilization.json",
     "orbat": "../legacy/manifest.json"
   }
 }

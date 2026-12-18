@@ -19,6 +19,14 @@ export interface FormationResourceRef {
   path: string;
 }
 
+export interface MobilizationPlansResourceRef {
+  $resource: "mobilization-plans";
+  digest: string;
+  planVersion: string;
+  planCount: number;
+  path: string;
+}
+
 export interface StateResourceBundle {
   catalog?: EquipmentCatalog;
   templates?: TemplateLibrary;
@@ -32,6 +40,18 @@ export function isFormationResourceRef(value: unknown): value is FormationResour
     typeof ref.digest === "string" &&
     typeof ref.path === "string" &&
     typeof ref.nodeCount === "number"
+  );
+}
+
+export function isMobilizationPlansResourceRef(value: unknown): value is MobilizationPlansResourceRef {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const ref = value as Partial<MobilizationPlansResourceRef>;
+  return (
+    ref.$resource === "mobilization-plans" &&
+    typeof ref.digest === "string" &&
+    typeof ref.path === "string" &&
+    typeof ref.planCount === "number" &&
+    typeof ref.planVersion === "string"
   );
 }
 
@@ -49,6 +69,63 @@ function safeResourcePath(saveDir: string, relativePath: string): string {
 
 function formationRelativePath(digest: string): string {
   return `${SAVE_RESOURCES_DIR}/formations/${digest}.json`;
+}
+
+function mobilizationRelativePath(digest: string): string {
+  return `${SAVE_RESOURCES_DIR}/mobilization-plans/${digest}.json`;
+}
+
+export function writeMobilizationPlansResource(
+  saveDir: string,
+  planVersion: string,
+  plans: unknown[],
+): MobilizationPlansResourceRef {
+  const digest = digestOf(plans);
+  const relativePath = mobilizationRelativePath(digest);
+  const path = join(saveDir, relativePath);
+  let reusable = false;
+  if (existsSync(path)) {
+    try {
+      const raw = readJsonFile<{ plans?: unknown[] }>(path);
+      if (Array.isArray(raw?.plans) && digestOf(raw.plans) === digest) reusable = true;
+    } catch {
+      reusable = false;
+    }
+  }
+  if (!reusable) {
+    writeJsonAtomic(path, {
+      schemaVersion: 1,
+      kind: "mobilization-plans",
+      digest,
+      planVersion,
+      plans,
+    });
+  }
+  return {
+    $resource: "mobilization-plans",
+    digest,
+    planVersion,
+    planCount: plans.length,
+    path: relativePath,
+  };
+}
+
+export function readMobilizationPlansResource(saveDir: string, digest: string): unknown[] {
+  const relativePath = mobilizationRelativePath(digest);
+  const path = safeResourcePath(saveDir, relativePath);
+  if (!existsSync(path)) {
+    throw new CommitError("STORAGE_READ_ERROR", `动员计划资源缺失：${digest}`);
+  }
+  let raw: { plans?: unknown[]; digest?: string };
+  try {
+    raw = readJsonFile<{ plans?: unknown[]; digest?: string }>(path);
+  } catch {
+    throw new CommitError("STORAGE_READ_ERROR", "动员计划资源无法解析");
+  }
+  if (!Array.isArray(raw?.plans) || digestOf(raw.plans) !== digest) {
+    throw new CommitError("STORAGE_READ_ERROR", "动员计划资源摘要不一致");
+  }
+  return structuredClone(raw.plans);
 }
 
 /** 写入内容寻址编制文档；同摘要已存在时复用，不重复写盘。 */
@@ -104,16 +181,22 @@ function byteLength(value: unknown): number {
   return Buffer.byteLength(JSON.stringify(value), "utf8");
 }
 
-/** 序列化状态：大型编制文档外置为内容寻址引用，小型旧样例保持内嵌原样。 */
+/** 序列化状态：大型编制文档与动员计划目录外置为内容寻址引用，小型旧样例保持内嵌原样。 */
 export function serializeStateForStorage(saveDir: string, state: CampaignState): CampaignState {
   const clone = structuredClone(state);
-  if (byteLength(clone.formations) <= FORMATION_EXTERNALIZE_BYTES) return clone;
-  const ref = writeFormationResource(saveDir, clone.formations);
-  const stored = {
-    ...clone,
-    formations: ref,
-  } as unknown as CampaignState;
-  return stored;
+  let stored: Record<string, unknown> = { ...clone };
+  if (byteLength(clone.formations) > FORMATION_EXTERNALIZE_BYTES) {
+    stored.formations = writeFormationResource(saveDir, clone.formations);
+  }
+  if (clone.mobilization && byteLength(clone.mobilization.plans) > FORMATION_EXTERNALIZE_BYTES) {
+    const ref = writeMobilizationPlansResource(
+      saveDir,
+      clone.mobilization.planVersion,
+      clone.mobilization.plans,
+    );
+    stored.mobilization = { ...clone.mobilization, plans: ref };
+  }
+  return stored as unknown as CampaignState;
 }
 
 export function hydrateState(saveDir: string, rawState: CampaignState): CampaignState {
@@ -121,6 +204,10 @@ export function hydrateState(saveDir: string, rawState: CampaignState): Campaign
   const formations = clone.formations;
   if (isFormationResourceRef(formations)) {
     clone.formations = readFormationResource(saveDir, formations.digest);
+  }
+  const mobilization = clone.mobilization as Record<string, unknown> | undefined;
+  if (mobilization && isMobilizationPlansResourceRef(mobilization.plans)) {
+    mobilization.plans = readMobilizationPlansResource(saveDir, mobilization.plans.digest);
   }
   return clone as unknown as CampaignState;
 }

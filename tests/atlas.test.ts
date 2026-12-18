@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { TheaterAtlas } from '../src/terrain/atlas.js';
@@ -69,8 +69,8 @@ test('战区 HTTP 严格分离公开块、数值及错误', async () => {
   } finally { await server.close(); }
 });
 
-const pack = resolve('.runtime/atlas');
-test('本地全包逐块复查四角及样例核验点', { skip: !existsSync(join(pack, 'manifest.json')) }, async () => {
+const pack = resolve('assets/atlas');
+test('仓库地图全包逐块复查四角及样例核验点', async () => {
   const atlas = new TheaterAtlas(pack);
   for (let row=0; row<5376; row+=512) for (let col=0; col<4096; col+=512) {
     for (const x of [col, col+511]) for (const y of [row, Math.min(row+511, 5375)]) {

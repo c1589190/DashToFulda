@@ -83,7 +83,9 @@ export function createViewerServer(options: ViewerServerOptions): Server {
   const terrainDir = resolve(options.terrainDir ?? resolve(process.cwd(), "assets", "terrain"));
   const scenarioDir = resolve(options.scenarioDir ?? resolve(process.cwd(), "assets", "scenario"));
   const viewerAssetsDir = resolve(options.viewerAssetsDir ?? resolve(process.cwd(), "assets", "viewer"));
-  const atlasDir = resolve(options.atlasDir ?? '.runtime/atlas');
+  const atlasDir = resolve(options.atlasDir ?? (
+    existsSync(resolve('.runtime/atlas/manifest.json')) ? '.runtime/atlas' : 'assets/atlas'
+  ));
   const atlas = existsSync(resolve(atlasDir, 'manifest.json')) ? new TheaterAtlas(atlasDir) : undefined;
   const raster = TerrainRaster.loadFromDirectory(terrainDir);
   const staticBodies = new Map<string, { body: Buffer; contentType: string }>();

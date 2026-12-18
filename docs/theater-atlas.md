@@ -2,7 +2,7 @@
 
 ## 使用与交付
 
-当前工作台自动发现项目根目录的 `.runtime/atlas/manifest.json`。已有地图包可直接运行 `npm run viewer`。迁移机器时把 `.runtime/atlas/` 整个复制到相同位置并重启服务，也可用 `listenViewerServer({saveDir, atlasDir})` 选择目录。只复制地图包，无需复制其他运行目录。包未安装时保留富尔达样例并提示范围。
+克隆仓库后运行 `npm run viewer` 即可加载 `assets/atlas/` 下的完整地图。工作台优先使用 `listenViewerServer({saveDir, atlasDir})` 显式指定的目录，其次使用本地生成的 `.runtime/atlas/manifest.json` 所在目录，最后使用仓库地图。两处都缺包时保留富尔达样例并提示范围。
 
 仅维护者重建需要只读交接包、Python 3.10+、NumPy 和支持 WebP 的 Pillow。从项目根目录运行，重建时先停用读取该目录的服务。
 
@@ -13,7 +13,13 @@ node --test dist/tests/atlas.test.js dist/tests/browser-acceptance.test.js
 node scripts/check-atlas.mjs
 ```
 
-转换器只读取指定地理文件，按固定字段生成静态设施。JS 赋值按 JSON 解包，地名表只读字面量。未执行旧代码，未转入会话、私令、人员、用户单位、备注、状态、维修和库存。普通构建、测试及运行均不访问 `old/`。生成包约 72 MiB，共 445 个文件，最大块约 864 KiB。包与浏览器截图均留在 Git 忽略目录。来源摘要和输出 SHA-256 见清单，逐层署名、年代、可信度和许可见 [atlas-sources.json](../scripts/atlas-sources.json)。剧本资产再分发许可待核，CShapes 另有非商业与相同方式共享要求，当前包限本地使用。
+转换器只读取指定地理文件，按固定字段生成静态设施。JS 赋值按 JSON 解包，地名表只读字面量。未执行旧代码，未转入会话、私令、人员、用户单位、备注、状态、维修和库存。普通构建、测试及运行均不访问 `old/`。生成包约 72 MiB，共 445 个文件，最大块约 864 KiB。仓库保存地图资产，截图与本地重建产物继续由 Git 忽略。来源摘要和输出 SHA-256 见清单，逐层署名、年代、可信度和许可见 [atlas-sources.json](../scripts/atlas-sources.json)。剧本铁路、地名、设施及欧委会建成区资料的再分发授权尚未核实。历史边界由 Schvitz 等（2022）的 CShapes 2.0 数据裁切、投影并概化，按 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 提供。森林图层使用 Winkler 等的 [HILDA+](https://doi.org/10.1594/PANGAEA.921846) 分类数据，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名。
+
+### 河网来源和使用条款
+
+河网由 HydroRIVERS Europe v1.0 裁切、投影和分块生成。使用和分发其中的 HydroSHEDS 数据须遵守 [HydroSHEDS v1 许可协议](https://data.hydrosheds.org/file/technical-documentation/HydroSHEDS_TechDoc_v1_4.pdf#page=24) 的全部条款，包括使用范围、再分发条件、署名、免责和责任限制。引用 Lehner, B. & Grill, G. (2013), *Global river hydrography and network routing*, Hydrological Processes 27(15), 2171–2186.
+
+This product DashToFulda incorporates data from the HydroSHEDS version 1 database which is © World Wildlife Fund, Inc. (2006–2022) and has been used herein under license. WWF has not evaluated the data as altered and incorporated within DashToFulda, and therefore gives no warranty regarding its accuracy, completeness, currency or suitability for any particular purpose. Portions of the HydroSHEDS v1 database incorporate data which are the intellectual property rights of © USGS (2006–2008), NASA (2000–2005), ESRI (1992–1998), CIAT (2004–2006), UNEP-WCMC (1993), WWF (2004), Commonwealth of Australia (2007), and Her Royal Majesty and the British Crown and are used under license. The HydroSHEDS v1 database and more information are available at https://www.hydrosheds.org.
 
 ## 配准及数据含义
 

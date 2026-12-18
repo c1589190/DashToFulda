@@ -28,12 +28,20 @@ export function startMobilizationPlan(
     }
     const input: StartMobilizationTarget =
       typeof target === "string" ? { planId: target } : target;
-    const plan = state.mobilization.plans.find(
+    const identifiers = Object.entries(input);
+    if (identifiers.length === 0 || identifiers.some(([, value]) => typeof value !== "string" || !value.trim())) {
+      throw new TrialError("INVALID_RULING", "summary", "动员启动缺少有效目标");
+    }
+    const matches = state.mobilization.plans.filter(
       (item) =>
-        (input.planId && item.planId === input.planId) ||
-        (input.nodeId && item.nodeId === input.nodeId) ||
-        (input.motherId && item.motherId === input.motherId),
+        (input.planId === undefined || item.planId === input.planId) &&
+        (input.nodeId === undefined || item.nodeId === input.nodeId) &&
+        (input.motherId === undefined || item.motherId === input.motherId),
     );
+    if (matches.length > 1 || (matches.length === 0 && identifiers.length > 1)) {
+      throw new TrialError("INVALID_RULING", "summary", "动员启动目标有歧义或标识冲突，请指定唯一计划");
+    }
+    const plan = matches[0];
     if (!plan) {
       throw new TrialError("NEEDS_RULING", "summary", "动员启动引用未知目标", {
         missing: [`mobilization.${typeof target === "string" ? target : JSON.stringify(target)}`],

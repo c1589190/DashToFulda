@@ -1,3 +1,4 @@
+import { ensureDeploymentDocument } from "../deployment/deployments.js";
 import type { CampaignState } from "../model/campaign.js";
 import { isSide, type Side } from "../model/types.js";
 import { TrialError } from "../simulation/errors.js";
@@ -62,6 +63,7 @@ function nodeIdList(raw: MobilizationRulingInput): string[] {
   ];
 }
 
+/** 只展开当前部署范围，独立部署的下属需单独列为参与方。 */
 export function expandScopeToPlanNodes(
   state: CampaignState,
   scopeNodeIds: string[],
@@ -76,6 +78,7 @@ export function expandScopeToPlanNodes(
     list.push(node.id);
     children.set(node.parent_id, list);
   }
+  const anchors = new Set(ensureDeploymentDocument(state).entities.map((entity) => entity.formationNodeId));
   const output = new Set<string>();
   for (const root of scopeNodeIds) {
     if (!nodes.has(root)) {
@@ -86,6 +89,7 @@ export function expandScopeToPlanNodes(
     const stack = [root];
     while (stack.length > 0) {
       const current = stack.pop()!;
+      if (current !== root && anchors.has(current)) continue;
       if (planNodes.has(current)) output.add(current);
       for (const childId of children.get(current) ?? []) stack.push(childId);
     }

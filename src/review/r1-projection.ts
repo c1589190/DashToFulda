@@ -5,23 +5,7 @@ import { intelligenceQuery } from "../intelligence/query.js";
 import type { R1BattleReport, R1ObjectiveState, R1OrderReceipt } from "../simulation/r1-types.js";
 import type { MobilizationUnitView } from "../mobilization/types.js";
 
-function subtreeNodeIds(state: CampaignState, rootId: string): Set<string> {
-  const children = new Map<string, string[]>();
-  for (const node of state.formations.nodes) {
-    if (!node.parent_id) continue;
-    const list = children.get(node.parent_id) ?? [];
-    list.push(node.id);
-    children.set(node.parent_id, list);
-  }
-  const output = new Set<string>();
-  const stack = [rootId];
-  while (stack.length > 0) {
-    const current = stack.pop()!;
-    output.add(current);
-    for (const child of children.get(current) ?? []) stack.push(child);
-  }
-  return output;
-}
+import { expandScopeToPlanNodes } from "../mobilization/adjudication.js";
 
 function stockGapSum(
   initial: { personnel: number; equipment: Record<string, number> },
@@ -46,10 +30,8 @@ export function unitMobilizationView(
 ): MobilizationUnitView | undefined {
   const mobilization = state.mobilization;
   if (!mobilization || !mobilization.nodes) return undefined;
-  const subtree = subtreeNodeIds(state, formationNodeId);
-  const nodes = Object.values(mobilization.nodes)
-    .filter((node) => subtree.has(node.nodeId))
-    .sort((a, b) => a.nodeId.localeCompare(b.nodeId));
+  const nodes = expandScopeToPlanNodes(state, [formationNodeId])
+    .map((id) => mobilization.nodes[id]!);
   if (nodes.length === 0) return undefined;
   const gapTotal = nodes.reduce((sum, node) => sum + stockGapSum(node.initial, node.target), 0);
   const issuedTotal = nodes.reduce((sum, node) => sum + stockIssuedSum(node.cumulativeIssued), 0);

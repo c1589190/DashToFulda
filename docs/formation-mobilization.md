@@ -45,7 +45,7 @@
 
 - `initializeMobilizationState(state, fileOrPlans, options)` / `attachMobilizationFile(state, raw)`：读取、校验、按直属库存分配整数余量（小数部分降序、节点 ID 升序破同分），生成节点运行状态。目标缺失、目标低于初始、活动工时非正或引用未知节点时抛出 `NEEDS_RULING` / `INVALID_RULING`。
 - `startMobilizationPlan(state, target, hour, options)`：启动计划。未配置返回 `ignored/not-configured`；未知目标、未核定目标返回 `NEEDS_RULING`；首启记录 `firstStartedHour`；重复启动返回 `duplicate`，不重置、不重复计时，已中止或已完成者不重启。
-- 回合输入通过 `referee.r1.mobilization.activations`（或 `mobilizationActivations`）提交本轮下令：`[{ planId | nodeId | motherId, hour? }]`。
+- 回合输入通过 `referee.r1.mobilization.activations`（或 `mobilizationActivations`）提交本轮下令。`planId`、`nodeId`、`motherId` 必须共同指向唯一计划。`hour` 省略时取轮初，显式指定时必须是本轮起止时刻之间的有限数值，含两端。
 - 节点状态保存在 `state.mobilization.nodes[nodeId]`：`status`、`firstStartedHour`、`effectiveSeconds`、`cumulativeIssued`、`expectedCompletionHour`、`completionHour`、`stoppedAtHour`、`stopEventRefs`、`stopReason`、上一轮降幅/袭扰引用。快照只保留这些恢复所需字段，不重复嵌入逐轮历史。
 
 ## 动员核算
@@ -73,7 +73,7 @@
 }
 ```
 
-- `nodeIds` / `unitIds` 指定参与范围（展开到实际参战子树并去重）；未知节点/单位、缺少范围或缺少依据返回 `NEEDS_RULING`。
+- `nodeIds` / `unitIds` 按当前部署范围展开并去重。已独立部署的下属须单独列入参与范围。交战、兵牌和战报遵循相同边界。未知节点或单位、缺少范围或缺少依据返回 `NEEDS_RULING`。
 - `eventIds` 必须指向当前回合事件、交战或空袭编号；缺引用返回 `NEEDS_RULING`，跨轮或未知引用返回 `INVALID_RULING`。
 - `directCombatHour` / `stopHour` 必须在当前时间窗及所引事件时段内，触发永久中止；`reduction` 取值 0..1（或百分数），越界返回 `INVALID_RULING`。`severity` 支持 `general`=0.33、`medium`=0.66、`severe`=1。
 - 只有袭扰/炮击/空袭/导弹降幅不触发中止；`participation` 标为 `rear-support` 的后方支援裁定不判停。

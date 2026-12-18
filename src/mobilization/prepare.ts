@@ -120,11 +120,11 @@ export function prepareMobilizationRound(
                 ...(typeof raw.motherId === "string" ? { motherId: raw.motherId } : {}),
               }
             : undefined;
-      if (!target) continue;
-      const hour =
-        isRecord(raw) && typeof raw.hour === "number" && Number.isFinite(raw.hour)
-          ? raw.hour
-          : window.startHour;
+      if (!target) throw new TrialError("INVALID_RULING", "summary", "动员启动目标无效");
+      const hour = isRecord(raw) && raw.hour !== undefined ? raw.hour : window.startHour;
+      if (typeof hour !== "number" || !Number.isFinite(hour) || hour < window.startHour || hour > window.endHour) {
+        throw new TrialError("INVALID_RULING", "summary", "动员启动时刻必须在当前回合内");
+      }
       activations.push(...startMobilizationPlan(state, target, hour, options));
     }
     const activeNodes = Object.values(mobilization.nodes);

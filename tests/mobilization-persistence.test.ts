@@ -145,7 +145,7 @@ test("5.1 日志写入失败不改变提交状态，重试仍为 duplicate 且�
   });
   assert.equal(first.status, "committed");
   assert.equal(first.diagnostics.some((item) => item.errorCode === "LOG_WRITE_FAILED"), true);
-  const stockAfter = loadPublishedCampaign(saveDir, { log: false }).state.units["unit-alpha"]!.personnel;
+  const committed = loadPublishedCampaign(saveDir, { log: false }).state;
   const pointerAfter = readCurrentPointer(saveDir);
   sink.failEvents.delete("commit.committed");
   const retry = commitTrial({
@@ -159,9 +159,9 @@ test("5.1 日志写入失败不改变提交状态，重试仍为 duplicate 且�
   assert.equal(retry.status, "duplicate");
   assert.equal(retry.clockAdvanced, false);
   assert.equal(readCurrentPointer(saveDir).historyPaths.length, pointerAfter.historyPaths.length);
-  assert.equal(loadPublishedCampaign(saveDir, { log: false }).state.units["unit-alpha"]!.personnel, stockAfter);
-  assert.equal(digestOf(loadPublishedCampaign(saveDir, { log: false }).state), digestOf(loadPublishedCampaign(saveDir, { log: false }).state));
-  assert.equal(loadPublishedCampaign(saveDir, { log: false }).state.hour, 4);
+  const restored = loadPublishedCampaign(saveDir, { log: false }).state;
+  assert.equal(restored.units["unit-alpha"]!.personnel, committed.units["unit-alpha"]!.personnel);
+  assert.equal(digestOf(restored), digestOf(committed));
+  assert.equal(restored.hour, 4);
   assert.equal(pointerAfter.hour, 4);
 });
-

@@ -16,7 +16,7 @@ export function centerOf(area) {
 export const locate = (u) => u.estimatedPosition ?? centerOf(u.possibleActivityArea);
 
 export async function intelMap(canvas, grid, vectors, onSelect, onPlace) {
-  const base = await national(canvas, grid, vectors);
+  const base = await national(canvas, grid, vectors, draw);
   const ctx = canvas.getContext("2d");
   let zoom = 1,
     dx = 0,
@@ -133,7 +133,7 @@ export async function intelMap(canvas, grid, vectors, onSelect, onPlace) {
     if (!frame || !parent.clientWidth) return;
     base.draw(
       { state: { units: frame.units, airbases: [] } },
-      { units: options.units, relief: true, towns: true, roads: true, rivers: true },
+      { units: options.units, relief: true, towns: true, roads: true, rivers: true, history: true, forest: true, built: true, rail: true },
       null,
       zoom,
       dx,

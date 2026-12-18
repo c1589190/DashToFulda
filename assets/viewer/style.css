@@ -153,6 +153,8 @@ aside,
   color: var(--gold);
 }
 #toggles {
+  flex-wrap: wrap;
+  max-width: min(490px, calc(100vw - 180px));
   gap: 3px;
 }
 #toggles button {

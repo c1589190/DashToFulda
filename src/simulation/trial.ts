@@ -12,6 +12,7 @@ import { transitionFacilities } from "./facilities.js";
 import { runGroundPhase } from "./ground-phase.js";
 import { runStrikePhase } from "./strike-phase.js";
 import { resolveTrialRecon } from "./trial-recon.js";
+import { runR1Trial } from "./r1-trial.js";
 import { logCombatIntel, recordAirEvent, recordGroundEvents, recordStrikeEvents } from "./trial-events.js";
 import type {
   ReconPublication,
@@ -39,6 +40,9 @@ export interface RunTrialOptions {
   reconPublication?: ReconPublication;
   /** 没有新一轮侦察时继承的跨轮在途占用。 */
   reconConstraints?: ReconTrialConstraints;
+  /** 存档目录：R1 私有工作稿与规则摘要绑定使用。 */
+  saveDir?: string;
+  draftStore?: import("./r1-draft-store.js").R1DraftStore;
 }
 
 function asTrialError(error: unknown, phase: TrialPhase | "summary"): TrialError {
@@ -70,6 +74,19 @@ export function runTrial(
   referee: RefereeInput,
   options: RunTrialOptions = {},
 ): TrialResult {
+  if (
+    referee.rulesVersion !== undefined ||
+    (referee.r1 as { rulesVersion?: string } | undefined)?.rulesVersion !== undefined
+  ) {
+    return runR1Trial(openingState, frozenOrders, referee, {
+      ...(options.trialId ? { trialId: options.trialId } : {}),
+      ...(options.logger ? { logger: options.logger } : {}),
+      ...(options.reconPublication ? { reconPublication: options.reconPublication } : {}),
+      ...(options.reconConstraints ? { reconConstraints: options.reconConstraints } : {}),
+      ...(options.saveDir ? { saveDir: options.saveDir } : {}),
+      ...(options.draftStore ? { draftStore: options.draftStore } : {}),
+    });
+  }
   const trialId = options.trialId ?? `trial-${openingState.hour}-${randomUUID().slice(0, 8)}`;
   const logger = options.logger;
   const campaignId = openingState.campaignId;

@@ -1,0 +1,13 @@
+{
+  "terrain": ["AWS Terrain Tiles / Mapzen Terrarium + Horn", "现代", "合成高程及派生坡度", "按原始来源逐项署名"],
+  "forest": ["Winkler et al. HILDA+ v1.0 doi:10.1594/PANGAEA.921846", "1980", "0.01° 重建分类", "CC BY 4.0"],
+  "built": ["欧委会 JRC GHSL BUILT-S E1980 R2023A", "1980", "建成表面重建显示强度", "欧委会再利用条款待核"],
+  "roads": ["Condeço-Melhorado, Christidis, Dijkstra doi:10.7910/DVN/INFPSE", "1980", "逐要素 confidence", "CC0 1.0"],
+  "rivers": ["HydroSHEDS HydroRIVERS Europe v1.0", "现代", "参考河网", "HydroSHEDS 许可，转发待核"],
+  "seaLake": ["Natural Earth 1:10m", "现代", "概化", "公有领域"],
+  "waterPolygon": ["Copernicus EU-Hydro v1.3", "2006–2012", "区域裁切", "Copernicus data policy，见 EU-Hydro user guide"],
+  "frontier": ["Schvitz et al. (2022) CShapes 2.0", "1980-01-01", "概化历史边界", "CC BY-NC-SA 4.0"],
+  "rail": ["富尔达1980 rail_paths", "剧本年代，实测年份不详", "图面描线近似，待核", "待核，仅本地"],
+  "towns": ["atlas1980 places 和剧本 city_points", "不详", "定位参考", "待核，仅本地"],
+  "sites": ["富尔达1980 bridge_catalogue / airbases / depots", "剧本1980", "桥梁推断，机场仓库为剧本设定", "待核，仅本地"]
+}

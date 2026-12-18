@@ -157,6 +157,9 @@ export interface ReconConfirmation {
   confirmedBy: Actor;
   decision: "confirm";
   confirmedAt?: string;
+  /** 确认时绑定的候选版本与内容摘要；改稿后旧确认失效。 */
+  candidateVersion?: number;
+  contentDigest?: string;
 }
 
 export interface ReconSupportApproval {

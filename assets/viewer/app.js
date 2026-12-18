@@ -1,6 +1,7 @@
 import { installIntel } from './intel.js';
 import { battleUnits } from "./battles.js";
 import { workspace } from "./workspace.js";
+import { inspectTerrain } from './atlas.js';
 import { national } from "./overview.js";
 import { shortName } from "./cartography.js";
 const el = (id) => document.getElementById(id);
@@ -26,19 +27,21 @@ let map,
   windows,
   projection,
   node,
-  elevation,
-  slope,
   selected,
   battleSite,
   zoom = 1,
   offsetX = 0,
   offsetY = 0;
+function paintMap() {
+  if (node) map.draw(node, layers, selected, zoom, offsetX, offsetY, battleSite);
+  if (canvas.dataset.atlas === 'error') el('terrain-query').textContent = '战区图块读取失败，部分图层缺失';
+}
 function redraw() {
   if (!el("sample-pin").hidden) {
     el("sample-pin").hidden = true;
     el("terrain-query").textContent = "点选地图查看高程与坡度";
   }
-  if (node) map.draw(node, layers, selected, zoom, offsetX, offsetY, battleSite);
+  paintMap();
 }
 function fit() {
   const w = stage.clientWidth,
@@ -264,11 +267,17 @@ function controls() {
     ["towns", "地名", "#e5ddbd"],
     ["airports", "机场", "#e3c179"],
     ["units", "兵牌", "#ce8074"],
+    ...(map.atlas ? [
+      ['forest', '森林', '#439562'], ['built', '建成区', '#967c85'], ['rail', '铁路', '#a397ae'],
+      ['history', '1980 国界', '#bc7b93'], ['modern', '现代判胜界', '#a48a76'],
+      ['sites', '设施 · ◇推断桥', '#e9c491'],
+    ] : []),
   ]) {
     const button = make("button", title);
     button.id = key;
     button.style.setProperty("--key", color);
-    button.setAttribute("aria-pressed", "true");
+    layers[key] = key !== 'modern';
+    button.setAttribute('aria-pressed', layers[key]);
     button.onclick = () => {
       layers[key] = !layers[key];
       button.setAttribute("aria-pressed", layers[key]);
@@ -334,49 +343,28 @@ function controls() {
       focusOn(null);
       windows.stack(items);
     } else focusOn(items?.[0]);
-    const [px, py] = map.point(x, y);
-    const { grid: g, elevation: dem, slope: sl } = projection.terrain;
-    const lon = ((px + g.tileX * 256) / g.worldPixels) * 360 - 180;
-    const lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * (py + g.tileY * 256)) / g.worldPixels))) * 180) / Math.PI;
-    const col = Math.floor(px - g.crop.col),
-      row = Math.floor(py - g.crop.row),
-      i = row * g.width + col;
-    el("terrain-query").textContent =
-      col < 0 ||
-      row < 0 ||
-      col >= g.width ||
-      row >= g.height ||
-      elevation[i] === dem.nodata ||
-      slope[i] === sl.nodata
-        ? `${lon.toFixed(3)}°E ${lat.toFixed(3)}°N · 无精确地形数据`
-        : `栅格 (${col}, ${row})　高程 ${elevation[i]} 米　坡度 ${(slope[i] * sl.scale).toFixed(2)}°`;
+    void inspectTerrain(el('terrain-query'), map, projection.terrain.grid, x, y);
   };
   new ResizeObserver(fit).observe(stage);
   fit();
 }
-async function get(path, binary = false) {
+async function get(path) {
   const res = await fetch(path);
   if (!res.ok) throw Error("无法读取复盘数据，请检查演示存档与地图文件");
-  return binary ? res.arrayBuffer() : res.json();
+  return res.json();
 }
 
 async function init() {
-  const [data, dem, sl, vectors] = await Promise.all([
-    get("/api/projection"),
-    get("/api/terrain/elevation.bin", true),
-    get("/api/terrain/slope.bin", true),
-    get("/layers.json"),
-  ]);
+  const [data, vectors] = await Promise.all([get('/api/projection'), get('/layers.json')]);
   projection = data;
-  elevation = new Int16Array(dem);
-  slope = new Uint16Array(sl);
   if (
     ["originPixelX", "originPixelY", "worldPixels", "width", "height"].some(
       (k) => vectors.grid[k] !== data.terrain.grid[k],
     )
   )
     throw Error("地图图层范围与地形不一致");
-  map = await national(canvas, data.terrain.grid, vectors);
+  map = await national(canvas, data.terrain.grid, vectors, paintMap);
+  if (!map.atlas) el('terrain-query').textContent = '未安装战区包 · 仅富尔达样例可点查';
   installIntel(data.terrain.grid, vectors, () => node.hour);
   controls();
   render(data.nodes.length - 1);

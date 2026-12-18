@@ -140,7 +140,21 @@ export function runReconnaissance(
     const newOngoing: ReconOngoingTask[] = ongoing.filter(
       (task) => !usedResume.has(task.taskId),
     );
+    const applyExecutionPositions = (plan: TaskPlan): void => {
+      for (const execution of plan.executions) {
+        if (!execution.position) continue;
+        for (const unitId of execution.unitIds) {
+          const unit = working.units[unitId];
+          if (unit) unit.location = { ...execution.position };
+          const entity = working.deployments?.entities.find(
+            (item) => item.id === unitId || item.formationNodeId === unit?.formationNodeId,
+          );
+          if (entity) entity.location = { ...execution.position };
+        }
+      }
+    };
     for (const plan of plans) {
+      applyExecutionPositions(plan);
       const processed = processTaskObservations(working, plan, {
         openingHour,
         decisionEffectiveHour,
@@ -183,6 +197,23 @@ export function runReconnaissance(
             ? { observationPositions: structuredClone(plan.observationPositions) }
             : {}),
           pendingReportIds: [...carried.pendingReportIds],
+          authorizationVersion: 1,
+          settledThroughHour: closingHour,
+          ...(plan.executions.some((execution) => execution.position)
+            ? {
+                actualPosition: {
+                  ...plan.executions
+                    .slice()
+                    .reverse()
+                    .find((execution) => execution.position)!.position!,
+                },
+              }
+            : plan.item.force.unitIds[0] && working.units[plan.item.force.unitIds[0]!]?.location
+              ? { actualPosition: { ...working.units[plan.item.force.unitIds[0]!]!.location } }
+              : {}),
+          remainingResources: {
+            airSorties: plan.resourceUse.air.reduce((sum, item) => sum + item.effectiveSorties, 0),
+          },
         });
       }
       const outcome: ReconTaskOutcome = {

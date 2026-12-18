@@ -5,15 +5,21 @@ import { buildViewerProjection } from "../review/projection.js";
 import { intelligenceFrame } from './intelligence.js';
 import { publishedOrbat } from "./orbat.js";
 import { buildSampleOrbatViewData } from "../orbat/viewer-server.js";
+import { TheaterAtlas } from '../terrain/atlas.js';
 import { TerrainRaster } from "../terrain/raster.js";
+import type { DecisionRuntimeService } from "../runtime/service.js";
+import { handleRuntimeApi } from "../runtime/http-api.js";
 
 export interface ViewerServerOptions {
   saveDir: string;
   terrainDir?: string;
+  atlasDir?: string;
   scenarioDir?: string;
   viewerAssetsDir?: string;
   host?: string;
   port?: number;
+  /** 可选：GM 工作台实时进度与操作接口，与 MCP 共用同一战役应用服务。 */
+  runtime?: DecisionRuntimeService;
 }
 
 export interface RunningViewer {
@@ -42,6 +48,7 @@ const STATIC_FILES: Record<string, { file: string; contentType: string }> = {
   "/battles.js": { file: "battles.js", contentType: "text/javascript; charset=utf-8" },
   "/dossier.js": { file: "dossier.js", contentType: "text/javascript; charset=utf-8" },
   "/workspace.js": { file: "workspace.js", contentType: "text/javascript; charset=utf-8" },
+  "/atlas.js": { file: "atlas.js", contentType: "text/javascript; charset=utf-8" },
   "/overview.js": { file: "overview.js", contentType: "text/javascript; charset=utf-8" },
   "/workspace.css": { file: "workspace.css", contentType: "text/css; charset=utf-8" },
   "/germany.json": { file: "germany.json", contentType: "application/json" },
@@ -76,6 +83,8 @@ export function createViewerServer(options: ViewerServerOptions): Server {
   const terrainDir = resolve(options.terrainDir ?? resolve(process.cwd(), "assets", "terrain"));
   const scenarioDir = resolve(options.scenarioDir ?? resolve(process.cwd(), "assets", "scenario"));
   const viewerAssetsDir = resolve(options.viewerAssetsDir ?? resolve(process.cwd(), "assets", "viewer"));
+  const atlasDir = resolve(options.atlasDir ?? '.runtime/atlas');
+  const atlas = existsSync(resolve(atlasDir, 'manifest.json')) ? new TheaterAtlas(atlasDir) : undefined;
   const raster = TerrainRaster.loadFromDirectory(terrainDir);
   const staticBodies = new Map<string, { body: Buffer; contentType: string }>();
   for (const [route, spec] of Object.entries(STATIC_FILES)) {
@@ -92,6 +101,12 @@ export function createViewerServer(options: ViewerServerOptions): Server {
   let sample: ReturnType<typeof buildSampleOrbatViewData> | undefined;
   return createServer((req: IncomingMessage, res: ServerResponse) => {
     const method = req.method ?? "GET";
+    const url = new URL(req.url ?? "/", "http://127.0.0.1");
+    const pathname = url.pathname;
+    if (options.runtime && pathname.startsWith("/api/runtime/")) {
+      void handleRuntimeApi(req, res, options.runtime);
+      return;
+    }
     if (method !== "GET") {
       res.setHeader("Allow", "GET");
       sendJson(res, 405, {
@@ -100,9 +115,33 @@ export function createViewerServer(options: ViewerServerOptions): Server {
       });
       return;
     }
-    const url = new URL(req.url ?? "/", "http://127.0.0.1");
-    const pathname = url.pathname;
-
+    if (pathname === '/api/atlas') {
+      sendJson(res, 200, atlas?.metadata ?? null);
+      return;
+    }
+    if (atlas && pathname.startsWith('/api/atlas/')) {
+      const name = pathname.slice('/api/atlas/'.length);
+      if (name === 'point') {
+        const [col, row, lon, lat] = ['col', 'row', 'lon', 'lat'].map(k => queryNumber(url, k));
+        const point = col !== undefined && row !== undefined && lon === undefined && lat === undefined
+          ? atlas.queryPixel(col, row)
+          : lon !== undefined && lat !== undefined && col === undefined && row === undefined
+            ? atlas.queryLonLat(lon, lat) : undefined;
+        if (!point) sendJson(res, 400, { ok: false, errorCode: 'INVALID_COORDINATE' });
+        else void point.then(p => sendJson(res, p.ok ? 200 : p.errorCode === 'BLOCK_UNAVAILABLE' ? 503 : 400, p));
+        return;
+      }
+      void atlas.asset(name).then(data => {
+        if (!data) return sendJson(res, 404, { errorCode: 'UNKNOWN_ASSET' });
+        if (name.endsWith('.gz')) res.setHeader('Content-Encoding', 'gzip');
+        res.writeHead(200, {
+          'Content-Type': name.endsWith('.gz') ? 'application/json' : name.endsWith('.webp') ? 'image/webp' : 'image/png',
+          'Cache-Control': 'private, no-cache', 'Content-Length': data.length,
+        });
+        res.end(data);
+      }).catch(() => sendJson(res, 503, { errorCode: 'BLOCK_UNAVAILABLE' }));
+      return;
+    }
     if (STATIC_FILES[pathname]) {
       const asset = staticBodies.get(pathname);
       if (!asset) return;

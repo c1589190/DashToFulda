@@ -8,6 +8,7 @@ export interface BrowserSession {
   executable: string;
   evaluate<T>(expression: string): Promise<T>;
   waitFor(expression: string, timeoutMs?: number): Promise<void>;
+  drag(x: number, y: number, dx: number, dy: number): Promise<void>;
   getExceptions(): string[];
   close(): Promise<void>;
 }
@@ -191,6 +192,15 @@ export async function launchChromium(
     executable,
     evaluate,
     waitFor,
+    async drag(x, y, dx, dy) {
+      const mouse = (type: string, fraction: number) => send('Input.dispatchMouseEvent', {
+        type, x: x + dx * fraction, y: y + dy * fraction, button: 'left', clickCount: 1,
+        buttons: type === 'mouseReleased' ? 0 : 1,
+      });
+      await mouse('mousePressed', 0);
+      for (let step = 1; step <= 8; step++) await mouse('mouseMoved', step / 8);
+      await mouse('mouseReleased', 1);
+    },
     getExceptions: () => [...exceptions],
     close: async () => {
       try {

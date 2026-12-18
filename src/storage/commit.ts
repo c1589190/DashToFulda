@@ -189,6 +189,9 @@ export function commitTrial(options: CommitOptions): CommitOutcome {
       events: result.events,
       stateAfter: storedState,
       committedAt,
+      ...(result.rulesVersion ? { rulesVersion: result.rulesVersion } : {}),
+      ...(result.rulesDigest ? { rulesDigest: result.rulesDigest } : {}),
+      ...(result.r1 ? { r1: result.r1 } : {}),
     };
     writeJsonAtomic(join(saveDir, historyPath), history);
     options.faultInjector?.("after-history");

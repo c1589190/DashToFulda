@@ -1,3 +1,4 @@
+import { theater } from './atlas.js';
 import { battleEmblem } from "./battles.js";
 import { counters } from "./cartography.js";
 const towns = [
@@ -41,12 +42,14 @@ async function load(name) {
   await img.decode();
   return img;
 }
-export async function national(canvas, g, vectors) {
+export async function national(canvas, g, vectors, refresh) {
+  const atlas = await theater(canvas, g, refresh);
+  const preview = atlas ? 'api/atlas/' : '';
   const [base, roads, water, country] = await Promise.all([
-    load("overview"),
-    load("roads"),
-    load("rivers"),
-    fetch("/germany.json").then((r) => r.json()),
+    load(preview + 'overview'),
+    load(preview + 'roads'),
+    load(preview + 'rivers'),
+    fetch('/germany.json').then((r) => r.json()),
   ]);
   const c = canvas.getContext("2d"),
     W = g.fullWidth,
@@ -55,6 +58,8 @@ export async function national(canvas, g, vectors) {
     (g.worldPixels * (lon + 180)) / 360 - g.tileX * 256,
     (g.worldPixels * (1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI)) / 2 - g.tileY * 256,
   ];
+  const names = new Set(atlas?.towns.map(([name]) => name));
+  const allPlaces = atlas ? [...atlas.towns, ...towns.filter(([name]) => !names.has(name))] : towns;
   const border = new Path2D();
   for (const poly of country.coordinates)
     for (const ring of poly) {
@@ -102,13 +107,14 @@ export async function national(canvas, g, vectors) {
     c.scale(scale, scale);
     c.fillStyle = "#e5e2cf";
     c.fillRect(0, 0, W, H);
-    for (const [key, img] of [
-      ["relief", base],
-      ["roads", roads],
-      ["rivers", water],
-    ])
-      if (layers[key]) c.drawImage(img, 0, 0, W, H);
-    if (scale > 0.55) {
+    if (layers.relief) c.drawImage(base, 0, 0, W, H);
+    function overview() {
+      if (layers.roads) c.drawImage(roads, 0, 0, W, H);
+      if (layers.rivers) c.drawImage(water, 0, 0, W, H);
+    }
+    if (atlas) atlas.draw(c, layers, left, top, scale, w, h, overview);
+    else overview();
+    if (!atlas && scale > 0.55) {
       c.globalAlpha = Math.min(1, (scale - 0.55) * 2);
       c.lineWidth = 1.4 / scale;
       if (layers.roads) {
@@ -121,15 +127,19 @@ export async function national(canvas, g, vectors) {
       }
     }
     c.globalAlpha = 1;
-    c.fillStyle = "#172a3559";
-    c.fill(outside, "evenodd");
-    c.strokeStyle = "#574834";
-    c.lineWidth = 1.2 / scale;
-    c.stroke(border);
+    if (!atlas || layers.modern) {
+      c.fillStyle = "#172a3559";
+      c.fill(outside, "evenodd");
+      c.strokeStyle = "#574834";
+      c.lineWidth = 1.2 / scale;
+      c.stroke(border);
+    }
     c.restore();
+    atlas?.facilities(c, layers, screen, scale, w, h);
+    const places = atlas ? allPlaces.filter(([, , , rank]) => rank === 1 || scale >= (rank === 2 ? 0.2 : 0.45)) : towns;
     if (layers.towns) {
       c.fillStyle = "#283434";
-      for (const [, lon, lat] of towns) {
+      for (const [, lon, lat] of places) {
         const [x, y] = screen({ lon, lat });
         c.fillRect(x - 2, y - 2, 4, 4);
       }
@@ -179,7 +189,7 @@ export async function national(canvas, g, vectors) {
       c.lineWidth = 3;
       c.strokeStyle = "#fff7e3";
       c.fillStyle = "#283434";
-      for (const [name, lon, lat] of towns) {
+      for (const [name, lon, lat] of places) {
         const [x, y] = screen({ lon, lat });
         if (
           x < 0 ||
@@ -207,6 +217,7 @@ export async function national(canvas, g, vectors) {
     );
   }
   return {
+    atlas,
     xy,
     draw,
     hit: (x, y) =>

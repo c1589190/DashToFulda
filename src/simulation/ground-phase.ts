@@ -20,6 +20,18 @@ import type {
   RefereeInput,
   TimeWindow,
 } from "./types.js";
+import { resolveR1Rules } from "./r1-rules.js";
+import { R1_RULES_DEFAULTS } from "./r1-rules.js";
+import { toGameSeconds, validateTimeInterval } from "./r1-time.js";
+import {
+  isLegacyMovement,
+  runMovementPlan,
+  type GroundMovementRecord,
+  type MovementTrajectory,
+} from "./r1-movement.js";
+import { computeContactEvents } from "./r1-contacts.js";
+import { runR1Engagements } from "./r1-engagement.js";
+import type { R1MovementExtension, R1OngoingTask, R1OrderReceipt } from "./r1-types.js";
 
 export function assertWithinWindow(
   startHour: unknown,
@@ -276,6 +288,278 @@ export function runGroundPhase(
       personnel: loss.personnel,
       equipment: { ...loss.equipment },
     })),
+    ...(reportsApplied.length > 0 ? { reportsApplied } : {}),
+  };
+}
+
+
+export interface R1GroundPhaseOptions {
+  openingState?: CampaignState;
+  resolveDice?: (eventId: string, purpose: string, input?: import("./r1-types.js").DicePairInput) => import("./r1-types.js").R1DiceRecord;
+  receipts?: Map<string, R1OrderReceipt>;
+  beforeEngagement?: (state: CampaignState, engagement: EngagementInput) => void;
+  strategicSpeedFactorBySide?: Partial<Record<"red" | "blue", number>>;
+}
+
+export function runR1GroundPhase(
+  candidate: CampaignState,
+  referee: RefereeInput,
+  window: TimeWindow,
+  shareIndex: Map<string, FrozenAirShare>,
+  constraints: GroundPhaseConstraints = {},
+  options: R1GroundPhaseOptions = {},
+): GroundPhaseOutcome {
+  const rules = referee.rulesVersion ? resolveR1Rules(referee).rules : R1_RULES_DEFAULTS;
+  const ground = (referee as Partial<RefereeInput>).ground as Partial<GroundInput> | undefined;
+  if (
+    !ground ||
+    typeof ground !== "object" ||
+    !Array.isArray(ground.movements) ||
+    !Array.isArray(ground.engagements)
+  ) {
+    throw new TrialError("INVALID_REFEREE_INPUT", "3B", "3B 缺少地面裁判输入");
+  }
+  if (!candidate.r1) candidate.r1 = { schemaVersion: 1 };
+  const openingTasks = structuredClone(candidate.r1.ongoingTasks ?? []);
+  const openingTaskById = new Map(openingTasks.map((task) => [task.taskId, task]));
+  const referencedTaskIds = new Set(
+    ground.movements
+      .map((movement) => (movement as MovementInput & R1MovementExtension).taskId)
+      .filter((value): value is string => typeof value === "string"),
+  );
+  const nextOngoing: R1OngoingTask[] = [];
+  const movementsOut: GroundPhaseOutcome["movements"] = [];
+  const trajectories: MovementTrajectory[] = [];
+  const corridorMap: Record<string, string> = { ...(ground.closingCorridors ?? {}) };
+  const movedLegacy = new Set<string>();
+  const rawMovements = ground.movements.map((item) => item as MovementInput & R1MovementExtension);
+  const sorted = [...rawMovements].sort(
+    (a, b) => a.startHour - b.startHour || a.unitId.localeCompare(b.unitId),
+  );
+  for (const movement of sorted) {
+    if (!movement.unitId || !candidate.units[movement.unitId]) {
+      throw new TrialError("UNKNOWN_UNIT", "3B", "机动引用未知单位");
+    }
+    validateTimeInterval(movement.startHour, movement.endHour, window, "3B");
+    const unit = candidate.units[movement.unitId]!;
+    assertDecisionTime(
+      movement.startHour,
+      isOngoing(movement),
+      constraints,
+      "3B",
+    );
+    assertReconOccupancy(
+      candidate,
+      [movement.unitId],
+      movement.startHour,
+      movement.endHour,
+      constraints,
+    );
+    const matchingTask = movement.taskId ? openingTaskById.get(movement.taskId) : undefined;
+    if (matchingTask) {
+      referencedTaskIds.add(matchingTask.taskId);
+      const start = Math.max(
+        movement.startHour,
+        matchingTask.settledThroughHour,
+        window.startHour,
+      );
+      if (start >= window.endHour) {
+        nextOngoing.push(matchingTask);
+        continue;
+      }
+      const continuationPayload = matchingTask.payload?.continuation as
+        | { steps?: unknown[] }
+        | undefined;
+      if (
+        !continuationPayload?.steps ||
+        (movement.route === undefined &&
+          movement.points === undefined &&
+          movement.steps === undefined)
+      ) {
+        if (
+          movement.route === undefined &&
+          movement.points === undefined &&
+          movement.steps === undefined &&
+          movement.baseSpeedKmPerHour === undefined &&
+          movement.terrain === undefined &&
+          movement.construction === undefined &&
+          movement.river === undefined
+        ) {
+          const from = { ...unit.location };
+          const to = { lon: movement.to.lon, lat: movement.to.lat };
+          unit.location = to;
+          const deployment = candidate.deployments?.entities.find(
+            (entity) => entity.id === unit.id || entity.formationNodeId === unit.formationNodeId,
+          );
+          if (deployment) deployment.location = { ...to };
+          movementsOut.push({
+            unitId: unit.id,
+            from,
+            to,
+            startHour: movement.startHour,
+            endHour: Math.min(window.endHour, movement.endHour),
+            status: "completed",
+            taskId: matchingTask.taskId,
+            actualPosition: { ...to },
+          });
+          continue;
+        }
+      }
+      const continuationInput: MovementInput & R1MovementExtension = {
+        ...movement,
+        startHour: start,
+        endHour: window.endHour,
+        ongoing: true,
+        taskId: matchingTask.taskId,
+      };
+      const result = runMovementPlan(continuationInput, movement.unitId, unit.side, {
+        state: candidate,
+        window,
+        rules,
+        openingTask: matchingTask,
+        strategicSpeedFactor: options.strategicSpeedFactorBySide?.[unit.side] ?? 1,
+      });
+      movementsOut.push(result.movement);
+      if (result.trajectory) trajectories.push(result.trajectory);
+      if (result.corridor) corridorMap[movement.unitId] = result.corridor;
+      if (result.ongoing) nextOngoing.push(result.ongoing);
+      continue;
+    }
+    if (isLegacyMovement(movement)) {
+      if (movedLegacy.has(movement.unitId)) {
+        throw new TrialError("DUPLICATE_MOVEMENT", "3B", "同一单位在本轮重复机动");
+      }
+      if (!validGeoPoint(movement.to)) {
+        throw new TrialError("INVALID_REFEREE_INPUT", "3B", "机动终点坐标无效");
+      }
+      const from = { ...unit.location };
+      const to = { lon: movement.to.lon, lat: movement.to.lat };
+      unit.location = to;
+      const deployment = candidate.deployments?.entities.find(
+        (entity) => entity.id === unit.id || entity.formationNodeId === unit.formationNodeId,
+      );
+      if (deployment) deployment.location = { ...to };
+      movedLegacy.add(unit.id);
+      movementsOut.push({
+        unitId: unit.id,
+        from,
+        to,
+        startHour: movement.startHour,
+        endHour: movement.endHour,
+        status: "completed",
+        actualPosition: { ...to },
+      });
+      continue;
+    }
+    const result = runMovementPlan(movement, movement.unitId, unit.side, {
+      state: candidate,
+      window,
+      rules,
+      strategicSpeedFactor: options.strategicSpeedFactorBySide?.[unit.side] ?? 1,
+    });
+    movementsOut.push(result.movement);
+    if (result.trajectory) trajectories.push(result.trajectory);
+    if (result.corridor) corridorMap[movement.unitId] = result.corridor;
+    if (result.ongoing) nextOngoing.push(result.ongoing);
+    if (result.movement.endHour < movement.endHour && result.movement.status === "in-progress") {
+      // 已有在途任务保留到下轮，不在本轮重复结算。
+    }
+  }
+
+  // 自动续办未被本轮输入显式引用的期初持续任务。
+  for (const task of openingTasks.sort(
+    (a, b) =>
+      (a.settledThroughHour ?? window.startHour) - (b.settledThroughHour ?? window.startHour) ||
+      a.taskId.localeCompare(b.taskId),
+  )) {
+    if (referencedTaskIds.has(task.taskId)) continue;
+    if (!["movement", "construction", "bridge", "deployment"].includes(task.kind)) {
+      nextOngoing.push(task);
+      continue;
+    }
+    const unitId = task.unitId ?? task.unitIds?.[0];
+    if (!unitId || !candidate.units[unitId]) {
+      nextOngoing.push(task);
+      continue;
+    }
+    const start = Math.max(task.settledThroughHour ?? window.startHour, window.startHour);
+    if (start >= window.endHour) {
+      nextOngoing.push(task);
+      continue;
+    }
+    const unit = candidate.units[unitId]!;
+    const pseudo: MovementInput & R1MovementExtension = {
+      unitId,
+      to: task.endpoint ?? task.actualPosition ?? unit.location,
+      startHour: start,
+      endHour: window.endHour,
+      ongoing: true,
+      taskId: task.taskId,
+    };
+    const result = runMovementPlan(pseudo, unitId, unit.side, {
+      state: candidate,
+      window,
+      rules,
+      openingTask: task,
+      strategicSpeedFactor: options.strategicSpeedFactorBySide?.[unit.side] ?? 1,
+    });
+    movementsOut.push(result.movement);
+    if (result.trajectory) trajectories.push(result.trajectory);
+    if (result.ongoing) nextOngoing.push(result.ongoing);
+  }
+
+  candidate.r1 = {
+    ...(candidate.r1 ?? { schemaVersion: 1 }),
+    schemaVersion: 1,
+    ongoingTasks: nextOngoing,
+  };
+
+  const engagementResult = runR1Engagements(
+    candidate,
+    referee,
+    window,
+    shareIndex,
+    constraints,
+    rules,
+    {
+      ...(options.resolveDice ? { resolveDice: options.resolveDice } : {}),
+      ...(options.receipts ? { receipts: options.receipts } : {}),
+      ...(options.beforeEngagement ? { beforeEngagement: options.beforeEngagement } : {}),
+    },
+  );
+
+  // 旧路径仅负责 3B 自然/接敌观察报告，避免重复处理交战。
+  const observationReferee = structuredClone(referee);
+  observationReferee.ground = {
+    ...(referee.ground ?? { movements: [], engagements: [] }),
+    movements: [],
+    engagements: [],
+    ...(referee.ground?.observations ? { observations: referee.ground.observations } : {}),
+  };
+  const observationOutcome = runGroundPhase(
+    candidate,
+    observationReferee,
+    window,
+    shareIndex,
+    constraints,
+  );
+
+  const contactThreshold = rules.ground?.contactKm ?? 30;
+  const contactEvents = computeContactEvents(trajectories, window, contactThreshold);
+  const contactCandidates = groundContactCandidates(candidate, window.endHour, corridorMap);
+  const reportsApplied = [
+    ...engagementResult.reportsApplied,
+    ...(observationOutcome.reportsApplied ?? []),
+  ];
+
+  return {
+    window: { ...window },
+    contactCandidates,
+    contactEvents,
+    movements: movementsOut,
+    engagements: engagementResult.engagements,
+    consumedShareIds: engagementResult.consumedShareIds,
+    losses: engagementResult.losses,
     ...(reportsApplied.length > 0 ? { reportsApplied } : {}),
   };
 }

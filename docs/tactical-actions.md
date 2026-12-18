@@ -1,5 +1,7 @@
 # 单回合战术行动交接
 
+战术侧执行[单回合战斗推演总规程 R1](combat-resolution.md)。本页索引已实现的侦察接口。继续开发请从[实现交接](combat/implementation.md)开始，按[判定表](combat/rules.md)和[两轮验收算例](combat/acceptance.md)核对。
+
 **侦察、空战、地面战是三类并列的战术行动。** 本次交接的重点是让侦察也能由玩家下达、由 GM 裁决、由程序核算并留下本轮结果。另一个 Agent 负责完善单回合战术流程。[DM–GM 工作流与 MCP](decision-runtime-notes.md) 负责收取行动、组织推演并按权限交付结果。双方需要对齐行动编号、裁决结果和可见范围。
 
 ## 分清三个维度
@@ -16,7 +18,7 @@
 - 先读 [核心设计](../openspec/changes/bootstrap-campaign-core/design.md)、[规范](../openspec/changes/bootstrap-campaign-core/specs/campaign-simulation/spec.md) 和 [任务](../openspec/changes/bootstrap-campaign-core/tasks.md)。当前演示验证合成裁判输入与状态一致性，真实规则和历史剧本仍待完善。
 - `src/orders/types.ts` 的 `command/request/hold/transfer` 表达发令方式。`FrozenOrders` 每席一份决定。若要同席下达多个事项，需与收单侧协调命令包、版本和稳定事项 ID。
 - `src/simulation/types.ts` 的 `MissionType` 仍只含空战份额任务类型；前置侦察已独立为 `src/reconnaissance/` 与 `src/intelligence/` 的请求、冻结、裁定、发布和分方报告，通过 `runTrial` 的侦察发布版本接入 3A/3B/3C。`src/orbat/` 中已有的侦察排和兵牌仍只描述编制与展示。
-- `src/simulation/trial.ts` 调用 `air-phase.ts`、`ground-phase.ts`、`strike-phase.ts`，并继承已发布侦察的架次消耗、决策生效时间和单位占用；3B 交战可带 `intelligence` 裁定并由程序校验报告引用、等级差和分方投影。`src/campaign/service.ts` 的 `executeScenarioRound()` 在轮次带 `recon` 时先发布侦察节点再冻结正式命令，纯侦察回合也可独立结算。情报 GUI 暂不实现。
+- `src/simulation/trial.ts` 调用 `air-phase.ts`、`ground-phase.ts`、`strike-phase.ts`，并继承已发布侦察的架次消耗、决策生效时间和单位占用；3B 交战可带 `intelligence` 裁定并由程序校验报告引用、等级差和分方投影。`src/campaign/service.ts` 的 `executeScenarioRound()` 在轮次带 `recon` 时先发布侦察节点再冻结正式命令，纯侦察回合也可独立结算。GM 工作台支持情报预览和本地草稿，DM 暂无图形界面。
 
 ## 建议交给战术侧验证的流程
 

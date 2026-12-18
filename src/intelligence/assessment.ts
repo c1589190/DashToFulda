@@ -246,6 +246,8 @@ export function assessEngagementIntelligence(
     throw new IntelligenceError("INTEL_ADVANTAGE_REQUIRED", "双方情报对等时不能附加优势效果");
   }
   const seenTypes = new Set<string>();
+  const seenRefs = new Set<string>();
+  let effectWithoutRef = 0;
   const normalizedEffects: EngagementIntelEffectInput[] = [];
   for (const effect of effects) {
     if (!effect || !isSide(effect.side) || typeof effect.type !== "string" || !effect.type.trim()) {
@@ -261,11 +263,41 @@ export function assessEngagementIntelligence(
       });
     }
     seenTypes.add(type);
+    const refs = [
+      effect.resource?.trim(),
+      effect.observationId?.trim(),
+      effect.observationKey?.trim(),
+      ...(Array.isArray(effect.reportIds) ? effect.reportIds.map((item) => item?.trim()) : []),
+    ].filter((item): item is string => typeof item === "string" && item.length > 0);
+    let hasNewRef = false;
+    for (const ref of refs) {
+      if (seenRefs.has(ref)) {
+        throw new IntelligenceError(
+          "DUPLICATE_ADVANTAGE_EFFECT",
+          "同一观察、报告或资源不能重复作为优势效果",
+          { ref },
+        );
+      }
+      seenRefs.add(ref);
+      hasNewRef = true;
+    }
+    if (!hasNewRef) {
+      effectWithoutRef += 1;
+      if (effectWithoutRef > 1) {
+        throw new IntelligenceError(
+          "DUPLICATE_ADVANTAGE_EFFECT",
+          "同一场交战只能应用一次优势效果",
+        );
+      }
+    }
     normalizedEffects.push({
       side: effect.side,
       type,
       ...(effect.description ? { description: effect.description.slice(0, 240) } : {}),
       ...(effect.resource ? { resource: effect.resource.slice(0, 120) } : {}),
+      ...(effect.observationId ? { observationId: effect.observationId.slice(0, 120) } : {}),
+      ...(effect.observationKey ? { observationKey: effect.observationKey.slice(0, 120) } : {}),
+      ...(effect.reportIds ? { reportIds: [...effect.reportIds] } : {}),
     });
   }
   return {

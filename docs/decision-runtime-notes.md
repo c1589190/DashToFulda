@@ -1,5 +1,7 @@
 # DM–GM 文游工作流与 Pi、DSH 共享 MCP
 
+先做 [A · DM Agent 两次先行研判与席间通信](dm-agent-deliberation.md)，随后推进 [B · 旧版剧本全量整理与迁移](legacy-scenario-migration.md)。
+
 ## 已定方向
 
 项目面向大量真人参与的文游，优先建设 DM–GM 系统。主推可以通过 DSH 或 Pi 查看和管理剧本、主持推演。两个客户端共用一套可复用的 MCP 工具。单回合内的[侦察、空战与地面战](tactical-actions.md)单独推进，完整历史剧本另行制作。
@@ -27,30 +29,54 @@ GA 受 GM 组委托，可服务多名玩家。代录保留玩家来源、代录�
 - 每席可拟一包多个事项，保留原文、结构化意图及稳定编号。结束收单前可撤回和退回。冻结后保留原令，改变意图需重新确认。每项行动关联裁定、事件或未执行原因。
 - GM 可拆分任务，修订局部工作稿，核对交叉影响和原令覆盖。程序校验资源、时序与守恒，结果变化后重新审签。发布成功才推进四小时。独审和仲裁是否恢复待定。
 
-## 共享 MCP 接入建议
+## 共享 MCP 现状
 
-Pi 1.10.0 的 MCP 文档和 DSH 0.2.2-rc.5 的客户端实现均支持 stdio 和 Streamable HTTP。尚未完成项目联调。建议两者连接同一个常驻战役服务，使用本机 Streamable HTTP，按需提供 stdio 转接。浏览器通过 HTTP 调用同一应用服务。单一写入方协调并发，避免客户端各自写同一存档。
+服务端提供 Streamable HTTP 和 stdio。多客户端共同主持时，建议 Pi 和 DSH 连接同一个本机 HTTP 服务。`--stdio` 会另起进程直接访问存档，当前没有跨进程写锁。GM 工作台可通过受权 HTTP 接口调用应用服务。MCP SDK 已覆盖两种传输与跨会话恢复，真实 DSH/Pi 联调仍待验证。
 
-下表为工具分组和示例名，具体接口待设计。
+`src/mcp/tools-*.ts` 共注册 52 个工具名，其中 `adjudication_create_draft` 是 `adjudication_save_draft` 的别名。工具列表供各角色共用，权限在调用时检查。
 
-| 工具组 | 示例 | 用途 |
+### 首轮试玩后的主持操作
+
+服务启动参数加 `--llm .runtime/dm/llm.json` 后可由主推调度 AI。先用 `npm run llm:check` 离线检查分席配置。省略 `--llm` 时仍可主持和查看既往任务。多客户端共用同一个服务进程。
+
+1. 主推调用 `agent_run_stage`，传 `operationId`、`openingHour`、`stage`（`recon` 或 `orders`），可选 `seats`、`maxModelCalls`。此操作可能产生模型费用。用 `agent_run_status` 和原操作编号查询进度。`finished` 表示执行器已结束，请检查 `result.results` 中各席状态。`reportedTokens` 只累计供应商返回用量的成功响应，`callsWithUsage` 是对应次数。进程中断时状态为 `interrupted`，只保留已落盘统计。相同请求复用任务，重新尝试用 `agent_retry` 和新编号，指定待处理席位，已确认席位跳过。
+2. 收单时 `command`、`request` 需要非空受令单位。总部可在地面 `hold` 上同时填写 `airOrders`，每项包含 `shareId`、`baseId`、`mission`、`theater`、`sorties`，见 `assets/scenario/round-0.json`。空数组明确不出动，字段缺省兼容旧剧本。正式收单后运行 `round_preflight`，按 `issues` 处理问题，`ready` 后用其 `version` 作为 `round_freeze` 的 `expectedVersion`。
+3. 冻结后用 `adjudication_prepare` 查看各席事项、航空份额、冲突和可能接触。接触提示依赖结构化目标编号，需由裁判核对。补全 `refereeTemplate` 的 `pending` 项后交给 `adjudication_save_draft` 或 `trial_run`。运行时试算检查总部已声明的航空份额。
+4. 正式发布后用 `report_export_batch` 传期初 `openingHour` 和 `seats`。按各席分开发送，逐席投影含送达记录。确认实际送达后调用 `report_deliver_batch`，传 `operationId`、`openingHour` 和 `deliveries`，每项含 `seat`、`reportId`，可加 `recipientParticipantId` 和 `channel`。任一项校验失败则整批不写入。
+
+| 工具组 | 已注册工具 | 用途 |
 |---|---|---|
-| 剧本与战局 | `scenario_validate`、`campaign_create`、`campaign_diff` | 编辑、复制和校验剧本，开局、查询历史与对比节点 |
-| 参与者 | `participant_assign`、`participant_revoke` | 任职、替换、分工和撤权 |
-| 地图与资料 | `unit_search`、`formation_get_tree`、`map_locate` | 检索单位、编制、设施、地形和事件，返回工作台定位链接 |
-| 交流与情报 | `inquiry_escalate`、`response_record`、`intelligence_query` | 答疑、转交裁定、查看已知情况和披露历史 |
-| 行动与侦察 | `action_record`、`action_confirm`、`recon_request` | 代录、校验、确认、退回和追踪战术结果 |
-| 回合进度 | `get_work_context`、`round_status`、`round_freeze` | 恢复上下文、查看待办、结束收单和冻结 |
-| 裁判与试算 | `adjudication_create_draft`、`trial_run`、`trial_diff` | 分派、修订、试算和复查 |
-| 审签与战报 | `trial_sign`、`round_publish`、`report_export` | 审签当前版本、正式推进、分方导出与登记送达 |
+| 身份与委托 | `participant_assign`、`participant_revoke`、`delegation_grant`、`delegation_revoke` | 任职、替换、授权和撤权 |
+| 回合进度 | `get_work_context`、`round_status`、`round_open`、`operation_receipt` | 恢复上下文、查看待办、开轮和取回收据 |
+| 交流与情报 | `inquiry_record`、`inquiry_escalate`、`response_record`、`response_deliver`、`intelligence_query` | 玩家与推演组答疑、送达与情报查询 |
+| 简报与研判 | `seat_briefing`、`recon_receipt`、`activity_status`、`activity_complete`、`activity_control` | 按任职过滤的席位简报、本轮侦察回执、两阶段研判进度与主推控制 |
+| 席间通信与记忆 | `communication_contacts`、`communication_send`、`communication_reply`、`communication_inbox`、`communication_handle`、`communication_wait`、`decision_memory_get`、`decision_memory_update` | 同阵营定向信件/待办/回复/限时等待与个人工作记忆 |
+| 行动与侦察 | `action_record`、`recon_request`、`action_get`、`action_confirm`、`action_return`、`action_withdraw` | 代录、读稿、确认、退回和撤回 |
+| 冻结与反馈 | `recon_freeze`、`recon_publish`、`round_freeze` | 冻结两阶段原令并发布侦察结果 |
+| 裁判与试算 | `task_assign`、`task_update`、`adjudication_create_draft`、`adjudication_save_draft`、`trial_run`、`trial_diff` | 分派、修订、试算和复查 |
+| 审签与战报 | `trial_sign`、`round_publish`、`report_export`、`report_deliver` | 审签、正式推进、分方导出与登记送达 |
+
+尚未注册剧本校验、战局创建与对比、单位检索、编制树、地图定位工具。`round_open` 需要已有正式存档。`report_export` 从已发布整轮历史取数据；首轮 H+0 席位简报使用独立入口 `seat_briefing`，本轮侦察反馈使用 `recon_receipt`，两者与情报查询、答复引用校验共用本轮发布节点。
+
+当前实现还提供 `action_get`、`recon_freeze`、`recon_publish`、`round_open`、`response_deliver` 等工具；工具参数不接收角色声明，服务端从连接凭据解析参与者与当前有效任职。
 
 服务端从连接身份和有效授权判断每次读写。受限 Agent 的文件系统访问也要隔离。工具支持按需查询、分页、稳定 ID 和简短摘要。写请求携带操作编号和预期版本，冲突可查，重试可取回原收据。诊断日志不含私令、凭据或完整模型对话。
 
 首先验证 DSH 查询战局和待办后，Pi 可在新会话接续同一进度。再逐步打通收单、裁判和发布。可为两个客户端配套接待、剧本维护、推演和审阅操作指南，Skills 装载方式待验证。玩家与推演组的外部沟通渠道待定，当前不建设独立玩家界面。
 
+## 实施草案与交接顺序
+
+保留 `src/campaign/service.ts` 的 `executeScenarioRound()` 用于剧本演示和回归测试。真人主持时由 `src/runtime/service.ts` 的 `DecisionRuntimeService` 分步调用现有冻结、试算、签署和提交接口，每步都能暂停和恢复。签署人取自当前授权，禁用演示默认值 `gm-synthetic`。按战局和回合单独保存待办、草稿与操作收据，正式快照只保持续推所需的状态。
+
+以下三项均已实现并有合成回归：
+
+1. **跨会话接续。** `src/runtime/` 保存参与者、任职、GA 委托、操作收据、两阶段研判、席间信件与个人记忆；`src/mcp/` 提供共享 Streamable HTTP 与 stdio 工具。GA 登记草稿后关闭会话、重启服务，获授权主推在另一客户端读到同一版本与待办；无权或已撤权连接读不到草稿，重复操作编号只取回原收据。替换 DM 任职时旧任职自动撤销，历史确认保留；新任职获得自己的研判进度与个人记忆，旧任不能继续访问。
+2. **答疑和两次收单。** `queryIntelligence` 按席位与游戏时点调用 `src/intelligence/query.ts`；答复草稿引用报告必须在该席位和时点可见，送达时核对接收玩家仍为在任 DM 并逐条写入披露记录。侦察与正式命令分别跟踪草稿、确认、退回、撤回、冻结；确认与冻结校验绑定候选版本和内容摘要，改稿后旧确认失效。侦察发布后正式命令冻结绑定发布摘要，试算继承剩余资源与决策生效时刻。
+3. **GM 分工和正式发布。** 裁判任务按阶段/战区/行动编号分派并限制负责人访问；工作稿保留版本、裁判意见、未决问题与修订原因，试算文件记录规则/原骰绑定和差异。主推通过 `trial_diff` 核对阶段、单位、设施、资源、原令回执与未处理事项后审签发布，正式提交只在发布时推进时钟。`report_deliver` 登记分方战报送达，`report_export` 输出本席授权投影；GM 工作台可通过 `src/runtime/http-api.ts` 接入同一应用服务。
+
 ## 现有实现与接入依据
 
-`src/orders/freeze.ts` 接收候选和本人确认，校验席位与权限后冻结。`src/simulation/signing.ts` 检查 GM 角色并将签署绑定至试算摘要。现有演示由剧本准备这些输入。已发布记录可核对 DM 确认席位和 GM 摘要，未保留 GA 准备者。工作台 `src/review/details.ts` 只投影席位和核对结果，不返回参与者凭据、命令正文、候选或私人说明。
+`src/orders/freeze.ts` 接收候选和本人确认，校验席位、权限与可选版本/内容摘要绑定后冻结。`src/simulation/signing.ts` 检查 GM 角色并将签署绑定至试算摘要。现有演示由剧本准备这些输入。已发布正式历史可核对 DM 确认席位和 GM 摘要；GA 代录者、玩家来源、版本与委托依据保留在 `work/` 工作记录中。工作台 `src/review/details.ts` 只投影席位和核对结果，不返回参与者凭据、命令正文、候选或私人说明。
 
 ### 现有六席演示的接入建议
 
@@ -62,3 +88,56 @@ Pi 1.10.0 的 MCP 文档和 DSH 0.2.2-rc.5 的客户端实现均支持 stdio 和
 ## 优先验证
 
 覆盖 GA 越权、代理人更换、旧候选确认、并发撤回与冻结、跨席查询、模型超时、恢复后重复发布。首次联调可用人工席位与离线模拟适配器验证，模型调用独立接入。
+
+
+## 实现状态与使用
+
+### 模块与存储
+
+| 路径 | 职责 |
+|---|---|
+| `src/runtime/types.ts`、`work-types.ts` | 参与者、任职、委托、收据、个人记忆、回合、收单、交流、研判进度与信件、裁判任务与试算记录 |
+| `src/runtime/service-*.ts` | `DecisionRuntimeService` 分步应用服务：身份、参与者、收单、冻结、侦察发布、答疑、任务、试算、签署、提交、送达，以及简报/回执/研判/通信/记忆 |
+| `src/runtime/briefing.ts`、`intel-state.ts` | 按任职过滤的席位简报、本轮侦察回执与按游戏时点选择正式/侦察发布节点状态 |
+| `src/runtime/deliberation.ts`、`communications-seat.ts`、`memory.ts` | 两阶段研判进度与主推控制、同阵营席间通信、个人工作记忆 |
+| `src/runtime/agent-*.ts` | 按席位模型/凭据配置、离线确定性模型与席位执行器（并发、预算、等待释放、重启幂等） |
+| `src/runtime/auth.ts` | 按连接凭据解析参与者，按当前有效任职与委托逐次校验权限 |
+| `src/runtime/store.ts` | `work/` 工作存档：按战局和回合拆分，原子写入，不进入正式快照与历史 |
+| `src/mcp/server.ts`、`tools-*.ts` | 共享 MCP 工具注册；薄层转发到应用服务，统一错误码与结构化 JSON 回执 |
+| `src/mcp/http.ts`、`serve.ts` | 本机 Streamable HTTP 会话与 stdio 入口，逐请求解析 Bearer 凭据 |
+| `src/runtime/http-api.ts` | GM 工作台受权 HTTP 接口，与 MCP 共用同一服务实例 |
+
+工作目录位于 `<存档目录>/work/`：
+
+- `campaign.json`：参与者、任职、委托、个人工作记忆、战役级操作收据；凭据只保存摘要，明文仅在创建/轮换时返回一次。
+- `rounds/H###.json`：该回合收单、冻结、交流与披露、两阶段研判进度与暂停控制、席间信件、裁判任务、工作稿、试算摘要、签署与发布回执。旧回合缺省字段读取时自动补齐。
+- `rounds/H###/trials/<trialId>.json`：该次试算的裁判输入与完整结果，用于差异对比、复签和提交恢复。
+- 正式快照、`history/` 与 `recon/` 保持原有格式；所有工作操作不改变正式状态，只有 `round_publish` 原子提交才推进时钟。
+
+### 启动共享 MCP
+
+```bash
+npm run build
+# 首次：用主推凭据初始化工作存档并启动本机 Streamable HTTP（默认 127.0.0.1:8765/mcp）
+node dist/src/mcp/serve.js --save <存档目录> --host-token <主推凭据> --port 8765
+# 已有工作存档时只启动：
+node dist/src/mcp/serve.js --save <存档目录> --port 8765
+# stdio 独立进程，避免与其他进程同时写同一存档
+DASHTOFULDA_TOKEN=<参与者凭据> node dist/src/mcp/serve.js --save <存档目录> --stdio --token <参与者凭据>
+```
+
+DSH/Pi 连接 `http://127.0.0.1:8765/mcp` 并在请求头携带 `Authorization: Bearer <参与者凭据>`；stdio 方式通过 `DASHTOFULDA_TOKEN` 指定。主推使用 `participant_assign` 为 GA、DM Agent 与其他 GM 分配任职与凭据；连接身份决定权限，不应在工具参数中声明角色。运行日志写入 `.runtime/logs/mcp*.log`（可用 `--log-dir` 调整），只记录白名单事件、计数、状态与错误码，不含命令/询问/答复正文、裁判私有说明或凭据。
+
+### 权限与主要流程
+
+- **主推（`host`）**：管理参与者/委托、开启回合、冻结、正式发布、登记送达；不能代替 DM 确认。正式发布前必须由当前在任 GM 或主推签署，`gm-synthetic` 被拒绝。
+- **GA（`ga`）**：只有获得指定席位与权限的委托后才能代录行动、查询该席情报、记录答复草稿/送达、登记送达；不能确认或冻结；撤权、替换任职或委托撤回后立即失效。
+- **DM（`dm`）**：仅本席范围内读取简报、侦察回执与上下文，查询情报，登记阶段研判，与同阵营席位通信并维护个人记忆，记录询问、确认/撤回行动；确认绑定候选版本与内容摘要，直接提交未完成研判时记为隐式完成。
+- **GM Agent（`gm`）**：在获分派任务范围内读写裁判工作稿、试算与查看差异；可在授权下签署，正式发布仍归主推。主推可查看研判进度、暂停/恢复阶段、处理超时、接管席位或代记完成；敌对阵营通信默认拒绝（`CROSS_SIDE_COMMUNICATION_DENIED`），同阵营总部/下级/同级可定向通信与限时等待。
+- 写请求都带 `operationId`；更新已有对象带 `expectedVersion`。重复操作编号返回原收据，同编号不同内容返回 `OPERATION_CONFLICT`，版本不符返回 `VERSION_CONFLICT` 并带当前版本，可用 `operation_receipt` 查询。
+
+### 验收与限制
+
+合成回归位于 `tests/dm-gm-runtime.test.ts`、`dm-gm-intake.test.ts`、`dm-gm-adjudication.test.ts`、`dm-gm-access.test.ts`、`dm-gm-mcp.test.ts` 与 `dm-agent-*.test.ts`，覆盖跨会话重启接续、无权/撤权隔离、重复代录收据、版本冲突、代理更换、答疑披露、两次收单、任务分派、工作稿修订、试算差异、签署与撤销授权、原子发布、战报送达、工作台接口及日志脱敏；DM Agent 用例覆盖 H+0 简报、实际观测发布节点反馈与引用、跨阵营拒绝、研判暂停/超时/接管、未完成研判提交、离线六席双阶段研判、友席互相回复、重启幂等、发布 H+4 与下一轮待办恢复。运行 `npm test` 与 `openspec validate --all --strict`。
+
+当前不提供独立 DM 图形界面与外部聊天渠道接入；剧本/战役管理工具的完整编辑面、真实 DSH/Pi 客户端进程内的端到端抓包验收与多进程文件锁仍属后续工作。当前部署按“一个本机常驻服务进程作为唯一写入方”运行。席位执行器默认使用离线确定性模型；真实模型接入通过按席位配置和 OpenAI 兼容适配器，本地 `.runtime/dm/` 配置仅作可选运行输入，构建与自动化测试不依赖它。

@@ -1,0 +1,148 @@
+import { preflight, prepareWorksheet } from "./gm-worksheet.js";
+import { RuntimeError } from "./errors.js";
+import { resolveAuth } from "./core.js";
+import type { Principal } from "./types.js";
+import { buildRoundStatus, buildWorkContext } from "./context.js";
+import type { RoundWorkFile } from "./work-types.js";
+import type { OperationReceipt } from "./types.js";
+import type { SeatId as ModelSeatId } from "../model/types.js";
+import { DecisionRuntimeDeliberationService } from "./service-deliberation.js";
+import {
+  type DecisionRuntimeOptions,
+  type BootstrapHostInput,
+  type OpenRoundInput,
+  DecisionRuntimeServiceBase,
+} from "./service-base.js";
+
+export type { DecisionRuntimeOptions, BootstrapHostInput, OpenRoundInput } from "./service-base.js";
+
+export class DecisionRuntimeService extends DecisionRuntimeDeliberationService {
+  private gmRound(principal: Principal, openingHour?: number) {
+    const { campaign, auth, officialHour } = this.seatContext(principal);
+    auth.require("action.return");
+    const round = this.store.readRound(openingHour ?? officialHour);
+    if (!round) throw new RuntimeError("ROUND_NOT_OPEN", "回合尚未开启");
+    return { ctx: { campaign, auth, deps: this.deps }, round };
+  }
+
+  preflightOrders(principal: Principal, input: { openingHour?: number } = {}) {
+    const { ctx, round } = this.gmRound(principal, input.openingHour);
+    return preflight(ctx, round);
+  }
+
+  prepareAdjudication(principal: Principal, input: { openingHour?: number } = {}) {
+    const { ctx, round } = this.gmRound(principal, input.openingHour);
+    return prepareWorksheet(ctx, round);
+  }
+
+  getWorkContext(principal: Principal, input: { openingHour?: number } = {}) {
+    const campaign = this.store.readCampaign();
+    if (!campaign) throw new RuntimeError("WORK_NOT_INITIALIZED", "DM–GM 工作存档尚未初始化");
+    const auth = resolveAuth(this.deps, campaign, principal);
+    auth.require("context.read");
+    const officialHour = this.officialHour();
+    const round = this.resolveVisibleRound(input.openingHour ?? officialHour, officialHour);
+    const context = buildWorkContext(campaign, auth, officialHour, round);
+    const extraSeats = new Set<ModelSeatId>();
+    for (const delegation of auth.delegations) {
+      if (delegation.permissions.includes("context.read")) {
+        for (const seat of delegation.seats) extraSeats.add(seat);
+      }
+    }
+    context.viewer.seats = [...new Set([...context.viewer.seats, ...extraSeats])].sort();
+    this.deps.logger?.info("runtime.get_work_context", {
+      operation: "runtime",
+      result: "ok",
+      campaignId: campaign.campaignId,
+      gameHour: officialHour,
+      counts: {
+        seats: context.seats.length,
+        todos: context.todos.length,
+        phaseSet: context.round ? 1 : 0,
+      },
+    });
+    return context;
+  }
+
+  getRoundStatus(principal: Principal, input: { openingHour?: number } = {}) {
+    const campaign = this.store.readCampaign();
+    if (!campaign) throw new RuntimeError("WORK_NOT_INITIALIZED", "DM–GM 工作存档尚未初始化");
+    const auth = resolveAuth(this.deps, campaign, principal);
+    auth.require("context.read");
+    const officialHour = this.officialHour();
+    const round = this.resolveVisibleRound(input.openingHour ?? officialHour, officialHour);
+    const status = buildRoundStatus(campaign, auth, officialHour, round);
+    this.deps.logger?.info("runtime.round_status", {
+      operation: "runtime",
+      result: "ok",
+      campaignId: campaign.campaignId,
+      gameHour: officialHour,
+      counts: { blockers: status.blockers.length, todos: status.todos.length },
+    });
+    return status;
+  }
+
+  private resolveVisibleRound(openingHour: number, officialHour: number): RoundWorkFile | null {
+    const exact = this.store.readRound(openingHour);
+    if (exact) return exact;
+    if (openingHour !== officialHour) return null;
+    const hours = this.store.listRoundHours().reverse();
+    for (const hour of hours) {
+      const round = this.store.readRound(hour);
+      if (round && round.phase === "published" && round.targetHour === officialHour) {
+        return round;
+      }
+    }
+    return null;
+  }
+
+  getOperationReceipt(
+    principal: Principal,
+    input: { operationId: string; openingHour?: number },
+  ) {
+    const campaign = this.store.readCampaign();
+    if (!campaign) throw new RuntimeError("WORK_NOT_INITIALIZED", "DM–GM 工作存档尚未初始化");
+    const auth = resolveAuth(this.deps, campaign, principal);
+    const findIn = (receipts: Record<string, OperationReceipt>): OperationReceipt | undefined =>
+      receipts[input.operationId];
+    let receipt = findIn(campaign.receipts);
+    if (!receipt) {
+      const hours =
+        input.openingHour !== undefined ? [input.openingHour] : this.store.listRoundHours().reverse();
+      for (const hour of hours) {
+        const round = this.store.readRound(hour);
+        if (!round) continue;
+        receipt = findIn(round.receipts);
+        if (receipt) break;
+      }
+    }
+    if (!receipt) throw new RuntimeError("UNKNOWN_RECEIPT", "操作收据不存在");
+    if (receipt.actorParticipantId !== auth.participant.id && !auth.host) {
+      throw new RuntimeError("PERMISSION_DENIED", "当前身份无权读取该操作收据");
+    }
+    return structuredClone(receipt);
+  }
+}
+
+export function openDecisionRuntime(options: DecisionRuntimeOptions): DecisionRuntimeService {
+  return new DecisionRuntimeService(options);
+}
+
+export function ensureDecisionRuntimeHost(
+  options: DecisionRuntimeOptions & { hostId?: string; hostName?: string; hostToken: string },
+): DecisionRuntimeService {
+  const service = new DecisionRuntimeService(options);
+  if (!service.store.exists()) {
+    service.bootstrapHost({
+      ...(options.hostId ? { id: options.hostId } : {}),
+      ...(options.hostName ? { displayName: options.hostName } : {}),
+      credential: options.hostToken,
+    });
+  } else {
+    const detail = service.authenticateDetail(options.hostToken);
+    if (!detail.auth.host) {
+      throw new RuntimeError("PERMISSION_DENIED", "启动凭据不是在任主推");
+    }
+  }
+  return service;
+}

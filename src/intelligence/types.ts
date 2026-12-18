@@ -194,6 +194,9 @@ export interface EngagementIntelEffectInput {
   type: string;
   description?: string;
   resource?: string;
+  observationId?: string;
+  observationKey?: string;
+  reportIds?: string[];
 }
 
 export interface EngagementIntelInput {

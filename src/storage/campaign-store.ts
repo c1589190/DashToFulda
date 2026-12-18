@@ -258,6 +258,9 @@ export function parseRoundHistory(
     phases: history.phases,
     candidateState: history.stateAfter,
     events: history.events,
+    ...(history.rulesVersion ? { rulesVersion: history.rulesVersion } : {}),
+    ...(history.rulesDigest ? { rulesDigest: history.rulesDigest } : {}),
+    ...(history.r1 ? { r1: history.r1 } : {}),
   });
   if (expected !== history.digest) {
     throw new CommitError("STORAGE_READ_ERROR", "轮次历史摘要不一致");

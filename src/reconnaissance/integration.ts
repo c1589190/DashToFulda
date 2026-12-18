@@ -6,6 +6,7 @@ export interface ReconTrialConstraints {
   reconOccupancy: ReconUnitOccupancy[];
   reconConsumedEffectiveSorties: Record<Side, number>;
   reconShareIds: string[];
+  ongoingTasks?: import("./publication-types.js").ReconOngoingTask[];
 }
 
 import type { CampaignState } from "../model/campaign.js";
@@ -40,6 +41,9 @@ export function reconConstraintsFromPublication(
       blue: result.resourceSummary.effectiveAirSortiesBySide.blue,
     },
     reconShareIds: [...result.resourceSummary.consumedShareIds],
+    ...(result.stateAfter.recon?.ongoingTasks?.length
+      ? { ongoingTasks: structuredClone(result.stateAfter.recon.ongoingTasks) }
+      : {}),
   };
 }
 
@@ -69,5 +73,6 @@ export function reconConstraintsFromOngoing(state: CampaignState): ReconTrialCon
     reconOccupancy: occupancy,
     reconConsumedEffectiveSorties: { red: 0, blue: 0 },
     reconShareIds: [],
+    ongoingTasks: structuredClone(tasks),
   };
 }

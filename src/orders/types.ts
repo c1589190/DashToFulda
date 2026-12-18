@@ -27,7 +27,35 @@ export const PUBLIC_INTENTS = [
 ] as const;
 export type PublicIntent = (typeof PUBLIC_INTENTS)[number];
 
+export interface ReportCitation {
+  reportId: string;
+  version?: number;
+  reportVersionId?: string;
+}
+
+/** R1 事项级行动；旧单事项入口继续由 kind/units 表达。 */
+export interface OrderAction {
+  actionId: string;
+  type: string;
+  targetUnitIds?: string[];
+  targetUnit?: string;
+  targetId?: string;
+  constraints?: Record<string, unknown>;
+  priority?: number;
+  conditions?: Array<Record<string, unknown>>;
+  dependencies?: string[];
+  startHour?: number;
+  endHour?: number;
+  earliestEffectiveHour?: number;
+  shareIds?: string[];
+  parameters?: Record<string, unknown>;
+}
+
+export type AirOrder = Pick<import("../simulation/types.js").AirShare,
+  "shareId" | "theater" | "mission" | "sorties" | "baseId">;
+
 export interface OrderCandidate {
+  airOrders?: AirOrder[];
   publicIntent?: PublicIntent;
   id: string;
   campaignId: string;
@@ -39,6 +67,13 @@ export interface OrderCandidate {
   text?: string;
   expiresAtHour?: number;
   transfer?: TransferInstruction;
+  /** R1 扩展：事项包与决策时点；缺省时保持旧单事项语义。 */
+  version?: number;
+  actions?: OrderAction[];
+  decisionHour?: number;
+  confirmationHour?: number;
+  earliestEffectiveHour?: number;
+  citedReports?: ReportCitation[];
   preparedBy: Actor;
 }
 
@@ -48,6 +83,9 @@ export interface OrderConfirmation {
   /** 仅接受人工明确确认；GA 不能确认。 */
   decision: "confirm";
   confirmedAt?: string;
+  /** 确认时绑定的候选版本与内容摘要；改稿后旧确认失效。 */
+  candidateVersion?: number;
+  contentDigest?: string;
 }
 
 export interface ConfirmedOrder {
@@ -56,6 +94,7 @@ export interface ConfirmedOrder {
 }
 
 export interface FrozenSeatDecision {
+  airOrders?: AirOrder[];
   publicIntent?: PublicIntent;
   seat: SeatId;
   candidateId: string;
@@ -64,6 +103,14 @@ export interface FrozenSeatDecision {
   confirmedBy: { id: string; role: "dm"; seat: SeatId };
   text?: string;
   transfer?: TransferInstruction;
+  version?: number;
+  actions?: OrderAction[];
+  decisionHour?: number;
+  confirmationHour?: number;
+  earliestEffectiveHour?: number;
+  citedReports?: ReportCitation[];
+  /** 冻结时由候选内容导出的原令摘要（R1 记录）。 */
+  orderDigest?: string;
 }
 
 export interface FrozenOrders {
@@ -83,6 +130,7 @@ export type OrderErrorCode =
   | "ORDER_EXPIRED"
   | "UNKNOWN_CANDIDATE"
   | "DUPLICATE_CANDIDATE"
+  | "STALE_CONFIRMATION"
   | "GA_CANNOT_CONFIRM"
   | "UNAUTHORIZED_CONFIRMATION"
   | "MISSING_SEAT_DECISION"

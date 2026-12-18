@@ -49,11 +49,18 @@ export interface ScenarioOrderSubmission {
   campaignId: string;
   seat: SeatId;
   kind: OrderKind;
+  airOrders?: import("../orders/types.js").AirOrder[];
   publicIntent?: import("../orders/types.js").PublicIntent;
   units: string[];
   text?: string;
   expiresAtHour?: number;
   transfer?: TransferInstruction;
+  version?: number;
+  actions?: import("../orders/types.js").OrderAction[];
+  decisionHour?: number;
+  confirmationHour?: number;
+  earliestEffectiveHour?: number;
+  citedReports?: import("../orders/types.js").ReportCitation[];
   preparedBy: Actor;
   confirmedBy: Actor;
 }
@@ -76,6 +83,10 @@ export interface ScenarioRound {
   orderSubmissions: ScenarioOrderSubmission[];
   referee: RefereeInput;
   recon?: ScenarioReconRound;
+  rulesVersion?: string;
+  rulesDigest?: string;
+  rules?: RefereeInput["rules"];
+  r1?: RefereeInput["r1"];
 }
 
 export interface LoadedScenario {
@@ -139,9 +150,18 @@ export function materializeScenarioOrders(
         kind: submission.kind,
         ...(submission.publicIntent ? { publicIntent: submission.publicIntent } : {}),
         units: [...submission.units],
+        ...(submission.airOrders !== undefined ? { airOrders: structuredClone(submission.airOrders) } : {}),
         ...(submission.text !== undefined ? { text: submission.text } : {}),
         ...(submission.expiresAtHour !== undefined ? { expiresAtHour: submission.expiresAtHour } : {}),
         ...(submission.transfer ? { transfer: { ...submission.transfer } } : {}),
+        ...(submission.version !== undefined ? { version: submission.version } : {}),
+        ...(submission.actions ? { actions: structuredClone(submission.actions) } : {}),
+        ...(submission.decisionHour !== undefined ? { decisionHour: submission.decisionHour } : {}),
+        ...(submission.confirmationHour !== undefined ? { confirmationHour: submission.confirmationHour } : {}),
+        ...(submission.earliestEffectiveHour !== undefined
+          ? { earliestEffectiveHour: submission.earliestEffectiveHour }
+          : {}),
+        ...(submission.citedReports ? { citedReports: structuredClone(submission.citedReports) } : {}),
       },
       submission.preparedBy,
       logger,

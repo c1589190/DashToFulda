@@ -83,3 +83,80 @@ export function transitionFacilities(
 export function facilityStatusLabel(status: AirbaseStatus): string {
   return status === "normal" ? "正常" : status === "damaged" ? "受损" : "摧毁";
 }
+
+import type { R1Rules } from "./r1-types.js";
+
+/** R1 设施推进：先推进期初旧伤（扣除侦察已结算部分），再按全毁优先/旧伤与新伤最高工时生成下轮状态。 */
+export function transitionFacilitiesR1(
+  opening: Record<string, AirbaseState>,
+  current: Record<string, AirbaseState>,
+  newDamages: FacilityDamage[],
+  roundHours: number,
+  rules?: R1Rules,
+): Record<string, AirbaseState> {
+  const result: Record<string, AirbaseState> = {};
+  const damagesByBase = new Map<string, FacilityDamage[]>();
+  for (const damage of newDamages) {
+    const list = damagesByBase.get(damage.airbaseId) ?? [];
+    list.push(damage);
+    damagesByBase.set(damage.airbaseId, list);
+  }
+  for (const [id, currentBase] of Object.entries(current)) {
+    const copy: AirbaseState = { ...currentBase, location: { ...currentBase.location } };
+    const openingBase = opening[id];
+    if (copy.status === "destroyed") {
+      copy.repairHoursRemaining = 0;
+      result[id] = copy;
+      continue;
+    }
+    let alreadyAdvanced = 0;
+    if (
+      openingBase &&
+      openingBase.status === "damaged" &&
+      copy.status === "damaged"
+    ) {
+      alreadyAdvanced = Math.max(
+        0,
+        openingBase.repairHoursRemaining - copy.repairHoursRemaining,
+      );
+    } else if (openingBase && openingBase.status === "damaged" && copy.status === "normal") {
+      alreadyAdvanced = roundHours;
+    }
+    const advance = Math.max(0, roundHours - Math.min(roundHours, alreadyAdvanced));
+    let oldRemaining = 0;
+    if (copy.status === "damaged") {
+      oldRemaining = Math.max(0, copy.repairHoursRemaining - advance);
+      copy.repairHoursRemaining = oldRemaining;
+      if (oldRemaining === 0) copy.status = "normal";
+    } else {
+      copy.repairHoursRemaining = 0;
+    }
+    const newList = damagesByBase.get(id) ?? [];
+    if (newList.length > 0) {
+      const destroyed = newList.some((damage) => damage.status === "destroyed");
+      if (destroyed) {
+        copy.status = "destroyed";
+        copy.repairHoursRemaining = 0;
+      } else {
+        const maxNew = Math.max(
+          0,
+          ...newList.map((damage) => {
+            if (damage.repairHours !== undefined && Number.isFinite(damage.repairHours)) {
+              return damage.repairHours;
+            }
+            if (damage.severity === "light") return rules?.air?.repairLightHours ?? 4;
+            if (damage.severity === "heavy") return rules?.air?.repairHeavyHours ?? 8;
+            return 0;
+          }),
+        );
+        const remaining = Math.max(oldRemaining, maxNew);
+        if (remaining > 0) {
+          copy.status = "damaged";
+          copy.repairHoursRemaining = remaining;
+        }
+      }
+    }
+    result[id] = copy;
+  }
+  return result;
+}

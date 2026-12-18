@@ -229,10 +229,23 @@ export function executeScenarioRound(
     logger,
   );
   const refereeInput: RefereeInput = structuredClone(round.referee);
+  if (round.rulesVersion !== undefined && refereeInput.rulesVersion === undefined) {
+    refereeInput.rulesVersion = round.rulesVersion;
+  }
+  if (round.rulesDigest !== undefined && refereeInput.rulesDigest === undefined) {
+    refereeInput.rulesDigest = round.rulesDigest;
+  }
+  if (round.rules !== undefined && refereeInput.rules === undefined) {
+    refereeInput.rules = structuredClone(round.rules);
+  }
+  if (round.r1 !== undefined && refereeInput.r1 === undefined) {
+    refereeInput.r1 = structuredClone(round.r1);
+  }
   const result = runTrial(state, frozenOrders, refereeInput, {
     ...(options.trialId ? { trialId: options.trialId } : {}),
     logger,
     ...(reconPublication ? { reconPublication } : {}),
+    saveDir,
   });
   const signer: GmSigner = options.gmSigner ?? { id: "gm-synthetic", role: "gm" };
   const signature = signTrial(result, signer, options.now, logger);

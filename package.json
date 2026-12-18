@@ -14,13 +14,18 @@
     "viewer": "npm run build && node dist/src/viewer/run-viewer.js",
     "orbat:sample": "npm run build && node scripts/generate-orbat-sample.mjs",
     "orbat:viewer": "npm run build && node dist/src/orbat/viewer-server.js",
-    "orbat:benchmark": "npm run build && node dist/src/orbat/benchmark.js"
+    "orbat:benchmark": "npm run build && node dist/src/orbat/benchmark.js",
+    "mcp": "npm run build && node dist/src/mcp/serve.js",
+    "llm:check": "npm run build && node scripts/check-llm.mjs",
+    "mcp:stdio": "npm run build && node dist/src/mcp/serve.js --stdio"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "milsymbol": "^3.0.6"
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "milsymbol": "^3.0.6",
+    "zod": "^4.6.7"
   }
 }

@@ -62,6 +62,9 @@ export interface RoundHistoryFile {
   events: TrialEvent[];
   stateAfter: CampaignState;
   committedAt: string;
+  rulesVersion?: string;
+  rulesDigest?: string;
+  r1?: import("../simulation/r1-types.js").R1TrialSummary;
 }
 
 export interface RecoveryReport {

@@ -1,0 +1,168 @@
+import { z } from "zod";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { DecisionRuntimeService } from "../runtime/service.js";
+import { isSeatId } from "../model/types.js";
+import type { ToolRunner } from "./runner.js";
+
+const jsonObject = z.record(z.string(), z.unknown());
+const seatSchema = z.string().refine((value) => isSeatId(value), "席位无效");
+const taskPhase = z.enum(["recon", "3A", "3B", "3C", "summary", "cross"]);
+const theater = z.enum(["fulda", "northag"]);
+
+export function registerAdjudicationTools(server: McpServer, run: ToolRunner, service: DecisionRuntimeService) {
+  server.registerTool(
+    "task_assign",
+    {
+      description: "主推按战区或阶段分派裁判任务给在任 GM，关联冻结原令的行动编号。",
+      inputSchema: {
+        operationId: z.string(),
+        openingHour: z.number().optional(),
+        expectedVersion: z.number().optional(),
+        taskId: z.string().optional(),
+        assigneeParticipantId: z.string(),
+        phase: taskPhase.optional(),
+        theater: theater.optional(),
+        relatedActionIds: z.array(z.string()).optional(),
+        allowedMaterials: z.array(z.string()).optional(),
+        dependsOn: z.array(z.string()).optional(),
+        openQuestions: z.array(z.string()).optional(),
+      },
+    },
+    async (args) => run((principal) => service.assignTask(principal, args as never)),
+  );
+
+  server.registerTool(
+    "task_update",
+    {
+      description: "更新裁判任务状态、负责人或未决问题；主推可接管任务。",
+      inputSchema: {
+        operationId: z.string(),
+        openingHour: z.number().optional(),
+        taskId: z.string(),
+        expectedVersion: z.number(),
+        status: z.enum(["open", "in_progress", "completed", "cancelled"]).optional(),
+        assigneeParticipantId: z.string().optional(),
+        openQuestions: z.array(z.string()).optional(),
+        relatedActionIds: z.array(z.string()).optional(),
+      },
+    },
+    async (args) => run((principal) => service.updateTask(principal, args as never)),
+  );
+
+  const draftSchema = {
+    operationId: z.string(),
+    openingHour: z.number().optional(),
+    expectedVersion: z.number().optional(),
+    taskId: z.string().optional(),
+    draftId: z.string().optional(),
+    refereeInput: jsonObject.optional(),
+    notes: z.string().optional(),
+    openQuestions: z.array(z.string()).optional(),
+    rulings: z.array(jsonObject).optional(),
+    revisionReason: z.string().optional(),
+    actionIds: z.array(z.string()).optional(),
+  };
+  const draftHandler = async (args: unknown) =>
+    run((principal) => service.saveAdjudicationDraft(principal, args as never));
+  server.registerTool(
+    "adjudication_save_draft",
+    {
+      description:
+        "保存或修订裁判工作稿：关联冻结原令与行动编号，记录裁判输入、意见、未决问题和修订原因；版本可追踪。",
+      inputSchema: draftSchema,
+    },
+    draftHandler,
+  );
+  server.registerTool(
+    "adjudication_create_draft",
+    {
+      description: "adjudication_save_draft 的别名，用于创建或修订裁判工作稿。",
+      inputSchema: draftSchema,
+    },
+    draftHandler,
+  );
+
+  server.registerTool(
+    "trial_run",
+    {
+      description:
+        "根据裁判工作稿或输入执行程序试算；失败保留草稿与错误，正式存档不动。返回差异摘要与回执覆盖。",
+      inputSchema: {
+        operationId: z.string(),
+        openingHour: z.number().optional(),
+        taskId: z.string().optional(),
+        draftId: z.string().optional(),
+        draftVersion: z.number().optional(),
+        refereeInput: jsonObject.optional(),
+        trialId: z.string().optional(),
+      },
+    },
+    async (args) =>
+      run((principal) =>
+        service.runTrial(principal, {
+          ...args,
+          ...(args.refereeInput ? { refereeInput: args.refereeInput as never } : {}),
+        } as never),
+      ),
+  );
+
+  server.registerTool(
+    "trial_diff",
+    {
+      description: "对比两次已完成试算的阶段、单位、设施、资源与原令回执差异，并给出未处理事项核查。",
+      inputSchema: {
+        openingHour: z.number().optional(),
+        trialId: z.string().optional(),
+        previousTrialId: z.string().optional(),
+      },
+    },
+    async (args) => run((principal) => service.trialDiff(principal, args)),
+  );
+
+  server.registerTool(
+    "trial_sign",
+    {
+      description: "由当前获授权的 GM 或主推签署当前试算摘要；禁用演示默认签署人。",
+      inputSchema: {
+        operationId: z.string(),
+        openingHour: z.number().optional(),
+        expectedVersion: z.number().optional(),
+        trialId: z.string().optional(),
+      },
+    },
+    async (args) => run((principal) => service.signTrial(principal, args)),
+  );
+
+  server.registerTool(
+    "round_publish",
+    {
+      description: "主推在核对差异、冲突与未处理事项后正式发布：原子提交战局、历史与快照，时钟前进四小时。",
+      inputSchema: {
+        operationId: z.string(),
+        openingHour: z.number().optional(),
+        expectedVersion: z.number().optional(),
+      },
+    },
+    async (args) => run((principal) => service.publishRound(principal, args)),
+  );
+
+  server.registerTool(
+    "report_export",
+    {
+      description: "按席位导出已正式发布回合的分方投影与战报送达记录，不包含私令或裁判依据。",
+      inputSchema: {
+        openingHour: z.number().optional(),
+        seat: seatSchema,
+      },
+    },
+    async (args) =>
+      run((principal) =>
+        service.exportReport(principal, {
+          ...(args.openingHour !== undefined ? { openingHour: args.openingHour } : {}),
+          seat: args.seat as never,
+        }),
+      ),
+  );
+
+  void jsonObject;
+}

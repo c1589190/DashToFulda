@@ -47,6 +47,9 @@ export interface DigestableTrial {
   }>;
   candidateState: CampaignState;
   events: TrialEvent[];
+  rulesVersion?: string;
+  rulesDigest?: string;
+  r1?: import("./r1-types.js").R1TrialSummary;
 }
 
 export function computeResultDigest(result: DigestableTrial): string {
@@ -67,6 +70,9 @@ export function computeResultDigest(result: DigestableTrial): string {
     phases,
     candidateState: result.candidateState,
     events: result.events,
+    ...(result.rulesVersion ? { rulesVersion: result.rulesVersion } : {}),
+    ...(result.rulesDigest ? { rulesDigest: result.rulesDigest } : {}),
+    ...(result.r1 ? { r1: result.r1 } : {}),
   });
 }
 

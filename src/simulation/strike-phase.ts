@@ -147,3 +147,5 @@ export function runStrikePhase(
     ...(reportsApplied.length > 0 ? { reportsApplied } : {}),
   };
 }
+
+export * from "./r1-strike.js";

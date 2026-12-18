@@ -2,6 +2,7 @@ import { performance } from "node:perf_hooks";
 import type { Logger } from "../logging/logger.js";
 import { isSeatId, seatSide, SEAT_IDS, type SeatId, type Side } from "../model/types.js";
 import { digestOf } from "../storage/digest.js";
+import { reconCandidateContentDigest } from "./digest.js";
 import { resolveReconRules } from "./request.js";
 import { commitmentsFromItems } from "./resources.js";
 import {
@@ -79,6 +80,24 @@ export function freezeReconOrders(
         confirmation.decision !== "confirm"
       ) {
         throw new ReconError("UNAUTHORIZED_CONFIRMATION", "只有本席 DM 可以确认侦察事项", {
+          seat: candidate.seat,
+          candidateId: candidate.id,
+        });
+      }
+      if (
+        confirmation.candidateVersion !== undefined &&
+        confirmation.candidateVersion !== candidate.version
+      ) {
+        throw new ReconError("STALE_CONFIRMATION", "确认引用的侦察候选版本已过期", {
+          seat: candidate.seat,
+          candidateId: candidate.id,
+        });
+      }
+      if (
+        confirmation.contentDigest !== undefined &&
+        confirmation.contentDigest !== reconCandidateContentDigest(candidate)
+      ) {
+        throw new ReconError("STALE_CONFIRMATION", "确认绑定的侦察内容已改变", {
           seat: candidate.seat,
           candidateId: candidate.id,
         });

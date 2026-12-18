@@ -5,6 +5,7 @@ import type { DeploymentDocument, LossLedger } from "../deployment/types.js";
 import type { GeoPoint, Side } from "./types.js";
 import type { IntelligenceState } from "../intelligence/types.js";
 import type { ReconCampaignState } from "../reconnaissance/types.js";
+import type { R1CampaignState } from "../simulation/r1-types.js";
 
 export interface UnitLosses {
   personnel: number;
@@ -20,6 +21,13 @@ export interface UnitSymbol {
 export interface OperationalUnit {
   /** 地图作战半径，属于单位持久元数据；部署投影刷新时保留。 */
   combatRadiusKm?: number;
+  /** R1 可选单位基线：初始战力、士气与装备权重。 */
+  baseCombatPower?: number;
+  initialCombatPower?: number;
+  combatPower?: number;
+  currentCombatPower?: number;
+  morale?: import("../simulation/r1-types.js").MoraleLevel;
+  equipmentWeights?: Record<string, number>;
   symbol?: UnitSymbol;
   id: string;
   name: string;
@@ -63,6 +71,8 @@ export interface CampaignState {
   intelligence?: IntelligenceState;
   /** 可选：跨轮在途侦察占用；正式快照只保留恢复所需字段。 */
   recon?: ReconCampaignState;
+  /** 可选：R1 跨轮态势（制空继承、基线、士气、补给、桥梁、持续任务）。 */
+  r1?: R1CampaignState;
   units: Record<string, OperationalUnit>;
   airbases: Record<string, AirbaseState>;
 }

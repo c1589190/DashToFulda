@@ -1,6 +1,7 @@
 import { performance } from "node:perf_hooks";
 import type { Logger } from "../logging/logger.js";
 import type { SeatId } from "../model/types.js";
+import { validateAirOrders } from "./air-orders.js";
 import { PUBLIC_INTENTS } from "./types.js";
 import { isSeatId, SEAT_IDS, seatRegion, seatSide } from "../model/types.js";
 import type { CommandAssignments } from "../formations/assignment.js";
@@ -8,10 +9,12 @@ import { canCommand } from "../formations/assignment.js";
 import type { FormationTree } from "../formations/tree.js";
 import { validateFormationTree } from "../formations/tree.js";
 import { digestOf } from "../storage/digest.js";
+import { orderCandidateContentDigest } from "./digest.js";
 import {
   OrderError,
   type FrozenOrders,
   type FrozenSeatDecision,
+  type OrderAction,
   type OrderCandidate,
   type OrderConfirmation,
 } from "./types.js";
@@ -24,6 +27,7 @@ export interface FreezeInput {
   confirmations: OrderConfirmation[];
   tree: FormationTree;
   assignments: CommandAssignments;
+  airbases?: import("../model/campaign.js").CampaignState["airbases"];
   /** 正式命令绑定已发布的前置侦察版本。 */
   reconDigest?: string;
 }
@@ -58,15 +62,97 @@ function validateCandidateBase(candidate: OrderCandidate, input: FreezeInput): v
       candidateId: candidate.id,
     });
   }
+  validateAirOrders(candidate, input.airbases);
+  if (!Array.isArray(candidate.units) || candidate.units.some(id => typeof id !== "string" || !id.trim())) {
+    throw new OrderError("INVALID_ORDER", "受令单位格式无效", { seat: candidate.seat });
+  }
   if (candidate.kind === "hold" && candidate.units.length > 0) {
     throw new OrderError("HOLD_WITH_UNITS", "维持现状不能附带受令单位", {
       candidateId: candidate.id,
       seat: candidate.seat,
     });
   }
+  for (const [field, value] of [
+    ["decisionHour", candidate.decisionHour],
+    ["confirmationHour", candidate.confirmationHour],
+    ["earliestEffectiveHour", candidate.earliestEffectiveHour],
+  ] as const) {
+    if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value))) {
+      throw new OrderError("INVALID_ORDER", `${field} 必须为有限游戏小时`, {
+        candidateId: candidate.id,
+        seat: candidate.seat,
+      });
+    }
+  }
+  if (candidate.version !== undefined && (!Number.isInteger(candidate.version) || candidate.version < 1)) {
+    throw new OrderError("INVALID_ORDER", "命令版本必须为正整数", {
+      candidateId: candidate.id,
+      seat: candidate.seat,
+    });
+  }
+  if (candidate.actions !== undefined) {
+    if (!Array.isArray(candidate.actions)) {
+      throw new OrderError("INVALID_ORDER", "事项列表无效", {
+        candidateId: candidate.id,
+        seat: candidate.seat,
+      });
+    }
+    const ids = new Set<string>();
+    for (const action of candidate.actions) {
+      validateAction(action, candidate);
+      if (ids.has(action.actionId)) {
+        throw new OrderError("INVALID_ORDER", "同一候选内事项编号重复", {
+          candidateId: candidate.id,
+          seat: candidate.seat,
+        });
+      }
+      ids.add(action.actionId);
+    }
+  }
 }
 
-function validateAuthority(decision: FrozenSeatDecision, input: FreezeInput, nodes: Map<string, unknown>): void {
+function validateAction(action: OrderAction, candidate: OrderCandidate): void {
+  if (
+    !action ||
+    typeof action !== "object" ||
+    typeof action.actionId !== "string" ||
+    !action.actionId.trim() ||
+    typeof action.type !== "string" ||
+    !action.type.trim()
+  ) {
+    throw new OrderError("INVALID_ORDER", "事项缺少有效编号或类型", {
+      candidateId: candidate.id,
+      seat: candidate.seat,
+    });
+  }
+  if (action.priority !== undefined && (!Number.isInteger(action.priority) || action.priority < 0)) {
+    throw new OrderError("INVALID_ORDER", "事项优先级必须为非负整数", {
+      candidateId: candidate.id,
+      seat: candidate.seat,
+    });
+  }
+  for (const [field, value] of [
+    ["startHour", action.startHour],
+    ["endHour", action.endHour],
+    ["earliestEffectiveHour", action.earliestEffectiveHour],
+  ] as const) {
+    if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value))) {
+      throw new OrderError("INVALID_ORDER", `事项 ${action.actionId} 的 ${field} 无效`, {
+        candidateId: candidate.id,
+        seat: candidate.seat,
+      });
+    }
+  }
+}
+
+export function validateSingleOrder(candidate: OrderCandidate, state: import("../model/campaign.js").CampaignState) {
+  const input: FreezeInput = { campaignId: state.campaignId, turn: state.hour, candidates: [candidate], confirmations: [],
+    tree: state.formations, assignments: state.commandAssignments, airbases: state.airbases };
+  validateCandidateBase(candidate, input);
+  validateAuthority({ ...candidate, candidateId: candidate.id }, input, validateFormationTree(input.tree));
+}
+
+function validateAuthority(decision: Omit<FrozenSeatDecision, "confirmedBy">, input: FreezeInput, nodes: Map<string, unknown>): void {
   if (decision.kind === "hold") return;
   if (decision.units.length === 0 && decision.kind !== "transfer") {
     throw new OrderError("INVALID_ORDER", "命令缺少受令单位", {
@@ -172,6 +258,24 @@ export function freezeOrders(input: FreezeInput, logger?: Logger): FrozenOrders 
           candidateId: candidate.id,
         });
       }
+      if (
+        confirmation.candidateVersion !== undefined &&
+        confirmation.candidateVersion !== (candidate.version ?? 1)
+      ) {
+        throw new OrderError("STALE_CONFIRMATION", "确认引用的候选版本已过期", {
+          seat: candidate.seat,
+          candidateId: candidate.id,
+        });
+      }
+      if (
+        confirmation.contentDigest !== undefined &&
+        confirmation.contentDigest !== orderCandidateContentDigest(candidate)
+      ) {
+        throw new OrderError("STALE_CONFIRMATION", "确认绑定的候选内容已改变", {
+          seat: candidate.seat,
+          candidateId: candidate.id,
+        });
+      }
       if (confirmedBySeat.has(candidate.seat)) {
         throw new OrderError("MULTIPLE_CONFIRMED_ORDERS", "同一席位存在多张已确认命令", {
           seat: candidate.seat,
@@ -187,9 +291,35 @@ export function freezeOrders(input: FreezeInput, logger?: Logger): FrozenOrders 
           ? { publicIntent: candidate.publicIntent }
           : {}),
         units: [...candidate.units],
+        ...(candidate.airOrders !== undefined ? { airOrders: structuredClone(candidate.airOrders) } : {}),
         confirmedBy: { id: actor.id, role: "dm", seat: actor.seat },
         ...(candidate.text !== undefined ? { text: candidate.text } : {}),
         ...(candidate.transfer ? { transfer: { ...candidate.transfer } } : {}),
+        ...(candidate.version !== undefined ? { version: candidate.version } : {}),
+        ...(candidate.actions
+          ? { actions: structuredClone(candidate.actions) }
+          : {}),
+        ...(candidate.decisionHour !== undefined ? { decisionHour: candidate.decisionHour } : {}),
+        ...(candidate.confirmationHour !== undefined
+          ? { confirmationHour: candidate.confirmationHour }
+          : {}),
+        ...(candidate.earliestEffectiveHour !== undefined
+          ? { earliestEffectiveHour: candidate.earliestEffectiveHour }
+          : {}),
+        ...(candidate.citedReports
+          ? { citedReports: structuredClone(candidate.citedReports) }
+          : {}),
+        orderDigest: digestOf({
+          candidateId: candidate.id,
+          kind: candidate.kind,
+          units: [...candidate.units],
+          ...(candidate.airOrders !== undefined ? { airOrders: candidate.airOrders } : {}),
+          ...(candidate.publicIntent ? { publicIntent: candidate.publicIntent } : {}),
+          ...(candidate.text !== undefined ? { text: candidate.text } : {}),
+          ...(candidate.transfer ? { transfer: candidate.transfer } : {}),
+          ...(candidate.version !== undefined ? { version: candidate.version } : {}),
+          ...(candidate.actions ? { actions: candidate.actions } : {}),
+        }),
       };
       validateAuthority(decision, input, nodes);
       confirmedBySeat.set(candidate.seat, decision);
@@ -227,6 +357,13 @@ export function freezeOrders(input: FreezeInput, logger?: Logger): FrozenOrders 
       decisions,
       ...(input.reconDigest ? { reconDigest: input.reconDigest } : {}),
     };
+    const shares = new Set<string>();
+    for (const decision of Object.values(decisions)) {
+      for (const order of decision.airOrders ?? []) {
+        if (shares.has(order.shareId)) throw new OrderError("INVALID_ORDER", "跨席航空份额编号重复", { seat: decision.seat });
+        shares.add(order.shareId);
+      }
+    }
     const frozen: FrozenOrders = { ...payload, digest: digestOf(payload) };
     deepFreeze(frozen);
     const counts: Record<string, number> = { seats: SEAT_IDS.length, hold: 0, command: 0 };

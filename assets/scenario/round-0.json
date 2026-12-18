@@ -26,6 +26,11 @@
       "campaignId": "fulda-synthetic-1980",
       "seat": "red:hq",
       "kind": "hold",
+      "airOrders": [
+        { "shareId": "r0-red-cap", "theater": "fulda", "mission": "cap", "sorties": 6, "baseId": "red-werra-ab" },
+        { "shareId": "r0-red-cas", "theater": "northag", "mission": "close-support", "sorties": 8, "baseId": "red-werra-ab" },
+        { "shareId": "r0-red-strike", "theater": "fulda", "mission": "independent-strike", "sorties": 5, "baseId": "red-werra-ab" }
+      ],
       "units": [],
       "text": "维持现状",
       "preparedBy": { "id": "dm-red-hq", "role": "dm", "seat": "red:hq" },
@@ -56,6 +61,10 @@
       "campaignId": "fulda-synthetic-1980",
       "seat": "blue:hq",
       "kind": "hold",
+      "airOrders": [
+        { "shareId": "r0-blue-cap", "theater": "fulda", "mission": "cap", "sorties": 8, "baseId": "blue-fulda-ab" },
+        { "shareId": "r0-blue-cas", "theater": "fulda", "mission": "close-support", "sorties": 10, "baseId": "blue-fulda-ab" }
+      ],
       "units": [],
       "text": "维持现状",
       "preparedBy": { "id": "dm-blue-hq", "role": "dm", "seat": "blue:hq" },

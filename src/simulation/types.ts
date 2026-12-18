@@ -10,7 +10,7 @@ export type Theater = "fulda" | "northag";
 export type AirSuperiority = "red" | "blue" | "contested";
 export type MissionType = "cap" | "close-support" | "independent-strike";
 export type TrialPhase = "3A" | "3B" | "3C";
-export type AnyTrialPhase = TrialPhase | "summary" | "recon";
+export type AnyTrialPhase = TrialPhase | "summary" | "recon" | "natural";
 
 export interface TimeWindow {
   startHour: number;
@@ -24,17 +24,34 @@ export interface AirShare {
   mission: MissionType;
   sorties: number;
   baseId: string;
+  cardId?: string;
+  allocationId?: string;
+  effectiveSorties?: number;
+  effective?: boolean;
+  status?: "reserved" | "executed" | "released" | "cancelled";
+  windowStartHour?: number;
+  windowEndHour?: number;
+  source?: string;
+  reservationId?: string;
+  commitmentId?: string;
 }
 
 export interface AirInput {
-  adjudication: {
+  adjudication?: {
     superiority: Record<Theater, AirSuperiority>;
     availableSorties: Record<Side, number>;
   };
   shares: AirShare[];
+  cards?: import("./r1-types.js").R1AirCardInput[];
+  capCommitments?: import("./r1-types.js").R1CapCommitmentInput[];
+  interceptions?: import("./r1-types.js").R1AirDefenseInput[];
+  initialSituation?: import("./r1-types.js").R1AirSituation;
+  superiorityDice?: Record<Theater, import("./r1-types.js").DicePairInput> | import("./r1-types.js").DicePairInput;
+  weather?: "good" | "bad";
+  noFormalAirAction?: boolean;
 }
 
-export interface MovementInput {
+export interface MovementInput extends Partial<import("./r1-types.js").R1MovementExtension> {
   unitId: string;
   to: GeoPoint;
   startHour: number;
@@ -42,6 +59,8 @@ export interface MovementInput {
   /** 决策生效前已在执行的既有任务可保留原时间。 */
   alreadyInProgress?: boolean;
   ongoing?: boolean;
+  actionId?: string;
+  taskId?: string;
 }
 
 export interface LossInput {
@@ -53,7 +72,7 @@ export interface BattleForce {
   personnel: number;
   equipment: Record<string, number>;
 }
-export interface EngagementInput {
+export interface EngagementInput extends Partial<import("./r1-types.js").R1EngagementExtension> {
   site?: GeoPoint & { name: string };
   id: string;
   theater: Theater;
@@ -78,7 +97,7 @@ export interface GroundInput {
   observations?: ReportDraft[];
 }
 
-export interface StrikeInput {
+export interface StrikeInput extends Partial<import("./r1-types.js").R1StrikeExtension> {
   id: string;
   theater: Theater;
   side: Side;
@@ -88,9 +107,10 @@ export interface StrikeInput {
   endHour: number;
   alreadyInProgress?: boolean;
   ongoing?: boolean;
-  damage: {
-    status: "damaged" | "destroyed";
-    repairHours: number;
+  damage?: {
+    status: "damaged" | "destroyed" | "none";
+    repairHours?: number;
+    severity?: "light" | "heavy";
   };
   /** 3C 战果报告，较晚可用，不用于已发布的先前阶段。 */
   reports?: ReportDraft[];
@@ -105,6 +125,13 @@ export interface RefereeInput {
   strikes: StrikeInput[];
   /** 裁判私有说明，禁止进入日志与只读投影。 */
   privateGuidance?: string;
+  rulesVersion?: string;
+  rulesDigest?: string;
+  rules?: import("./r1-types.js").R1Rules;
+  r1?: import("./r1-types.js").R1WorksheetInput;
+  rulings?: import("./r1-types.js").R1RulingInput[];
+  events?: import("./r1-types.js").R1EventInput[];
+  dice?: Record<string, import("./r1-types.js").DicePairInput>;
 }
 
 export interface FrozenAirShare extends AirShare {
@@ -112,9 +139,12 @@ export interface FrozenAirShare extends AirShare {
   effectiveSorties: number;
   consumed: boolean;
   consumedPhase: TrialPhase | null;
+  executedSorties?: number;
+  releasedSorties?: number;
 }
 
 export interface AirPhaseOutcome {
+  interceptions?: import("./r1-types.js").R1AirDefenseInput[];
   window: TimeWindow;
   superiority: Record<Theater, AirSuperiority>;
   openingCoefficients: Record<string, number>;
@@ -125,10 +155,19 @@ export interface AirPhaseOutcome {
   openingAvailableSorties?: Record<Side, number>;
   reconConsumedSorties?: Record<Side, number>;
   reconShareIds?: string[];
+  superiorityTiers?: Record<Side, Record<Theater, import("./r1-types.js").AirSuperiorityTier>>;
+  supportCoefficients?: Record<Side, Record<Theater, number>>;
+  airSituation?: import("./r1-types.js").R1AirSituation;
+  cards?: import("./r1-types.js").R1AirCardComputed[];
+  allocations?: import("./r1-types.js").R1AirAllocationRecord[];
+  superiorityDice?: Partial<Record<Theater, import("./r1-types.js").R1DiceRecord>>;
+  noFormalAirAction?: boolean;
+  capacityLoss?: Record<Side, number>;
 }
 
 export interface GroundPhaseOutcome {
   contactCandidates?: import('./ground-contacts.js').ContactCandidate[];
+  contactEvents?: import('./r1-types.js').R1ContactEvent[];
   window: TimeWindow;
   movements: Array<{
     unitId: string;
@@ -136,6 +175,17 @@ export interface GroundPhaseOutcome {
     to: GeoPoint;
     startHour: number;
     endHour: number;
+    arrivalHour?: number;
+    status?: string;
+    taskId?: string;
+    bridgeId?: string;
+    remainingMinutes?: number;
+    remainingSeconds?: number;
+    actualPosition?: GeoPoint;
+    actualRoute?: GeoPoint[];
+    progress?: Record<string, unknown>;
+    construction?: Record<string, unknown>;
+    deployment?: Record<string, unknown>;
   }>;
   engagements: Array<{
     site?: EngagementInput["site"];
@@ -148,6 +198,25 @@ export interface GroundPhaseOutcome {
     startHour: number;
     endHour: number;
     intelligence?: EngagementIntelligenceOutcome;
+    attackerPower?: number;
+    defenderPower?: number;
+    baseRatio?: number;
+    ratio?: number;
+    dice?: import("./r1-types.js").R1DiceRecord;
+    support?: Array<{
+      shareId: string;
+      side: Side;
+      effectiveSorties: number;
+      bonus: number;
+    }>;
+    supportBonus?: Record<Side, number>;
+    lossSegments?: Array<Record<string, unknown>>;
+    outcome?: string;
+    result?: string;
+    control?: string;
+    locationsHeld?: boolean;
+    terrain?: string;
+    power?: Record<string, unknown>;
   }>;
   consumedShareIds: string[];
   losses: Array<{
@@ -163,6 +232,10 @@ export interface FacilityDamage {
   status: "damaged" | "destroyed";
   repairHours: number;
   strikeId: string;
+  severity?: "light" | "heavy";
+  eventId?: string;
+  source?: string;
+  basis?: string;
 }
 
 export interface StrikePhaseOutcome {
@@ -171,15 +244,36 @@ export interface StrikePhaseOutcome {
     id: string;
     theater: Theater;
     side: Side;
-    targetAirbaseId: string;
+    targetAirbaseId?: string;
     shareIds: string[];
     startHour: number;
     endHour: number;
     effectiveSorties: number;
+    status?: string;
+    outcome?: string;
+    flownSorties?: number;
+    releasedSorties?: number;
+    targetKind?: string;
+    target?: Record<string, unknown>;
+    damage?: Record<string, unknown>;
+    interceptionRefs?: string[];
+    basis?: string;
+    actionId?: string;
   }>;
   consumedShareIds: string[];
+  releasedShareIds?: string[];
   facilityDamages: FacilityDamage[];
   reportsApplied?: string[];
+  interceptions?: Array<Record<string, unknown>>;
+  airLosses?: Array<Record<string, unknown>>;
+  parkedLosses?: Array<Record<string, unknown>>;
+  unitLosses?: Array<{
+    strikeId: string;
+    effectId: string;
+    unitId: string;
+    personnel?: number;
+    equipment?: Record<string, number>;
+  }>;
 }
 
 export interface PhaseOutcomeByPhase {
@@ -217,4 +311,7 @@ export interface TrialResult {
   phases: [PhaseResult<"3A">, PhaseResult<"3B">, PhaseResult<"3C">];
   candidateState: CampaignState;
   events: TrialEvent[];
+  rulesVersion?: string;
+  rulesDigest?: string;
+  r1?: import("./r1-types.js").R1TrialSummary;
 }

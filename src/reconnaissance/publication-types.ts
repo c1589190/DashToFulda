@@ -40,6 +40,11 @@ export interface ReconOngoingTask {
   observations: ReconObservationOutcome[];
   observationPositions?: Array<{ point: GeoPoint; atHour: number; note?: string }>;
   pendingReportIds: string[];
+  authorizationVersion?: number;
+  settledThroughHour?: number;
+  actualPosition?: GeoPoint;
+  remainingResources?: Record<string, number>;
+  detachedFrom?: Record<string, string>;
 }
 
 export interface ReconCampaignState {
@@ -56,6 +61,7 @@ export type ReconErrorCode =
   | "STALE_ROUND"
   | "UNKNOWN_CANDIDATE"
   | "DUPLICATE_CANDIDATE"
+  | "STALE_CONFIRMATION"
   | "SEAT_UNCONFIRMED"
   | "MISSING_SEAT_DECISION"
   | "MULTIPLE_CONFIRMED_ORDERS"

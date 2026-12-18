@@ -3,6 +3,7 @@ export * from "./geometry.js";
 export * from "./resources.js";
 export * from "./request-resolve.js";
 export * from "./request.js";
+export * from "./digest.js";
 export * from "./feasibility.js";
 export * from "./freeze.js";
 export * from "./plan.js";

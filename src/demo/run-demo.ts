@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { rmSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { executeScenarioRound } from "../campaign/service.js";
 import {
@@ -9,7 +9,7 @@ import {
 } from "../logging/index.js";
 import { loadPublishedCampaign, loadPublishedChain, initializeStore } from "../storage/campaign-store.js";
 import { digestOf } from "../storage/digest.js";
-import { loadScenario } from '../scenario/index.js';
+import { configuredScenario, readStartup } from '../config/startup.js';
 
 function summarizeSave(saveDir: string): {
   finalHour: number;
@@ -32,12 +32,19 @@ function summarizeSave(saveDir: string): {
 function main(): void {
   const root = process.cwd();
   const runtimeDir = resolve(root, ".runtime/demo");
-  const logsDir = resolve(root, ".runtime/logs");
+  const config = readStartup();
+  for (const path of [config.saveDir, config.preview.saveDir, config.assetsDir]) {
+    if (resolve(path) === runtimeDir || resolve(path).startsWith(runtimeDir + sep)) {
+      throw new Error('演示会重建 .runtime/demo，请将正式存档、试验存档和剧本放在该目录之外');
+    }
+  }
+  const scenario = configuredScenario(config);
+  const logsDir = resolve(config.logDir);
   rmSync(runtimeDir, { recursive: true, force: true });
   const sink = new RotatingFileSink({ dir: logsDir, baseName: "demo" });
   const debug = process.env.DASHTOFULDA_LOG_DEBUG === "1";
   const logger = new Logger({ sink, level: debug ? "debug" : "info", debug });
-  const scenario = loadScenario(resolve(root, "assets"));
+
 
   const officialDir = resolve(runtimeDir, "official");
   initializeStore(officialDir, structuredClone(scenario.openingState), logger);
@@ -52,7 +59,7 @@ function main(): void {
   const continueScript = join(dirname(fileURLToPath(import.meta.url)), "continue-round.js");
   const childOutput = execFileSync(
     process.execPath,
-    [continueScript, resumeDir, "1", resolve(root, "assets")],
+    [continueScript, resumeDir, "1", resolve(config.assetsDir)],
     { cwd: root, encoding: "utf8" },
   );
   const childLines = childOutput.trim().split("\n");

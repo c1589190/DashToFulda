@@ -9,6 +9,7 @@ const el = (id) => document.getElementById(id);
 const canvas = el("map"),
   stage = el("stage"),
   panel = document.querySelector("aside");
+import { isAnchor, sameGroup } from './command-overlay.js';
 const layers = { relief: true, roads: true, rivers: true, towns: true, airports: true, units: true };
 const labels = { normal: "正常", damaged: "受损", destroyed: "全毁" };
 const unitParts = { tank: "坦克", ifv: "步战车" };
@@ -63,6 +64,16 @@ function changeZoom(factor, x = 0, y = 0) {
 function center(item) {
   const { fullWidth, fullHeight } = projection.terrain.grid;
   const ratio = Math.min(stage.clientWidth / fullWidth, stage.clientHeight / fullHeight);
+  if (isAnchor(item)) {
+    const points=node.state.units.filter(u=>sameGroup(item,u) && u.location).map(u=>map.xy(u.location));
+    const xs=points.map(p=>p[0]), ys=points.map(p=>p[1]);
+    const minX=Math.min(...xs), maxX=Math.max(...xs), minY=Math.min(...ys), maxY=Math.max(...ys);
+    zoom=Math.max(1,Math.min(8,stage.clientWidth*.68/((maxX-minX || 1)*ratio),stage.clientHeight*.62/((maxY-minY || 1)*ratio)));
+    offsetX=(fullWidth-minX-maxX)*ratio*zoom/2;
+    offsetY=(fullHeight-minY-maxY)*ratio*zoom/2;
+    fit();
+    return;
+  }
   zoom = Math.max(zoom, Math.min(128, 2.5 / ratio));
   if (item.combatRadiusKm) {
     const pixels =
@@ -84,7 +95,7 @@ function focusOn(item, move) {
   selected = item?.id;
   windows.inspect(item);
   notifySelection();
-  if (item?.location && move) {
+  if (item?.location && (move || isAnchor(item))) {
     const layer = item.status ? "airports" : "units";
     if (!layers[layer]) el(layer).click();
     center(item);
@@ -120,8 +131,9 @@ function row(box, item, subtitle, value) {
   const button = make("button", "");
   button.className = "row " + item.side;
   button.dataset.id = item.id;
-  button.dataset.search = [item.name, item.id, item.symbol?.label].join(" ").toLowerCase();
-  const text = make("span", shortName(item));
+  button.dataset.search = [item.name, item.id, item.symbol?.label, item.commandGroup?.name, item.commandGroup?.code].join(" ").toLowerCase();
+  const text = make("span", (isAnchor(item)?'★ ':'')+shortName(item));
+  if (item.commandGroup) subtitle=`${item.commandGroup.name}${item.commandGroup.estimated?'（推定）':''} · ${subtitle}`;
   text.append(make("small", subtitle));
   button.append(text, make("em", value));
   button.title = item.name;

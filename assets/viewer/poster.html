@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H+0 · 开局态势图</title>
+<style>
+body{margin:0;background:#111e28;color:#dce6eb;font:16px system-ui,sans-serif}header{position:sticky;top:0;padding:12px 3%;background:#172e40;display:flex;gap:12px;align-items:center;flex-wrap:wrap}a,button{color:inherit;border:1px solid #537080;padding:8px 15px;border-radius:5px;background:transparent;text-decoration:none;font:inherit;cursor:pointer}a[aria-current],button:hover{background:#e4b65e;color:#172332}button:disabled{opacity:.45}#status{margin-left:auto}canvas{width:98%;margin:1% auto;display:block;cursor:zoom-in}canvas.full{width:auto;cursor:zoom-out}canvas[hidden]{display:none}
+</style>
+<header>
+<b>H+0</b>
+<a href="?view=gm">主持人全图</a><a href="?view=blue">北约情报</a><a href="?view=red">华约情报</a>
+<label><input type="checkbox" id="detail">详细兵牌</label>
+<button disabled>下载 PNG</button><span id="status" role="status">正在读取开局快照…</span>
+</header>
+<canvas hidden></canvas>
+<script type="module" src="/poster.js"></script>
+</html>

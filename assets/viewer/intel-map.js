@@ -1,3 +1,4 @@
+import { isAnchor } from './command-overlay.js';
 import { national } from "./overview.js";
 
 export const keyOf = (u) => `${u.side}:${u.id}`;
@@ -15,9 +16,10 @@ export function centerOf(area) {
 }
 export const locate = (u) => u.estimatedPosition ?? centerOf(u.possibleActivityArea);
 
-export async function intelMap(canvas, grid, vectors, onSelect, onPlace) {
-  const base = await national(canvas, grid, vectors, draw);
+export async function intelMap(canvas, grid, vectors, onSelect, onPlace, render = {}) {
+  const base = await national(canvas, grid, vectors, draw, render);
   const ctx = canvas.getContext("2d");
+  let commandSelection, commandFrame;
   let zoom = 1,
     dx = 0,
     dy = 0,
@@ -131,10 +133,11 @@ export async function intelMap(canvas, grid, vectors, onSelect, onPlace) {
   }
   function draw() {
     if (!frame || !parent.clientWidth) return;
+    let commandId = frame === commandFrame ? commandSelection : undefined;
     base.draw(
       { state: { units: frame.units, airbases: [] } },
       { units: options.units, relief: true, towns: true, roads: true, rivers: true, history: true, forest: true, built: true, rail: true },
-      null,
+      commandId,
       zoom,
       dx,
       dy,
@@ -210,9 +213,15 @@ export async function intelMap(canvas, grid, vectors, onSelect, onPlace) {
       return;
     }
     const hit = hits.findLast((p) => Math.abs(x - p.x) < 19 && Math.abs(y - p.y) < 18);
-    if (hit) onSelect(hit.key);
+    if (hit) { commandSelection=undefined; onSelect(hit.key); }
+    else {
+      const item=base.hit(x,y)?.find(isAnchor);
+      commandSelection=item?.id===commandSelection ? undefined : item?.id;
+      commandFrame=frame;
+      draw();
+    }
   };
-  new ResizeObserver(draw).observe(parent);
+  if (!render.snapshot) new ResizeObserver(draw).observe(parent);
   return {
     focus,
     magnify,

@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { buildViewerProjection } from "../review/projection.js";
+import { commandGroups } from './command-groups.js';
 import { intelligenceFrame } from './intelligence.js';
 import { publishedOrbat } from "./orbat.js";
 import { TheaterAtlas } from '../terrain/atlas.js';
@@ -48,6 +49,10 @@ const STATIC_FILES: Record<string, { file: string; contentType: string }> = {
   "/dossier.js": { file: "dossier.js", contentType: "text/javascript; charset=utf-8" },
   "/workspace.js": { file: "workspace.js", contentType: "text/javascript; charset=utf-8" },
   "/atlas.js": { file: "atlas.js", contentType: "text/javascript; charset=utf-8" },
+  "/command-overlay.js": { file: "command-overlay.js", contentType: "text/javascript; charset=utf-8" },
+  "/poster.html": { file: "poster.html", contentType: "text/html; charset=utf-8" },
+  "/poster.js": { file: "poster.js", contentType: "text/javascript; charset=utf-8" },
+  "/poster-map.js": { file: "poster-map.js", contentType: "text/javascript; charset=utf-8" },
   "/overview.js": { file: "overview.js", contentType: "text/javascript; charset=utf-8" },
   "/workspace.css": { file: "workspace.css", contentType: "text/css; charset=utf-8" },
   "/germany.json": { file: "germany.json", contentType: "application/json" },
@@ -83,6 +88,7 @@ export function createViewerServer(options: ViewerServerOptions): Server {
   const terrainDir = resolve(options.terrainDir ?? resolve(process.cwd(), "assets", "terrain"));
   const scenarioDir = resolve(options.scenarioDir ?? resolve(process.cwd(), "assets", "scenario"));
   const viewerAssetsDir = resolve(options.viewerAssetsDir ?? resolve(process.cwd(), "assets", "viewer"));
+  const attachGroups = commandGroups(scenarioDir);
   const atlasDir = resolve(options.atlasDir ?? (
     existsSync(resolve('.runtime/atlas/manifest.json')) ? '.runtime/atlas' : 'assets/atlas'
   ));
@@ -158,6 +164,7 @@ export function createViewerServer(options: ViewerServerOptions): Server {
     if (pathname === '/api/intelligence') {
       try {
         const frame = intelligenceFrame(saveDir, url.searchParams.get('node') ?? '', url.searchParams.get('view') ?? '');
+        if (frame) attachGroups(frame.campaignId, frame.units);
         sendJson(res, frame ? 200 : 404, frame ?? {errorCode:'UNKNOWN_INTEL_VIEW'});
       } catch {
         sendJson(res, 503, {errorCode:'INTELLIGENCE_UNAVAILABLE'});
@@ -183,6 +190,7 @@ export function createViewerServer(options: ViewerServerOptions): Server {
           terrainDir,
           scenarioDir,
         });
+        for (const node of projection.nodes) attachGroups(projection.campaignId, node.state.units);
         sendJson(res, 200, projection);
       } catch {
         sendJson(res, 503, {

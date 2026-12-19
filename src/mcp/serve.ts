@@ -1,3 +1,4 @@
+import { readStartup } from '../config/startup.js';
 import { agentJobs } from "../runtime/agent-jobs.js";
 import { createOpenAiCompatibleModel, loadSeatAgentConfigs } from "../runtime/agent-config.js";
 import { join, resolve } from "node:path";
@@ -36,15 +37,16 @@ function parseArgs(argv: string[]): ServeCliOptions & { help?: boolean } {
     else if (!arg.startsWith("--") && !output.saveDir) output.saveDir = arg;
     else throw new Error(`未知参数：${arg}`);
   }
-  if (!output.saveDir) output.saveDir = process.env.DASHTOFULDA_SAVE;
+  const config = readStartup();
+  output.logDir ??= config.logDir;
+  if (!output.saveDir) output.saveDir = process.env.DASHTOFULDA_SAVE || config.saveDir;
   if (!output.token) output.token = process.env.DASHTOFULDA_TOKEN;
   if (!output.hostToken) output.hostToken = process.env.DASHTOFULDA_HOST_TOKEN;
-  if (!output.host) output.host = process.env.DASHTOFULDA_MCP_HOST ?? "127.0.0.1";
+  if (!output.host) output.host = process.env.DASHTOFULDA_MCP_HOST ?? config.mcp.host;
   if (output.port === undefined) {
     const raw = process.env.DASHTOFULDA_MCP_PORT;
-    output.port = raw ? Number(raw) : 8765;
+    output.port = raw ? Number(raw) : config.mcp.port;
   }
-  if (!output.saveDir) throw new Error("必须指定 --save 或 DASHTOFULDA_SAVE");
   if (!Number.isFinite(output.port)) throw new Error("端口无效");
   return output as ServeCliOptions & { help?: boolean };
 }
@@ -60,7 +62,7 @@ function makeLogger(saveDir: string, logDir?: string): Logger {
 
 function usage(): string {
   return [
-    "用法：node dist/src/mcp/serve.js --save <存档目录> [--stdio] [--host 127.0.0.1] [--port 8765]",
+    "用法：node dist/src/mcp/serve.js [--save <存档目录>] [--stdio] [--host 127.0.0.1] [--port 8765]",
     "stdio 模式从 DASHTOFULDA_TOKEN 或 --token 读取连接凭据；不要向标准输出打印日志。",
     "可选 --llm <llm.json> 加载 profiles_file，允许主推调度付费模型。",
     "首次初始化可用 --host-token 或 DASHTOFULDA_HOST_TOKEN 创建主推身份。",

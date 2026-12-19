@@ -1,4 +1,5 @@
-const hq = (u) => u.symbol?.arm === "headquarters";
+import { isAnchor, sameGroup, roleName } from './command-overlay.js';
+const hq = (u) => !u.commandGroup && u.symbol?.arm === "headquarters";
 const names = { blue: "蓝方", red: "红方", fulda: "富尔达", northag: "北德", hq: "总部" };
 const label = (s) =>
   s
@@ -81,6 +82,22 @@ export function dossier(box, n, u, select, nodes, visit) {
     f = u.formation;
   add(box, "h3", u.name);
   add(box, 'small', u.location ? `${u.symbol?.label ?? u.id}　${u.location.lon}°E · ${u.location.lat}°N` : `${u.id} · 场外`);
+  if(u.commandGroup){
+    const group=u.commandGroup;
+    add(box,'h3',`${group.name} · ${group.code}`);
+    add(box,'small',`${roleName(u)}${group.estimated?' · 归属推定':''} · 席位 ${label(f?.seat)}`);
+    if(isAnchor(u)){
+      const members=units.filter(v=>v!==u && sameGroup(u,v));
+      add(box,'p',`编制所属 · 在场 ${members.length} 牌（含跨席单位）`);
+      for(const v of members){
+        const b=link(box,v,select);
+        add(b,'em',`${v.commandGroup.estimated?'推定 · ':''}${label(v.formation?.seat)}`);
+      }
+    } else {
+      const anchor=units.find(v=>sameGroup(u,v) && isAnchor(v));
+      if(anchor)link(box,anchor,select,`查看全组 · ${anchor.name}`);
+    }
+  }
   if (!f) {
     if (u.role) add(box, 'p', `${u.side === 'civilian' ? '民用' : u.side === 'blue' ? '蓝方' : '红方'} · ${u.role} · ${u.main ? '主用' : '非主用'}`);
     add(

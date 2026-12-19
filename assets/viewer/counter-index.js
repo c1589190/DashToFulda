@@ -22,6 +22,7 @@ export function counterIndex(items, project) {
   for (const item of items) {
     byId.set(item.id, item);
     if (!item.location) continue;
+    // Army anchors remain individually clickable even in the far view.
     const [x, y] = project(item.location);
     if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
     const i = Math.floor(x / tile), j = Math.floor(y / tile);
@@ -32,7 +33,7 @@ export function counterIndex(items, project) {
   }
   for (const row of rows.values()) {
     for (const points of row.values()) {
-      if (points.length >= 4 && !points.some(p => p.item.status)) points.bundles = bundles(points);
+      if (points.length >= 4 && !points.some(p => p.item.status || (p.item.commandGroup && p.item.commandGroup.role !== 'member'))) points.bundles = bundles(points);
     }
   }
   function visible({ left, top, scale, w, h, zoom, battle, expanded }, result) {
@@ -60,7 +61,7 @@ export function cluster(points, zoom, participants) {
   const radius = radiusFor(zoom);
   const groups = [], buckets = new Map();
   for (const { item, x, y, members } of points) {
-    if (item.status || participants.has(item)) {
+    if (item.status || participants.has(item) || (item.commandGroup && item.commandGroup.role !== 'member')) {
       groups.push({ x, y, items: [item] });
       continue;
     }

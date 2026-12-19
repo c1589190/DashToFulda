@@ -1,3 +1,4 @@
+import { commandOverlay, isAnchor } from './command-overlay.js';
 import { theater } from './atlas.js';
 import { battleEmblem } from "./battles.js";
 import { counterIndex } from './counter-index.js';
@@ -43,7 +44,7 @@ async function load(name) {
   await img.decode();
   return img;
 }
-export async function national(canvas, g, vectors, refresh) {
+export async function national(canvas, g, vectors, refresh, render = {}) {
   const atlas = await theater(canvas, g, refresh);
   const preview = atlas ? 'api/atlas/' : '';
   const [base, roads, water, country] = await Promise.all([
@@ -94,7 +95,7 @@ export async function national(canvas, g, vectors, refresh) {
   function draw(n, layers, selected, zoom, dx, dy, site, hovered) {
     const w = canvas.parentElement.clientWidth,
       h = canvas.parentElement.clientHeight,
-      dpr = Math.min(devicePixelRatio, 2);
+      dpr = render.pixelRatio ?? Math.min(devicePixelRatio, 2);
     if (!w || !h) return;
     const width = Math.round(w * dpr),
       height = Math.round(h * dpr);
@@ -181,10 +182,15 @@ export async function national(canvas, g, vectors, refresh) {
       c.stroke();
       c.restore();
     }
-    const visible = [], view = { left, top, scale, w, h, zoom, battle, expanded: true };
+    const expanded = render.individual || zoom >= 4 || n.state.units.some(u=>u.id===selected && isAnchor(u));
+    const visible = [], view = { left, top, scale, w, h, zoom, battle, expanded };
     if (layers.units) index(n.state.units).visible(view, visible);
     if (layers.airports) index(n.state.airbases).visible(view, visible);
-    hits = counters(c, visible, zoom, w, h, hovered ?? selected, battle);
+    hits = counters(c, visible, render.detail ? 4 : zoom, w, h, hovered ?? selected, battle, expanded);
+    const groups = n.state.units.some(u=>u.commandGroup);
+    if (groups) commandOverlay(c,canvas,hits,n.state.units,selected,render.snapshot);
+    else { canvas.dataset.command=''; canvas.dataset.commandCount='0'; }
+    render.onCounters?.(hits);
     canvas.dataset.visibleObjects = hits.reduce((count, group) => count + group.items.length, 0);
     canvas.dataset.counters = hits.length;
     if (layers.towns) {
@@ -226,7 +232,10 @@ export async function national(canvas, g, vectors, refresh) {
     atlas,
     xy,
     draw,
-    hit: (x, y) => hitCounter(hits, x, y),
+    hit(x,y) {
+      const badge=hits.findLast(({commandBadge:b})=>b && x>=b.left && x<=b.left+b.width && y>=b.top && y<=b.top+16);
+      return badge?.items ?? hitCounter(hits,x,y);
+    },
     point: (x, y) => [(x - left) / scale, (y - top) / scale],
   };
 }

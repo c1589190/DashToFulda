@@ -1,17 +1,18 @@
+import { readStartup, type Startup } from '../config/startup.js';
 import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 import { listenViewerServer } from "./server.js";
 
-function parseArgs(argv: string[]): {
+function parseArgs(argv: string[], defaults: Startup['viewer']): {
   saveDir: string;
   port: number;
   host: string;
   open: boolean;
 } {
-  let saveDir = resolve(process.cwd(), ".runtime/demo/official");
-  let port = Number(process.env.PORT ?? 4173);
-  let host = process.env.HOST ?? "127.0.0.1";
+  let saveDir = resolve(defaults.saveDir);
+  let port = Number(process.env.PORT ?? defaults.port);
+  let host = process.env.HOST ?? defaults.host;
   let open = false;
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -33,12 +34,13 @@ function parseArgs(argv: string[]): {
 }
 
 async function main(): Promise<void> {
-  const args = parseArgs(process.argv.slice(2));
+  const config = readStartup();
+  const args = parseArgs(process.argv.slice(2), config.viewer);
   if (!existsSync(args.saveDir)) {
     console.error("未找到演示存档。请先运行 npm run demo。");
     process.exit(1);
   }
-  const scenarioAssets = resolve(process.cwd(), "assets");
+  const scenarioAssets = resolve(config.assetsDir);
   const running = await listenViewerServer({
     saveDir: args.saveDir,
     terrainDir: resolve(scenarioAssets, "terrain"),

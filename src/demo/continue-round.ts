@@ -1,3 +1,4 @@
+import { readStartup } from '../config/startup.js';
 import { resolve } from "node:path";
 import { executeScenarioRound } from "../campaign/service.js";
 import {
@@ -14,7 +15,8 @@ async function main(): Promise<void> {
     throw new Error("缺少存档目录参数");
   }
   const saveDir = resolve(process.cwd(), saveArg);
-  const assetsDir = resolve(process.cwd(), assetsArg ?? "assets");
+  const config = readStartup();
+  const assetsDir = resolve(process.cwd(), assetsArg ?? config.assetsDir);
   const roundIndex = Number.parseInt(roundIndexArg, 10);
   const scenario = loadScenario(assetsDir);
   const round = scenario.rounds[roundIndex];
@@ -22,7 +24,7 @@ async function main(): Promise<void> {
     throw new Error(`未知轮次索引：${roundIndexArg}`);
   }
   const sink = new RotatingFileSink({
-    dir: resolve(process.cwd(), ".runtime/logs"),
+    dir: resolve(config.logDir),
     baseName: "demo-continue",
   });
   const debug = process.env.DASHTOFULDA_LOG_DEBUG === "1";

@@ -317,6 +317,25 @@ test("B2 连续交战暴露超额与时段重叠被拒绝，分段与零损失�
   assert.equal(splitState.units["red-1st-armor"]?.equipment.tank, 8);
 });
 
+test('战局加成按阵营作用于交战有效战力，与地形相乘且不叠加到下一场', () => {
+  const state = setupState();
+  state.groundPowerBonusPct = { red: 25, blue: 20 };
+  const engagements = [1, 2].map(startHour => ({
+    id: `bonus-${startHour}`, theater: 'fulda', startHour, endHour: startHour + 1,
+    attackerUnit: 'red-1st-armor', defenderUnit: 'blue-11acr',
+    terrain: 'urban', noLoss: true,
+    intelligence: { red: { level: 'I0' }, blue: { level: 'I0' } },
+  }));
+  const result = runR1GroundPhase(state, refereeWith(engagements), { startHour: 0, endHour: 4 }, new Map(), {}, {});
+  assert.equal(result.engagements.length, 2);
+  for (const event of result.engagements) {
+    const eng = event as typeof event & { attackerPower: number; defenderPower: number; ratio: number };
+    assert.equal(eng.attackerPower, 125);
+    assert.equal(eng.defenderPower, 180);
+    assert.equal(eng.ratio, 125 / 180);
+  }
+});
+
 test("B2 地形防御修正与无攻方投入/无守军分支", () => {
   const state = setupState();
   const outcome = runR1GroundPhase(

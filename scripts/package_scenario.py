@@ -23,7 +23,7 @@ def read_file(name):
 
 def inputs():
     paths = ['assets/scenario/' + name for name in (
-        'scenario.json', 'formations.json', 'state-h0.json', 'airbases.json', 'combat-radii.json',
+        'scenario.json', 'formations.json', 'state-h0.json', 'airbases.json', 'combat-radii.json', 'command-groups.json',
         'mobilization.json', 'mob1980.json', 'round-0.json', 'round-1.json', 'intelligence/opening.json',
         'intelligence/round-0.json', 'intelligence/round-4.json',
     )]

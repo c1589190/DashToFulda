@@ -715,6 +715,14 @@ export function runR1Engagements(
       const defenderMods = sumModifiers(
         engagement.defenderMultipliers ?? engagement.defenderPowerMultipliers,
       );
+      const bonus = working.groundPowerBonusPct;
+      for (const [side, mods] of [[attacker.side, attackerMods], [defender.side, defenderMods]] as const) {
+        const percent = bonus?.[side] ?? 0;
+        if (percent === 0) continue;
+        const factor = 1 + percent / 100;
+        mods.product *= factor;
+        mods.values.push(factor);
+      }
       const defenderTerrain = terrainDefenseMultiplier(terrain, rules, true);
       const attackerPower = attackerBase * attackerMods.product;
       const defenderPower = defenderBase * defenderMods.product * defenderTerrain;

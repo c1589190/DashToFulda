@@ -1,5 +1,14 @@
 # DashToFulda
 
+## 启动配置与地面战力加成
+
+在仓库根目录运行。`npm run play`、`play:mob1980`、`demo`、`viewer` 和 `mcp` 共用 [config/startup.json](config/startup.json)。路径相对工作目录。个人试验可复制配置到 `.runtime/trial.json`，修改后运行 `DASHTOFULDA_CONFIG=.runtime/trial.json npm run play`。MCP 连接同一局时也指定这份配置。命令行参数和已有的端口、主机、MCP 存档环境变量优先。凭据仍由环境变量或原有命令行参数提供。
+
+- `assetsDir` 指向剧本资源包根目录，加载其中的 `scenario/scenario.json`。地图工作台还需要该目录下的 `terrain/`。更换剧本时为 `saveDir` 选一个未使用的目录。
+- `play`、`mcp`、`viewer` 设置监听地址与端口。正式启动和 MCP 默认共用 `saveDir`。`preview` 单独设置试验存档和端口。`viewer.saveDir` 默认读取演示存档。`logDir` 指定日志目录。演示会重建 `.runtime/demo/`。
+- `groundPowerBonusPct` 按阵营填写 0 至 100 的百分数，可含小数。`blue` 为北约，`red` 为华约，均默认 0。填写 10 时该方在 R1 地面交战的有效战力乘 1.10，进攻与防御均适用。每场只乘一次，先算攻防比，再计近援。加成不写回基础战力，不改变空战、裁判指定的损失率或既定战果。
+- `play` 新局保存加成。旧档未记录加成时按零处理。续局时若剧本编号、版本或加成不符，启动器会停止并保留原档。试验不同加成时请同时换用新存档目录。
+
 当前本地剧本 v0.2.0 默认采用 [1980 动员方案](docs/mob1980.md)。12 个母建制从 H+0 开始按分段曲线动员。剧本加载时以 `mob1980.json` 覆盖早期调查底表，旧存档继续使用存档内计划。
 
 新版单回合推演从 [R1 总规程](docs/combat-resolution.md) 开始。开发者见 [实现交接与任务顺序](docs/combat/implementation.md)、[判定表](docs/combat/rules.md) 和 [两轮验收算例](docs/combat/acceptance.md)。相关接口见 [战术行动与侦察](docs/tactical-actions.md) 和 [DM–GM 文游工作流与共享 MCP](docs/decision-runtime-notes.md)。

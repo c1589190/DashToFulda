@@ -1,0 +1,21 @@
+{
+  "campaignId": "fulda-1980",
+  "groups": [
+    {"code":"8GA","name":"苏军第8近卫集团军","anchor":"WP-8GA","estimated":["WP-79GTD","WP-39GMRD","WP-57GMRD","WP-20GMRD"]},
+    {"code":"1GTA","name":"苏军第1近卫坦克集团军","anchor":"WP-1GTAHQ","members":["WP-7GTD","WP-27GMRD","WP-9TD","WP-11GTD"]},
+    {"code":"3CAA","name":"苏军第3集团军","anchor":"WP-3CAASUP","members":["WP-10GTD","WP-47GTD","WP-207MRD"]},
+    {"code":"2GTA","name":"苏军第2近卫坦克集团军","anchor":"WP-2GTA","headquarters":true,"members":["WP-2GTASUP","WP-12GTD","WP-16GTD","WP-25TD","WP-21MRD","WP-94GMRD"]},
+    {"code":"20GA","name":"苏军第20近卫集团军","anchor":"WP-20GASUP","members":["WP-6GMRD","WP-14GMRD","WP-35MRD","WP-6OMSB"]},
+    {"code":"3A","name":"东德第3集团军","anchor":"WP-3A","members":["WP-4MSD","WP-11MSD","WP-7PD","WP-10MSD","WP-17MSD"]},
+    {"code":"5A","name":"东德第5集团军","anchor":"WP-5ASUP","members":["WP-8MSD","WP-9PD","WP-1MSD","WP-19MSD","WP-20MSD"]},
+    {"code":"16VA","name":"苏军第16航空集团军","members":["WP-AIR-CAP","WP-AIR-CAS","WP-AIR-SPEC"]},
+    {"code":"UK1C","name":"英国第1军","anchor":"NATO-UK1CSUP","members":["NATO-UK1ART","NATO-UK24IB","NATO-UK1AD","NATO-UK2AD","NATO-UK3AD","NATO-UK4AD"]},
+    {"code":"WG1C","name":"西德第1军","anchor":"NATO-WG1CSUP","members":["NATO-WG1PGD","NATO-WG3PD","NATO-WG11PGD","NATO-WG7PGD"]},
+    {"code":"WG3C","name":"西德第3军","anchor":"NATO-IIICORPS","members":["NATO-2PGD","NATO-5PD"],"estimated":["NATO-12PD"]},
+    {"code":"US5C","name":"美军第5军","anchor":"NATO-VCORPS","estimated":["NATO-11ACR","NATO-3AD","NATO-8ID"]},
+    {"code":"US7C","name":"美军第7军","members":["NATO-3ID","NATO-2ACR"]},
+    {"code":"JUT","name":"德丹联合军","members":["NATO-WG6PGD","NATO-DKJUT"]},
+    {"code":"BE1C","name":"比利时第1军","members":["NATO-BE16AD","NATO-BE1ID"]},
+    {"code":"NL1C","name":"荷兰第1军","members":["NATO-NL101IB"]}
+  ]
+}

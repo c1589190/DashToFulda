@@ -1,3 +1,5 @@
+import { cluster } from './counter-index.js';
+
 export const shortName = (item) => item.name.replace(/^(蓝方|红方)/, "").replace("合成", "");
 const ranks = {
   battalion: "II",
@@ -33,7 +35,7 @@ function layout(groups, w, h, point, reserved = []) {
         : [
             [70, 66],
             [68, 52],
-            [42, 40],
+            ...(u.posterCode ? [] : [[42, 40]]),
           ];
     let best = Infinity;
     for (let k = 0; k < variants.length; k++) {
@@ -64,8 +66,9 @@ function layout(groups, w, h, point, reserved = []) {
 // Use one slot per counter. Keep the actual station clear whenever the card moves.
 function spread(troops, w, h, point) {
   if (!troops.length) return;
-  const sx = Math.max(8, Math.min(42, Math.floor(Math.sqrt(w * h / (troops.length + 1) * 1.15))));
-  const sy = Math.max(6, Math.min(23, Math.floor(sx * .58)));
+  const indexed = troops.some(g => g.items[0].posterCode);
+  const sx = indexed ? 94 : Math.max(8, Math.min(42, Math.floor(Math.sqrt(w * h / (troops.length + 1) * 1.15))));
+  const sy = indexed ? 50 : Math.max(6, Math.min(23, Math.floor(sx * .58)));
   const cols = Math.max(1, Math.floor(w / Math.max(1, sx)));
   const rows = Math.max(1, Math.floor(h / Math.max(1, sy)));
   const slots = [];
@@ -85,7 +88,7 @@ function spread(troops, w, h, point) {
       if (d < best) { best = d; index = i; }
     }
     const slot = slots.splice(index, 1)[0];
-    Object.assign(g, { x: slot?.x ?? g.x, y: slot?.y ?? g.y, width: sx-4, height: sy-4, compact: true });
+    Object.assign(g, { x: slot?.x ?? g.x, y: (slot?.y ?? g.y)+(indexed?8:0), width: sx-4, height: indexed?28:sy-4, compact: true });
   }
   // Exchanging two destinations removes crossed leaders without moving the stations.
   const distance = (a,b) => Math.hypot(a.ax-b.x, a.ay-b.y);
@@ -113,9 +116,10 @@ function paint(c, g, selected) {
   c.lineWidth = 1.45;
   c.fillStyle = colors[u.side];
   if (g.compact) {
-    c.scale(g.width / 38, g.height / 19);
-    c.fillRect(-18.5,-9,37,18);
-    c.strokeRect(-18.5,-9,37,18);
+    const half = u.posterCode ? 32 : 19;
+    c.scale(g.width / (2*half), g.height / 19);
+    c.fillRect(.5-half,-9,2*half-1,18);
+    c.strokeRect(.5-half,-9,2*half-1,18);
     if (u.id === selected) {
       c.strokeStyle = '#ffcf48'; c.lineWidth = 2;
       c.strokeRect(-20,-10.5,40,21);
@@ -123,10 +127,11 @@ function paint(c, g, selected) {
     }
     c.fillStyle = '#132532';
     c.font = 'bold 10px sans-serif';
-    const code = u.id.replace(/^(NATO|WP)-/, '');
-    if (hq) c.fillText(sym.label ?? 'HQ',0,0,33);
-    else if (!sym.arm) c.fillText(code,0,0,34);
+    const code = u.posterCode ?? u.id.replace(/^(NATO|WP)-/, '');
+    if (hq) c.fillText(u.posterCode ?? sym.label ?? 'HQ',0,0,2*half-4);
+    else if (!sym.arm) c.fillText(code,0,0,2*half-4);
     else {
+      c.translate(19-half,0);
       c.lineWidth = 1.2;
       c.strokeRect(-16,-5,14,10);
       c.beginPath();
@@ -135,7 +140,8 @@ function paint(c, g, selected) {
       if (['infantry','mechanized'].includes(sym.arm)) { c.moveTo(-16,-5); c.lineTo(-2,5); }
       c.stroke();
       c.font = 'bold 11px sans-serif';
-      c.fillText(code.match(/\d+/)?.[0] ?? code,8.5,0,16);
+      if (u.posterCode) c.fillText(code,21,0,43);
+      else c.fillText(code.match(/\d+/)?.[0] ?? code,8.5,0,16);
     }
     c.restore();
     return;
@@ -233,7 +239,7 @@ function paint(c, g, selected) {
       c.fillText(t, 0, dy, 64);
     }
     caption(ranks[sym.echelon] ?? "", -16);
-    if (label) caption(sym.label ?? u.id, 19);
+    if (label) caption(u.posterCode ?? sym.label ?? u.id, 19);
     if (stats && Number.isFinite(u.personnel)) caption(`${u.personnel} P`, 33);
   }
   c.restore();
@@ -251,9 +257,11 @@ export function hitCounter(groups, x, y) {
   }
   return closest;
 }
-export function counters(c, points, zoom, w, h, selected, battle) {
+export function counters(c, points, zoom, w, h, selected, battle, expanded = zoom >= 4) {
   const participants = new Set(battle?.units);
-  const clustered = points.flatMap(({x,y,item,members}) => (members ?? [item]).map(u => ({x,y,items:[u]})));
+  const clustered = !expanded
+    ? cluster(points, zoom, participants)
+    : points.map(({ x, y, item }) => ({ x, y, items: [item] }));
   // Reserve troop positions first, then fit airfields in the remaining space.
   const troops = clustered.filter(g => !g.items[0].status);
   const pins = clustered.filter(g => g.items[0].status);

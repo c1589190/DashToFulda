@@ -1,0 +1,624 @@
+[
+  {
+    "id": "WP-CS4ASUP",
+    "name": "捷军第4集团军直属群",
+    "lat": 49.308,
+    "lon": 14.147,
+    "town": "Písek",
+    "arm": "headquarters",
+    "echelon": "army",
+    "label": "4 A ČS",
+    "radius": 15,
+    "personnel": 5600,
+    "equipment": {
+      "uaz-gs": 24,
+      "btr-command": 14,
+      "signal-truck": 42,
+      "engineer-vehicle": 54,
+      "zil-ural-gs": 320,
+      "ammo-truck": 120,
+      "fuel-truck": 54
+    },
+    "children": [
+      {
+        "name": "集团军司令部及警卫分队（估）",
+        "weight": 6,
+        "arm": "headquarters",
+        "echelon": "battalion",
+        "equipment": {
+          "uaz-gs": 24,
+          "btr-command": 8
+        }
+      },
+      {
+        "name": "第4集团军通信团（估）",
+        "weight": 7,
+        "arm": "support",
+        "echelon": "regiment",
+        "equipment": {
+          "signal-truck": 42,
+          "btr-command": 6
+        }
+      },
+      {
+        "name": "第4集团军工兵团（估）",
+        "weight": 8,
+        "arm": "engineer",
+        "echelon": "regiment",
+        "equipment": {
+          "engineer-vehicle": 54,
+          "zil-ural-gs": 40
+        }
+      },
+      {
+        "name": "第4集团军运输与勤务团（估）",
+        "weight": 15,
+        "arm": "support",
+        "echelon": "regiment",
+        "equipment": {
+          "zil-ural-gs": 280,
+          "ammo-truck": 120,
+          "fuel-truck": 54
+        }
+      }
+    ]
+  },
+  {
+    "id": "WP-CS4TD",
+    "name": "捷军第4坦克师",
+    "lat": 49.607,
+    "lon": 15.58,
+    "town": "Havlíčkův Brod",
+    "arm": "armor",
+    "echelon": "division",
+    "label": "4 TD ČS",
+    "radius": 30,
+    "personnel": 7800,
+    "equipment": {
+      "t-54-t-55": 300,
+      "bmp-1": 156,
+      "zil-ural-gs": 472,
+      "d-30": 54,
+      "d-20": 18,
+      "bm-21": 18,
+      "gun-tractor": 54,
+      "ammo-truck": 48,
+      "zu-23-2": 24,
+      "aa-tractor": 24,
+      "brdm-2": 18,
+      "engineer-vehicle": 18,
+      "engineer-tracked": 6,
+      "btr-command": 10,
+      "signal-truck": 24,
+      "fuel-truck": 96
+    },
+    "children": [
+      {
+        "name": "第7坦克团",
+        "weight": 13,
+        "arm": "armor",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 100,
+          "bmp-1": 12,
+          "zil-ural-gs": 80
+        }
+      },
+      {
+        "name": "第8坦克团",
+        "weight": 13,
+        "arm": "armor",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 100,
+          "bmp-1": 12,
+          "zil-ural-gs": 80
+        }
+      },
+      {
+        "name": "第13坦克团",
+        "weight": 13,
+        "arm": "armor",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 100,
+          "bmp-1": 12,
+          "zil-ural-gs": 80
+        }
+      },
+      {
+        "name": "第9摩步团",
+        "weight": 20,
+        "arm": "mechanized",
+        "echelon": "regiment",
+        "equipment": {
+          "bmp-1": 108,
+          "zil-ural-gs": 100
+        }
+      },
+      {
+        "name": "第6炮兵团",
+        "weight": 10,
+        "arm": "artillery",
+        "echelon": "regiment",
+        "equipment": {
+          "d-30": 54,
+          "d-20": 18,
+          "bm-21": 18,
+          "gun-tractor": 54,
+          "ammo-truck": 48
+        }
+      },
+      {
+        "name": "第4防空炮兵团",
+        "weight": 5,
+        "arm": "airDefense",
+        "echelon": "regiment",
+        "equipment": {
+          "zu-23-2": 24,
+          "aa-tractor": 24
+        }
+      },
+      {
+        "name": "第4独立导弹营",
+        "weight": 2,
+        "arm": "artillery",
+        "echelon": "battalion",
+        "equipment": {
+          "zil-ural-gs": 12
+        }
+      },
+      {
+        "name": "第4侦察营",
+        "weight": 3,
+        "arm": "cavalry",
+        "echelon": "battalion",
+        "equipment": {
+          "brdm-2": 18,
+          "bmp-1": 12
+        }
+      },
+      {
+        "name": "第6工兵营",
+        "weight": 4,
+        "arm": "engineer",
+        "echelon": "battalion",
+        "equipment": {
+          "engineer-vehicle": 18,
+          "engineer-tracked": 6
+        }
+      },
+      {
+        "name": "第5通信营",
+        "weight": 3,
+        "arm": "support",
+        "echelon": "battalion",
+        "equipment": {
+          "btr-command": 10,
+          "signal-truck": 24
+        }
+      },
+      {
+        "name": "第4维修与医疗营",
+        "weight": 4,
+        "arm": "support",
+        "echelon": "battalion",
+        "equipment": {
+          "zil-ural-gs": 120,
+          "fuel-truck": 96
+        }
+      }
+    ]
+  },
+  {
+    "id": "WP-CS9TD",
+    "name": "捷军第9坦克师",
+    "lat": 49.414,
+    "lon": 14.657,
+    "town": "Tábor",
+    "arm": "armor",
+    "echelon": "division",
+    "label": "9 TD ČS",
+    "radius": 30,
+    "personnel": 7600,
+    "equipment": {
+      "t-54-t-55": 300,
+      "bmp-1": 144,
+      "zil-ural-gs": 400,
+      "d-30": 54,
+      "d-20": 18,
+      "bm-21": 18,
+      "gun-tractor": 54,
+      "ammo-truck": 48,
+      "zu-23-2": 24,
+      "aa-tractor": 24,
+      "brdm-2": 18,
+      "engineer-vehicle": 18,
+      "engineer-tracked": 6,
+      "btr-command": 10,
+      "signal-truck": 24,
+      "fuel-truck": 90
+    },
+    "children": [
+      {
+        "name": "第14坦克团",
+        "weight": 13,
+        "arm": "armor",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 100,
+          "bmp-1": 12,
+          "zil-ural-gs": 80
+        }
+      },
+      {
+        "name": "第18坦克团",
+        "weight": 13,
+        "arm": "armor",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 100,
+          "bmp-1": 12,
+          "zil-ural-gs": 80
+        }
+      },
+      {
+        "name": "第79摩步团",
+        "weight": 20,
+        "arm": "mechanized",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 100,
+          "bmp-1": 108,
+          "zil-ural-gs": 100
+        }
+      },
+      {
+        "name": "第362炮兵团",
+        "weight": 10,
+        "arm": "artillery",
+        "echelon": "regiment",
+        "equipment": {
+          "d-30": 54,
+          "d-20": 18,
+          "bm-21": 18,
+          "gun-tractor": 54,
+          "ammo-truck": 48
+        }
+      },
+      {
+        "name": "第9防空炮兵团（估）",
+        "weight": 5,
+        "arm": "airDefense",
+        "echelon": "regiment",
+        "equipment": {
+          "zu-23-2": 24,
+          "aa-tractor": 24
+        }
+      },
+      {
+        "name": "第9侦察营",
+        "weight": 3,
+        "arm": "cavalry",
+        "echelon": "battalion",
+        "equipment": {
+          "brdm-2": 18,
+          "bmp-1": 12
+        }
+      },
+      {
+        "name": "第8工兵营",
+        "weight": 4,
+        "arm": "engineer",
+        "echelon": "battalion",
+        "equipment": {
+          "engineer-vehicle": 18,
+          "engineer-tracked": 6
+        }
+      },
+      {
+        "name": "第9通信营",
+        "weight": 3,
+        "arm": "support",
+        "echelon": "battalion",
+        "equipment": {
+          "btr-command": 10,
+          "signal-truck": 24
+        }
+      },
+      {
+        "name": "第4防化营及勤务分队",
+        "weight": 4,
+        "arm": "support",
+        "echelon": "battalion",
+        "equipment": {
+          "zil-ural-gs": 140,
+          "fuel-truck": 90
+        }
+      }
+    ]
+  },
+  {
+    "id": "WP-CS3MRD",
+    "name": "捷军第3摩步师",
+    "lat": 49.292,
+    "lon": 17.399,
+    "town": "Kroměříž",
+    "arm": "mechanized",
+    "echelon": "division",
+    "label": "3 MSD ČS",
+    "radius": 28,
+    "personnel": 8600,
+    "equipment": {
+      "t-54-t-55": 183,
+      "bmp-1": 117,
+      "btr-60": 90,
+      "zil-ural-gs": 470,
+      "d-30": 96,
+      "d-20": 18,
+      "bm-21": 18,
+      "gun-tractor": 48,
+      "ammo-truck": 48,
+      "zu-23-2": 24,
+      "aa-tractor": 24,
+      "brdm-2": 18,
+      "engineer-vehicle": 18,
+      "engineer-tracked": 6,
+      "btr-command": 10,
+      "signal-truck": 24,
+      "fuel-truck": 84
+    },
+    "children": [
+      {
+        "name": "第4摩步团",
+        "weight": 14,
+        "arm": "mechanized",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 45,
+          "bmp-1": 39,
+          "btr-60": 30,
+          "zil-ural-gs": 70
+        }
+      },
+      {
+        "name": "第5摩步团",
+        "weight": 14,
+        "arm": "mechanized",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 45,
+          "bmp-1": 39,
+          "btr-60": 30,
+          "zil-ural-gs": 70
+        }
+      },
+      {
+        "name": "第6摩步团",
+        "weight": 14,
+        "arm": "mechanized",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 45,
+          "bmp-1": 39,
+          "btr-60": 30,
+          "zil-ural-gs": 70
+        }
+      },
+      {
+        "name": "第33坦克团",
+        "weight": 12,
+        "arm": "armor",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 48,
+          "zil-ural-gs": 70
+        }
+      },
+      {
+        "name": "第361炮兵团",
+        "weight": 10,
+        "arm": "artillery",
+        "echelon": "regiment",
+        "equipment": {
+          "d-30": 96,
+          "d-20": 18,
+          "bm-21": 18,
+          "gun-tractor": 48,
+          "ammo-truck": 48
+        }
+      },
+      {
+        "name": "第13防空炮兵团",
+        "weight": 5,
+        "arm": "airDefense",
+        "echelon": "regiment",
+        "equipment": {
+          "zu-23-2": 24,
+          "aa-tractor": 24
+        }
+      },
+      {
+        "name": "第3侦察营",
+        "weight": 3,
+        "arm": "cavalry",
+        "echelon": "battalion",
+        "equipment": {
+          "brdm-2": 18,
+          "bmp-1": 0
+        }
+      },
+      {
+        "name": "第2工兵营",
+        "weight": 4,
+        "arm": "engineer",
+        "echelon": "battalion",
+        "equipment": {
+          "engineer-vehicle": 18,
+          "engineer-tracked": 6
+        }
+      },
+      {
+        "name": "第3通信营",
+        "weight": 3,
+        "arm": "support",
+        "echelon": "battalion",
+        "equipment": {
+          "btr-command": 10,
+          "signal-truck": 24
+        }
+      },
+      {
+        "name": "第13防化营与勤务分队",
+        "weight": 5,
+        "arm": "support",
+        "echelon": "battalion",
+        "equipment": {
+          "zil-ural-gs": 190,
+          "fuel-truck": 84
+        }
+      }
+    ]
+  },
+  {
+    "id": "WP-CS15MRD",
+    "name": "捷军第15摩步师",
+    "lat": 48.975,
+    "lon": 14.474,
+    "town": "České Budějovice",
+    "arm": "mechanized",
+    "echelon": "division",
+    "label": "15 MSD ČS",
+    "radius": 28,
+    "personnel": 8400,
+    "equipment": {
+      "t-54-t-55": 183,
+      "bmp-1": 117,
+      "btr-60": 90,
+      "zil-ural-gs": 470,
+      "d-30": 96,
+      "d-20": 18,
+      "bm-21": 18,
+      "gun-tractor": 48,
+      "ammo-truck": 48,
+      "zu-23-2": 24,
+      "aa-tractor": 24,
+      "brdm-2": 18,
+      "engineer-vehicle": 18,
+      "engineer-tracked": 6,
+      "btr-command": 10,
+      "signal-truck": 24,
+      "fuel-truck": 84
+    },
+    "children": [
+      {
+        "name": "第51摩步团",
+        "weight": 14,
+        "arm": "mechanized",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 45,
+          "bmp-1": 39,
+          "btr-60": 30,
+          "zil-ural-gs": 70
+        }
+      },
+      {
+        "name": "第62摩步团",
+        "weight": 14,
+        "arm": "mechanized",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 45,
+          "bmp-1": 39,
+          "btr-60": 30,
+          "zil-ural-gs": 70
+        }
+      },
+      {
+        "name": "第68摩步团",
+        "weight": 14,
+        "arm": "mechanized",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 45,
+          "bmp-1": 39,
+          "btr-60": 30,
+          "zil-ural-gs": 70
+        }
+      },
+      {
+        "name": "第20坦克团",
+        "weight": 12,
+        "arm": "armor",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 48,
+          "zil-ural-gs": 70
+        }
+      },
+      {
+        "name": "第36炮兵团",
+        "weight": 10,
+        "arm": "artillery",
+        "echelon": "regiment",
+        "equipment": {
+          "d-30": 96,
+          "d-20": 18,
+          "bm-21": 18,
+          "gun-tractor": 48,
+          "ammo-truck": 48
+        }
+      },
+      {
+        "name": "第1防空炮兵团",
+        "weight": 5,
+        "arm": "airDefense",
+        "echelon": "regiment",
+        "equipment": {
+          "zu-23-2": 24,
+          "aa-tractor": 24
+        }
+      },
+      {
+        "name": "第15侦察营",
+        "weight": 3,
+        "arm": "cavalry",
+        "echelon": "battalion",
+        "equipment": {
+          "brdm-2": 18
+        }
+      },
+      {
+        "name": "第15工兵营",
+        "weight": 4,
+        "arm": "engineer",
+        "echelon": "battalion",
+        "equipment": {
+          "engineer-vehicle": 18,
+          "engineer-tracked": 6
+        }
+      },
+      {
+        "name": "第1通信营",
+        "weight": 3,
+        "arm": "support",
+        "echelon": "battalion",
+        "equipment": {
+          "btr-command": 10,
+          "signal-truck": 24
+        }
+      },
+      {
+        "name": "第15防化、维修与运输分队",
+        "weight": 5,
+        "arm": "support",
+        "echelon": "battalion",
+        "equipment": {
+          "zil-ural-gs": 190,
+          "fuel-truck": 84
+        }
+      }
+    ]
+  }
+]

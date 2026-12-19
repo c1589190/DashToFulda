@@ -31,7 +31,7 @@ export function grantDelegation(ctx: RunContext, input: GrantDelegationInput) {
   if (!hasGaOrGm) {
     throw new RuntimeError("INVALID_RUNTIME_INPUT", "只能向在任 GA 或 GM 授予委托");
   }
-  const seats = [...new Set(input.seats.map((seat) => requireSeatId(seat)))];
+  const seats = [...new Set(input.seats.map((seat) => requireSeatId(seat, ctx.auth.roster)))];
   if (seats.length === 0) {
     throw new RuntimeError("INVALID_RUNTIME_INPUT", "委托必须指定席位范围");
   }

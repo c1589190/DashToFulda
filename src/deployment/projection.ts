@@ -25,15 +25,15 @@ export interface ProjectionOptions {
 function unitSymbolForNode(tree: FormationTree, nodeId: string): UnitSymbolLike | undefined {
   const node = tree.nodes.find((item) => item.id === nodeId);
   if (!node) return undefined;
-  const armMap: Record<string, string> = {
-    armor: "armor",
-    mechanized: "mechanized",
-    mechanizedInfantry: "mechanized",
-    cavalry: "cavalry",
-    armoredRecon: "cavalry",
-    infantry: "infantry",
-    headquarters: "headquarters",
-  };
+  // NATO APP-6 / Cold-War generic branch pictograms. Keep the branch code on the
+  // projection (rather than collapsing every supporting arm to an empty box).
+  const supportedArms = new Set([
+    'armor','mechanized','mechanizedInfantry','cavalry','armoredRecon','infantry',
+    'headquarters','artillery','engineer','airDefense','air','airborne','airAssault',
+    'recon','reconnaissance','missile','support','signal','communications','transport',
+    'transportation','logistics','supply','medical','maintenance','chemical','antiTank',
+    'borderGuard','naval','mountain','lightInfantry','lightArmor','motorized',
+  ]);
   const echelonMap: Record<string, string> = {
     armyGroup: "armyGroup",
     army: "army",
@@ -44,7 +44,13 @@ function unitSymbolForNode(tree: FormationTree, nodeId: string): UnitSymbolLike 
     battalion: "battalion",
   };
   if (!node.echelon || !echelonMap[node.echelon]) return undefined;
-  const arm = armMap[node.branch ?? node.type ?? ""] ?? undefined;
+  const raw = (node.branch ?? node.type ?? "").trim();
+  const canonical: Record<string,string> = {
+    mechanizedInfantry: 'mechanized', armoredRecon: 'cavalry', reconnaissance: 'recon',
+    communications: 'signal', transportation: 'transport', supply: 'logistics',
+    motorized:'infantry', lightInfantry:'infantry', lightArmor:'armor',
+  };
+  const arm = supportedArms.has(raw) ? (canonical[raw] ?? raw) : undefined;
   if (!arm) return undefined;
   return {
     arm: arm as UnitSymbolLike["arm"] as string,

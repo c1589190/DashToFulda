@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { loadScenario, type ScenarioReconSubmission, type ScenarioRound } from "./fixture-scenario.js";
-import { SEAT_IDS, type SeatId } from "../src/model/types.js";
+import type { SeatId } from "../src/model/types.js";
+import { FIXTURE_SEATS as SEAT_IDS } from './fixture-scenario.js';
 import type { ReconAreaRequest, ReconConstraintsInput, ReconForceInput, ReconMethod, ReconRefereeInput, ReconRules, ReconTaskAdjudicationInput } from "../src/reconnaissance/index.js";
 
 const RULES: ReconRules = {
@@ -131,4 +132,3 @@ export function baseTaskFields() {
     constraints: { startHour: 0, endHour: 1 },
   };
 }
-

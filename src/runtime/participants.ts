@@ -42,7 +42,7 @@ export function participantAssign(ctx: RunContext, input: AssignParticipantInput
     throw new RuntimeError("INVALID_RUNTIME_INPUT", "任职角色无效");
   }
   if (input.role === "dm") {
-    if (!input.seat || !isSeatId(input.seat)) {
+    if (!input.seat || !isSeatId(input.seat) || !ctx.auth.roster.includes(input.seat)) {
       throw new RuntimeError("INVALID_RUNTIME_INPUT", "DM 任职必须指定有效席位");
     }
   } else if (input.seat !== undefined) {
@@ -144,7 +144,7 @@ export function participantAssign(ctx: RunContext, input: AssignParticipantInput
     if (input.role !== "ga") {
       throw new RuntimeError("INVALID_RUNTIME_INPUT", "只有 GA 任职可附带委托");
     }
-    const seats = (input.delegation.seats ?? []).map((item) => requireSeatId(item));
+    const seats = (input.delegation.seats ?? []).map((item) => requireSeatId(item, ctx.auth.roster));
     if (seats.length === 0) {
       throw new RuntimeError("INVALID_RUNTIME_INPUT", "GA 委托必须指定服务席位");
     }

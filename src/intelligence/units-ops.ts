@@ -195,8 +195,8 @@ export function allIntelReports(state: CampaignState): IntelligenceReport[] {
   return structuredClone(state.intelligence?.reports ?? []);
 }
 
-export function querySideSeats(side: Side): ReportRecipient[] {
-  return defaultSideRecipients(side, 0).map((recipient) => ({
+export function querySideSeats(side: Side, tree?: CampaignState['formations']): ReportRecipient[] {
+  return defaultSideRecipients(side, 0, tree).map((recipient) => ({
     ...recipient,
     seat: recipient.seat,
   }));

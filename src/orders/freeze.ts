@@ -3,7 +3,7 @@ import type { Logger } from "../logging/logger.js";
 import type { SeatId } from "../model/types.js";
 import { validateAirOrders } from "./air-orders.js";
 import { PUBLIC_INTENTS } from "./types.js";
-import { isSeatId, SEAT_IDS, seatRegion, seatSide } from "../model/types.js";
+import { activeSeats, isSeatId, seatRegion, seatSide } from "../model/types.js";
 import type { CommandAssignments } from "../formations/assignment.js";
 import { canCommand, effectiveSeat } from "../formations/assignment.js";
 import type { FormationTree } from "../formations/tree.js";
@@ -222,7 +222,7 @@ function validateAuthority(decision: Omit<FrozenSeatDecision, "confirmedBy">, in
         candidateId: decision.candidateId,
       });
     }
-    if (!isSeatId(transfer.toSeat) || seatSide(transfer.toSeat) !== seatSide(decision.seat)) {
+    if (!activeSeats(input.tree).includes(transfer.toSeat) || seatSide(transfer.toSeat) !== seatSide(decision.seat)) {
       throw new OrderError("TRANSFER_FORBIDDEN", "调拨只能在同阵营指挥席之间进行", {
         seat: decision.seat,
         candidateId: decision.candidateId,
@@ -253,7 +253,7 @@ function rejectWithLog(error: OrderError, input: FreezeInput, logger: Logger | u
     durationMs: performance.now() - started,
     errorCode: error.code,
     counts: {
-      seatsRequired: SEAT_IDS.length,
+      seatsRequired: activeSeats(input.tree).length,
       officialStateChanged: false,
     },
   });
@@ -375,7 +375,8 @@ export function freezeOrders(input: FreezeInput, logger?: Logger): FrozenOrders 
 
     const missing: SeatId[] = [];
     const unconfirmed: SeatId[] = [];
-    for (const seat of SEAT_IDS) {
+    const seats = activeSeats(input.tree);
+    for (const seat of seats) {
       if (confirmedBySeat.has(seat)) continue;
       const hasCandidate = input.candidates.some((candidate) => candidate.seat === seat);
       (hasCandidate ? unconfirmed : missing).push(seat);
@@ -392,7 +393,7 @@ export function freezeOrders(input: FreezeInput, logger?: Logger): FrozenOrders 
     }
 
     const decisions = {} as Record<SeatId, FrozenSeatDecision>;
-    for (const seat of SEAT_IDS) {
+    for (const seat of seats) {
       const decision = confirmedBySeat.get(seat);
       if (!decision) {
         throw new OrderError("MISSING_SEAT_DECISION", "冻结时缺少席位决定", { seat });
@@ -414,7 +415,7 @@ export function freezeOrders(input: FreezeInput, logger?: Logger): FrozenOrders 
     }
     const frozen: FrozenOrders = { ...payload, digest: digestOf(payload) };
     deepFreeze(frozen);
-    const counts: Record<string, number> = { seats: SEAT_IDS.length, hold: 0, command: 0 };
+    const counts: Record<string, number> = { seats: seats.length, hold: 0, command: 0 };
     for (const decision of Object.values(decisions)) {
       counts[decision.kind] = (counts[decision.kind] ?? 0) + 1;
     }

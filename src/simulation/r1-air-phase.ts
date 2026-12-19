@@ -30,7 +30,7 @@ import type {
   R1Rules,
 } from "./r1-types.js";
 
-const THEATERS: readonly Theater[] = ["fulda", "northag"];
+import { activeTheaters } from '../model/types.js';
 const MISSIONS: readonly MissionType[] = ["cap", "close-support", "independent-strike"];
 
 function isNonNegativeInteger(value: unknown): value is number {
@@ -418,6 +418,7 @@ export function runR1AirPhase(
   options: R1AirPhaseOptions = {},
 ): AirPhaseOutcome {
   const rules = resolveR1Rules(referee).rules;
+  const THEATERS: readonly Theater[] = activeTheaters(state.formations);
   const air = referee.air;
   const openingCoefficients = freezeOpeningCoefficients(state.airbases);
   const openingDigest = options.openingDigest ?? digestOf(state);
@@ -719,8 +720,8 @@ export function runR1AirPhase(
   }
 
   const hasFormalBySideTheater: Record<Side, Record<Theater, boolean>> = {
-    red: { fulda: false, northag: false },
-    blue: { fulda: false, northag: false },
+    red: { fulda: false, northag: false, south: false },
+    blue: { fulda: false, northag: false, south: false },
   };
   for (const entry of capEntries) {
     if (entry.sorties > 0) hasFormalBySideTheater[entry.side][entry.theater] = true;
@@ -733,9 +734,11 @@ export function runR1AirPhase(
   );
   const noFormalAirAction = air.noFormalAirAction === true || !anyFormal;
 
-  const previousSituation =
-    state.r1?.airSituation ??
-    buildInitialSituation(referee, rules, THEATERS);
+  // Older worksheets omit South entirely. Only an idle sector may omit its initial air state.
+  const idleSouth = THEATERS.includes('south') && !hasFormalBySideTheater.red.south && !hasFormalBySideTheater.blue.south;
+  const required = idleSouth && !air.initialSituation?.theaters?.south
+    ? THEATERS.filter(t => t !== 'south') : THEATERS;
+  const previousSituation = state.r1?.airSituation ?? buildInitialSituation(referee, rules, required);
   const situation: R1AirSituation = previousSituation
     ? cloneSituation(previousSituation)
     : {
@@ -746,8 +749,15 @@ export function runR1AirPhase(
   situation.updatedAtHour = window.endHour;
   const superiorityDice: Partial<Record<Theater, R1DiceRecord>> = {};
 
-  const requirePrevious = (theater: Theater, reason: string): R1AirSituation["theaters"][Theater] => {
+  const requirePrevious = (theater: Theater, reason: string): NonNullable<R1AirSituation["theaters"][Theater]> => {
     const previous = previousSituation?.theaters[theater];
+    if (!previous && theater === 'south' && idleSouth) {
+      const south = !air.initialSituation && buildInitialSituation(referee, rules, ['south'])?.theaters.south;
+      if (south) return south;
+      const neutral = TIER_COEFFICIENTS.contested;
+      return { redTier: 'contested', blueTier: 'contested', coefficients: { red: neutral, blue: neutral },
+        supportCoefficient: { red: neutral, blue: neutral }, idleRounds: 0 };
+    }
     if (!previous) {
       throw new TrialError("NEEDS_RULING", "3A", reason, {
         missing: [`air.initialSituation.${theater}`],
@@ -884,19 +894,24 @@ export function runR1AirPhase(
       situation.theaters.northag.redTier,
       situation.theaters.northag.blueTier,
     ),
+    ...(situation.theaters.south ? { south: projectLegacySuperiority(
+      situation.theaters.south.redTier, situation.theaters.south.blueTier,
+    ) } : {}),
   };
 
   const shares: FrozenAirShare[] = [];
   const allocations: R1AirAllocationRecord[] = [];
   const allocated: Record<Side, number> = { red: 0, blue: 0 };
-  const supportCoefficients: Record<Side, Record<Theater, number>> = {
+  const supportCoefficients: NonNullable<AirPhaseOutcome['supportCoefficients']> = {
     red: {
       fulda: situation.theaters.fulda.supportCoefficient.red,
       northag: situation.theaters.northag.supportCoefficient.red,
+      ...(situation.theaters.south ? { south: situation.theaters.south.supportCoefficient.red } : {}),
     },
     blue: {
       fulda: situation.theaters.fulda.supportCoefficient.blue,
       northag: situation.theaters.northag.supportCoefficient.blue,
+      ...(situation.theaters.south ? { south: situation.theaters.south.supportCoefficient.blue } : {}),
     },
   };
 
@@ -945,7 +960,7 @@ export function runR1AirPhase(
 
   for (const share of taskShares) {
     const card = cardById.get(share.cardId)!;
-    const coeff = supportCoefficients[share.side][share.theater];
+    const coeff = supportCoefficients[share.side][share.theater]!;
     const effective =
       share.explicitEffective !== undefined
         ? share.explicitEffective
@@ -1003,6 +1018,7 @@ export function runR1AirPhase(
     const cardCoeff = Math.max(
       supportCoefficients[card.side].fulda,
       supportCoefficients[card.side].northag,
+      supportCoefficients[card.side].south ?? 0,
     );
     const unallocatedEffective = Math.max(
       0,
@@ -1020,9 +1036,10 @@ export function runR1AirPhase(
     availableSorties[side] = allocated[side] + unallocated;
   }
 
-  const superiority: Record<Theater, AirSuperiority> = {
+  const superiority: AirPhaseOutcome['superiority'] = {
     fulda: situation.legacySuperiority?.fulda ?? "contested",
     northag: situation.legacySuperiority?.northag ?? "contested",
+    ...(situation.legacySuperiority.south ? { south: situation.legacySuperiority.south } : {}),
   };
 
   return {
@@ -1040,10 +1057,12 @@ export function runR1AirPhase(
       red: {
         fulda: situation.theaters.fulda.redTier,
         northag: situation.theaters.northag.redTier,
+        ...(situation.theaters.south ? { south: situation.theaters.south.redTier } : {}),
       },
       blue: {
         fulda: situation.theaters.fulda.blueTier,
         northag: situation.theaters.northag.blueTier,
+        ...(situation.theaters.south ? { south: situation.theaters.south.blueTier } : {}),
       },
     },
     supportCoefficients,

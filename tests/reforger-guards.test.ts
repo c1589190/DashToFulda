@@ -6,7 +6,7 @@ import { startMobilizationPlan } from "../src/mobilization/start.js";
 import { reforgerGateAt } from "../src/reforger/guards.js";
 import { deployFormationNode } from "../src/deployment/state-ops.js";
 import { validateSingleOrder, freezeOrders } from "../src/orders/freeze.js";
-import { SEAT_IDS } from "../src/model/types.js";
+import { activeSeats } from "../src/model/types.js";
 import { TrialError } from "../src/simulation/errors.js";
 import { makePlan, ordersWithActions, runRound } from "./reforger-helpers.js";
 import type { MobilizationPlan } from "../src/mobilization/types.js";
@@ -105,7 +105,7 @@ test("3.3 第四步兵师 H+48/60/72/96/120 的库存、换装、动员与行动
     transfer: { nodeId: "ua", toSeat: "blue:fulda" as const },
   };
   assert.throws(() => validateSingleOrder(transferCandidate, state), { code: "REFORGER_NOT_READY" });
-  const candidates = SEAT_IDS.map((seat) => ({
+  const candidates = activeSeats(state.formations).map((seat) => ({
     id: `freeze-${seat}`,
     campaignId: state.campaignId,
     turn: state.hour,

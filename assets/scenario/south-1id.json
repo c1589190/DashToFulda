@@ -1,0 +1,194 @@
+[
+  {
+    "id": "NATO-US1ID",
+    "name": "美军第1步兵师（本土余部）",
+    "lat": 49.4875,
+    "lon": 8.466,
+    "town": "Mannheim",
+    "arm": "mechanized",
+    "echelon": "division",
+    "label": "1 ID USA",
+    "radius": 30,
+    "personnel": 12000,
+    "equipment": {
+      "m577-command": 42,
+      "light-utility": 216,
+      "m35-truck": 540,
+      "m60-tank": 189,
+      "m113-apc": 264,
+      "m106-mortar": 21,
+      "m125-mortar": 24,
+      "dragon-missile": 144,
+      "tow-b7384248": 84,
+      "m109-155mm": 36,
+      "m110-203mm": 12,
+      "m548-cargo": 36,
+      "ammo-truck": 48,
+      "ah-1": 36,
+      "oh-58": 60,
+      "uh-1": 24,
+      "fuel-tanker": 66,
+      "m163-vulcan": 24,
+      "chaparral-sam": 24,
+      "avlb-bridge": 8,
+      "engineer-truck": 24,
+      "m113-ambulance": 36,
+      "m88-recovery": 36
+    },
+    "children": [
+      {
+        "name": "师部及通信、宪兵分队",
+        "weight": 700,
+        "arm": "headquarters",
+        "echelon": "battalion",
+        "equipment": {
+          "m577-command": 12,
+          "light-utility": 40,
+          "m35-truck": 60
+        }
+      },
+      {
+        "name": "第1旅（第1步兵师本土）",
+        "weight": 2600,
+        "arm": "mechanized",
+        "echelon": "brigade",
+        "equipment": {
+          "m60-tank": 54,
+          "m113-apc": 110,
+          "m106-mortar": 12,
+          "m125-mortar": 12,
+          "dragon-missile": 72,
+          "tow-b7384248": 42,
+          "m577-command": 10,
+          "light-utility": 48,
+          "m35-truck": 120
+        }
+      },
+      {
+        "name": "第2旅（第1步兵师本土）",
+        "weight": 2600,
+        "arm": "mechanized",
+        "echelon": "brigade",
+        "equipment": {
+          "m60-tank": 54,
+          "m113-apc": 110,
+          "m106-mortar": 9,
+          "m125-mortar": 12,
+          "dragon-missile": 72,
+          "tow-b7384248": 42,
+          "m577-command": 10,
+          "light-utility": 48,
+          "m35-truck": 120
+        }
+      },
+      {
+        "name": "师属骑兵中队与地面侦察分队",
+        "weight": 620,
+        "arm": "recon",
+        "echelon": "battalion",
+        "equipment": {
+          "m60-tank": 27,
+          "m113-apc": 18,
+          "light-utility": 18,
+          "m35-truck": 30
+        }
+      },
+      {
+        "name": "师属装甲预备营",
+        "weight": 620,
+        "arm": "armor",
+        "echelon": "battalion",
+        "equipment": {
+          "m60-tank": 54,
+          "m113-apc": 12,
+          "m577-command": 4,
+          "m35-truck": 24,
+          "light-utility": 8
+        }
+      },
+      {
+        "name": "师属炮兵司令部及炮兵营",
+        "weight": 1550,
+        "arm": "artillery",
+        "echelon": "regiment",
+        "equipment": {
+          "m109-155mm": 36,
+          "m110-203mm": 12,
+          "m548-cargo": 36,
+          "ammo-truck": 48,
+          "m35-truck": 84,
+          "light-utility": 18
+        }
+      },
+      {
+        "name": "师属航空营及骑兵航空分队",
+        "weight": 680,
+        "arm": "air",
+        "echelon": "battalion",
+        "equipment": {
+          "ah-1": 36,
+          "oh-58": 60,
+          "uh-1": 24,
+          "fuel-tanker": 12,
+          "m35-truck": 30,
+          "light-utility": 15
+        }
+      },
+      {
+        "name": "师属防空营",
+        "weight": 420,
+        "arm": "airDefense",
+        "echelon": "battalion",
+        "equipment": {
+          "m163-vulcan": 24,
+          "chaparral-sam": 24,
+          "m35-truck": 24
+        }
+      },
+      {
+        "name": "师属工兵营",
+        "weight": 430,
+        "arm": "engineer",
+        "echelon": "battalion",
+        "equipment": {
+          "avlb-bridge": 8,
+          "engineer-truck": 24,
+          "m113-apc": 14,
+          "m35-truck": 48,
+          "light-utility": 15
+        }
+      },
+      {
+        "name": "师支援司令部及维修、医疗、运输补给余部",
+        "weight": 1000,
+        "arm": "logistics",
+        "echelon": "regiment",
+        "equipment": {
+          "m60-tank": 0,
+          "m113-apc": 0,
+          "m109-155mm": 0,
+          "m110-203mm": 0,
+          "m548-cargo": 0,
+          "m106-mortar": 0,
+          "m125-mortar": 0,
+          "dragon-missile": 0,
+          "tow-b7384248": 0,
+          "ah-1": 0,
+          "oh-58": 0,
+          "uh-1": 0,
+          "m163-vulcan": 0,
+          "chaparral-sam": 0,
+          "avlb-bridge": 0,
+          "engineer-truck": 0,
+          "m577-command": 6,
+          "m113-ambulance": 36,
+          "ammo-truck": 0,
+          "fuel-tanker": 54,
+          "light-utility": 6,
+          "m35-truck": 0,
+          "m88-recovery": 36
+        }
+      }
+    ]
+  }
+]

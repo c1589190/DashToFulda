@@ -1,0 +1,42 @@
+[
+  {
+    "id": "NATO-LTG61",
+    "name": "西德第61航空运输联队",
+    "lat": 48.069,
+    "lon": 10.923,
+    "town": "Penzing",
+    "arm": "air",
+    "echelon": "regiment",
+    "label": "LTG 61",
+    "radius": 18,
+    "personnel": 1200,
+    "equipment": {
+      "c-160d": 20,
+      "uh-1d": 8,
+      "ch-53g": 16,
+      "light-utility": 12
+    },
+    "children": [
+      {
+        "name": "第61航空运输联队司令部及飞行分队（估）",
+        "weight": 350,
+        "arm": "headquarters",
+        "echelon": "battalion",
+        "equipment": {
+          "c-160d": 20,
+          "uh-1d": 8
+        }
+      },
+      {
+        "name": "第61航空运输联队维修及场站分队（估）",
+        "weight": 550,
+        "arm": "support",
+        "echelon": "battalion",
+        "equipment": {
+          "ch-53g": 16,
+          "light-utility": 12
+        }
+      }
+    ]
+  }
+]

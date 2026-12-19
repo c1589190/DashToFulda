@@ -5,7 +5,7 @@ import { OrderError, type OrderCandidate, type FrozenOrders } from "./types.js";
 
 const id = z.string().min(1).max(128).refine(s => s.trim() === s);
 const orders = z.array(z.strictObject({
-  shareId: id, baseId: id, theater: z.enum(["fulda", "northag"]),
+  shareId: id, baseId: id, theater: z.enum(["fulda", "northag", "south"]),
   mission: z.enum(["cap", "close-support", "independent-strike"]),
   sorties: z.number().int().positive(),
 }));

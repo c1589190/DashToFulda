@@ -1,6 +1,6 @@
 import type { CampaignState } from "../model/campaign.js";
 import type { Side } from "../model/types.js";
-import { isSide } from "../model/types.js";
+import { activeTheaters, isSide } from "../model/types.js";
 import { TrialError } from "./errors.js";
 import { freezeOpeningCoefficients } from "./facilities.js";
 import type {
@@ -15,7 +15,6 @@ import type {
   TimeWindow,
 } from "./types.js";
 
-const THEATERS: readonly Theater[] = ["fulda", "northag"];
 const SUPERIORITY: readonly AirSuperiority[] = ["red", "blue", "contested"];
 const MISSIONS: readonly MissionType[] = ["cap", "close-support", "independent-strike"];
 
@@ -43,6 +42,7 @@ export function runAirPhase(
     );
   }
   const adjudication = air.adjudication;
+  const THEATERS: readonly Theater[] = activeTheaters(state.formations);
   if (
     !adjudication.superiority ||
     !adjudication.availableSorties ||
@@ -55,7 +55,9 @@ export function runAirPhase(
     );
   }
   for (const theater of THEATERS) {
-    if (!SUPERIORITY.includes(adjudication.superiority[theater])) {
+    const status = adjudication.superiority[theater];
+    if (theater === 'south' && status === undefined && !air.shares.some(s => s.theater === theater)) continue;
+    if (!status || !SUPERIORITY.includes(status)) {
       throw new TrialError(
         "MISSING_AIR_ADJUDICATION",
         "3A",
@@ -181,6 +183,7 @@ export function runAirPhase(
     superiority: {
       fulda: adjudication.superiority.fulda,
       northag: adjudication.superiority.northag,
+      ...(THEATERS.includes('south') ? { south: adjudication.superiority.south ?? 'contested' } : {}),
     },
     openingCoefficients,
     availableSorties,

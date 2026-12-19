@@ -52,7 +52,7 @@ export function createIntelUnit(
       input.side,
       input.recipients && input.recipients.length > 0
         ? input.recipients
-        : defaultSideRecipients(input.side, availableAtHour),
+        : defaultSideRecipients(input.side, availableAtHour, state.formations),
       snapshot.lastObservedHour,
     ),
     initialAvailableAtHour: availableAtHour,
@@ -77,4 +77,3 @@ export function seedIntelligence(state: CampaignState, seed: IntelSeed): Campaig
   }
   return working;
 }
-

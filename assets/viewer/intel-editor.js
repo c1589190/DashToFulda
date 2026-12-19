@@ -2,7 +2,7 @@ import { readDraft } from "./intel-draft.js";
 import { keyOf, locate } from "./intel-map.js";
 
 // Edits are a GM working copy. Never modify an issued report or the official save.
-export function intelEditor(box, map, refresh) {
+export function intelEditor(box, map, refresh, south) {
   const drafts = new Map();
   let frame, form;
   function key() {
@@ -73,12 +73,13 @@ export function intelEditor(box, map, refresh) {
       <label>纬度<input type="number" name="lat" min="-85" max="85" step="any"></label>
       <label>活动半径 km<input type="number" name="radius" min="0" max="1000" step="any"></label><button data-pin type="button">地图选点</button>
       <label class="wide">自然语言描述<textarea name="description" required maxlength="2000" rows="3"></textarea></label>
-      <div class="wide">报告范围　<label><input type="checkbox" name="regions" value="fulda">富尔达</label> <label><input type="checkbox" name="regions" value="northag">北德</label> <label><input type="checkbox" name="regions" value="hq">总部</label></div>
+      <div class="wide">报告范围　<label><input type="checkbox" name="regions" value="fulda">富尔达</label> <label><input type="checkbox" name="regions" value="northag">北德</label> <label><input type="checkbox" name="regions" value="south">南德</label> <label><input type="checkbox" name="regions" value="hq">总部</label></div>
       <label class="wide">真实目标关联 · 仅 GM 可见<select name="targets" multiple size="3"></select></label>
       ${u ? `<label>合并入本条<select name="merge"><option value="">无</option></select></label><label>拆出新编号<input name="split" maxlength="60"></label>` : ""}
       <small class="wide" role="alert"></small><button type="button" data-cancel>取消</button><button class="active">保存草稿</button>
       </form>`;
     form = box.querySelector("form");
+    if (!south) form.querySelector('input[value="south"]').parentElement.remove();
     const fields = form.elements;
     if (u) {
       for (const name of [

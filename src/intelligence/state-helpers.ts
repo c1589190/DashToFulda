@@ -1,6 +1,6 @@
 import type { CampaignState } from "../model/campaign.js";
 import type { GeoPoint, SeatId, Side } from "../model/types.js";
-import { seatSide } from "../model/types.js";
+import { activeSeats, isSeatId, seatSide } from "../model/types.js";
 import { validateIntelArea } from "./areas.js";
 import {
   IntelligenceError,
@@ -36,9 +36,9 @@ export function intelUnitKey(side: Side, id: string): string {
   return `${side}:${id}`;
 }
 
-export function defaultSideRecipients(side: Side, availableAtHour: number): ReportRecipient[] {
-  return (["fulda", "northag", "hq"] as const).map((region) => ({
-    seat: `${side}:${region}` as SeatId,
+export function defaultSideRecipients(side: Side, availableAtHour: number, tree?: CampaignState['formations']): ReportRecipient[] {
+  return activeSeats(tree).filter(seat => seatSide(seat) === side).map((seat) => ({
+    seat,
     availableAtHour,
   }));
 }
@@ -47,14 +47,15 @@ export function validateRecipients(
   reportSide: Side,
   raw: ReportRecipient[] | undefined,
   observedAtHour: number,
+  tree?: CampaignState['formations'],
 ): ReportRecipient[] {
   const list = raw && raw.length > 0
     ? raw
-    : defaultSideRecipients(reportSide, observedAtHour);
+    : defaultSideRecipients(reportSide, observedAtHour, tree);
   const seen = new Set<SeatId>();
   const output: ReportRecipient[] = [];
   for (const item of list) {
-    if (!item || typeof item.seat !== "string") {
+    if (!item || typeof item.seat !== "string" || !isSeatId(item.seat)) {
       throw new IntelligenceError("INVALID_REPORT", "报告收件席位无效");
     }
     const seat = item.seat as SeatId;

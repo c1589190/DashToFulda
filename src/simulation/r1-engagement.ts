@@ -529,7 +529,7 @@ export function runR1Engagements(
         throw new TrialError("DUPLICATE_ENGAGEMENT", "3B", "交战编号重复或缺失");
       }
       seenIds.add(engagement.id);
-      if (engagement.theater !== "fulda" && engagement.theater !== "northag") {
+      if (engagement.theater !== "fulda" && engagement.theater !== "northag" && engagement.theater !== "south") {
         throw new TrialError("INVALID_REFEREE_INPUT", "3B", "交战战区无效");
       }
       const interval = validateTimeInterval(
@@ -864,7 +864,7 @@ export function runR1Engagements(
           },
         ],
         id: engagement.id,
-        theater: engagement.theater as "fulda" | "northag",
+        theater: engagement.theater,
         attackerUnit: engagement.attackerUnit,
         defenderUnit: engagement.defenderUnit,
         shareIds: [...shareIdList],

@@ -22,7 +22,7 @@ function validUnit(u) {
     ) &&
     Array.isArray(u.seats) &&
     u.seats.length &&
-    u.seats.every((s) => ["hq", "fulda", "northag"].some((r) => s === `${u.side}:${r}`)) &&
+    u.seats.every((s) => ["hq", "fulda", "northag", "south"].some((r) => s === `${u.side}:${r}`)) &&
     (!u.estimatedPosition || point(u.estimatedPosition)) &&
     validArea(u.possibleActivityArea) &&
     Array.isArray(u.history) &&

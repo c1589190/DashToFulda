@@ -7,7 +7,7 @@ import type { ToolRunner } from "./runner.js";
 const jsonObject = z.record(z.string(), z.unknown());
 const seatSchema = z.string().refine((value) => isSeatId(value), "席位无效");
 const taskPhase = z.enum(["recon", "3A", "3B", "3C", "summary", "cross"]);
-const theater = z.enum(["fulda", "northag"]);
+const theater = z.enum(["fulda", "northag", "south"]);
 
 export function registerAdjudicationTools(server: McpServer, run: ToolRunner, service: DecisionRuntimeService) {
   server.registerTool(

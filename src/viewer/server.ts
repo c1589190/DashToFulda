@@ -57,6 +57,7 @@ const STATIC_FILES: Record<string, { file: string; contentType: string }> = {
   "/workspace.css": { file: "workspace.css", contentType: "text/css; charset=utf-8" },
   "/germany.json": { file: "germany.json", contentType: "application/json" },
   "/overview.webp": { file: "overview.webp", contentType: "image/webp" },
+  "/east-relief.webp": { file: "east-relief.webp", contentType: "image/webp" },
   "/roads.webp": { file: "roads.webp", contentType: "image/webp" },
   "/rivers.webp": { file: "rivers.webp", contentType: "image/webp" },
   "/layers.json": { file: "layers.json", contentType: "application/json" },

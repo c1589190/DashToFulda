@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { SEAT_IDS } from "../src/model/types.js";
+import { FIXTURE_SEATS as SEAT_IDS } from './fixture-scenario.js';
 import { RuntimeError } from "../src/runtime/errors.js";
 import { loadPublishedCampaign } from "../src/storage/campaign-store.js";
 import { setupRuntime, RECON_RULES, TOKENS } from "./runtime-helpers.js";

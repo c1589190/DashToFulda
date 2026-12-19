@@ -30,12 +30,13 @@ export async function intelMap(canvas, grid, vectors, onSelect, onPlace, render 
     placing = false;
   const options = { ranges: true, coverage: true, units: true, history: false };
   const parent = canvas.parentElement;
-  const scale = () => Math.min(parent.clientWidth / grid.fullWidth, parent.clientHeight / grid.fullHeight) * zoom;
+  const {fullWidth, fullHeight} = base.bounds;
+  const scale = () => Math.min(parent.clientWidth / fullWidth, parent.clientHeight / fullHeight) * zoom;
   function screen(point) {
     const [x, y] = base.xy(point);
     return [
-      parent.clientWidth / 2 + dx + (x - grid.fullWidth / 2) * scale(),
-      parent.clientHeight / 2 + dy + (y - grid.fullHeight / 2) * scale(),
+      parent.clientWidth / 2 + dx + (x - fullWidth / 2) * scale(),
+      parent.clientHeight / 2 + dy + (y - fullHeight / 2) * scale(),
     ];
   }
   function focus(p, km = 10) {
@@ -47,8 +48,8 @@ export async function intelMap(canvas, grid, vectors, onSelect, onPlace, render 
       1,
       Math.min(48, (Math.min(parent.clientWidth, parent.clientHeight) * 0.3) / (scale() * pxPerKm * Math.max(6, km))),
     );
-    dx = (grid.fullWidth / 2 - x) * scale();
-    dy = (grid.fullHeight / 2 - y) * scale();
+    dx = (fullWidth / 2 - x) * scale();
+    dy = (fullHeight / 2 - y) * scale();
     draw();
   }
   function area(shape, color, selected = false) {

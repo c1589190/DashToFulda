@@ -80,7 +80,7 @@ export function runStrikePhase(
     if (!strike.side || !isSide(strike.side)) {
       throw new TrialError("INVALID_STRIKE", "3C", "空袭阵营无效");
     }
-    if (strike.theater !== "fulda" && strike.theater !== "northag") {
+    if (strike.theater !== "fulda" && strike.theater !== "northag" && strike.theater !== "south") {
       throw new TrialError("INVALID_STRIKE", "3C", "空袭战区无效");
     }
     if (!strike.targetAirbaseId || !state.airbases[strike.targetAirbaseId]) {

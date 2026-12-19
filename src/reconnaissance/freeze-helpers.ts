@@ -1,7 +1,7 @@
 import { performance } from "node:perf_hooks";
 import type { Logger } from "../logging/logger.js";
 import type { CampaignState } from "../model/campaign.js";
-import { isSeatId, seatSide, SEAT_IDS, type SeatId, type Side } from "../model/types.js";
+import { activeSeats, isSeatId, seatSide, type SeatId, type Side } from "../model/types.js";
 import { validateAreaWithinBounds, validateReconArea } from "./geometry.js";
 import {
   validateAirCommitments,
@@ -43,7 +43,7 @@ export function freezeFail(
     phase: "recon",
     durationMs: performance.now() - started,
     errorCode: error.code,
-    counts: { seatsRequired: SEAT_IDS.length, officialStateChanged: false },
+    counts: { seatsRequired: activeSeats(input.state.formations).length, officialStateChanged: false },
   });
   throw error;
 }
@@ -168,4 +168,3 @@ export function ongoingOccupancy(state: CampaignState, openingHour: number): Rec
   }
   return output;
 }
-

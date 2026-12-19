@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { DeliberationExecutor } from "../src/runtime/agent-executor.js";
 import { createOfflineSeatModel } from "../src/runtime/agent-model.js";
 import type { SeatAgentConfig } from "../src/runtime/agent-config.js";
-import { SEAT_IDS } from "../src/model/types.js";
+import { FIXTURE_SEATS as SEAT_IDS } from './fixture-scenario.js';
 import { loadPublishedCampaign } from "../src/storage/campaign-store.js";
 import { RECON_RULES, TOKENS, setupRuntime } from "./runtime-helpers.js";
 

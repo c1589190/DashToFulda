@@ -9,14 +9,69 @@
   "seats": [
     "red:fulda",
     "red:northag",
+    "red:south",
     "red:hq",
     "blue:fulda",
     "blue:northag",
+    "blue:south",
     "blue:hq"
   ],
   "terrainSample": "assets/terrain/metadata.json",
   "files": {
     "formations": "formations.json",
+    "south": {
+      "blue": "south-us.json",
+      "red": "south-sov.json"
+    },
+    "southAllies": [
+      {
+        "side": "red",
+        "country": "CSLA",
+        "file": "south-cs.json"
+      },
+      {
+        "side": "red",
+        "country": "CSLA",
+        "file": "south-cs4.json"
+      },
+      {
+        "side": "red",
+        "country": "CSLA",
+        "file": "south-cs-reserve.json"
+      },
+      {
+        "side": "blue",
+        "country": "FRG",
+        "file": "south-frg.json"
+      },
+      {
+        "side": "blue",
+        "country": "CAN",
+        "file": "south-ca.json"
+      },
+      {
+        "side": "red",
+        "country": "USSR",
+        "file": "south-air-wp.json"
+      },
+      {
+        "side": "red",
+        "country": "CSLA",
+        "file": "south-air-cs.json"
+      },
+      {
+        "side": "blue",
+        "country": "FRG",
+        "file": "south-air-nato.json"
+      }
+    ],
+    "southFollowOn": [
+      {
+        "file": "south-1id.json",
+        "side": "blue",
+        "country": "USA"
+      }
+    ],
     "combatRadii": "combat-radii.json",
     "airbases": "airbases.json",
     "openingState": "state-h0.json",
@@ -28,6 +83,7 @@
     "mobilization": "mobilization.json",
     "mobilizationProfile": "mob1980.json",
     "orbat": "../legacy/manifest.json",
-    "reforger": "reforger.json"
+    "reforger": "reforger.json",
+    "southReserveMobilization": "south-reserve-mobilization.json"
   }
 }

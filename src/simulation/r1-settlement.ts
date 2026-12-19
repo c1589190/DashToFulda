@@ -1,6 +1,6 @@
 import type { CampaignState } from "../model/campaign.js";
 import type { Side, SeatId } from "../model/types.js";
-import { isSide, SEAT_IDS } from "../model/types.js";
+import { activeSeats, activeTheaters, isSide } from "../model/types.js";
 import { projectR1ForSeat, unitMobilizationView } from "../review/r1-projection.js";
 import { settleMorale } from "./r1-morale.js";
 import { enterReinforcements } from './reinforcement-entry.js';
@@ -395,7 +395,7 @@ function buildReports(
         .join("，")}`,
     );
   }
-  for (const theater of ["fulda", "northag"] as const) {
+  for (const theater of activeTheaters(state.formations)) {
     for (const side of ["red", "blue"] as const) {
       const ownUnitIds = new Set(
         Object.values(state.units)
@@ -424,14 +424,7 @@ function buildReports(
           status: airbase.status,
           repairHoursRemaining: airbase.repairHoursRemaining,
         }));
-      const tier =
-        theater === "fulda"
-          ? side === "red"
-            ? airSituation?.theaters.fulda.redTier
-            : airSituation?.theaters.fulda.blueTier
-          : side === "red"
-            ? airSituation?.theaters.northag.redTier
-            : airSituation?.theaters.northag.blueTier;
+      const tier = airSituation?.theaters[theater]?.[side === 'red' ? 'redTier' : 'blueTier'];
       const facts: Array<Record<string, string | number | boolean>> = [
         { kind: "own-engagements", theater, count: ownEngagements },
         { kind: "own-strikes", theater, count: ownStrikes },
@@ -507,12 +500,13 @@ function buildReports(
           ...(unit ? { personnel: unit.personnel } : {}),
         });
       }
+      const theaterName = {fulda: '富尔达', northag: '北德', south: '南德'}[theater];
       reports.push({
         reportId: `${theater}-${side}-H${input.window.endHour}`,
         theater,
         side,
-        title: `${theater === "fulda" ? "富尔达" : "北德"}战区 ${side === "red" ? "红方" : "蓝方"}战报`,
-        summary: `${theater === "fulda" ? "富尔达" : "北德"}方向本轮交战 ${ownEngagements} 场，执行独立空袭 ${ownStrikes} 次。`,
+        title: `${theaterName}战区 ${side === "red" ? "红方" : "蓝方"}战报`,
+        summary: `${theaterName}方向本轮交战 ${ownEngagements} 场，执行独立空袭 ${ownStrikes} 次。`,
         facts,
         issuedAtHour: input.window.endHour,
         classifications: ["side-only", "synthetic-r1"],
@@ -626,7 +620,7 @@ export function settleR1Round(input: SettleR1RoundInput): R1SettlementSummary {
     },
   ];
   const seatProjections: Record<string, unknown> = {};
-  for (const seat of SEAT_IDS) {
+  for (const seat of activeSeats(state.formations)) {
     seatProjections[seat] = projectR1ForSeat(state, seat as SeatId, window.endHour, {
       reports,
       receipts: input.receipts,

@@ -1,5 +1,5 @@
 import type { SeatId } from "../model/types.js";
-import { SEAT_IDS, isSeatId, seatSide } from "../model/types.js";
+import { isSeatId, seatSide } from "../model/types.js";
 import type { Appointment, CampaignWorkFile, IntakeStage } from "./types.js";
 import type { RunContext } from "./core.js";
 import { RuntimeError } from "./errors.js";
@@ -305,7 +305,7 @@ export function controlDeliberationActivity(
   if (input.action === "timeout") {
     const targets: SeatId[] = input.seat
       ? [requireSeat(input.seat)]
-      : SEAT_IDS.filter((seat) => activeAppointmentForSeat(ctx.campaign, seat));
+      : ctx.auth.roster.filter((seat) => activeAppointmentForSeat(ctx.campaign, seat));
     const timedOut: string[] = [];
     for (const seat of targets) {
       const active = activeAppointmentForSeat(ctx.campaign, seat);

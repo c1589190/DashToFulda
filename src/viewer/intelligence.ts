@@ -1,7 +1,7 @@
 import { loadPublishedChain } from "../storage/campaign-store.js";
 import { loadPublishedRecon } from "../storage/recon-store.js";
 import { digestOf } from "../storage/digest.js";
-import { isSeatId, SEAT_IDS, seatSide, type SeatId } from "../model/types.js";
+import { activeSeats, isSeatId, seatSide, type SeatId } from "../model/types.js";
 import type { CampaignState } from "../model/campaign.js";
 import { queryIntelligence, type PublicIntelUnit } from "../intelligence/index.js";
 import { projectReconReceipts, type ReconPublication } from "../reconnaissance/index.js";
@@ -64,7 +64,8 @@ function projectFrame(frames: Frame[], key: string, view: string) {
   const frame = frames.find((f) => f.key === key);
   if (!frame) return null;
   const { state, hour, recon } = frame;
-  const seats = SEAT_IDS.filter((s) => gm || view === s || seatSide(s) === view);
+  const seats = activeSeats(state.formations).filter((s) => gm || view === s || seatSide(s) === view);
+  if (!seats.length) return null;
   const contacts = new Map<string, PublicIntelUnit & { seats: SeatId[] }>();
   const reports = new Map<
     string,

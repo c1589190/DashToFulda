@@ -21,11 +21,12 @@ for (let r = 1; r < 10; r++) {
     pinOffsets.push([x * 12, y * 12]);
   }
 }
-function layout(groups, w, h, point, reserved = []) {
+function layout(groups, w, h, point, reserved = [], counterScale = 1) {
   const placed = [...reserved];
   if (point) placed.push({ x: point[0], y: point[1], width: 56, height: 56 });
   for (const g of groups) {
     const u = g.items[0];
+    g.scale = u.status || u.posterCode ? 1 : counterScale;
     g.ax = g.x;
     g.ay = g.y;
     const variants = u.status
@@ -39,11 +40,11 @@ function layout(groups, w, h, point, reserved = []) {
           ];
     let best = Infinity;
     for (let k = 0; k < variants.length; k++) {
-      const [width, height] = variants[k];
+      const [width, height] = variants[k].map(n => n * g.scale);
       if (k * 8 >= best) break;
       for (const [dx, dy] of u.status ? pinOffsets : offsets) {
-          const x = Math.max(width / 2, Math.min(w - width / 2, g.ax + dx));
-          const y = Math.max(height / 2, Math.min(h - height / 2, g.ay + dy));
+          const x = Math.max(width / 2, Math.min(w - width / 2, g.ax + dx * g.scale));
+          const y = Math.max(height / 2, Math.min(h - height / 2, g.ay + dy * g.scale));
           const score = Math.hypot(x - g.ax, y - g.ay) + k * 8;
           if (
             score >= best ||
@@ -53,12 +54,17 @@ function layout(groups, w, h, point, reserved = []) {
             )
           )
             continue;
-          Object.assign(g, { x, y, width, height });
+          Object.assign(g, { x, y, width, height, baseHeight: variants[k][1] });
           best = score;
           if (dx === 0 && dy === 0) break;
         }
     }
-    if (!g.width) [g.width, g.height] = variants.at(-1);
+    if (!g.width) {
+      const [width, height] = variants.at(-1);
+      Object.assign(g,{width:width*g.scale,height:height*g.scale,baseHeight:height});
+      g.x = Math.max(g.width/2,Math.min(w-g.width/2,g.ax));
+      g.y = Math.max(g.height/2,Math.min(h-g.height/2,g.ay));
+    }
     placed.push(g);
   }
   return groups;
@@ -103,13 +109,66 @@ function spread(troops, w, h, point) {
     if (!changed) break;
   }
 }
+// Generic Cold-War NATO branch pictograms. Geometry is deliberately simple so
+// the frame, size marker and unit code remain legible at both map scales.
+function drawBranch(c, arm, hw, hh) {
+  const line = (a, b, d, e) => { c.beginPath(); c.moveTo(a * hw, b * hh); c.lineTo(d * hw, e * hh); c.stroke(); };
+  const circle = (x, y, rx, ry = rx) => { c.beginPath(); c.ellipse(x * hw, y * hh, rx * hw, ry * hh, 0, 0, 2 * Math.PI); c.stroke(); };
+  const cross = () => { line(-.72, -.7, .72, .7); line(-.72, .7, .72, -.7); };
+  c.save();
+  c.lineWidth = hw > 10 ? 1.6 : 1.15;
+  c.strokeStyle = '#132532';
+  c.fillStyle = '#132532';
+  c.lineJoin = 'round';
+  if (['armor', 'mechanized', 'cavalry'].includes(arm)) circle(0, 0, .61, .55);
+  if (['mechanized', 'infantry'].includes(arm)) cross();
+  else if (['cavalry', 'recon', 'armoredRecon'].includes(arm)) line(-.72, .7, .72, -.7);
+  else if (['airborne', 'airAssault', 'mountain'].includes(arm)) {
+    cross();
+    c.beginPath(); c.moveTo(-.55 * hw, .48 * hh); c.lineTo(0, .83 * hh); c.lineTo(.55 * hw, .48 * hh); c.stroke();
+  } else if (arm === 'artillery' || arm === 'fieldArtillery' || arm === 'mortar' || arm === 'mlrs') {
+    c.beginPath(); c.arc(0, 0, Math.min(hw, hh) * .28, 0, 2 * Math.PI); c.fill();
+  } else if (arm === 'airDefense' || arm === 'aaa') {
+    c.beginPath(); c.arc(0, .2 * hh, .56 * hw, Math.PI, 0); c.stroke();
+    line(-.64, .42, .64, .42);
+  } else if (arm === 'engineer') {
+    line(-.48, -.78, -.48, .78); line(-.48, -.78, .63, -.78); line(-.48, 0, .55, 0); line(-.48, .78, .63, .78);
+  } else if (arm === 'signal' || arm === 'communications') {
+    c.beginPath(); c.moveTo(.44 * hw, -.82 * hh); c.lineTo(-.28 * hw, .05 * hh); c.lineTo(.28 * hw, .05 * hh); c.lineTo(-.44 * hw, .82 * hh); c.stroke();
+  } else if (arm === 'air' || arm === 'aviation' || arm === 'naval') {
+    c.beginPath(); c.moveTo(0, -.85 * hh); c.lineTo(.13 * hw, -.06 * hh); c.lineTo(.8 * hw, .15 * hh); c.lineTo(.13 * hw, .23 * hh);
+    c.lineTo(.13 * hw, .69 * hh); c.lineTo(.38 * hw, .86 * hh); c.lineTo(-.38 * hw, .86 * hh); c.lineTo(-.13 * hw, .69 * hh);
+    c.lineTo(-.13 * hw, .23 * hh); c.lineTo(-.8 * hw, .15 * hh); c.lineTo(-.13 * hw, -.06 * hh); c.closePath(); c.stroke();
+  } else if (arm === 'missile') {
+    line(0, -.83, 0, .48); line(0, -.83, .3, -.32); line(0, -.83, -.3, -.32);
+    line(0, .38, .48, .8); line(0, .38, -.48, .8);
+  } else if (arm === 'medical') {
+    line(-.58, 0, .58, 0); line(0, -.72, 0, .72);
+  } else if (arm === 'maintenance') {
+    c.beginPath(); c.arc(-.25 * hw, 0, .31 * hw, 0, 2 * Math.PI); c.stroke();
+    line(.06, 0, .74, 0); line(.74, -.32, .74, .32);
+  } else if (arm === 'chemical') {
+    for (const [x,y] of [[0,-.38],[-.42,.27],[.42,.27]]) circle(x,y,.25);
+  } else if (arm === 'borderGuard') {
+    line(-.68, -.7, -.15, .7); line(-.68, -.7, -.44, -.7); line(-.15, .7, .11, .7); line(.25, -.7, .78, .7); line(.25, -.7, .49, -.7);
+  } else if (arm === 'antiTank') {
+    line(-.78, .66, .64, -.67); line(-.78, -.66, .64, .66);
+    c.beginPath(); c.arc(0, 0, Math.min(hw, hh) * .22, 0, 2 * Math.PI); c.fill();
+  } else if (['logistics', 'supply', 'support', 'transport', 'transportation'].includes(arm)) {
+    line(-.52, -.43, .42, -.43); line(.42, -.43, .7, -.7); line(.42, -.43, .7, -.16);
+    line(.52, .43, -.42, .43); line(-.42, .43, -.7, .7); line(-.42, .43, -.7, .16);
+  }
+  c.restore();
+}
 function paint(c, g, selected) {
-  const { x, y, items, height } = g,
+  const { x, y, items } = g,
+    height = g.baseHeight ?? g.height,
     u = items[0],
     sym = u.symbol ?? {},
     hq = sym.arm === "headquarters";
   c.save();
   c.translate(x, y);
+  if (g.scale && g.scale !== 1) c.scale(g.scale,g.scale);
   c.textAlign = "center";
   c.textBaseline = "middle";
   c.strokeStyle = "#132532";
@@ -128,17 +187,20 @@ function paint(c, g, selected) {
     c.fillStyle = '#132532';
     c.font = 'bold 10px sans-serif';
     const code = u.posterCode ?? u.id.replace(/^(NATO|WP)-/, '');
-    if (hq) c.fillText(u.posterCode ?? sym.label ?? 'HQ',0,0,2*half-4);
+    const command = u.commandGroup;
+    if (!u.posterCode && command && ['hq','proxy'].includes(command.role)) {
+      c.fillStyle = '#ffdb73';
+      c.fillRect(-18,-8,36,4);
+      c.fillStyle = '#132532';
+      c.fillText(command.code,0,2,34);
+    }
+    else if (hq) c.fillText(u.posterCode ?? (sym.label?.length <= 7 ? sym.label : code),0,0,2*half-4);
     else if (!sym.arm) c.fillText(code,0,0,2*half-4);
     else {
       c.translate(19-half,0);
       c.lineWidth = 1.2;
       c.strokeRect(-16,-5,14,10);
-      c.beginPath();
-      if (['armor','mechanized','cavalry'].includes(sym.arm)) c.ellipse(-9,0,5,3,0,0,2*Math.PI);
-      if (['infantry','mechanized','cavalry'].includes(sym.arm)) { c.moveTo(-16,5); c.lineTo(-2,-5); }
-      if (['infantry','mechanized'].includes(sym.arm)) { c.moveTo(-16,-5); c.lineTo(-2,5); }
-      c.stroke();
+      c.save(); c.translate(-9,0); drawBranch(c,sym.arm,7,5); c.restore();
       c.font = 'bold 11px sans-serif';
       if (u.posterCode) c.fillText(code,21,0,43);
       else c.fillText(code.match(/\d+/)?.[0] ?? code,8.5,0,16);
@@ -220,16 +282,14 @@ function paint(c, g, selected) {
     if (hq) {
       line(-17, -10, -17, 17);
       c.fillStyle = "#142634";
-      c.font = "bold 12px sans-serif";
-      c.fillText("HQ", 0, 1);
+      c.font = "bold 10px sans-serif";
+      c.fillText(u.commandGroup?.code ?? 'HQ', 0, 1, 30);
+    } else if (!sym.arm) {
+      c.fillStyle = '#142634';
+      c.font = 'bold 10px sans-serif';
+      c.fillText(u.commandGroup?.code ?? u.id.replace(/^(NATO|WP)-(AIR-)?/,''),0,1,30);
     }
-    if (["armor", "mechanized", "cavalry"].includes(sym.arm)) {
-      c.beginPath();
-      c.ellipse(0, 0, 12, 6, 0, 0, Math.PI * 2);
-      c.stroke();
-    }
-    if (["mechanized", "infantry", "cavalry"].includes(sym.arm)) line(-17, 10, 17, -10);
-    if (["mechanized", "infantry"].includes(sym.arm)) line(-17, -10, 17, 10);
+    if (!hq && sym.arm) drawBranch(c,sym.arm,17,10);
     function caption(t, dy) {
       c.font = "bold 11px sans-serif";
       c.lineWidth = 3;
@@ -239,7 +299,10 @@ function paint(c, g, selected) {
       c.fillText(t, 0, dy, 64);
     }
     caption(ranks[sym.echelon] ?? "", -16);
-    if (label) caption(u.posterCode ?? sym.label ?? u.id, 19);
+    if (label) {
+      const text = u.posterCode ?? sym.label ?? u.id;
+      caption(text.length > 9 ? u.id.replace(/^(NATO|WP)-/,'') : text, 19);
+    }
     if (stats && Number.isFinite(u.personnel)) caption(`${u.personnel} P`, 33);
   }
   c.restore();
@@ -257,7 +320,7 @@ export function hitCounter(groups, x, y) {
   }
   return closest;
 }
-export function counters(c, points, zoom, w, h, selected, battle, expanded = zoom >= 4) {
+export function layoutCounters(points, zoom, w, h, battle, expanded = zoom >= 4) {
   const participants = new Set(battle?.units);
   const clustered = !expanded
     ? cluster(points, zoom, participants)
@@ -268,8 +331,32 @@ export function counters(c, points, zoom, w, h, selected, battle, expanded = zoo
   if (zoom < 4) {
     spread(troops, w, h, battle?.point);
     layout(pins, w, h, battle?.point, [...troops, ...troops.map(g => ({x:g.ax,y:g.ay,width:5,height:5}))]);
-  } else layout([...troops, ...pins], w, h, battle?.point);
-  const groups = [...pins, ...troops];
+  } else {
+    // One increment per doubling, independent of the browser's display scale.
+    const scale = 1 + .24 * Math.log2(zoom / 4);
+    layout([...troops, ...pins], w, h, battle?.point, [], scale);
+  }
+  return [...pins, ...troops];
+}
+
+// Always translate from the original layout. Never accumulate deltas or relayout at viewport edges.
+export function panCounters(layout, dx, dy, w, h) {
+  const visible = [];
+  for (const g of layout) {
+    const x = g.x + dx, y = g.y + dy;
+    if (x < -g.width/2 || x > w+g.width/2 || y < -g.height/2 || y > h+g.height/2) continue;
+    visible.push({...g,x,y,ax:g.ax+dx,ay:g.ay+dy});
+  }
+  return visible;
+}
+
+export function counters(c, points, zoom, w, h, selected, battle, expanded = zoom >= 4) {
+  return drawCounters(c,layoutCounters(points,zoom,w,h,battle,expanded),selected,battle);
+}
+
+export function drawCounters(c,groups,selected,battle) {
+  const participants = new Set(battle?.units);
+  const troops = groups.filter(g => !g.items[0].status);
   if (battle) {
     c.save();
     c.setLineDash([8, 5]);

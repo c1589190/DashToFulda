@@ -110,7 +110,7 @@ export interface DisclosureRecord {
 export interface AdjudicationTask {
   taskId: string;
   phase?: "recon" | "3A" | "3B" | "3C" | "summary" | "cross";
-  theater?: "fulda" | "northag";
+  theater?: "fulda" | "northag" | "south";
   assignedToParticipantId: string;
   allowedMaterials: string[];
   relatedActionIds: string[];

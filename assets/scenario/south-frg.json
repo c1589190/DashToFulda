@@ -1,0 +1,86 @@
+[
+  {
+    "id":"NATO-WG2CSUP","name":"西德第2军直属群","lat":48.3984,"lon":9.9916,
+    "town":"乌尔姆（Ulm）","arm":"headquarters","echelon":"corps","label":"II GE","radius":20,"personnel":12500,
+    "equipment": {"bw-light-gs":120,"signal-truck":36,"mgm-52-lance":6,"m688":6,"ammo-truck":36,"bw-lkw-gs":300,"40mm-l-70":18,"uh-1d":48,"alouette-ii":5,"fuel-truck":36,"ch-53g":32,"biber":12,"engineer-vehicle":30,"heavy-tractor":36,"m88-recovery":18,"bw-repair":24,"m113-ambulance":18,"bw-ambulance":30,"m113-apc":36},
+    "children": [
+      {"name":"第2军军部及军部连","weight":300,"arm":"headquarters","echelon":"company","equipment":{"bw-light-gs":28,"signal-truck":6}},
+      {"name":"军属炮兵群","weight":1100,"arm":"artillery","echelon":"regiment","equipment":{"mgm-52-lance":6,"m688":6,"ammo-truck":36,"bw-lkw-gs":42}},
+      {"name":"军属防空群","weight":800,"arm":"airDefense","echelon":"regiment","equipment":{"40mm-l-70":18,"bw-lkw-gs":36}},
+      {"name":"军属轻型运输直升机团","weight":850,"arm":"air","echelon":"regiment","equipment":{"uh-1d":48,"alouette-ii":5,"fuel-truck":12}},
+      {"name":"军属中型运输直升机团","weight":900,"arm":"air","echelon":"regiment","equipment":{"ch-53g":32,"fuel-truck":12}},
+      {"name":"军属工兵群","weight":2400,"arm":"engineer","echelon":"regiment","equipment":{"biber":12,"engineer-vehicle":30,"bw-lkw-gs":72}},
+      {"name":"军属通信与电子战群","weight":1300,"arm":"signal","echelon":"regiment","equipment":{"signal-truck":30,"bw-light-gs":36}},
+      {"name":"军属补给运输群","weight":2100,"arm":"support","echelon":"regiment","equipment":{"bw-lkw-gs":150,"fuel-truck":12,"heavy-tractor":36}},
+      {"name":"军属维修群","weight":1200,"arm":"support","echelon":"regiment","equipment":{"m88-recovery":18,"bw-repair":24}},
+      {"name":"军属卫生群","weight":900,"arm":"support","echelon":"regiment","equipment":{"m113-ambulance":18,"bw-ambulance":30}},
+      {"name":"军属防化、宪兵和侦察分队","weight":650,"arm":"support","echelon":"battalion","equipment":{"bw-light-gs":56,"m113-apc":36}}
+    ]
+  },
+  {
+    "id":"NATO-WG4PGD","name":"西德第4猎兵师","lat":49.0195,"lon":12.0975,
+    "town":"雷根斯堡（Regensburg）","arm":"infantry","echelon":"division","label":"4 Jg","radius":25,"personnel":16100,
+    "equipment": {"marder":117,"m113-apc":60,"milan":117,"120mm":30,"fh-105":36,"jagdpanzer-mixed":48,"bw-light-gs":302,"bw-lkw-gs":756,"fuel-truck":80,"m113-ambulance":48,"ammo-truck":72,"leopard-1":88,"m109g-155mm":18,"m88-recovery":32,"signal-truck":36,"div-heavy-155":18,"lars-1":16,"luchs":24,"gepard":36,"biber":6,"engineer-vehicle":36,"bw-ambulance":18,"heavy-tractor":18},
+    "children": [
+      {"name":"第10猎兵旅","weight":3500,"arm":"infantry","echelon":"brigade","equipment":{"marder":36,"m113-apc":24,"milan":36,"120mm":12,"fh-105":18,"jagdpanzer-mixed":18,"bw-light-gs":90,"bw-lkw-gs":180,"fuel-truck":12,"m113-ambulance":8,"ammo-truck":8}},
+      {"name":"第11猎兵旅","weight":3500,"arm":"infantry","echelon":"brigade","equipment":{"marder":36,"m113-apc":24,"milan":36,"120mm":12,"fh-105":18,"jagdpanzer-mixed":18,"bw-light-gs":90,"bw-lkw-gs":180,"fuel-truck":12,"m113-ambulance":8,"ammo-truck":8}},
+      {"name":"第12装甲旅","weight":3700,"arm":"armor","echelon":"brigade","equipment":{"leopard-1":88,"marder":45,"m113-apc":12,"milan":45,"120mm":6,"m109g-155mm":18,"jagdpanzer-mixed":12,"bw-light-gs":72,"bw-lkw-gs":150,"fuel-truck":20,"m88-recovery":8,"m113-ambulance":8,"ammo-truck":8}},
+      {"name":"第4师部及师部连","weight":250,"arm":"headquarters","echelon":"company","equipment":{"bw-light-gs":20,"signal-truck":6}},
+      {"name":"第4师属炮兵团","weight":1250,"arm":"artillery","echelon":"regiment","equipment":{"div-heavy-155":18,"lars-1":16,"ammo-truck":36,"bw-lkw-gs":84}},
+      {"name":"第4师属侦察营","weight":500,"arm":"cavalry","echelon":"battalion","equipment":{"luchs":24,"bw-light-gs":30}},
+      {"name":"第4师属防空群","weight":700,"arm":"airDefense","echelon":"regiment","equipment":{"gepard":36,"ammo-truck":12}},
+      {"name":"第4师属工兵营","weight":600,"arm":"engineer","echelon":"battalion","equipment":{"biber":6,"engineer-vehicle":36}},
+      {"name":"第4师属通信营","weight":500,"arm":"signal","echelon":"battalion","equipment":{"signal-truck":30}},
+      {"name":"第4师属卫生营","weight":400,"arm":"support","echelon":"battalion","equipment":{"m113-ambulance":24,"bw-ambulance":18}},
+      {"name":"第4师属补给及维修分队","weight":1200,"arm":"support","echelon":"regiment","equipment":{"bw-lkw-gs":162,"fuel-truck":36,"heavy-tractor":18,"m88-recovery":24}}
+    ]
+  },
+  {
+    "id":"NATO-WG10PD","name":"西德第10装甲师","lat":48.0884,"lon":9.2164,
+    "town":"锡格马林根（Sigmaringen）","arm":"armor","echelon":"division","label":"10 Pz","radius":30,"personnel":16500,
+    "equipment": {"leopard-1":272,"marder":135,"m113-apc":36,"milan":135,"120mm":18,"m109g-155mm":54,"jagdpanzer-mixed":36,"bw-light-gs":266,"bw-lkw-gs":696,"fuel-truck":96,"m88-recovery":48,"m113-ambulance":48,"ammo-truck":72,"signal-truck":36,"div-heavy-155":18,"lars-1":16,"luchs":24,"gepard":36,"biber":6,"engineer-vehicle":36,"bw-ambulance":18,"heavy-tractor":18},
+    "children": [
+      {"name":"第28装甲旅","weight":3700,"arm":"armor","echelon":"brigade","equipment":{"leopard-1":96,"marder":45,"m113-apc":12,"milan":45,"120mm":6,"m109g-155mm":18,"jagdpanzer-mixed":12,"bw-light-gs":72,"bw-lkw-gs":150,"fuel-truck":20,"m88-recovery":8,"m113-ambulance":8,"ammo-truck":8}},
+      {"name":"第29装甲旅","weight":3700,"arm":"armor","echelon":"brigade","equipment":{"leopard-1":88,"marder":45,"m113-apc":12,"milan":45,"120mm":6,"m109g-155mm":18,"jagdpanzer-mixed":12,"bw-light-gs":72,"bw-lkw-gs":150,"fuel-truck":20,"m88-recovery":8,"m113-ambulance":8,"ammo-truck":8}},
+      {"name":"第30装甲旅","weight":3700,"arm":"armor","echelon":"brigade","equipment":{"leopard-1":88,"marder":45,"m113-apc":12,"milan":45,"120mm":6,"m109g-155mm":18,"jagdpanzer-mixed":12,"bw-light-gs":72,"bw-lkw-gs":150,"fuel-truck":20,"m88-recovery":8,"m113-ambulance":8,"ammo-truck":8}},
+      {"name":"第10师部及师部连","weight":250,"arm":"headquarters","echelon":"company","equipment":{"bw-light-gs":20,"signal-truck":6}},
+      {"name":"第10师属炮兵团","weight":1250,"arm":"artillery","echelon":"regiment","equipment":{"div-heavy-155":18,"lars-1":16,"ammo-truck":36,"bw-lkw-gs":84}},
+      {"name":"第10师属侦察营","weight":500,"arm":"cavalry","echelon":"battalion","equipment":{"luchs":24,"bw-light-gs":30}},
+      {"name":"第10师属防空群","weight":700,"arm":"airDefense","echelon":"regiment","equipment":{"gepard":36,"ammo-truck":12}},
+      {"name":"第10师属工兵营","weight":600,"arm":"engineer","echelon":"battalion","equipment":{"biber":6,"engineer-vehicle":36}},
+      {"name":"第10师属通信营","weight":500,"arm":"signal","echelon":"battalion","equipment":{"signal-truck":30}},
+      {"name":"第10师属卫生营","weight":400,"arm":"support","echelon":"battalion","equipment":{"m113-ambulance":24,"bw-ambulance":18}},
+      {"name":"第10师属补给及维修分队","weight":1200,"arm":"support","echelon":"regiment","equipment":{"bw-lkw-gs":162,"fuel-truck":36,"heavy-tractor":18,"m88-recovery":24}}
+    ]
+  },
+  {
+    "id":"NATO-WG1GEB","name":"西德第1山地师","lat":47.4921,"lon":11.0958,
+    "town":"加米施－帕滕基兴（Garmisch-Partenkirchen）","arm":"infantry","echelon":"division","label":"1 Geb","radius":25,"personnel":16300,
+    "equipment": {"m48":88,"m113-apc":60,"milan":162,"120mm":36,"fh-105":36,"jagdpanzer-mixed":48,"bw-light-gs":310,"bw-lkw-gs":762,"fuel-truck":80,"m113-ambulance":48,"ammo-truck":72,"leopard-1":44,"marder":90,"m109g-155mm":18,"m88-recovery":32,"signal-truck":36,"div-heavy-155":18,"lars-1":16,"luchs":24,"gepard":36,"biber":6,"engineer-vehicle":36,"bw-ambulance":18,"heavy-tractor":18},
+    "children": [
+      {"name":"第22山地猎兵旅","weight":3500,"arm":"infantry","echelon":"brigade","equipment":{"m48":44,"m113-apc":24,"milan":36,"120mm":12,"fh-105":18,"jagdpanzer-mixed":18,"bw-light-gs":90,"bw-lkw-gs":180,"fuel-truck":12,"m113-ambulance":8,"ammo-truck":8}},
+      {"name":"第23山地猎兵旅","weight":3500,"arm":"infantry","echelon":"brigade","equipment":{"m48":44,"m113-apc":24,"milan":36,"120mm":12,"fh-105":18,"jagdpanzer-mixed":18,"bw-light-gs":90,"bw-lkw-gs":180,"fuel-truck":12,"m113-ambulance":8,"ammo-truck":8}},
+      {"name":"第24装甲掷弹兵旅","weight":3900,"arm":"mechanized","echelon":"brigade","equipment":{"leopard-1":44,"marder":90,"m113-apc":12,"milan":90,"120mm":12,"m109g-155mm":18,"jagdpanzer-mixed":12,"bw-light-gs":80,"bw-lkw-gs":156,"fuel-truck":20,"m88-recovery":8,"m113-ambulance":8,"ammo-truck":8}},
+      {"name":"山地师部及师部连","weight":250,"arm":"headquarters","echelon":"company","equipment":{"bw-light-gs":20,"signal-truck":6}},
+      {"name":"山地师属炮兵团","weight":1250,"arm":"artillery","echelon":"regiment","equipment":{"div-heavy-155":18,"lars-1":16,"ammo-truck":36,"bw-lkw-gs":84}},
+      {"name":"山地师属侦察营","weight":500,"arm":"cavalry","echelon":"battalion","equipment":{"luchs":24,"bw-light-gs":30}},
+      {"name":"山地师属防空群","weight":700,"arm":"airDefense","echelon":"regiment","equipment":{"gepard":36,"ammo-truck":12}},
+      {"name":"山地师属工兵营","weight":600,"arm":"engineer","echelon":"battalion","equipment":{"biber":6,"engineer-vehicle":36}},
+      {"name":"山地师属通信营","weight":500,"arm":"signal","echelon":"battalion","equipment":{"signal-truck":30}},
+      {"name":"山地师属卫生营","weight":400,"arm":"support","echelon":"battalion","equipment":{"m113-ambulance":24,"bw-ambulance":18}},
+      {"name":"山地师属补给及维修分队","weight":1200,"arm":"support","echelon":"regiment","equipment":{"bw-lkw-gs":162,"fuel-truck":36,"heavy-tractor":18,"m88-recovery":24}}
+    ]
+  },
+  {
+    "id":"NATO-WG1LLD","name":"西德第1空降师（师直属及第25空降旅）","lat":49.1243,"lon":8.598,
+    "town":"布鲁赫萨尔（Bruchsal）","arm":"infantry","echelon":"division","label":"1 LL","radius":18,"personnel":3800,
+    "equipment": {"vw-181":64,"bw-signal":28,"unimog-s404":144,"bw-engineer":12,"bw-ambulance":16,"bw-fuel":12,"bw-repair":10,"milan-bw":24,"120mm-bw":12,"kraka-640":64},
+    "children": [
+      {"name":"第1空降师师部及师部连","weight":200,"arm":"headquarters","echelon":"company","equipment":{"vw-181":16,"bw-signal":4}},
+      {"name":"师属空降通信分队","weight":200,"arm":"signal","echelon":"company","equipment":{"bw-signal":12,"unimog-s404":12}},
+      {"name":"师属空降工兵分队","weight":150,"arm":"engineer","echelon":"company","equipment":{"bw-engineer":6,"unimog-s404":12}},
+      {"name":"师属卫生和勤务分队","weight":250,"arm":"support","echelon":"company","equipment":{"bw-ambulance":6,"bw-fuel":4,"bw-repair":4,"unimog-s404":24}},
+      {"name":"第25空降旅（卡尔夫）","weight":3000,"arm":"infantry","echelon":"brigade","equipment":{"bw-ambulance":10,"bw-engineer":6,"bw-fuel":8,"bw-repair":6,"bw-signal":12,"unimog-s404":96,"vw-181":48,"milan-bw":24,"120mm-bw":12,"kraka-640":64}}
+    ]
+  }
+]

@@ -1,5 +1,5 @@
 import type { SeatId } from "../model/types.js";
-import { SEAT_IDS, seatRegion, seatSide } from "../model/types.js";
+import { seatRegion, seatSide } from "../model/types.js";
 import type { RunContext } from "./core.js";
 import { RuntimeError } from "./errors.js";
 import type { RoundWorkFile, SeatLetterRecord } from "./work-types.js";
@@ -82,7 +82,7 @@ export function communicationContacts(
   seat: SeatId,
 ) {
   const side = seatSide(seat);
-  const contacts = SEAT_IDS.filter((candidate) => candidate !== seat && seatSide(candidate) === side)
+  const contacts = ctx.auth.roster.filter((candidate) => candidate !== seat && seatSide(candidate) === side)
     .map((candidate) => {
       const active = ctx.auth.activeDmParticipantIds(candidate);
       const appointments = ctx.campaign.appointments.filter(

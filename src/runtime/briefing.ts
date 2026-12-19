@@ -1,6 +1,6 @@
 import type { SeatId, Side } from "../model/types.js";
 import { reinforcementOverview } from '../simulation/reinforcement-entry.js';
-import { SEAT_IDS, seatRegion, seatSide } from "../model/types.js";
+import { seatRegion, seatSide } from "../model/types.js";
 import { effectiveSeat } from "../formations/assignment.js";
 import { queryIntelligence } from "../intelligence/query.js";
 import { loadPublishedChain } from "../storage/campaign-store.js";
@@ -28,6 +28,11 @@ const RESPONSIBILITIES: Record<SeatId, { title: string; scope: string; duties: s
     scope: "北德战区",
     duties: ["指挥配属本战区的红方部队", "提交本战区侦察与正式命令", "与同阵营总部及友邻协调"],
   },
+  "red:south": {
+    title: "红方南德战区指挥官",
+    scope: "南德战区",
+    duties: ["指挥配属本战区的红方部队", "提交本战区侦察与正式命令", "与同阵营总部及友邻协调"],
+  },
   "red:hq": {
     title: "红方总部总指挥",
     scope: "红方全局",
@@ -41,6 +46,11 @@ const RESPONSIBILITIES: Record<SeatId, { title: string; scope: string; duties: s
   "blue:northag": {
     title: "蓝方北德战区指挥官",
     scope: "北德战区",
+    duties: ["指挥配属本战区的蓝方部队", "提交本战区侦察与正式命令", "与同阵营总部及友邻协调"],
+  },
+  "blue:south": {
+    title: "蓝方南德战区指挥官",
+    scope: "南德战区",
     duties: ["指挥配属本战区的蓝方部队", "提交本战区侦察与正式命令", "与同阵营总部及友邻协调"],
   },
   "blue:hq": {

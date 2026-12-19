@@ -28,7 +28,7 @@ import {
   type FreezeOrdersInput,
 } from "./workflow.js";
 import type { RoundWorkFile } from "./work-types.js";
-import { SEAT_IDS, type SeatId as ModelSeatId } from "../model/types.js";
+import type { SeatId as ModelSeatId } from "../model/types.js";
 import {
   DecisionRuntimeServiceBase,
   type OpenRoundInput,
@@ -155,7 +155,7 @@ export class DecisionRuntimeRoundsService extends DecisionRuntimeServiceBase {
       targetHour: openingHour + 4,
       phase: round.phase,
       version: round.version,
-      counts: { seats: SEAT_IDS.length },
+      counts: { seats: auth.roster.length },
     };
     round.receipts[operationId] = makeReceipt(
       this.deps,

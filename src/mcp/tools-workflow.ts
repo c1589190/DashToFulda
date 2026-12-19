@@ -120,7 +120,7 @@ export function registerWorkflowTools(server: McpServer, run: ToolRunner, servic
   server.registerTool(
     "recon_freeze",
     {
-      description: "主推核对六席侦察决定并冻结；要求所有未撤回行动已由本席 DM 确认。",
+      description: "主推核对本局全部启用席位的侦察决定并冻结；要求所有未撤回行动已由本席 DM 确认。",
       inputSchema: {
         operationId: z.string(),
         openingHour: z.number().optional(),
@@ -168,7 +168,7 @@ export function registerWorkflowTools(server: McpServer, run: ToolRunner, servic
   server.registerTool(
     "round_freeze",
     {
-      description: "主推核对六席正式命令并冻结原令，绑定已发布侦察摘要。",
+      description: "主推核对本局全部启用席位的正式命令并冻结原令，绑定已发布侦察摘要。",
       inputSchema: {
         operationId: z.string(),
         openingHour: z.number().optional(),

@@ -1,5 +1,5 @@
 import type { SeatId } from "../model/types.js";
-import { SEAT_IDS, seatSide } from "../model/types.js";
+import { seatSide } from "../model/types.js";
 import type { AuthContext } from "./auth.js";
 import type { CampaignWorkFile, IntakeRecord, IntakeStage, Principal } from "./types.js";
 import type {
@@ -15,7 +15,7 @@ import { activeAppointmentForSeat, findDeliberation } from "./deliberation.js";
 import { memoryRecordForSeat } from "./memory.js";
 
 export function viewerSeats(auth: AuthContext): SeatId[] {
-  if (auth.host || auth.roles.has("gm")) return [...SEAT_IDS];
+  if (auth.host || auth.roles.has("gm")) return [...auth.roster];
   const seats = new Set<SeatId>();
   for (const seat of auth.dmSeats) seats.add(seat);
   for (const delegation of auth.delegations) {
@@ -262,7 +262,7 @@ export function todosFor(
       });
     }
     if (round.phase === "published") {
-      for (const seat of SEAT_IDS) {
+      for (const seat of seats) {
         const hasDelivery = round.reportDeliveries.some((item) => item.seat === seat);
         if (!hasDelivery) {
           todos.push({

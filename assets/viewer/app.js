@@ -44,7 +44,7 @@ function redraw() {
 function fit() {
   const w = stage.clientWidth,
     h = stage.clientHeight;
-  const { fullWidth, fullHeight } = projection.terrain.grid;
+  const { fullWidth, fullHeight } = map.bounds;
   const ratio = Math.min(w / fullWidth, h / fullHeight) * zoom;
   const width = fullWidth * ratio,
     height = fullHeight * ratio;
@@ -62,7 +62,7 @@ function changeZoom(factor, x = 0, y = 0) {
   fit();
 }
 function center(item) {
-  const { fullWidth, fullHeight } = projection.terrain.grid;
+  const { fullWidth, fullHeight } = map.bounds;
   const ratio = Math.min(stage.clientWidth / fullWidth, stage.clientHeight / fullHeight);
   if (isAnchor(item)) {
     const points=node.state.units.filter(u=>sameGroup(item,u) && u.location).map(u=>map.xy(u.location));
@@ -282,15 +282,16 @@ function controls() {
           (2 * Math.PI * 6371 * Math.cos((u.location.lat * Math.PI) / 180));
         extent = Math.max(extent, Math.abs(x - cx) + r, Math.abs(y - cy) + r);
       }
-      const ratio = Math.min(stage.clientWidth / grid.fullWidth, stage.clientHeight / grid.fullHeight);
+      const {fullWidth, fullHeight} = map.bounds;
+      const ratio = Math.min(stage.clientWidth / fullWidth, stage.clientHeight / fullHeight);
       const journal = el("journal");
       const margin = journal.hidden ? 0 : Math.min(journal.offsetWidth + 24, stage.clientWidth * 0.4);
       const available = Math.min(stage.clientWidth - margin, stage.clientHeight);
       zoom = Math.max(1, Math.min(128, (available * 0.37) / (extent * ratio)));
       offsetX =
-        (grid.fullWidth / 2 - cx) * ratio * zoom +
+        (fullWidth / 2 - cx) * ratio * zoom +
         (journal.offsetLeft < stage.clientWidth / 2 ? margin : -margin) / 2;
-      offsetY = (grid.fullHeight / 2 - cy) * ratio * zoom;
+      offsetY = (fullHeight / 2 - cy) * ratio * zoom;
       fit();
       el("terrain-query").textContent =
         `交战位置 · ${site.name}　${coords(site)} · 回合末部署　${units.map((u) => `${u.symbol?.label ?? u.name} ${u.combatRadiusKm ? u.combatRadiusKm + " km" : "半径未知"}`).join(" / ")}`;
@@ -331,7 +332,7 @@ function controls() {
     el("toggles").hidden = !el("toggles").hidden;
     el("layer-switch").setAttribute("aria-expanded", !el("toggles").hidden);
   };
-  if (innerWidth <= 610) el("layer-switch").click();
+  document.querySelector('.track').hidden = projection.nodes.length < 2;
   projection.nodes.forEach((n, i) => {
     const b = make("button", n.label);
     b.dataset.hour = n.hour;
@@ -348,11 +349,13 @@ function controls() {
   };
   el("in").onclick = () => changeZoom(1.25);
   el("out").onclick = () => changeZoom(0.8);
-  canvas.onwheel = (e) => {
+  canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
+    if (!e.deltaY) return;
     const r = stage.getBoundingClientRect();
-    changeZoom(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.x - r.width / 2, e.clientY - r.y - r.height / 2);
-  };
+    const delta = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? r.height : 1);
+    changeZoom(1.15 ** Math.max(-2, Math.min(2, -delta/100)), e.clientX - r.x - r.width / 2, e.clientY - r.y - r.height / 2);
+  }, {passive:false});
   let drag,
     moved = false;
   canvas.onpointerdown = (e) => {
@@ -419,7 +422,8 @@ async function init() {
     throw Error("地图图层范围与地形不一致");
   map = await national(canvas, data.terrain.grid, vectors, paintMap);
   if (!map.atlas) el('terrain-query').textContent = '未安装战区包 · 仅富尔达样例可点查';
-  installIntel(data.terrain.grid, vectors, () => node.hour);
+  const south = data.nodes[0].state.units.some(u => u.id === 'blue-south-hq');
+  installIntel(data.terrain.grid, vectors, () => node.hour, south);
   controls();
   render(data.nodes.length - 1);
   el("current-time").textContent = data.currentLabel;

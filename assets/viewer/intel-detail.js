@@ -1,6 +1,6 @@
 import { level, locate } from "./intel-map.js";
 
-export const seatName = (s) => ({ hq: "总部", fulda: "富尔达", northag: "北德" })[s.split(":")[1]];
+export const seatName = (s) => ({ hq: "总部", fulda: "富尔达", northag: "北德", south: "南德" })[s.split(":")[1]];
 export const sideName = (s) => (s === "red" ? "红方" : "蓝方");
 const confidence = { low: "低", medium: "中", high: "高" };
 export const status = {

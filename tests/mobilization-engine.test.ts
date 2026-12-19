@@ -289,7 +289,7 @@ test("5.3 返德者换装门槛与 1980 动员计划兼容", () => {
   assert.equal(reforgerGateAt(state, fourId, 72).allowed, false);
   assert.equal(reforgerGateAt(state, fourId, 96).allowed, true);
   const approvedPlans = state.mobilization!.plans.filter((plan) => plan.approval === "approved");
-  assert.equal(approvedPlans.length, 12);
+  assert.equal(approvedPlans.length, 15);
   assert.equal(approvedPlans.some((plan) => plan.motherId === "NATO-4ID"), false);
   assert.equal(reforger.reconciliation.some((item) => item.scope === "group"), true);
 });

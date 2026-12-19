@@ -1,9 +1,15 @@
-import { commandOverlay, isAnchor } from './command-overlay.js';
+import { commandOverlay } from './command-overlay.js';
 import { theater } from './atlas.js';
 import { battleEmblem } from "./battles.js";
 import { counterIndex } from './counter-index.js';
-import { counters, hitCounter } from "./cartography.js";
+import { layoutCounters, panCounters, drawCounters, hitCounter } from "./cartography.js";
 const towns = [
+  ["布拉格", 14.42, 50.08],
+  ["布尔诺", 16.61, 49.20],
+  ["上米托", 16.161, 49.954],
+  ["奥洛穆茨", 17.251, 49.593],
+  ["布伦塔尔", 17.464, 49.988],
+  ["兹沃伦", 19.126, 48.574],
   ["柏林", 13.4, 52.52],
   ["汉堡", 9.99, 53.55],
   ["慕尼黑", 11.58, 48.14],
@@ -47,14 +53,18 @@ async function load(name) {
 export async function national(canvas, g, vectors, refresh, render = {}) {
   const atlas = await theater(canvas, g, refresh);
   const preview = atlas ? 'api/atlas/' : '';
-  const [base, roads, water, country] = await Promise.all([
+  // Mapzen Terrarium z7, tiles x69–71/y40–45, crop (192,0) 384×1344.
+  // Extend the display only. Keep the atlas origin, resolution and query bounds intact.
+  const eastWidth = g.z === 9 && g.tileX === 263 && g.tileY === 160 && g.fullWidth === 4096 && g.fullHeight === 5376 ? 2304 : 0;
+  const [base, roads, water, country, east] = await Promise.all([
     load(preview + 'overview'),
     load(preview + 'roads'),
     load(preview + 'rivers'),
     fetch('/germany.json').then((r) => r.json()),
+    eastWidth ? load('east-relief') : null,
   ]);
   const c = canvas.getContext("2d"),
-    W = g.fullWidth,
+    W = g.fullWidth + eastWidth,
     H = g.fullHeight;
   const xy = ({ lon, lat }) => [
     (g.worldPixels * (lon + 180)) / 360 - g.tileX * 256,
@@ -84,6 +94,7 @@ export async function national(canvas, g, vectors, refresh, render = {}) {
   }
   const extraRoads = lines(vectors.roads.filter(([kind]) => kind === "other")),
     streams = lines(vectors.rivers.filter(([order]) => order < 4));
+  let cachedLayout;
   let scale = 1,
     left = 0,
     top = 0,
@@ -114,10 +125,13 @@ export async function national(canvas, g, vectors, refresh, render = {}) {
     c.scale(scale, scale);
     c.fillStyle = "#e5e2cf";
     c.fillRect(0, 0, W, H);
-    if (layers.relief) c.drawImage(base, 0, 0, W, H);
+    if (layers.relief) {
+      c.drawImage(base, 0, 0, g.fullWidth, H);
+      if (east) c.drawImage(east, g.fullWidth, 0, eastWidth, H);
+    }
     function overview() {
-      if (layers.roads) c.drawImage(roads, 0, 0, W, H);
-      if (layers.rivers) c.drawImage(water, 0, 0, W, H);
+      if (layers.roads) c.drawImage(roads, 0, 0, g.fullWidth, H);
+      if (layers.rivers) c.drawImage(water, 0, 0, g.fullWidth, H);
     }
     if (atlas) atlas.draw(c, layers, left, top, scale, w, h, overview);
     else overview();
@@ -203,11 +217,21 @@ export async function national(canvas, g, vectors, refresh, render = {}) {
       c.stroke();
       c.restore();
     }
-    const expanded = render.individual || zoom >= 4 || n.state.units.some(u=>u.id===selected && isAnchor(u));
-    const visible = [], view = { left, top, scale, w, h, zoom, battle, expanded };
-    if (layers.units) index(n.state.units).visible(view, visible);
-    if (layers.airports) index(n.state.airbases).visible(view, visible);
-    hits = counters(c, visible, render.detail ? 4 : zoom, w, h, hovered ?? selected, battle, expanded);
+    const expanded = render.individual ?? true;
+    // Place all cards once in map coordinates at the current scale. Panning only changes the viewport.
+    const areaW = Math.max(w, W*scale), areaH = Math.max(h, H*scale);
+    const padX = (areaW-W*scale)/2, padY = (areaH-H*scale)/2;
+    const key = [n.state.units, n.state.airbases, layers.units, layers.airports, w, h, zoom, site, expanded];
+    if (!cachedLayout || key.some((value,i) => value !== cachedLayout.key[i])) {
+      const fixedBattle = battle && {...battle, point: battle.point.map((v,i) => v - (i ? top-padY : left-padX))};
+      const view = {left:padX, top:padY, scale, w:areaW, h:areaH, zoom, battle:fixedBattle, expanded};
+      const points = [];
+      if (layers.units) index(n.state.units).visible(view,points);
+      if (layers.airports) index(n.state.airbases).visible(view,points);
+      cachedLayout = {key, groups:layoutCounters(points,render.detail ? 4 : zoom,areaW,areaH,fixedBattle,expanded)};
+    }
+    hits = panCounters(cachedLayout.groups,left-padX,top-padY,w,h);
+    drawCounters(c,hits,hovered ?? selected,battle);
     const groups = n.state.units.some(u=>u.commandGroup);
     if (groups) commandOverlay(c,canvas,hits,n.state.units,selected,render.snapshot);
     else { canvas.dataset.command=''; canvas.dataset.commandCount='0'; }
@@ -251,6 +275,7 @@ export async function national(canvas, g, vectors, refresh, render = {}) {
   }
   return {
     atlas,
+    bounds: { fullWidth: W, fullHeight: H },
     xy,
     draw,
     hit(x,y) {

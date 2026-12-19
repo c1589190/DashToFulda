@@ -31,18 +31,18 @@ function advance(state: CampaignState, endHour: number) {
 test("正式开局增援至 H+312：六支返德者分批换装与 17 项旧增援回归", () => {
   const { openingState: state } = loadScenario();
   const plan = reinforcementOverview(state);
-  assert.equal(plan.length, 23);
+  assert.equal(plan.length, 24);
   assert.equal(plan.filter((item) => item.arrived).length, 0);
   assert.equal(state.units["NATO-4ID"], undefined);
   const saveDir = makeTempDir("entry");
   initializeStore(saveDir, state);
   const saved = loadPublishedCampaign(saveDir, { log: false }).state;
   assert.equal(saved.hour, 0);
-  const recipients = ["NATO-4ID", "NATO-US3CSUP", "NATO-US3ACR", "NATO-US212FA", "NATO-US1CD", "NATO-US5MD"];
+  const recipients = ["NATO-4ID", "NATO-US3CSUP", "NATO-US3ACR", "NATO-US212FA", "NATO-US1CD", "NATO-US5MD", "NATO-US1ID"];
   for (let hour = 4; hour <= 312; hour += 4) {
     advance(saved, hour);
     const rows = reinforcementOverview(saved);
-    assert.equal(rows.length, 23);
+    assert.equal(rows.length, 24);
     for (const row of rows) {
       assert.equal(row.remaining, Math.max(0, row.hour - hour), row.unitId);
       if (recipients.includes(row.unitId)) {
@@ -87,7 +87,7 @@ test("正式开局增援至 H+312：六支返德者分批换装与 17 项旧增�
   assert.equal(saved.units["NATO-4ID"]!.equipment["m60-tank"], 260);
   assert.equal(saved.units["NATO-US5MD"]!.equipment["m60-tank"], 216);
   assert.equal(saved.units["WP-AIR-PVO"]!.equipment["su-15"], 42);
-  assert.equal(projectPublicState(saved).units.length, 117);
+  assert.equal(projectPublicState(saved).units.length, 159);
   assert.equal(reinforcementOverview(saved).every((row) => row.arrived), true);
   for (const row of reinforcementOverview(saved)) {
     if (!recipients.includes(row.unitId)) {

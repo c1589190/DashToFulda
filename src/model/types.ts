@@ -1,17 +1,30 @@
 export type Side = "red" | "blue";
-export type Region = "fulda" | "northag" | "hq";
+export type Region = "fulda" | "northag" | "south" | "hq";
 export type SeatId = `${Side}:${Region}`;
 
 export const SIDES: readonly Side[] = ["red", "blue"];
-export const REGIONS: readonly Region[] = ["fulda", "northag", "hq"];
+export const REGIONS: readonly Region[] = ["fulda", "northag", "south", "hq"];
 export const SEAT_IDS: readonly SeatId[] = [
   "red:fulda",
   "red:northag",
+  "red:south",
   "red:hq",
   "blue:fulda",
   "blue:northag",
+  "blue:south",
   "blue:hq",
 ];
+
+type SeatTree = { nodes: readonly { id: string }[] };
+const legacySeats = SEAT_IDS.filter(seat => seatRegion(seat) !== 'south');
+export function activeSeats(tree?: SeatTree): readonly SeatId[] {
+  return tree?.nodes.some(node => node.id === 'blue-south-hq') ? SEAT_IDS : legacySeats;
+}
+
+export function activeTheaters(tree?: SeatTree) {
+  return activeSeats(tree).includes('blue:south')
+    ? ['fulda', 'northag', 'south'] as const : ['fulda', 'northag'] as const;
+}
 
 export function isSeatId(value: string): value is SeatId {
   return (SEAT_IDS as readonly string[]).includes(value);

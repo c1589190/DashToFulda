@@ -1,4 +1,4 @@
-import { SEAT_IDS, seatSide, type SeatId } from "../model/types.js";
+import { seatSide, type SeatId } from "../model/types.js";
 import { approvedShares } from "../orders/air-orders.js";
 import type { FrozenOrders, OrderCandidate } from "../orders/types.js";
 import { validateSingleOrder } from "../orders/freeze.js";
@@ -14,7 +14,7 @@ export function preflight(ctx: RunContext, round: RoundWorkFile) {
   if (round.phase !== "orders_intake") throw new RuntimeError("INVALID_ROUND_STATE", "仅正式收单阶段可预检");
   const state = loadOfficialState(ctx.deps.saveDir);
   const issues: { seat?: SeatId; intakeId?: string; code: string }[] = [];
-  for (const seat of SEAT_IDS) {
+  for (const seat of ctx.auth.roster) {
     const active = Object.values(round.intake).filter(r => r.stage === "orders" && r.seat === seat && r.status !== "withdrawn");
     if (!active.length) issues.push({ seat, code: "MISSING_SEAT_DECISION" });
     if (active.length > 1) issues.push({ seat, code: "DUPLICATE_SEAT_DECISION" });

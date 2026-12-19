@@ -65,7 +65,7 @@ export interface ReconAirCommitmentInput {
   baseId: string;
   sorties: number;
   side?: Side;
-  theater?: "fulda" | "northag";
+  theater?: "fulda" | "northag" | "south";
 }
 
 export interface ReconForceInput {

@@ -47,7 +47,7 @@ test("C2 军事符号：兵种 SIDC、级别标记、阵营配色、缓存与回
     ["signal", "company", "SFGPUUS----E---"],
     ["logistics", "battalion", "SFGPUSS----F---"],
     ["transport", "company", "SFGPUST----E---"],
-    ["maintenance", "company", "SFGPUSS----E---"],
+    ["maintenance", "company", "SFGPUSX----E---"],
     ["medical", "company", "SFGPUSM----E---"],
     ["headquarters", "army", "SFGPUHQ----K---"],
     ["infantry", "armyGroup", "SFGPUCI----L---"],

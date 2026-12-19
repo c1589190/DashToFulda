@@ -1,13 +1,12 @@
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { initializeStore } from "../src/storage/campaign-store.js";
-import { loadScenario, type ScenarioRound } from "./fixture-scenario.js";
+import { FIXTURE_SEATS as SEAT_IDS, loadScenario, type ScenarioRound } from "./fixture-scenario.js";
 import { seedIntelligence, type IntelSeed } from "../src/intelligence/index.js";
 import { Logger } from "../src/logging/index.js";
 import { DecisionRuntimeService } from "../src/runtime/service.js";
 import type { Principal } from "../src/runtime/types.js";
 import type { SeatId } from "../src/model/types.js";
-import { SEAT_IDS } from "../src/model/types.js";
 import { MemorySink, makeTempDir } from "./helpers.js";
 
 export const TOKENS = {

@@ -1,0 +1,397 @@
+[
+  {
+    "id": "WP-CS10VA",
+    "name": "捷军第10航空集团军直属群",
+    "lat": 50.21,
+    "lon": 15.836,
+    "town": "Hradec Králové",
+    "arm": "air",
+    "echelon": "army",
+    "label": "10 VA ČS",
+    "radius": 18,
+    "personnel": 480,
+    "equipment": {
+      "an-2": 6,
+      "mi-8": 4
+    },
+    "children": [
+      {
+        "name": "第10航空集团军司令部及通信分队（估）",
+        "weight": 120,
+        "arm": "headquarters",
+        "echelon": "battalion",
+        "equipment": {
+          "an-2": 2,
+          "mi-8": 2
+        }
+      },
+      {
+        "name": "第10航空集团军直属联络飞行分队（估）",
+        "weight": 80,
+        "arm": "air",
+        "echelon": "company",
+        "equipment": {
+          "an-2": 4,
+          "mi-8": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "WP-CS1FAD",
+    "name": "捷军第1歼击航空兵师",
+    "lat": 49.297,
+    "lon": 14.467,
+    "town": "Bechyně",
+    "arm": "air",
+    "echelon": "division",
+    "label": "1 SLD ČS",
+    "radius": 18,
+    "personnel": 2000,
+    "equipment": {
+      "mi-2": 2,
+      "mig-21mf": 104,
+      "mig-21u-um": 12
+    },
+    "children": [
+      {
+        "name": "第1歼击航空兵师指挥分队（估）",
+        "weight": 200,
+        "arm": "headquarters",
+        "echelon": "company",
+        "equipment": {
+          "mi-2": 2
+        }
+      },
+      {
+        "name": "第4歼击航空团（帕尔杜比采）",
+        "weight": 600,
+        "arm": "air",
+        "echelon": "regiment",
+        "equipment": {
+          "mig-21mf": 36,
+          "mig-21u-um": 4
+        }
+      },
+      {
+        "name": "第5歼击航空团（利涅）",
+        "weight": 600,
+        "arm": "air",
+        "echelon": "regiment",
+        "equipment": {
+          "mig-21mf": 36,
+          "mig-21u-um": 4
+        }
+      },
+      {
+        "name": "第9歼击航空团（贝希涅）",
+        "weight": 600,
+        "arm": "air",
+        "echelon": "regiment",
+        "equipment": {
+          "mig-21mf": 32,
+          "mig-21u-um": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "WP-CS34FBD",
+    "name": "捷军第34歼击轰炸航空兵师",
+    "lat": 49.939,
+    "lon": 15.383,
+    "town": "Čáslav",
+    "arm": "air",
+    "echelon": "division",
+    "label": "34 SBLD ČS",
+    "radius": 18,
+    "personnel": 2300,
+    "equipment": {
+      "mi-8": 2,
+      "su-7b": 62,
+      "mig-21u-um": 8,
+      "mig-23bn": 60,
+      "mig-23ub": 8
+    },
+    "children": [
+      {
+        "name": "第34师指挥及联络分队（估）",
+        "weight": 200,
+        "arm": "headquarters",
+        "echelon": "company",
+        "equipment": {
+          "mi-8": 2
+        }
+      },
+      {
+        "name": "第6歼击轰炸航空团（普热罗夫）",
+        "weight": 520,
+        "arm": "air",
+        "echelon": "regiment",
+        "equipment": {
+          "su-7b": 32,
+          "mig-21u-um": 4
+        }
+      },
+      {
+        "name": "第20歼击轰炸航空团（纳梅什季）",
+        "weight": 550,
+        "arm": "air",
+        "echelon": "regiment",
+        "equipment": {
+          "su-7b": 30,
+          "mig-21u-um": 4
+        }
+      },
+      {
+        "name": "第28歼击轰炸航空团（恰斯拉夫）",
+        "weight": 550,
+        "arm": "air",
+        "echelon": "regiment",
+        "equipment": {
+          "mig-23bn": 30,
+          "mig-23ub": 4
+        }
+      },
+      {
+        "name": "第30歼击轰炸航空团（赫拉德茨－克拉洛韦）",
+        "weight": 480,
+        "arm": "air",
+        "echelon": "regiment",
+        "equipment": {
+          "mig-23bn": 30,
+          "mig-23ub": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "WP-CS47RAP",
+    "name": "捷军第47侦察航空团",
+    "lat": 50.013,
+    "lon": 15.774,
+    "town": "Pardubice",
+    "arm": "air",
+    "echelon": "regiment",
+    "label": "47 RLP ČS",
+    "radius": 16,
+    "personnel": 620,
+    "equipment": {
+      "mig-21r": 32,
+      "mig-21u-um": 4,
+      "an-2": 2
+    },
+    "children": [
+      {
+        "name": "第47侦察航空团第1飞行大队（估）",
+        "weight": 260,
+        "arm": "recon",
+        "echelon": "battalion",
+        "equipment": {
+          "mig-21r": 16,
+          "mig-21u-um": 2
+        }
+      },
+      {
+        "name": "第47侦察航空团第2飞行大队（估）",
+        "weight": 260,
+        "arm": "recon",
+        "echelon": "battalion",
+        "equipment": {
+          "mig-21r": 16,
+          "mig-21u-um": 2
+        }
+      },
+      {
+        "name": "第47侦察航空团机务及场站分队（估）",
+        "weight": 100,
+        "arm": "support",
+        "echelon": "company",
+        "equipment": {
+          "an-2": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "WP-CSHELI",
+    "name": "捷军第10航空集团军直升机部队",
+    "lat": 49.718,
+    "lon": 13.36,
+    "town": "Plzeň-Bory",
+    "arm": "air",
+    "echelon": "brigade",
+    "label": "CS HELI",
+    "radius": 16,
+    "personnel": 1500,
+    "equipment": {
+      "mi-24": 20,
+      "mi-8t": 24,
+      "mi-2": 12,
+      "mi-24d": 20,
+      "mi-8": 2
+    },
+    "children": [
+      {
+        "name": "第11直升机团（比尔森－博里）",
+        "weight": 550,
+        "arm": "air",
+        "echelon": "regiment",
+        "equipment": {
+          "mi-24": 20,
+          "mi-8t": 12,
+          "mi-2": 6
+        }
+      },
+      {
+        "name": "第51直升机团（普罗斯捷约夫）",
+        "weight": 550,
+        "arm": "air",
+        "echelon": "regiment",
+        "equipment": {
+          "mi-24d": 20,
+          "mi-8t": 12,
+          "mi-2": 6
+        }
+      },
+      {
+        "name": "直升机部队机务及场站分队（估）",
+        "weight": 200,
+        "arm": "support",
+        "echelon": "battalion",
+        "equipment": {
+          "mi-8": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "WP-CSTRANS",
+    "name": "捷军第10航空集团军运输航空群",
+    "lat": 49.696,
+    "lon": 18.111,
+    "town": "Mošnov",
+    "arm": "air",
+    "echelon": "brigade",
+    "label": "CS TRANS",
+    "radius": 16,
+    "personnel": 620,
+    "equipment": {
+      "an-12": 10,
+      "an-26": 22,
+      "il-14": 4,
+      "an-2": 18,
+      "mi-8": 2
+    },
+    "children": [
+      {
+        "name": "第1运输航空团（莫什诺夫）",
+        "weight": 420,
+        "arm": "air",
+        "echelon": "regiment",
+        "equipment": {
+          "an-12": 10,
+          "an-26": 22,
+          "il-14": 4,
+          "an-2": 18
+        }
+      },
+      {
+        "name": "运输航空机务及场站分队（估）",
+        "weight": 150,
+        "arm": "support",
+        "echelon": "company",
+        "equipment": {
+          "mi-8": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "WP-CS3PVO",
+    "name": "捷军第3国土防空师",
+    "lat": 50.327,
+    "lon": 13.518,
+    "town": "Žatec",
+    "arm": "air",
+    "echelon": "division",
+    "label": "3 PVO ČS",
+    "radius": 18,
+    "personnel": 1500,
+    "equipment": {
+      "mi-8": 2,
+      "mig-23mf": 30,
+      "mig-23ub": 8,
+      "mig-23m": 36
+    },
+    "children": [
+      {
+        "name": "第3国土防空师指挥分队（估）",
+        "weight": 150,
+        "arm": "headquarters",
+        "echelon": "company",
+        "equipment": {
+          "mi-8": 2
+        }
+      },
+      {
+        "name": "第1歼击航空团（捷克布杰约维采）",
+        "weight": 500,
+        "arm": "air",
+        "echelon": "regiment",
+        "equipment": {
+          "mig-23mf": 30,
+          "mig-23ub": 4
+        }
+      },
+      {
+        "name": "第11歼击航空团（扎泰茨）",
+        "weight": 500,
+        "arm": "air",
+        "echelon": "regiment",
+        "equipment": {
+          "mig-23m": 36,
+          "mig-23ub": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "WP-CS2PVO",
+    "name": "捷军第2国土防空师",
+    "lat": 49.151,
+    "lon": 16.694,
+    "town": "Brno",
+    "arm": "air",
+    "echelon": "division",
+    "label": "2 PVO ČS",
+    "radius": 18,
+    "personnel": 920,
+    "equipment": {
+      "mi-8": 2,
+      "mig-21mf": 30,
+      "mig-21u-um": 4
+    },
+    "children": [
+      {
+        "name": "第2国土防空师指挥分队（估）",
+        "weight": 120,
+        "arm": "headquarters",
+        "echelon": "company",
+        "equipment": {
+          "mi-8": 2
+        }
+      },
+      {
+        "name": "第8歼击航空团（布尔诺）",
+        "weight": 500,
+        "arm": "air",
+        "echelon": "regiment",
+        "equipment": {
+          "mig-21mf": 30,
+          "mig-21u-um": 4
+        }
+      }
+    ]
+  }
+]

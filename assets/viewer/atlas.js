@@ -85,6 +85,13 @@ export async function inspectTerrain(output, map, grid, x, y) {
   const id = ++queryId, [px, py] = map.point(x, y);
   const site = map.atlas?.nearest(x, y);
   const col = Math.floor(px), row = Math.floor(py);
+  if (col >= grid.fullWidth && col < map.bounds.fullWidth && row >= 0 && row < grid.fullHeight) {
+    const lon = (px + grid.tileX * 256) / grid.worldPixels * 360 - 180;
+    const lat = Math.atan(Math.sinh(Math.PI * (1-2*(py + grid.tileY * 256)/grid.worldPixels))) * 180 / Math.PI;
+    output.title = '';
+    output.textContent = `${lon.toFixed(4)}°E ${lat.toFixed(4)}°N · 东侧参考图，无精确地形数据`;
+    return;
+  }
   const a = col - grid.crop.col, b = row - grid.crop.row;
   const path = map.atlas ? `atlas/point?col=${col}&row=${row}` : `terrain/point?col=${a}&row=${b}`;
   output.textContent = '读取地形…';

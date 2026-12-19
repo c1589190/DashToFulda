@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import type { CampaignState } from "../src/model/campaign.js";
 import type { FrozenOrders, OrderAction, OrderCandidate } from "../src/orders/types.js";
 import { freezeOrders } from "../src/orders/freeze.js";
-import { SEAT_IDS, type SeatId } from "../src/model/types.js";
+import { activeSeats, type SeatId } from "../src/model/types.js";
 import { buildMobilizationState, mobilizationReferee } from "./mobilization-helpers.js";
 import { attachReforgerPlan } from "../src/reforger/plan.js";
 import { runTrial } from "../src/simulation/trial.js";
@@ -96,7 +96,7 @@ export function ordersWithActions(
   state: CampaignState,
   actionsBySeat: Partial<Record<SeatId, OrderAction[]>> = {},
 ): FrozenOrders {
-  const candidates: OrderCandidate[] = SEAT_IDS.map((seat) => {
+  const candidates: OrderCandidate[] = activeSeats(state.formations).map((seat) => {
     const actions = actionsBySeat[seat];
     const base = {
       id: `order-${seat}-${state.hour}`,

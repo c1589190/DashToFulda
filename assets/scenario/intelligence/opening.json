@@ -1,6 +1,18 @@
 {
   "reports": [
     {
+      "side":"red", "intelUnitId":"RD-S01", "reportId":"RD-S01-0", "observedAtHour":0,
+      "description":"安斯巴赫附近发现装甲车辆，建制和规模未确认。", "identification":"signs", "confidence":"low",
+      "estimatedPosition":{"lon":10.60,"lat":49.32,"errorRadiusKm":12},
+      "targetUnitIds":["NATO-US1AD"], "recipients":[{"seat":"red:south","availableAtHour":0}]
+    },
+    {
+      "side":"blue", "intelUnitId":"BL-S01", "reportId":"BL-S01-0", "observedAtHour":0,
+      "description":"米洛维采一带报告有车辆活动，番号未明。", "identification":"signs", "confidence":"low",
+      "estimatedPosition":{"lon":14.93,"lat":50.2,"errorRadiusKm":12},
+      "targetUnitIds":["WP-15GTD"], "recipients":[{"seat":"blue:south","availableAtHour":0}]
+    },
+    {
       "side":"blue", "intelUnitId":"BL-017", "reportId":"BL-017-0", "observedAtHour":0,
       "description":"富尔达东侧有履带车辆活动。目击者只听到发动机声，尚未确认车辆种类。",
       "identification":"signs", "confidence":"low",

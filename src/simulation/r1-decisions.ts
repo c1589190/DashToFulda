@@ -300,7 +300,7 @@ export interface ReportAccessEntry {
 export function collectDraftReportEntries(referee: {
   ground?: { observations?: unknown[]; engagements?: unknown[] };
   strikes?: unknown[];
-}): ReportAccessEntry[] {
+}, tree?: CampaignState['formations']): ReportAccessEntry[] {
   const drafts: Array<Record<string, unknown>> = [];
   for (const raw of referee.ground?.observations ?? []) {
     if (raw && typeof raw === "object") drafts.push(raw as Record<string, unknown>);
@@ -359,7 +359,7 @@ export function collectDraftReportEntries(referee: {
                 ? { deliveredAtHour: item.deliveredAtHour as number | null }
                 : {}),
             }))
-        : defaultSideRecipients(side, availableAtHour);
+        : defaultSideRecipients(side, availableAtHour, tree);
     entries.push({
       id: `${reportId}@v1`,
       reportId,

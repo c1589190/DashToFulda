@@ -184,7 +184,7 @@ export function applyReport(
   ) {
     throw new IntelligenceError("INVALID_REPORT", "报告有效期无效");
   }
-  const recipients = validateRecipients(draft.side, draft.recipients, observedAtHour).map(
+  const recipients = validateRecipients(draft.side, draft.recipients, observedAtHour, state.formations).map(
     (recipient) => ({
       ...recipient,
       availableAtHour: Math.max(recipient.availableAtHour, availableAtHour),

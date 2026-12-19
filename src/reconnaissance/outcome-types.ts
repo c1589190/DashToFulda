@@ -109,7 +109,7 @@ export interface ReconAirUse {
   sorties: number;
   coefficient: number;
   effectiveSorties: number;
-  theater?: "fulda" | "northag";
+  theater?: "fulda" | "northag" | "south";
 }
 
 export interface ReconResourceUse {

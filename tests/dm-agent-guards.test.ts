@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DeliberationExecutor } from "../src/runtime/agent-executor.js";
 import { setupRuntime, TOKENS } from "./runtime-helpers.js";
-import { SEAT_IDS } from "../src/model/types.js";
+import { FIXTURE_SEATS as SEAT_IDS } from './fixture-scenario.js';
 
 function setup() {
   const env = setupRuntime("agent-review", { seats: false });

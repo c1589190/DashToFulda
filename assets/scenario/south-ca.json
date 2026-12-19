@@ -1,0 +1,18 @@
+[
+  {
+    "id":"NATO-CA4CMBG", "name":"加拿大第4机械化旅群", "label":"4 CMBG",
+    "lat":48.3397, "lon":7.8738, "town":"Lahr", "radius":15,
+    "arm":"mechanized", "echelon":"brigade", "personnel":3268,
+    "equipment":{"leopard-1":59,"m113-apc":122,"m113-recce":18,"m109a1-155mm":18,"m577-command":10,"avlb-bridge":4,"engineer-truck":12,"light-utility":60,"eu-truck-gs":100,"fuel-truck":18,"ammo-truck":24,"m113-ambulance":8},
+    "children":[
+      {"name":"第4机械化旅群司令部与通信中队","arm":"headquarters","echelon":"company","weight":160,"equipment":{"m577-command":4,"light-utility":12}},
+      {"name":"加拿大皇家龙骑兵团","arm":"armor","echelon":"regiment","weight":540,"equipment":{"leopard-1":59,"m113-recce":10,"m113-apc":10,"m577-command":2}},
+      {"name":"加拿大皇家团第3营","arm":"mechanized","echelon":"battalion","weight":620,"equipment":{"m113-apc":50,"m113-recce":4,"m577-command":1,"light-utility":10}},
+      {"name":"皇家第22团第1营","arm":"mechanized","echelon":"battalion","weight":620,"equipment":{"m113-apc":50,"m113-recce":4,"m577-command":1,"light-utility":10}},
+      {"name":"加拿大皇家骑炮兵第1团","arm":"artillery","echelon":"regiment","weight":410,"equipment":{"m109a1-155mm":18,"m577-command":2,"ammo-truck":24}},
+      {"name":"第4战斗工兵团","arm":"engineer","echelon":"regiment","weight":260,"equipment":{"avlb-bridge":4,"engineer-truck":12,"m113-apc":12}},
+      {"name":"第4勤务营","arm":"support","echelon":"battalion","weight":510,"equipment":{"eu-truck-gs":100,"fuel-truck":18,"light-utility":20}},
+      {"name":"第4野战救护队与旅宪兵分队","arm":"support","echelon":"company","weight":148,"equipment":{"m113-ambulance":8,"light-utility":8}}
+    ]
+  }
+]

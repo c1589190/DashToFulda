@@ -19,12 +19,12 @@
 
 ## 二、编成、分组与初始库存
 
-- 默认单池：八站共享一个受领组 `us-reforger-1980`，覆盖六支返德地面部队，避免虚构某站专供某师。
+- 默认单池：八站共享一个受领组 `us-reforger-1980`，覆盖七支返德地面部队，避免虚构某站专供某师。第七支 `NATO-US1ID` 是美军第1步兵师本土余部，已扣除驻德第3旅 `NATO-US1IDF`；其剧本估算详见 [南德后续增援说明](south-1id.md)。
 - 每型号按全组目标合计 `Q` 初始化 `floor(1.2 × Q)` 件（定点 `coverageBasisPoints=12000`），按站点权重用最大余数法、稳定 ID 破同分分配到各站。
 - 四类渠道：`carried` 人员随身轻武器保留在编制树；`prepositioned` 重装备从旧直属库存移出建库；`airlift` 航空等另运项在途，按 `airliftDeliveryHour` 一次交付；`target` 每项只归入一个渠道。
 - 第 4 师旧发放表（`NATO-4ID`）的 25 个型号全部显式分类；其余五支以 `assets/legacy/units/NATO-*/formation.json` 直属装备移出量核对预置/另运，人员原账不变，期初损失为零。
 
-### 六支受领单位时间表（H+ 小时）
+### 受领单位时间表（H+ 小时）
 
 |单位|人员到达|换装截止|集结完成|可行动时刻|接收地|
 |---|---:|---:|---:|---:|---|
@@ -34,6 +34,7 @@
 |NATO-US212FA|96|168|192|192|52.279, 7.439|
 |NATO-US1CD|120|216|240|240|52.430, 7.068|
 |NATO-US5MD|168|288|312|312|52.692, 7.292|
+|NATO-US1ID（剧本估算）|96|168|192|192|49.4875, 8.466|
 
 ### 六支部队直属装备通道对照表
 
@@ -195,4 +196,4 @@ git diff --check
 - 快照外置、逐轮历史、改判失签、跨进程续推与重复提交：`tests/reforger-persistence.test.ts`。
 - 白名单日志、失败标志、敏感字段与轮转：`tests/reforger-logging.test.ts`。
 - 分方投影/简报/战报权限与敌方可见性：`tests/reforger-visibility.test.ts`。
-- 正式 1980 剧本 H+312 六支逐项时间、库存与 17 项旧增援：`tests/reforger-acceptance.test.ts`、`tests/reinforcement-entry.test.ts`。
+- 正式 1980 剧本 H+312 七支逐项时间、库存与 17 项旧增援：`tests/reforger-acceptance.test.ts`、`tests/reinforcement-entry.test.ts`。

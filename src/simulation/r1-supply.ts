@@ -15,8 +15,8 @@ function mapSideLevel(side: Side, airSituation: R1AirSituation | undefined, thea
   if (!airSituation?.theaters) return undefined;
   const enemy = side === "red" ? "blue" : "red";
   const tiers = theater
-    ? [airSituation.theaters[theater as "fulda" | "northag"]]
-    : [airSituation.theaters.fulda, airSituation.theaters.northag];
+    ? [airSituation.theaters[theater as keyof R1AirSituation['theaters']]]
+    : Object.values(airSituation.theaters);
   for (const item of tiers) {
     if (!item) continue;
     const tier = enemy === "red" ? item.redTier : item.blueTier;
@@ -64,7 +64,7 @@ interface SupplyEntry {
   nodeId?: string;
   nodeAvailable?: boolean;
   available?: boolean;
-  theater?: "fulda" | "northag";
+  theater?: "fulda" | "northag" | "south";
   basis?: string;
   [key: string]: unknown;
 }

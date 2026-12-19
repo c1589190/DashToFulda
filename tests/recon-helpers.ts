@@ -15,7 +15,7 @@ import {
   type ReconRules,
   type ReconSupportApproval,
 } from "../src/reconnaissance/index.js";
-import { SEAT_IDS, type SeatId } from "../src/model/types.js";
+import { activeSeats, type SeatId } from "../src/model/types.js";
 
 export const RULES: ReconRules = {
   deadlineMinutes: 60,
@@ -103,7 +103,7 @@ export function freezeFor(
 ) {
   const candidates: ReconRequestCandidate[] = [];
   const confirmations: import("../src/reconnaissance/types.js").ReconConfirmation[] = [];
-  for (const seat of SEAT_IDS) {
+  for (const seat of activeSeats(state.formations)) {
     const seatItems = active.filter((item) => item.seat === seat);
     const items = seatItems.length > 0 ? seatItems : [{ seat, id: `none-${seat}`, kind: "none" as const }];
     for (const item of items) {
@@ -155,4 +155,3 @@ export function referee(tasks: ReconRefereeInput["tasks"], overrides: Partial<Re
     ...overrides,
   };
 }
-

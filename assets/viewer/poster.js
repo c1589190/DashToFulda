@@ -8,6 +8,8 @@ const download = document.querySelector('button');
 const status = document.querySelector('#status');
 const c = canvas.getContext('2d');
 const names = {blue:'北约', red:'华约'};
+const southSeat = view==='blue:south' || view==='red:south';
+const faction = southSeat ? view.split(':')[0] : view;
 const ink='#152c3d', paper='#f6f4eb';
 const text=(value,x,y,size,color=ink,width=3000,align='left',outline=false)=>{
   c.fillStyle=color;c.font=`600 ${size}px "Microsoft YaHei", "Noto Sans SC", sans-serif`;
@@ -28,10 +30,10 @@ async function opening(){
     if(!first)throw Error('未找到 H+0 快照');
     return {units:first.state.units,contacts:[],campaignId:p.campaignId};
   }
-  if(!Object.hasOwn(names,view))throw Error('未知视角');
+  if(!Object.hasOwn(names,faction))throw Error('未知视角');
   const frame=await json(`/api/intelligence?node=0&view=${view}`);
   if(frame.view!==view || frame.hour!==0)throw Error('情报时点或阵营不匹配');
-  return {...frame,units:frame.units.filter(u=>u.side===view),contacts:frame.contacts.filter(t=>t.side===view)};
+  return {...frame,units:frame.units.filter(u=>u.side===faction),contacts:frame.contacts.filter(t=>t.side===faction)};
 }
 const rows = new Map();
 const cell = (col,row) => `${'ABCDEFGH'[col]}${row+1}`;
@@ -57,6 +59,7 @@ function roster(side,units,x,positions){
   if(view==='gm') text(`${count.toLocaleString('en-US')} 人`,x+562,212,32,'white',230,'right');
   const sections=new Set(units.map(u=>u.commandGroup?.code));
   const height=Math.min(40,Math.floor(2090/(sections.size+units.length)));
+  const size=Math.min(24,height-3);
   let y=256-height/2,previous=null;
   units.forEach((u,i)=>{
     const group=u.commandGroup;
@@ -64,17 +67,17 @@ function roster(side,units,x,positions){
       previous=group?.code;
       y+=height;
       block(x,y-height/2,584,height,color);
-      text(group?`${group.code}    ${group.name}`:'其他部队及战区指挥部',x+10,y,22,'white',552);
+      text(group?`${group.code}    ${group.name}`:'其他部队及战区指挥部',x+10,y,Math.min(22,size),'white',552);
     }
     y+=height;
     const p=positions.get(u.id);
     const ref=gridRef(p);
     rows.set(u.id,{unit:u,p,x,y,ref,height});
     block(x,y-height/2,584,height,isAnchor(u)?'#ffe7aa':i%2===0?'#e3e7e4':paper);
-    text(ref,x+8,y,22,'#50606b',45);
-    text(u.posterCode,x+60,y,23,color,125);
-    text((isAnchor(u)?'★ ':group?.estimated?'* ':'')+u.name,x+193,y,24,ink,view==='gm'?274:380);
-    if(view==='gm') text(u.personnel.toLocaleString('en-US'),x+568,y,24,color,100,'right');
+    text(ref,x+8,y,Math.min(22,size),'#50606b',45);
+    text(u.posterCode,x+60,y,Math.min(23,size),color,125);
+    text((isAnchor(u)?'★ ':group?.estimated?'* ':'')+u.name,x+193,y,size,ink,view==='gm'?274:380);
+    if(view==='gm') text(u.personnel.toLocaleString('en-US'),x+568,y,size,color,100,'right');
   });
 }
 function reports(contacts){
@@ -94,10 +97,13 @@ function reports(contacts){
 }
 async function render(){
   const [data,vectors]=await Promise.all([opening(),json('/layers.json')]);
+  if (!data.units.some(u=>u.id.endsWith('-south-hq'))) {
+    for (const link of document.querySelectorAll('a[href$=":south"]')) link.hidden=true;
+  }
   const codes=new Set();
   for(const u of data.units){
     u.posterCode=u.id.replace(/^(NATO|WP)-AIR-/,(_,prefix)=>prefix[0]+'-')
-      .replace(/^(NATO|WP)-/,'').replace(/^(blue|red)-(.+)$/,(_,side,id)=>side[0].toUpperCase()+'-'+({command:'HQ','north-hq':'NORTH','central-hq':'CEN'}[id]??id));
+      .replace(/^(NATO|WP)-/,'').replace(/^(blue|red)-(.+)$/,(_,side,id)=>side[0].toUpperCase()+'-'+({command:'HQ','north-hq':'NORTH','central-hq':'CEN','south-hq':'SOUTH'}[id]??id));
     if(codes.has(u.posterCode))u.posterCode=u.id;
     codes.add(u.posterCode);
   }
@@ -107,7 +113,7 @@ async function render(){
   const paint=await openingMap(vectors, {tasks:[], ...data});
   canvas.width=3120;canvas.height=2480;
   block(0,0,3120,2480,paper);block(0,0,3120,148,ink);
-  const title=view==='gm'?'双方初始兵力总览   /   主持人限阅':`${names[view]}初始情报态势   /   本方限阅`;
+  const title=view==='gm'?'双方初始兵力总览   /   主持人限阅':`${names[faction]}${southSeat?'南德席':''}初始情报态势   /   本方限阅`;
   text(`H+0     ${title}`,40,74,57,'white');
   text(`${data.campaignId}     /     开局快照`,3070,74,37,'#edcb87',1120,'right');
   const detail=document.querySelector('#detail');
@@ -119,9 +125,8 @@ async function render(){
     c.drawImage(source,624,170,1872,2180);
     drawGrid(positions);
     rows.clear();
-    for(const side of view==='gm'?['blue','red']:[view]){
+    for(const side of view==='gm'?['blue','red']:[faction]){
       const units=data.units.filter(u=>u.side===side);
-      if(units.length>52)throw Error('单方兵牌超过 52 张，无法完整排版');
       roster(side,units,side==='red'&&view==='gm'?2516:20,positions);
     }
     canvas.dataset.counters=source.dataset.counters;
@@ -187,7 +192,7 @@ async function render(){
   download.onclick=()=>clean.toBlob(blob=>{
     if(!blob){status.textContent='生成 PNG 失败';return;}
     const link=document.createElement('a');link.href=URL.createObjectURL(blob);
-    link.download=`${data.campaignId}-H0-${view}.png`;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    link.download=`${data.campaignId}-H0-${view.replace(':','-')}.png`;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
   });
 }
 render().catch(error=>{status.textContent=error.message;});

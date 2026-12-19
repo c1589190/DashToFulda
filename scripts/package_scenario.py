@@ -24,8 +24,12 @@ def read_file(name):
 def inputs():
     paths = ['assets/scenario/' + name for name in (
         'scenario.json', 'formations.json', 'state-h0.json', 'airbases.json', 'combat-radii.json', 'command-groups.json',
-        'mobilization.json', 'mob1980.json', 'reforger.json', 'round-0.json', 'round-1.json', 'intelligence/opening.json',
+        'mobilization.json', 'mob1980.json', 'south-reserve-mobilization.json', 'reforger.json', 'round-0.json', 'round-1.json', 'intelligence/opening.json',
         'intelligence/round-0.json', 'intelligence/round-4.json',
+        'south-us.json', 'south-sov.json',
+        'south-cs.json', 'south-frg.json', 'south-ca.json',
+        'south-cs4.json', 'south-cs-reserve.json', 'south-1id.json',
+        'south-air-wp.json', 'south-air-cs.json', 'south-air-nato.json',
     )]
     paths += [
         'assets/orbat/equipment-catalog.json', 'assets/legacy/manifest.json', 'assets/legacy/README.md',
@@ -34,6 +38,10 @@ def inputs():
         'docs/combat-radius-basis.md', 'docs/unit-completion.md', 'docs/legacy-scenario-migration.md',
         'docs/mobilization-rules.md', 'docs/formation-mobilization.md', 'docs/mobilization-research.md', 'docs/mob1980.md',
         'docs/reforger-pomcus.md', 'docs/reinforcement-history.md',
+        'docs/south-us.md', 'docs/south-sov.md',
+        'docs/south-cs.md', 'docs/south-frg.md', 'docs/south-ca.md',
+        'docs/south-cs4.md', 'docs/south-cs-reserve.md', 'docs/south-1id.md',
+        'docs/south-air.md',
     ]
     manifest = json.loads(read_file('assets/legacy/manifest.json'))
     ids = [unit['motherId'] for unit in manifest['units']]

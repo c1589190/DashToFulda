@@ -1,6 +1,6 @@
 import { isAnchor, sameGroup, roleName } from './command-overlay.js';
 const hq = (u) => !u.commandGroup && u.symbol?.arm === "headquarters";
-const names = { blue: "蓝方", red: "红方", fulda: "富尔达", northag: "北德", hq: "总部" };
+const names = { blue: "蓝方", red: "红方", fulda: "富尔达", northag: "北德", south: "南德", hq: "总部" };
 const label = (s) =>
   s
     ? s

@@ -29,7 +29,7 @@ export function commandOverlay(c, canvas, hits, units, selected, poster) {
       c.strokeStyle='#182637';c.lineWidth=6;c.strokeRect(x-w/2-2,y-h/2-2,w+4,h+4);
       c.strokeStyle=u===root?'#ff9d30':'#ffed43';c.lineWidth=3;c.strokeRect(x-w/2-2,y-h/2-2,w+4,h+4);
     }
-    if(!isAnchor(u) && !poster) continue;
+    if(!poster) continue;
     const title=(isAnchor(u)?'★ ':'')+group.code+(group.estimated?'*':'');
     c.font=`bold ${poster?13:11}px sans-serif`;
     const width=c.measureText(title).width+8;

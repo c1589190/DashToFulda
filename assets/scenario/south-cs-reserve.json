@@ -1,0 +1,565 @@
+[
+  {
+    "id": "WP-CS13TD",
+    "name": "捷军第13坦克师（高配架子师）",
+    "lat": 48.561,
+    "lon": 18.177,
+    "town": "Topoľčany",
+    "arm": "armor",
+    "echelon": "division",
+    "label": "13 TD ČS",
+    "radius": 28,
+    "personnel": 7800,
+    "equipment": {
+      "uaz-gs": 16,
+      "btr-command": 14,
+      "signal-truck": 36,
+      "t-54-t-55": 319,
+      "zil-ural-gs": 574,
+      "bmp-1": 31,
+      "btr-60": 111,
+      "120-pm-43": 18,
+      "d-30": 54,
+      "d-20": 12,
+      "gun-tractor": 48,
+      "ammo-truck": 84,
+      "zu-23-2": 24,
+      "aa-tractor": 24,
+      "brdm-2": 18,
+      "engineer-vehicle": 18,
+      "engineer-tracked": 6,
+      "uaz-452a": 24,
+      "fuel-truck": 60
+    },
+    "children": [
+      {
+        "name": "第13坦克师司令部及警卫分队（估）",
+        "weight": 220,
+        "arm": "headquarters",
+        "echelon": "battalion",
+        "equipment": {
+          "uaz-gs": 8,
+          "btr-command": 4,
+          "signal-truck": 12
+        }
+      },
+      {
+        "name": "第10坦克团（马丁）",
+        "weight": 420,
+        "arm": "armor",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 96,
+          "zil-ural-gs": 70
+        }
+      },
+      {
+        "name": "第15坦克团（马丁）",
+        "weight": 420,
+        "arm": "armor",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 96,
+          "zil-ural-gs": 70
+        }
+      },
+      {
+        "name": "第64坦克团（莱维采）",
+        "weight": 420,
+        "arm": "armor",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 96,
+          "zil-ural-gs": 70
+        }
+      },
+      {
+        "name": "第8摩步团（瓦伊诺里）",
+        "weight": 590,
+        "arm": "mechanized",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 31,
+          "bmp-1": 19,
+          "btr-60": 111,
+          "zil-ural-gs": 100,
+          "120-pm-43": 18
+        }
+      },
+      {
+        "name": "第3炮兵团（塞尼察）",
+        "weight": 430,
+        "arm": "artillery",
+        "echelon": "regiment",
+        "equipment": {
+          "d-30": 54,
+          "d-20": 12,
+          "gun-tractor": 48,
+          "zil-ural-gs": 60,
+          "ammo-truck": 48
+        }
+      },
+      {
+        "name": "第3防空导弹团（尼特拉）",
+        "weight": 230,
+        "arm": "airDefense",
+        "echelon": "regiment",
+        "equipment": {
+          "zu-23-2": 24,
+          "aa-tractor": 24
+        }
+      },
+      {
+        "name": "第13侦察营（莱维采）",
+        "weight": 170,
+        "arm": "recon",
+        "echelon": "battalion",
+        "equipment": {
+          "brdm-2": 18,
+          "bmp-1": 12
+        }
+      },
+      {
+        "name": "第1工兵营（塞雷焦）",
+        "weight": 200,
+        "arm": "engineer",
+        "echelon": "battalion",
+        "equipment": {
+          "engineer-vehicle": 18,
+          "engineer-tracked": 6
+        }
+      },
+      {
+        "name": "第13通信营（托波尔恰尼）",
+        "weight": 160,
+        "arm": "signal",
+        "echelon": "battalion",
+        "equipment": {
+          "btr-command": 10,
+          "signal-truck": 24
+        }
+      },
+      {
+        "name": "第3防化营（托波尔恰尼）",
+        "weight": 120,
+        "arm": "chemical",
+        "echelon": "battalion",
+        "equipment": {
+          "uaz-gs": 8
+        }
+      },
+      {
+        "name": "第13维修营（马丁）",
+        "weight": 150,
+        "arm": "maintenance",
+        "echelon": "battalion",
+        "equipment": {
+          "zil-ural-gs": 36
+        }
+      },
+      {
+        "name": "第3医疗营（托波尔恰尼）",
+        "weight": 110,
+        "arm": "medical",
+        "echelon": "battalion",
+        "equipment": {
+          "uaz-452a": 24
+        }
+      },
+      {
+        "name": "第53汽车运输营（赫洛霍韦茨）",
+        "weight": 230,
+        "arm": "logistics",
+        "echelon": "battalion",
+        "equipment": {
+          "zil-ural-gs": 168,
+          "fuel-truck": 60,
+          "ammo-truck": 36
+        }
+      }
+    ]
+  },
+  {
+    "id": "WP-CS14TD",
+    "name": "捷军第14坦克师（高配架子师）",
+    "lat": 48.996,
+    "lon": 21.233,
+    "town": "Prešov",
+    "arm": "armor",
+    "echelon": "division",
+    "label": "14 TD ČS",
+    "radius": 28,
+    "personnel": 7800,
+    "equipment": {
+      "uaz-gs": 12,
+      "btr-command": 14,
+      "signal-truck": 36,
+      "t-54-t-55": 230,
+      "t-72": 20,
+      "zil-ural-gs": 509,
+      "bmp-1": 85,
+      "btr-60": 81,
+      "120-pm-43": 24,
+      "d-30": 54,
+      "d-20": 12,
+      "gun-tractor": 48,
+      "ammo-truck": 80,
+      "zu-23-2": 24,
+      "aa-tractor": 24,
+      "zil-131-missile-transport": 6,
+      "brdm-2": 18,
+      "engineer-vehicle": 18,
+      "engineer-tracked": 6,
+      "uaz-452a": 24,
+      "fuel-truck": 62
+    },
+    "children": [
+      {
+        "name": "第14坦克师司令部及警卫分队（估）",
+        "weight": 230,
+        "arm": "headquarters",
+        "echelon": "battalion",
+        "equipment": {
+          "uaz-gs": 8,
+          "btr-command": 4,
+          "signal-truck": 12
+        }
+      },
+      {
+        "name": "第60坦克团（凯日马罗克）",
+        "weight": 400,
+        "arm": "armor",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 98,
+          "t-72": 6,
+          "zil-ural-gs": 66
+        }
+      },
+      {
+        "name": "第103坦克团（胡门内）",
+        "weight": 400,
+        "arm": "armor",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 98,
+          "t-72": 6,
+          "zil-ural-gs": 66
+        }
+      },
+      {
+        "name": "第55摩步团（特雷比绍夫）",
+        "weight": 560,
+        "arm": "mechanized",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 15,
+          "t-72": 4,
+          "bmp-1": 37,
+          "btr-60": 41,
+          "zil-ural-gs": 82,
+          "120-pm-43": 12
+        }
+      },
+      {
+        "name": "第63摩步团（米哈洛夫采）",
+        "weight": 560,
+        "arm": "mechanized",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 19,
+          "t-72": 4,
+          "bmp-1": 36,
+          "btr-60": 40,
+          "zil-ural-gs": 82,
+          "120-pm-43": 12
+        }
+      },
+      {
+        "name": "第49炮兵团（布雷兹诺）",
+        "weight": 400,
+        "arm": "artillery",
+        "echelon": "regiment",
+        "equipment": {
+          "d-30": 54,
+          "d-20": 12,
+          "gun-tractor": 48,
+          "zil-ural-gs": 55,
+          "ammo-truck": 48
+        }
+      },
+      {
+        "name": "第10防空炮兵团（波普拉德）",
+        "weight": 220,
+        "arm": "airDefense",
+        "echelon": "regiment",
+        "equipment": {
+          "zu-23-2": 24,
+          "aa-tractor": 24
+        }
+      },
+      {
+        "name": "第21独立导弹营（布雷兹诺）",
+        "weight": 100,
+        "arm": "missile",
+        "echelon": "battalion",
+        "equipment": {
+          "zil-131-missile-transport": 6
+        }
+      },
+      {
+        "name": "第14侦察营（普雷绍夫）",
+        "weight": 170,
+        "arm": "recon",
+        "echelon": "battalion",
+        "equipment": {
+          "brdm-2": 18,
+          "bmp-1": 12
+        }
+      },
+      {
+        "name": "第10工兵营（班斯卡-比斯特里察）",
+        "weight": 180,
+        "arm": "engineer",
+        "echelon": "battalion",
+        "equipment": {
+          "engineer-vehicle": 18,
+          "engineer-tracked": 6
+        }
+      },
+      {
+        "name": "第14通信营（普雷绍夫）",
+        "weight": 160,
+        "arm": "signal",
+        "echelon": "battalion",
+        "equipment": {
+          "btr-command": 10,
+          "signal-truck": 24
+        }
+      },
+      {
+        "name": "第10防化连（普雷绍夫）",
+        "weight": 80,
+        "arm": "chemical",
+        "echelon": "company",
+        "equipment": {
+          "uaz-gs": 4
+        }
+      },
+      {
+        "name": "第10医疗营（普雷绍夫）",
+        "weight": 100,
+        "arm": "medical",
+        "echelon": "battalion",
+        "equipment": {
+          "uaz-452a": 24
+        }
+      },
+      {
+        "name": "第60汽车运输营（巴尔代约夫）",
+        "weight": 210,
+        "arm": "logistics",
+        "echelon": "battalion",
+        "equipment": {
+          "zil-ural-gs": 158,
+          "fuel-truck": 62,
+          "ammo-truck": 32
+        }
+      }
+    ]
+  },
+  {
+    "id": "WP-CS16TD",
+    "name": "捷军第16坦克师（第1坦克师动员后备）",
+    "lat": 50.231,
+    "lon": 14.087,
+    "town": "Slaný",
+    "arm": "armor",
+    "echelon": "division",
+    "label": "16 TD ČS",
+    "radius": 30,
+    "personnel": 7700,
+    "equipment": {
+      "t-54-t-55": 313,
+      "zil-ural-gs": 551,
+      "120-pm-43": 36,
+      "bmp-1": 156,
+      "d-30": 54,
+      "d-20": 18,
+      "bm-21": 18,
+      "gun-tractor": 54,
+      "ammo-truck": 132,
+      "zu-23-2": 24,
+      "aa-tractor": 24,
+      "zil-131-missile-transport": 12,
+      "brdm-2": 18,
+      "engineer-vehicle": 18,
+      "engineer-tracked": 6,
+      "btr-command": 10,
+      "signal-truck": 24,
+      "uaz-gs": 8,
+      "uaz-452a": 24,
+      "fuel-truck": 96
+    },
+    "children": [
+      {
+        "name": "第99摩步团（卢尼，动员推定）",
+        "weight": 13,
+        "arm": "armor",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 94,
+          "zil-ural-gs": 76,
+          "120-pm-43": 6,
+          "bmp-1": 12
+        }
+      },
+      {
+        "name": "第92坦克团（拉科夫尼克，动员推定）",
+        "weight": 13,
+        "arm": "armor",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 94,
+          "zil-ural-gs": 76,
+          "120-pm-43": 6,
+          "bmp-1": 12
+        }
+      },
+      {
+        "name": "第101坦克团（斯特拉希采，动员推定）",
+        "weight": 13,
+        "arm": "armor",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 94,
+          "zil-ural-gs": 76,
+          "120-pm-43": 6,
+          "bmp-1": 12
+        }
+      },
+      {
+        "name": "第111坦克团（扎泰茨，动员推定）",
+        "weight": 20,
+        "arm": "mechanized",
+        "echelon": "regiment",
+        "equipment": {
+          "t-54-t-55": 31,
+          "zil-ural-gs": 95,
+          "120-pm-43": 18,
+          "d-30": 18,
+          "bmp-1": 108
+        }
+      },
+      {
+        "name": "第99炮兵团（泰雷津，动员推定）",
+        "weight": 10,
+        "arm": "artillery",
+        "echelon": "regiment",
+        "equipment": {
+          "d-30": 36,
+          "d-20": 18,
+          "bm-21": 18,
+          "gun-tractor": 54,
+          "ammo-truck": 48
+        }
+      },
+      {
+        "name": "第61防空炮兵团（扎泰茨，动员推定）",
+        "weight": 5,
+        "arm": "airDefense",
+        "echelon": "regiment",
+        "equipment": {
+          "zu-23-2": 24,
+          "aa-tractor": 24
+        }
+      },
+      {
+        "name": "第16师汽车运输与补给分队（推定）",
+        "weight": 2,
+        "arm": "artillery",
+        "echelon": "battalion",
+        "equipment": {
+          "zil-131-missile-transport": 6
+        }
+      },
+      {
+        "name": "第16师汽车运输与补给分队（推定）",
+        "weight": 2,
+        "arm": "artillery",
+        "echelon": "battalion",
+        "equipment": {
+          "zil-131-missile-transport": 6
+        }
+      },
+      {
+        "name": "第16侦察营（波德博扎尼，推定）",
+        "weight": 3,
+        "arm": "cavalry",
+        "echelon": "battalion",
+        "equipment": {
+          "brdm-2": 18,
+          "bmp-1": 12
+        }
+      },
+      {
+        "name": "第3工兵营（泰雷津，推定）",
+        "weight": 4,
+        "arm": "engineer",
+        "echelon": "battalion",
+        "equipment": {
+          "engineer-vehicle": 18,
+          "engineer-tracked": 6
+        }
+      },
+      {
+        "name": "第2通信营（斯拉尼，推定）",
+        "weight": 3,
+        "arm": "support",
+        "echelon": "battalion",
+        "equipment": {
+          "btr-command": 10,
+          "signal-truck": 24
+        }
+      },
+      {
+        "name": "第5防化营（斯拉尼，推定）",
+        "weight": 1,
+        "arm": "support",
+        "echelon": "battalion",
+        "equipment": {
+          "uaz-gs": 8
+        }
+      },
+      {
+        "name": "第1装备维修营（扎泰茨，推定）",
+        "weight": 3,
+        "arm": "support",
+        "echelon": "battalion",
+        "equipment": {
+          "zil-ural-gs": 36
+        }
+      },
+      {
+        "name": "第5医疗营（泰雷津，推定）",
+        "weight": 2,
+        "arm": "support",
+        "echelon": "battalion",
+        "equipment": {
+          "uaz-452a": 24
+        }
+      },
+      {
+        "name": "第16师汽车运输与补给分队（推定）",
+        "weight": 6,
+        "arm": "support",
+        "echelon": "battalion",
+        "equipment": {
+          "zil-ural-gs": 192,
+          "fuel-truck": 96,
+          "ammo-truck": 84
+        }
+      }
+    ]
+  }
+]

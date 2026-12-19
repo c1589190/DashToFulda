@@ -1,4 +1,4 @@
-import type { SeatId } from "../model/types.js";
+import { activeSeats, type SeatId } from "../model/types.js";
 import { RuntimeError } from "./errors.js";
 import type {
   Appointment,
@@ -10,6 +10,7 @@ import type {
 } from "./types.js";
 
 export interface AuthContext {
+  roster: readonly SeatId[];
   campaign: CampaignWorkFile;
   participant: Participant;
   appointments: Appointment[];
@@ -43,6 +44,7 @@ const GM_PERMISSIONS: RuntimePermission[] = [
 export function buildAuthContext(
   campaign: CampaignWorkFile,
   participantId: string,
+  roster: readonly SeatId[] = activeSeats(),
 ): AuthContext {
   const participant = campaign.participants[participantId];
   if (!participant) {
@@ -52,7 +54,8 @@ export function buildAuthContext(
     throw new RuntimeError("PARTICIPANT_REVOKED", "参与者已被撤权");
   }
   const appointments = campaign.appointments.filter(
-    (item) => item.participantId === participantId && item.status === "active",
+    (item) => item.participantId === participantId && item.status === "active" &&
+      (item.seat === undefined || roster.includes(item.seat)),
   );
   if (appointments.length === 0) {
     throw new RuntimeError("NO_ACTIVE_APPOINTMENT", "参与者没有有效任职");
@@ -70,6 +73,7 @@ export function buildAuthContext(
           (item) =>
             item.delegateParticipantId === participantId && item.status === "active",
         )
+        .map(item => ({ ...item, seats: item.seats.filter(seat => roster.includes(seat)) }))
       : [];
 
   const delegationFor = (
@@ -100,6 +104,7 @@ export function buildAuthContext(
       .map((item) => item.participantId);
 
   const canReadSeat = (seat: SeatId): boolean => {
+    if (!roster.includes(seat)) return false;
     if (host) return true;
     if (dmSeats.has(seat)) return true;
     if (roles.has("gm")) return true;
@@ -107,6 +112,7 @@ export function buildAuthContext(
   };
 
   const canQuerySeat = (seat: SeatId): boolean => {
+    if (!roster.includes(seat)) return false;
     if (host || roles.has("gm")) return true;
     if (dmSeats.has(seat)) return true;
     return delegationFor("intel.query.seat", seat) !== undefined;
@@ -127,6 +133,7 @@ export function buildAuthContext(
     options: { seat?: SeatId; taskId?: string } = {},
   ): boolean => {
     const { seat, taskId } = options;
+    if (seat !== undefined && !roster.includes(seat)) return false;
     if (permission === "action.confirm") {
       return seat !== undefined && dmSeats.has(seat);
     }
@@ -212,6 +219,7 @@ export function buildAuthContext(
     );
 
   return {
+    roster,
     campaign,
     participant,
     appointments,

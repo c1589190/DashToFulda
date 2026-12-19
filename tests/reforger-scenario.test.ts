@@ -91,7 +91,7 @@ test("2.1/2.2 正式剧本显式加载：人员不变、预置实有零、期初
   assert.equal((oldScenario.openingState as { reforger?: unknown }).reforger, undefined);
   const nodes = new Map(state.formations.nodes.map((node) => [node.id, node]));
   const planRecipients = state.reforger!.plan.recipients;
-  assert.equal(planRecipients.length, 6);
+  assert.equal(planRecipients.length, 7);
   const units = ["NATO-4ID", "NATO-US3CSUP", "NATO-US3ACR", "NATO-US212FA", "NATO-US1CD", "NATO-US5MD"];
   for (const unitId of units) {
     assert.equal(state.units[unitId], undefined, unitId);

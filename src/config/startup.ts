@@ -51,7 +51,10 @@ export function openGame(config: Startup, saveDir: string, logger?: Logger) {
   }
   const { state } = loadPublishedCampaign(saveDir, { logger });
   const bonus = state.groundPowerBonusPct;
-  if (state.campaignId !== meta.campaignId || state.scenarioVersion !== meta.version ||
+  // The existing H+0 campaign opted into the southern roster only. Preserve its original reinforcement ledger.
+  const southOverlay = state.scenarioVersion === '0.2.0-south.1' && meta.version === '0.3.0' &&
+    meta.files.south && !state.reforger && state.units['red-south-hq'] && state.units['blue-south-hq'];
+  if (state.campaignId !== meta.campaignId || (state.scenarioVersion !== meta.version && !southOverlay) ||
       (bonus?.red ?? 0) !== config.groundPowerBonusPct.red ||
       (bonus?.blue ?? 0) !== config.groundPowerBonusPct.blue) {
     throw new Error('存档与配置的剧本、版本或战力加成不一致，请恢复对应配置或指定新的存档目录');

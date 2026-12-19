@@ -3,7 +3,7 @@ import type { DeploymentDocument } from "../src/deployment/types.js";
 import { syncUnitProjection } from "../src/deployment/projection.js";
 import { attachMobilizationFile } from "../src/mobilization/plan.js";
 import { freezeOrders, type FrozenOrders } from "../src/orders/index.js";
-import { SEAT_IDS, type SeatId } from "../src/model/types.js";
+import { activeSeats, type SeatId } from "../src/model/types.js";
 import { digestOf } from "../src/storage/digest.js";
 import { runTrial } from "../src/simulation/trial.js";
 import type { RefereeInput } from "../src/simulation/types.js";
@@ -137,7 +137,7 @@ export function buildMobilizationState(options: {
 }
 
 export function holdOrders(state: CampaignState): FrozenOrders {
-  const candidates = SEAT_IDS.map((seat) => ({
+  const candidates = activeSeats(state.formations).map((seat) => ({
     id: `hold-${seat}`,
     campaignId: state.campaignId,
     turn: state.hour,

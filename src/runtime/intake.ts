@@ -246,7 +246,7 @@ export function intakeCandidates(
     contentDigest: string;
   }> = [];
   const records = Object.values(round.intake).filter((item) => item.stage === stage);
-  for (const seat of ["red:fulda", "red:northag", "red:hq", "blue:fulda", "blue:northag", "blue:hq"] as SeatId[]) {
+  for (const seat of ctx.auth.roster) {
     const active = records.filter((item) => item.seat === seat && item.status !== "withdrawn");
     if (active.length === 0) {
       throw new RuntimeError(

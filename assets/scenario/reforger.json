@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "planVersion": "reforger-1980-v1",
   "generatedAt": "2026-12-19",
-  "notice": "1980 年返德者 POMCUS/预置装备规划数据：站点与地名按公开史料近似落图，库房数作容量代理，初始 120% 与共享池为剧本设定。",
+  "notice": "1980 年返德者 POMCUS/预置装备规划数据：八站共享单一剧本池；含南德后续的美军第1步兵师本土余部（剧本估算）。",
   "coverageRatio": 1.2,
   "coverageBasisPoints": 12000,
   "era": "1980",
@@ -328,7 +328,8 @@
         "NATO-US3ACR",
         "NATO-US212FA",
         "NATO-US1CD",
-        "NATO-US5MD"
+        "NATO-US5MD",
+        "NATO-US1ID"
       ],
       "notes": "八站共享单一剧本池；按已知库房数加权。"
     }
@@ -792,6 +793,89 @@
       },
       "notes": [
         "各型号按唯一渠道划分：随身轻武器保留、重装备预置、航空另运一次交付。"
+      ]
+    },
+    {
+      "unitId": "NATO-US1ID",
+      "name": "美军第1步兵师（本土余部）",
+      "side": "blue",
+      "groupId": "us-reforger-1980",
+      "nodeId": "NATO-US1ID",
+      "targetNodeId": "NATO-US1ID",
+      "arrivalHour": 96,
+      "refitEndHour": 168,
+      "assemblyHour": 192,
+      "availableHour": 192,
+      "airliftDeliveryHour": 192,
+      "target": {
+        "m577-command": 42,
+        "light-utility": 216,
+        "m35-truck": 540,
+        "m60-tank": 189,
+        "m113-apc": 264,
+        "m106-mortar": 21,
+        "m125-mortar": 24,
+        "dragon-missile": 144,
+        "tow-b7384248": 84,
+        "m109-155mm": 36,
+        "m110-203mm": 12,
+        "m548-cargo": 36,
+        "ammo-truck": 48,
+        "ah-1": 36,
+        "oh-58": 60,
+        "uh-1": 24,
+        "fuel-tanker": 66,
+        "m163-vulcan": 24,
+        "chaparral-sam": 24,
+        "avlb-bridge": 8,
+        "engineer-truck": 24,
+        "m113-ambulance": 36,
+        "m88-recovery": 36
+      },
+      "channels": {
+        "carried": {},
+        "prepositioned": {
+          "m577-command": 42,
+          "light-utility": 216,
+          "m35-truck": 540,
+          "m60-tank": 189,
+          "m113-apc": 264,
+          "m106-mortar": 21,
+          "m125-mortar": 24,
+          "dragon-missile": 144,
+          "tow-b7384248": 84,
+          "m109-155mm": 36,
+          "m110-203mm": 12,
+          "m548-cargo": 36,
+          "ammo-truck": 48,
+          "fuel-tanker": 66,
+          "m163-vulcan": 24,
+          "chaparral-sam": 24,
+          "avlb-bridge": 8,
+          "engineer-truck": 24,
+          "m113-ambulance": 36,
+          "m88-recovery": 36
+        },
+        "airlift": {
+          "ah-1": 36,
+          "oh-58": 60,
+          "uh-1": 24
+        }
+      },
+      "location": {
+        "lat": 49.4875,
+        "lon": 8.466
+      },
+      "arrivalBasis": "南德后续增援剧本估算：驻德第3旅另见NATO-US1IDF；美国本土第1、第2旅及师直属余部人员H+96抵达，换装至H+168，集结及可用H+192，曼海姆为接收地代表点。",
+      "source": {
+        "kind": "scenario-estimate",
+        "locator": "assets/scenario/south-1id.json",
+        "credibility": "low",
+        "era": "1980"
+      },
+      "notes": [
+        "按现有返德者七单位共享预置装备池计算；人员和具体时限为剧本估值。",
+        "已扣除既有NATO-US1IDF前进部队，不重复计入驻德第3旅。"
       ]
     }
   ],

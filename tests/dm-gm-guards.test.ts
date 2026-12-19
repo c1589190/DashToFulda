@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readCurrentPointer } from "../src/storage/campaign-store.js";
-import { SEAT_IDS } from "../src/model/types.js";
+import { FIXTURE_SEATS as SEAT_IDS } from './fixture-scenario.js';
 import { prepareFrozenRound0, RECON_RULES, setupRuntime, TOKENS } from "./runtime-helpers.js";
 
 test("任职凭据仅首次返回，重启后重试和收据均不包含凭据", () => {

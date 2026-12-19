@@ -191,7 +191,7 @@ test("6.1 两轮整例：连续运行与 H+4 新进程读档续推的 H+8 一致
     import { readFileSync } from 'node:fs';
     import { loadPublishedCampaign } from './dist/src/storage/campaign-store.js';
     import { freezeOrders } from './dist/src/orders/index.js';
-    import { SEAT_IDS } from './dist/src/model/types.js';
+    import { activeSeats } from './dist/src/model/types.js';
     import { runTrial } from './dist/src/simulation/trial.js';
     import { signTrial } from './dist/src/simulation/signing.js';
     import { commitTrial } from './dist/src/storage/commit.js';
@@ -199,7 +199,7 @@ test("6.1 两轮整例：连续运行与 H+4 新进程读档续推的 H+8 一致
     import { loadPublishedChain } from './dist/src/storage/campaign-store.js';
     const input = JSON.parse(readFileSync(0, 'utf8'));
     const state = loadPublishedCampaign(input.saveDir, { log: false }).state;
-    const candidates = SEAT_IDS.map((seat) => ({
+    const candidates = activeSeats(state.formations).map((seat) => ({
       id: 'hold-' + seat, campaignId: state.campaignId, turn: state.hour, seat,
       kind: 'hold', units: [],
       preparedBy: { id: 'dm-' + seat, role: 'dm', seat },
@@ -226,7 +226,8 @@ test("6.1 两轮整例：连续运行与 H+4 新进程读档续推的 H+8 一致
       historyDigest: digestOf(loadPublishedChain(input.saveDir).rounds.map((item) => item.history.digest)),
     }));
   `;
-  const output = execFileSync(process.execPath, ["--input-type=module", "-e", script], {
+  const compiledScript = script.replaceAll('./dist/src/', new URL('../src/', import.meta.url).href);
+  const output = execFileSync(process.execPath, ["--input-type=module", "-e", compiledScript], {
     input: JSON.stringify({ saveDir: restartBase, referee: restartReferee }),
     encoding: "utf8",
     timeout: 20000,

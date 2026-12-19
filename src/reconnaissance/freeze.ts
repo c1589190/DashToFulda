@@ -1,6 +1,6 @@
 import { performance } from "node:perf_hooks";
 import type { Logger } from "../logging/logger.js";
-import { isSeatId, seatSide, SEAT_IDS, type SeatId, type Side } from "../model/types.js";
+import { activeSeats, isSeatId, seatSide, type SeatId, type Side } from "../model/types.js";
 import { digestOf } from "../storage/digest.js";
 import { reconCandidateContentDigest } from "./digest.js";
 import { resolveReconRules } from "./request.js";
@@ -113,7 +113,8 @@ export function freezeReconOrders(
       list.push(item.candidate);
       bySeat.set(item.candidate.seat, list);
     }
-    for (const seat of SEAT_IDS) {
+    const seats = activeSeats(input.state.formations);
+    for (const seat of seats) {
       if (!bySeat.has(seat)) {
         const hasCandidate = input.candidates.some((item) => item.seat === seat);
         throw new ReconError(
@@ -133,7 +134,7 @@ export function freezeReconOrders(
     }
     const frozenItems: Record<string, FrozenReconItem> = {};
     const decisions = {} as Record<SeatId, FrozenSeatReconDecision>;
-    for (const seat of SEAT_IDS) {
+    for (const seat of seats) {
       const candidates = bySeat.get(seat)!;
       const itemIds: string[] = [];
       for (const candidate of candidates) {
@@ -193,7 +194,7 @@ export function freezeReconOrders(
     const payload = { campaignId: input.campaignId, turn: input.turn, decisions, items: frozenItems };
     const frozen: FrozenReconOrders = { ...payload, digest: digestOf(payload) };
     deepFreeze(frozen);
-    const counts = { seats: SEAT_IDS.length, decisions: 0, none: 0, supportPending: 0 };
+    const counts = { seats: seats.length, decisions: 0, none: 0, supportPending: 0 };
     counts.decisions = Object.values(frozenItems).filter((item) => item.kind === "recon").length;
     counts.none = Object.values(frozenItems).filter((item) => item.kind === "none").length;
     counts.supportPending = Object.values(frozenItems).filter(

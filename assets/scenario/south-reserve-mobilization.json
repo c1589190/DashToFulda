@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "planVersion": "mobilization-0.1.0",
+  "notice": "南德扩展：仅追加捷军第13、14、16坦克师的动员计划条目，由 loader 与旧111条计划合并；初始数值和工时为剧本估算。",
+  "plans": [
+    {
+      "planId": "WP-CS13TD",
+      "motherId": "WP-CS13TD",
+      "nodeId": "WP-CS13TD",
+      "side": "red",
+      "country": "CSLA",
+      "approval": "pending",
+      "configStatus": "pending",
+      "initialRatio": 0.6,
+      "normalHours": 96,
+      "orderedHour": 0,
+      "basis": "南德扩展剧本估算：高配架子师，初始约60%，nva曲线，正常动员96小时；未作为历史实测",
+      "notes": [
+        "初始人员按动员上限60%计算；装备仍沿用开局库存。"
+      ]
+    },
+    {
+      "planId": "WP-CS14TD",
+      "motherId": "WP-CS14TD",
+      "nodeId": "WP-CS14TD",
+      "side": "red",
+      "country": "CSLA",
+      "approval": "pending",
+      "configStatus": "pending",
+      "initialRatio": 0.6,
+      "normalHours": 96,
+      "orderedHour": 0,
+      "basis": "南德扩展剧本估算：高配架子师，初始约60%，nva曲线，正常动员96小时；未作为历史实测",
+      "notes": [
+        "初始人员按动员上限60%计算；装备仍沿用开局库存。"
+      ]
+    },
+    {
+      "planId": "WP-CS16TD",
+      "motherId": "WP-CS16TD",
+      "nodeId": "WP-CS16TD",
+      "side": "red",
+      "country": "CSLA",
+      "approval": "pending",
+      "configStatus": "pending",
+      "initialRatio": 0.25,
+      "normalHours": 72,
+      "orderedHour": 0,
+      "basis": "南德扩展剧本估算：第1坦克师动员后备，初始约25%，nva曲线，正常动员72小时；工时为猜测参数",
+      "notes": [
+        "部队不是常备满编，人员从干部与动员后备逐步充实；装备仍沿用剧本库存。"
+      ]
+    }
+  ]
+}

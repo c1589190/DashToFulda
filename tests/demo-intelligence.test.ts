@@ -9,7 +9,7 @@ import { intelligenceReader } from '../src/viewer/intelligence.js';
 import { SEAT_IDS } from '../src/model/types.js';
 import { makeTempDir } from './helpers.js';
 
-test('两轮演示保留五个节点的六席敌情、局部覆盖、延迟转报与失联范围', () => {
+test('两轮演示保留五个节点的八席敌情、局部覆盖、延迟转报与失联范围', () => {
   const demo = loadScenario(resolve('assets'));
   const saveDir = makeTempDir('demo-intel');
   initializeStore(saveDir, demo.openingState);

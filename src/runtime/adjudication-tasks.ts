@@ -49,7 +49,8 @@ export function assignAdjudicationTask(
   if (input.phase && !["recon", "3A", "3B", "3C", "summary", "cross"].includes(input.phase)) {
     throw new RuntimeError("INVALID_RUNTIME_INPUT", "任务阶段无效");
   }
-  if (input.theater && input.theater !== "fulda" && input.theater !== "northag") {
+  if (input.theater && input.theater !== "fulda" && input.theater !== "northag" &&
+      !(input.theater === "south" && ctx.auth.roster.includes("blue:south"))) {
     throw new RuntimeError("INVALID_RUNTIME_INPUT", "任务战区无效");
   }
   const relatedActionIds = validateActionIds(round, input.relatedActionIds ?? []);

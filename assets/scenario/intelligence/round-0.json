@@ -1,5 +1,6 @@
 {
   "orders": [
+    {"seat":"red:south","id":"RS0","kind":"none"}, {"seat":"blue:south","id":"BS0","kind":"none"},
     {"seat":"blue:fulda","id":"蓝·东侧道路","kind":"recon","method":"point-observation","purpose":"复核车辆活动","area":{"kind":"circle","center":{"lon":9.98,"lat":50.5},"radiusKm":6},"force":{"unitIds":["NATO-11ACR"]},"constraints":{"startHour":0,"endHour":0.25}},
     {"seat":"red:fulda","id":"红·西缘观察","kind":"recon","method":"point-observation","purpose":"确认车队方向","area":{"kind":"circle","center":{"lon":10.18,"lat":50.56},"radiusKm":4},"force":{"unitIds":["WP-39GMRD"]},"constraints":{"startHour":0,"endHour":0.25}},
     {"seat":"red:hq","id":"RH0","kind":"none"}, {"seat":"blue:hq","id":"BH0","kind":"none"},

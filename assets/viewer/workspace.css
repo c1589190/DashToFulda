@@ -246,3 +246,94 @@ tr:first-child {
     top: 56px;
   }
 }
+
+/* Give the canvas exactly the area available for placement and hit testing. */
+body:has(#stage) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+body > header, #context, .map-footer { flex: none; }
+body > header { gap: 14px; }
+body > header strong { flex: none; }
+body > header nav { overflow-x: auto; min-width: 0; scrollbar-width: thin; }
+body > header nav > * { flex: none; }
+body > main:has(#stage) { flex: 1; min-height: 0; height: auto; }
+#stage { min-width: 0; min-height: 0; }
+main > aside {
+  position: static;
+  flex: 0 0 clamp(270px, 26vw, 355px);
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  resize: none;
+  box-shadow: none;
+}
+aside .heading { cursor: default; }
+#context .dock, .map-footer .dock, #terrain-query {
+  position: static;
+  transform: none;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  width: auto;
+}
+#context .dock { gap: 0; flex: none; }
+#context .zoom { border-left: 1px solid var(--line); padding-left: 8px; }
+#context .zoom button:not(#reset) { font-size: 18px; }
+#layer-switch::after { content: ' ▾'; }
+#layer-switch[aria-expanded=true]::after { content: ' ▴'; }
+#toggles {
+  flex: none;
+  max-width: none;
+  padding: 5px 12px;
+  background: var(--bar);
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  max-height: 20dvh;
+  overflow: auto;
+}
+.map-footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 32px;
+  padding: 3px 12px;
+  background: var(--bar);
+  border-top: 1px solid var(--line);
+}
+.map-footer #legend { display: flex; gap: 8px; flex: none; }
+.map-footer .ramp { width: 96px; margin: 0; }
+.map-footer .ticks { gap: 6px; }
+.map-footer .track { gap: 0; min-width: 0; flex: none; }
+.map-footer #timeline { max-width: 36vw; scrollbar-width: thin; }
+.map-footer #timeline button { min-width: 0; padding: 3px 6px; }
+.map-footer #timeline small { display: inline; margin-left: 5px; }
+#terrain-query { margin-left: auto; white-space: nowrap; overflow-x: auto; scrollbar-width: thin; }
+@media (max-height: 620px), (max-width: 1080px) {
+  body > header { height: 40px; padding: 0 10px; gap: 10px; }
+  body > header .title { display: none; }
+  body > header nav button { padding: 5px 6px; }
+  #context { height: 32px; padding: 0 10px; gap: 6px; }
+  #toggles button { padding: 4px 6px; }
+  #notices { font-size: 10px; padding: 5px 10px; }
+  .map-footer { min-height: 26px; padding: 2px 8px; }
+}
+@media (max-width: 740px) {
+  .map-footer #legend, .map-footer #timeline small { display: none; }
+  main > aside { flex-basis: min(42vw, 265px); }
+  #notices { display: none; }
+}
+@media (max-width: 540px) {
+  main:has(#stage) { flex-direction: column; }
+  main > aside { flex-basis: 40%; max-width: none; border-top: 1px solid var(--line); }
+  aside .heading { padding: 4px 10px; }
+  #context { gap: 3px; }
+  #context button { padding: 2px 5px; }
+}

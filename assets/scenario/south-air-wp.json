@@ -1,0 +1,76 @@
+[
+  {
+    "id": "WP-CGF131",
+    "name": "苏军第131混合航空兵师",
+    "lat": 50.226,
+    "lon": 14.889,
+    "town": "Milovice",
+    "arm": "air",
+    "echelon": "division",
+    "label": "131 MAD",
+    "radius": 18,
+    "personnel": 3600,
+    "equipment": {
+      "mi-8": 14,
+      "an-26": 1,
+      "mig-23m": 40,
+      "mig-23ub": 6,
+      "mig-21bis": 38,
+      "mig-21u-um": 6,
+      "mig-21r": 18,
+      "mi-24": 12
+    },
+    "children": [
+      {
+        "name": "师司令部及联络飞行分队（估）",
+        "weight": 180,
+        "arm": "headquarters",
+        "echelon": "battalion",
+        "equipment": {
+          "mi-8": 2,
+          "an-26": 1
+        }
+      },
+      {
+        "name": "第114歼击航空团（米洛维采）",
+        "weight": 1050,
+        "arm": "air",
+        "echelon": "regiment",
+        "equipment": {
+          "mig-23m": 40,
+          "mig-23ub": 6
+        }
+      },
+      {
+        "name": "第192歼击航空团（米蒙－赫拉德恰尼）",
+        "weight": 1050,
+        "arm": "air",
+        "echelon": "regiment",
+        "equipment": {
+          "mig-21bis": 38,
+          "mig-21u-um": 4
+        }
+      },
+      {
+        "name": "第100独立侦察航空中队（斯利亚奇）",
+        "weight": 360,
+        "arm": "recon",
+        "echelon": "company",
+        "equipment": {
+          "mig-21r": 18,
+          "mig-21u-um": 2
+        }
+      },
+      {
+        "name": "第199独立直升机中队（米蒙，1980年隶属调整）",
+        "weight": 260,
+        "arm": "air",
+        "echelon": "company",
+        "equipment": {
+          "mi-24": 12,
+          "mi-8": 12
+        }
+      }
+    ]
+  }
+]

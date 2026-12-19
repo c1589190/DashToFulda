@@ -1,5 +1,5 @@
 import type { SeatId } from "../model/types.js";
-import { SEAT_IDS, isSeatId, seatRegion, seatSide } from "../model/types.js";
+import { isSeatId, seatRegion, seatSide } from "../model/types.js";
 import type { ActorSnapshot, IntakeStage } from "./types.js";
 import type { AuthContext } from "./auth.js";
 import type { RunContext } from "./core.js";

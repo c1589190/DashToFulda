@@ -1,5 +1,6 @@
 import { attachIntelligence } from './intelligence.js';
 import { assembleTheater } from './theater.js';
+import { attachSouthernFront, addSouthernAllies, addSouthernFollowOn, reassignSouthernAirCommand, type SouthernRoster } from './south.js';
 import { applyMobilization1980 } from './mob1980.js';
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -45,6 +46,10 @@ export interface ScenarioMeta {
   reconRules?: ReconRules;
   files: {
     mobilizationProfile?: string;
+    southReserveMobilization?: string;
+    south?: Record<'red'|'blue', string>;
+    southAllies?: SouthernRoster[];
+    southFollowOn?: Array<{file:string; side:'red'|'blue'; country:string}>;
     combatRadii?: string;
     airbases?: string;
     orbat?: string;
@@ -132,9 +137,18 @@ export function loadScenario(assetsDir = resolve(process.cwd(), "assets")): Load
     ...(meta.version ? { scenarioVersion: meta.version } : {}),
   };
   const openingState = meta.files.orbat ? assembleTheater(base, resolve(scenarioDir, meta.files.orbat)) : base;
+  if (meta.files.south) attachSouthernFront(openingState, scenarioDir, meta.files.south);
+  if (meta.files.southAllies) addSouthernAllies(openingState, scenarioDir, meta.files.southAllies);
+  reassignSouthernAirCommand(openingState);
+  if (meta.files.southFollowOn) addSouthernFollowOn(openingState, scenarioDir, meta.files.southFollowOn);
   const mobilizationFile = meta.files.mobilization ?? meta.mobilization;
   if (mobilizationFile) {
-    attachMobilizationFile(openingState, readJson(resolve(scenarioDir, mobilizationFile)));
+    const rawMobilization = readJson<Record<string, unknown>>(resolve(scenarioDir, mobilizationFile));
+    if (meta.files.southReserveMobilization) {
+      const added = readJson<{ plans: unknown[] }>(resolve(scenarioDir, meta.files.southReserveMobilization));
+      rawMobilization.plans = [...(rawMobilization.plans as unknown[]), ...added.plans];
+    }
+    attachMobilizationFile(openingState, rawMobilization);
   }
   if (meta.files.mobilizationProfile) {
     applyMobilization1980(openingState, resolve(scenarioDir, meta.files.mobilizationProfile));

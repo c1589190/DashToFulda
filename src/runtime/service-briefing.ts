@@ -1,6 +1,6 @@
 import { performance } from "node:perf_hooks";
 import type { SeatId } from "../model/types.js";
-import { SEAT_IDS, isSeatId } from "../model/types.js";
+import { isSeatId } from "../model/types.js";
 import { RuntimeError } from "./errors.js";
 import { resolveAuth } from "./core.js";
 import type { Principal } from "./types.js";
@@ -134,9 +134,7 @@ export class DecisionRuntimeBriefingService extends DecisionRuntimeAdjudicationS
       const seat = requireSeatInput(input.seat);
       auth.require("context.read", { seat });
     }
-    const allowedSeats = new Set<SeatId>(
-      auth.host || auth.roles.has("gm") ? [...SEAT_IDS] : viewerSeats(auth),
-    );
+    const allowedSeats = new Set<SeatId>(viewerSeats(auth));
     if (input.seat) {
       for (const seat of [...allowedSeats]) {
         if (seat !== input.seat) allowedSeats.delete(seat);

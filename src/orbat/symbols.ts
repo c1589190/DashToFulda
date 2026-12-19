@@ -39,25 +39,35 @@ const FUNCTION_BY_BRANCH: Record<string, string> = {
   antiTank: "UCAA--",
   airDefense: "UCD---",
   aaa: "UCD---",
+  air: "UCV---",
+  aviation: "UCV---",
+  missile: "UCM---",
+  support: "UU----",
+  maintenance: "USX---",
+  logistics: "USS---",
+  transport: "UST---",
+  transportation: "UST---",
+  medical: "USM---",
+  chemical: "UUA---",
+  borderGuard: "UCI---",
+  naval: "UCV---",
   engineer: "UCE---",
   signal: "UUS---",
   communications: "UUS---",
-  transport: "UST---",
-  transportation: "UST---",
-  logistics: "USS---",
   supply: "USS---",
-  maintenance: "USS---",
-  medical: "USM---",
   headquarters: "UHQ---",
   hq: "UHQ---",
-  chemical: "UCE---",
 };
 
 export const SUPPORTED_SYMBOL_BRANCHES = [...new Set(Object.keys(FUNCTION_BY_BRANCH))].sort();
 
-export function symbolBranch(node: Pick<FormationNode, "branch" | "type" | "symbol">): string | null {
+type SymbolNode = Pick<FormationNode, "branch" | "type" | "symbol"> & { name?: string; short_name?: string };
+
+export function symbolBranch(node: SymbolNode): string | null {
   const raw = node.type ?? node.branch ?? node.symbol?.type;
-  if (typeof raw !== "string" || raw.trim() === "") return null;
+  if (typeof raw !== "string" || raw.trim() === "") {
+    return /指挥部|司令部/.test(node.name ?? node.short_name ?? "") ? "headquarters" : null;
+  }
   const key = raw.trim();
   if (Object.prototype.hasOwnProperty.call(FUNCTION_BY_BRANCH, key)) return key;
   const lower = key.toLowerCase().replace(/[\s_\-]+/g, "");
@@ -71,7 +81,7 @@ function validSidc(sidc: string): boolean {
   return /^[A-Z0-9][A-Z0-9.-]{14}$/.test(sidc);
 }
 
-export function buildSidcForNode(node: Pick<FormationNode, "branch" | "type" | "symbol" | "echelon">): {
+export function buildSidcForNode(node: SymbolNode & Pick<FormationNode, "echelon">): {
   sidc: string | null;
   branch: string | null;
   fallback?: string;
@@ -131,7 +141,7 @@ function fallbackSymbol(side: Side | undefined): RenderedSymbol {
 }
 
 export function renderMilitarySymbol(
-  node: Pick<FormationNode, "branch" | "type" | "symbol" | "echelon" | "side">,
+  node: SymbolNode & Pick<FormationNode, "echelon" | "side">,
   options: { force?: boolean } = {},
 ): RenderedSymbol {
   const resolved = buildSidcForNode(node);
@@ -179,7 +189,7 @@ export function renderMilitarySymbol(
 }
 
 export function renderMilitarySymbolSvg(
-  node: Pick<FormationNode, "branch" | "type" | "symbol" | "echelon" | "side">,
+  node: SymbolNode & Pick<FormationNode, "echelon" | "side">,
   options: { width?: number; height?: number; title?: string } = {},
 ): string {
   const rendered = renderMilitarySymbol(node);

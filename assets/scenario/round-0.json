@@ -1,6 +1,8 @@
 {
   "turn": 0,
   "orderSubmissions": [
+    {"id":"r0-red-south","campaignId":"fulda-1980","seat":"red:south","kind":"hold","units":[],"preparedBy":{"id":"dm-red-south","role":"dm","seat":"red:south"},"confirmedBy":{"id":"dm-red-south","role":"dm","seat":"red:south"}},
+    {"id":"r0-blue-south","campaignId":"fulda-1980","seat":"blue:south","kind":"hold","units":[],"preparedBy":{"id":"dm-blue-south","role":"dm","seat":"blue:south"},"confirmedBy":{"id":"dm-blue-south","role":"dm","seat":"blue:south"}},
     {
       "id": "r0-red-fulda", "publicIntent":"move-north",
       "campaignId": "fulda-1980",
@@ -78,7 +80,7 @@
     "privateGuidance": "合成裁判私有说明（仅裁判）：PRIVATE_GUIDANCE_R0，不得进入日志或复盘投影。",
     "air": {
       "adjudication": {
-        "superiority": { "fulda": "blue", "northag": "red" },
+        "superiority": { "fulda": "blue", "northag": "red", "south": "contested" },
         "availableSorties": { "red": 30, "blue": 40 }
       },
       "shares": [

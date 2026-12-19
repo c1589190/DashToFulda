@@ -329,8 +329,7 @@ export interface R1AirAllocationRecord {
 export interface R1AirSituation {
   version: 1;
   updatedAtHour: number;
-  theaters: Record<
-    Theater,
+  theaters: import('./types.js').TheaterMap<
     {
       redTier: AirSuperiorityTier;
       blueTier: AirSuperiorityTier;
@@ -340,7 +339,7 @@ export interface R1AirSituation {
       noCap?: boolean;
     }
   >;
-  legacySuperiority?: Record<Theater, AirSuperiority>;
+  legacySuperiority?: import('./types.js').TheaterMap<AirSuperiority>;
 }
 
 export interface R1AirCardComputed {

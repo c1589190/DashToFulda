@@ -501,7 +501,7 @@ export function runR1Trial(
         actionLookup.set(action.actionId, { decision, action });
       }
     }
-    const extraReports = collectDraftReportEntries(referee);
+    const extraReports = collectDraftReportEntries(referee, working.formations);
     scheduled = validateScheduledEventTiming(
       scheduled,
       normalizedDecisions,
@@ -624,6 +624,7 @@ export function runR1Trial(
             ? {
                 ...(referee.dice["air:fulda"] ? { fulda: referee.dice["air:fulda"] } : {}),
                 ...(referee.dice["air:northag"] ? { northag: referee.dice["air:northag"] } : {}),
+                ...(referee.dice["air:south"] ? { south: referee.dice["air:south"] } : {}),
               }
             : undefined);
         outcome = runR1AirPhase(domainReferee, stateAfterReplay, window, {

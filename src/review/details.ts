@@ -46,7 +46,7 @@ export function projectTrace(history: RoundHistoryFile) {
     ),
     gm: history.signature.role === "gm",
     signed: history.signature.digest === history.digest,
-    superiority: { fulda: air.superiority.fulda, northag: air.superiority.northag },
+    superiority: { ...air.superiority },
     budgets: (["blue", "red"] as const).map((side) => ({
       side,
       available: air.availableSorties[side],

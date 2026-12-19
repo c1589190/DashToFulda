@@ -11,7 +11,7 @@ const progress = {
   "in-progress": "进行中",
 };
 
-export function installIntel(grid, vectors, selectedHour) {
+export function installIntel(grid, vectors, selectedHour, south) {
   const dialog = document.createElement("dialog");
   dialog.id = "intel";
   dialog.setAttribute("aria-label", "GM 情报态势");
@@ -35,7 +35,7 @@ export function installIntel(grid, vectors, selectedHour) {
   const $ = (id) => dialog.querySelector("#i-" + id);
   for (const side of ["red", "blue"]) {
     $("view").add(new Option(sideName(side) + " · 综合", side));
-    for (const region of ["hq", "fulda", "northag"]) {
+    for (const region of south ? ["hq", "fulda", "northag", "south"] : ["hq", "fulda", "northag"]) {
       const seat = `${side}:${region}`;
       $("view").add(new Option(`${sideName(side)} · ${seatName(seat)}`, seat));
     }
@@ -228,7 +228,7 @@ export function installIntel(grid, vectors, selectedHour) {
         editor = intelEditor($("edit"), map, (id) => {
           data = editor.current();
           choose(id);
-        });
+        }, south);
       }
       sample = false;
       tab = "contacts";

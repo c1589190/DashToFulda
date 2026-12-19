@@ -17,7 +17,7 @@ test('1980正式局逐节点核对开局、两轮、集结与终值', () => {
   const state = loadScenario().openingState;
   assert.equal(state.scenarioVersion, '0.3.0');
   const plans = state.mobilization!.plans.filter(p => p.approval === 'approved');
-  assert.equal(plans.length,12);
+  assert.equal(plans.length,15);
   assert.ok(!plans.some(p => p.motherId === 'WP-19MSD'));
   let startHour = 0;
   for (const endHour of [0,4,8,24,48,72,84,96,108]) {

@@ -20,6 +20,13 @@ test('集团军图层仅补充可见兵牌，跨席编制不更改指挥权', ()
 test('编制索引中的单位存在且同组同阵营，独立司令部和直属部队分开', () => {
   const manifest = JSON.parse(readFileSync('assets/legacy/manifest.json','utf8'));
   const units: (Unit & {side:string})[] = manifest.units.map((u:{motherId:string;side:string})=>({id:u.motherId,side:u.side}));
+  const {files} = JSON.parse(readFileSync('assets/scenario/scenario.json','utf8'));
+  for (const {side,file} of files.southAllies) {
+    for (const {id} of JSON.parse(readFileSync(`assets/scenario/${file}`,'utf8'))) units.push({id,side});
+  }
+  for (const [side,file] of Object.entries({blue:'south-us',red:'south-sov'})) {
+    for (const {id} of JSON.parse(readFileSync(`assets/scenario/${file}.json`,'utf8'))) units.push({id,side});
+  }
   attach('fulda-1980',units);
   const {groups} = JSON.parse(readFileSync('assets/scenario/command-groups.json','utf8'));
   for(const g of groups){

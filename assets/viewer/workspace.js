@@ -79,7 +79,8 @@ function journal(box, n, locate) {
     `${t.trial} · ${t.signed ? "签署摘要匹配" : "签署摘要异常"}`,
   );
   section("3A　制空与航空份额", "合成输入提供制空与总量。有效架次按期初机场系数折算，向下取整。");
-  line(`富尔达 ${side[t.superiority.fulda]}　北德 ${side[t.superiority.northag]}`);
+  line(`富尔达 ${side[t.superiority.fulda]}　北德 ${side[t.superiority.northag]}` +
+    (t.superiority.south ? `　南德 ${side[t.superiority.south]}` : ''));
   airBalance(box, t);
   for (const b of t.budgets) line(`${side[b.side]}可用 ${b.available} − 已分配 ${b.allocated} = 余 ${b.balance}`);
   for (const s of t.shares) {
@@ -117,7 +118,6 @@ function journal(box, n, locate) {
   line(v ? `H+${v.hour} · ${side[v.winner]} · ${v.unitIds.map(name).join("、")}` : "未触发越境胜利，战役继续。");
 }
 export function workspace(select, nodes, locate, visit) {
-  movable(document.querySelector("aside"));
   const log = create("journal", "推演日志"),
     command = create("command", "决策席位 · 已发布记录"),
     detail = create("detail", "单位档案");

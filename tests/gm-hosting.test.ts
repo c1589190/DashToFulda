@@ -4,7 +4,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { listenMcpHttpServer } from "../src/mcp/http.js";
 import { agentJobs } from "../src/runtime/agent-jobs.js";
-import { SEAT_IDS } from "../src/model/types.js";
+import { FIXTURE_SEATS as SEAT_IDS } from './fixture-scenario.js';
 import { allNoneReconReferee, RECON_RULES, setupRuntime, TOKENS } from "./runtime-helpers.js";
 
 function openOrders() {

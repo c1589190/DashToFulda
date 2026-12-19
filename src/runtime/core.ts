@@ -1,6 +1,6 @@
 import { performance } from "node:perf_hooks";
 import type { Logger } from "../logging/logger.js";
-import { isSeatId } from "../model/types.js";
+import { activeSeats, isSeatId, type SeatId } from "../model/types.js";
 import type { CampaignState } from "../model/campaign.js";
 import { loadPublishedCampaign } from "../storage/campaign-store.js";
 import { digestOf } from "../storage/digest.js";
@@ -95,12 +95,21 @@ export function requireOperationId(input: object): string {
   return value.trim();
 }
 
+// The command roster is fixed for the life of this save. Do not reload the full
+// formation tree on every authentication or seat-letter poll.
+const rosterByService = new WeakMap<ServiceDeps, readonly SeatId[]>();
+
 export function resolveAuth(
   deps: ServiceDeps,
   campaign: CampaignWorkFile,
   principal: Principal,
 ): AuthContext {
-  return buildAuthContext(campaign, principal.participantId);
+  let roster = rosterByService.get(deps);
+  if (!roster) {
+    roster = activeSeats(loadOfficialState(deps.saveDir).formations);
+    rosterByService.set(deps, roster);
+  }
+  return buildAuthContext(campaign, principal.participantId, roster);
 }
 
 export function authenticateToken(
@@ -122,7 +131,7 @@ export function authenticateToken(
     throw new RuntimeError("INVALID_CREDENTIAL", "连接身份凭据无效");
   }
   const principal = { participantId: participant.id };
-  return { principal, auth: buildAuthContext(campaign, participant.id), campaign };
+  return { principal, auth: resolveAuth(deps, campaign, principal), campaign };
 }
 
 export interface RunContext {
@@ -339,8 +348,8 @@ export function isOwnerOrHost(auth: AuthContext, seat: string | undefined): bool
   return auth.dmSeats.has(seat as never);
 }
 
-export function requireSeatId(seat: unknown): import("../model/types.js").SeatId {
-  if (typeof seat !== "string" || !isSeatId(seat)) {
+export function requireSeatId(seat: unknown, roster?: readonly SeatId[]): SeatId {
+  if (typeof seat !== "string" || !isSeatId(seat) || (roster && !roster.includes(seat))) {
     throw new RuntimeError("INVALID_RUNTIME_INPUT", "席位无效");
   }
   return seat;

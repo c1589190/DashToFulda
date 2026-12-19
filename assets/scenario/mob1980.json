@@ -1,23 +1,162 @@
 {
   "version": "mob1980-v1",
   "curves": {
-    "feldheer": [[0,0],[50,25],[200,375],[400,675],[600,850],[1000,1000]],
-    "belgium": [[0,0],[83,25],[333,375],[667,825],[1000,1000]],
-    "nva": [[0,0],[125,50],[250,250],[500,700],[750,925],[1000,1000]]
+    "feldheer": [
+      [
+        0,
+        0
+      ],
+      [
+        50,
+        25
+      ],
+      [
+        200,
+        375
+      ],
+      [
+        400,
+        675
+      ],
+      [
+        600,
+        850
+      ],
+      [
+        1000,
+        1000
+      ]
+    ],
+    "belgium": [
+      [
+        0,
+        0
+      ],
+      [
+        83,
+        25
+      ],
+      [
+        333,
+        375
+      ],
+      [
+        667,
+        825
+      ],
+      [
+        1000,
+        1000
+      ]
+    ],
+    "nva": [
+      [
+        0,
+        0
+      ],
+      [
+        125,
+        50
+      ],
+      [
+        250,
+        250
+      ],
+      [
+        500,
+        700
+      ],
+      [
+        750,
+        925
+      ],
+      [
+        1000,
+        1000
+      ]
+    ]
   },
   "units": {
-    "NATO-WG1PGD": {"initial":65,"hours":84,"curve":"feldheer"},
-    "NATO-2PGD":   {"initial":65,"hours":84,"curve":"feldheer"},
-    "NATO-WG3PD":  {"initial":70,"hours":72,"curve":"feldheer"},
-    "NATO-5PD":    {"initial":60,"hours":96,"curve":"feldheer"},
-    "NATO-WG6PGD": {"initial":65,"hours":84,"curve":"feldheer"},
-    "NATO-WG7PGD": {"initial":60,"hours":96,"curve":"feldheer"},
-    "NATO-WG11PGD":{"initial":65,"hours":84,"curve":"feldheer"},
-    "NATO-12PD":   {"initial":55,"hours":108,"curve":"feldheer"},
-    "NATO-BE16AD": {"initial":80,"hours":72,"curve":"belgium"},
-    "WP-10MSD":    {"initial":40,"hours":48,"curve":"nva"},
-    "WP-17MSD":    {"initial":40,"hours":48,"curve":"nva"},
-    "WP-20MSD":    {"initial":40,"hours":48,"curve":"nva"},
-    "WP-19MSD":    {"initial":25,"hours":48,"curve":"nva","disabled":true}
+    "NATO-WG1PGD": {
+      "initial": 65,
+      "hours": 84,
+      "curve": "feldheer"
+    },
+    "NATO-2PGD": {
+      "initial": 65,
+      "hours": 84,
+      "curve": "feldheer"
+    },
+    "NATO-WG3PD": {
+      "initial": 70,
+      "hours": 72,
+      "curve": "feldheer"
+    },
+    "NATO-5PD": {
+      "initial": 60,
+      "hours": 96,
+      "curve": "feldheer"
+    },
+    "NATO-WG6PGD": {
+      "initial": 65,
+      "hours": 84,
+      "curve": "feldheer"
+    },
+    "NATO-WG7PGD": {
+      "initial": 60,
+      "hours": 96,
+      "curve": "feldheer"
+    },
+    "NATO-WG11PGD": {
+      "initial": 65,
+      "hours": 84,
+      "curve": "feldheer"
+    },
+    "NATO-12PD": {
+      "initial": 55,
+      "hours": 108,
+      "curve": "feldheer"
+    },
+    "NATO-BE16AD": {
+      "initial": 80,
+      "hours": 72,
+      "curve": "belgium"
+    },
+    "WP-10MSD": {
+      "initial": 40,
+      "hours": 48,
+      "curve": "nva"
+    },
+    "WP-17MSD": {
+      "initial": 40,
+      "hours": 48,
+      "curve": "nva"
+    },
+    "WP-20MSD": {
+      "initial": 40,
+      "hours": 48,
+      "curve": "nva"
+    },
+    "WP-19MSD": {
+      "initial": 25,
+      "hours": 48,
+      "curve": "nva",
+      "disabled": true
+    },
+    "WP-CS13TD": {
+      "initial": 60,
+      "hours": 96,
+      "curve": "nva"
+    },
+    "WP-CS14TD": {
+      "initial": 60,
+      "hours": 96,
+      "curve": "nva"
+    },
+    "WP-CS16TD": {
+      "initial": 25,
+      "hours": 72,
+      "curve": "nva"
+    }
   }
 }

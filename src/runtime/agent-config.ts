@@ -113,7 +113,7 @@ export function createOpenAiCompatibleModel(
               "研判尚未完成时返回 complete=false。完成后侦察阶段可交 {kind:'none'}，正式阶段可交 {kind:'hold',units:[]}，命令使用 kind=command 和 units 数组。" +
               "如 briefing.currentAction.status 为 awaiting_confirmation，核对其 candidate，同意时只返回 confirmDigest 为其 contentDigest，不传 candidate。" +
               "command 和 request 必须提供有指挥权的非空 units。总部地面待命可用 hold 和空 units，同时用 airOrders 数组决定航空任务，空数组表示不出动。" +
-              "每项为 {shareId,baseId,theater:'fulda'或'northag',mission:'cap'或'close-support'或'independent-strike',sorties:正整数}，使用本方机场。" +
+              "每项为 {shareId,baseId,theater:'fulda'或'northag'或已启用的'south',mission:'cap'或'close-support'或'independent-strike',sorties:正整数}，使用本方机场。" +
               "不得把完整对话或私令正文写入 memory；communication 仅限同阵营。",
           },
           { role: "user", content: JSON.stringify(visible) },

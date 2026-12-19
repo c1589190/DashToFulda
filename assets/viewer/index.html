@@ -13,7 +13,7 @@
     <header>
       <strong><i></i>DashToFulda</strong><span class="title">战役推演工作台</span>
       <nav>
-        <button id="reports" aria-pressed="true">回合简报</button
+        <button id="reports" aria-pressed="false">回合简报</button
         ><button id="roster" aria-pressed="false">兵力与机场</button>
         <button id="intel-toggle" aria-haspopup="dialog">情报态势</button>
         <a href="/poster.html" target="_blank" rel="noopener" style="color:#f3c875;white-space:nowrap">开局大图 ↗</a>
@@ -27,18 +27,35 @@
       <button id="latest" hidden>返回当前战局</button>
       <span id="round"></span>
       <div id="phases"></div>
-    </div>
-    <main>
-      <section id="stage" aria-label="战役地图">
-        <canvas id="map" style="width: 100%; height: 100%" aria-label="德国战区，可拖移和滚轮缩放"></canvas>
         <div class="dock layers" id="layers">
-          <button id="layer-switch" aria-expanded="true">图层</button>
-          <div id="toggles"></div>
+          <button id="layer-switch" aria-controls="toggles" aria-expanded="false">图层</button>
         </div>
         <div class="dock zoom">
           <button id="out" aria-label="缩小">−</button><button id="reset" title="重置视野">复位</button
           ><button id="in" aria-label="放大">＋</button>
         </div>
+    </div>
+    <div id="toggles" hidden></div>
+    <main>
+      <section id="stage" aria-label="战役地图">
+        <canvas id="map" style="width: 100%; height: 100%" aria-label="德国战区，可拖移和滚轮缩放"></canvas>
+        <output id="verdict" hidden></output>
+        <div id="loading">读取战局与地形…</div>
+      </section>
+      <aside hidden>
+        <div class="heading">
+          <h2 id="panel-title">回合简报</h2>
+          <b id="selected-time">—</b><button id="close" aria-label="收起面板">×</button>
+        </div>
+        <div id="scroll">
+          <div id="diff"></div>
+          <input type="search" id="find-unit" placeholder="查找部队、指挥部或机场" aria-label="搜索兵力与机场" hidden />
+          <div id="state-list" hidden></div>
+        </div>
+        <footer id="notices">真实地形样例 · 合成裁判数据 · 裁判全图视角<br />1980 核心路网 · HydroRIVERS 现代水系</footer>
+      </aside>
+    </main>
+    <div class="map-footer">
         <div id="legend" class="dock">
           <span>高程 / m</span>
           <div class="ramp"></div>
@@ -50,30 +67,7 @@
           <button id="next" aria-label="下一节点">›</button>
         </div>
         <output id="terrain-query">点选地图查看高程与坡度 · 滚轮缩放 · 拖动平移</output>
-        <output id="verdict" hidden></output>
-        <div id="loading">读取战局与地形…</div>
-      </section>
-      <aside>
-        <div class="heading">
-          <h2 id="panel-title">回合简报</h2>
-          <b id="selected-time">—</b><button id="close" aria-label="收起面板">×</button>
-        </div>
-        <div id="scroll">
-          <div id="diff"></div>
-          <input
-            type="search"
-            id="find-unit"
-            placeholder="查找部队、指挥部或机场"
-            aria-label="搜索兵力与机场"
-            hidden
-          />
-          <div id="state-list" hidden></div>
-        </div>
-        <footer id="notices">
-          真实地形样例 · 合成裁判数据 · 裁判全图视角<br />1980 核心路网 · HydroRIVERS 现代水系
-        </footer>
-      </aside>
-    </main>
+    </div>
     <script type="module" src="/app.js"></script>
   </body>
 </html>

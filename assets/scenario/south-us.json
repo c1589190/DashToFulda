@@ -1,0 +1,74 @@
+[
+  {
+    "id": "NATO-US7CSUP", "name": "美军第7军直属群", "lat": 48.7758, "lon": 9.1829,
+    "town": "斯图加特（Stuttgart）", "arm": "headquarters", "echelon": "corps", "label": "VII US",
+    "radius": 20, "personnel": 14500,
+    "equipment": {
+      "m110-203mm": 72, "m548-cargo": 72, "m577-command": 30, "m113-apc": 54,
+      "ah-1": 42, "oh-58": 30, "uh-1": 36, "avlb-bridge": 18, "engineer-truck": 60,
+      "m88-recovery": 30, "m113-ambulance": 24, "ammo-truck": 108, "fuel-tanker": 96,
+      "m35-truck": 840, "light-utility": 240
+    },
+    "children": [
+      {"name":"第7军军部及军部连","weight":500,"arm":"headquarters","echelon":"company","equipment":{"m577-command":6,"light-utility":40}},
+      {"name":"军炮兵司令部及观测分队","weight":400,"arm":"headquarters","echelon":"battalion","equipment":{"m577-command":6,"light-utility":18}},
+      {"name":"第17野战炮兵群","weight":1450,"arm":"artillery","echelon":"brigade","equipment":{"m110-203mm":24,"m548-cargo":24,"m577-command":6,"ammo-truck":36,"m35-truck":60}},
+      {"name":"第72野战炮兵群","weight":1450,"arm":"artillery","echelon":"brigade","equipment":{"m110-203mm":24,"m548-cargo":24,"m577-command":6,"ammo-truck":36,"m35-truck":60}},
+      {"name":"第210野战炮兵群","weight":1450,"arm":"artillery","echelon":"brigade","equipment":{"m110-203mm":24,"m548-cargo":24,"m577-command":6,"ammo-truck":36,"m35-truck":60}},
+      {"name":"军属陆军航空分队","weight":1150,"arm":"air","echelon":"regiment","equipment":{"ah-1":42,"oh-58":30,"uh-1":36,"fuel-tanker":24}},
+      {"name":"第7工兵旅","weight":1850,"arm":"engineer","echelon":"brigade","equipment":{"avlb-bridge":18,"engineer-truck":60,"m113-apc":54,"m35-truck":96}},
+      {"name":"军属通信分队","weight":950,"arm":"signal","echelon":"regiment","equipment":{"m35-truck":84,"light-utility":42}},
+      {"name":"军属军事情报分队","weight":450,"arm":"support","echelon":"battalion","equipment":{"light-utility":30}},
+      {"name":"军属宪兵分队","weight":550,"arm":"support","echelon":"battalion","equipment":{"light-utility":80}},
+      {"name":"第2军支援司令部及运输补给分队","weight":2700,"arm":"logistics","echelon":"brigade","equipment":{"m35-truck":420,"fuel-tanker":72,"light-utility":30}},
+      {"name":"第2军支援司令部维修及医疗分队","weight":1600,"arm":"medical","echelon":"regiment","equipment":{"m88-recovery":30,"m113-ambulance":24,"m35-truck":60}}
+    ]
+  },
+  {
+    "id": "NATO-US1AD", "name": "美军第1装甲师", "lat": 49.3008, "lon": 10.5716,
+    "town": "安斯巴赫（Ansbach）", "arm": "armor", "echelon": "division", "label": "1 AD",
+    "radius": 30, "personnel": 16500,
+    "equipment": {
+      "m60-tank": 297, "m113-apc": 396, "m109-155mm": 54, "m110-203mm": 12, "m548-cargo": 54,
+      "m106-mortar": 33, "m125-mortar": 36, "dragon-missile": 216, "tow-b7384248": 120,
+      "ah-1": 36, "oh-58": 60, "uh-1": 24, "m163-vulcan": 24, "chaparral-sam": 24,
+      "avlb-bridge": 12, "engineer-truck": 36, "m577-command": 60, "m113-ambulance": 48,
+      "ammo-truck": 72, "fuel-tanker": 96, "light-utility": 300, "m35-truck": 720, "m88-recovery": 48
+    },
+    "children": [
+      {"name":"第1旅（伊勒斯海姆）","weight":2950,"arm":"mechanized","echelon":"brigade","equipment":{"m60-tank":54,"m113-apc":156,"m106-mortar":12,"m125-mortar":18,"dragon-missile":108,"tow-b7384248":54,"m577-command":12,"m35-truck":90,"light-utility":48}},
+      {"name":"第2旅（埃朗根）","weight":2500,"arm":"armor","echelon":"brigade","equipment":{"m60-tank":162,"m113-apc":72,"m106-mortar":12,"m125-mortar":6,"dragon-missile":36,"tow-b7384248":24,"m577-command":12,"m35-truck":90,"light-utility":48}},
+      {"name":"第3旅（班贝格）","weight":2250,"arm":"mechanized","echelon":"brigade","equipment":{"m60-tank":54,"m113-apc":108,"m106-mortar":9,"m125-mortar":12,"dragon-missile":72,"tow-b7384248":36,"m577-command":9,"m35-truck":72,"light-utility":36}},
+      {"name":"师炮兵司令部及炮兵营","weight":2150,"arm":"artillery","echelon":"regiment","equipment":{"m109-155mm":54,"m110-203mm":12,"m548-cargo":54,"m577-command":9,"ammo-truck":72,"m35-truck":84}},
+      {"name":"师属骑兵中队","weight":800,"arm":"cavalry","echelon":"battalion","equipment":{"m60-tank":27,"m113-apc":36,"tow-b7384248":6,"oh-58":12,"light-utility":30}},
+      {"name":"第501航空营及师属航空分队","weight":850,"arm":"air","echelon":"battalion","equipment":{"ah-1":36,"oh-58":48,"uh-1":24,"fuel-tanker":12}},
+      {"name":"师属防空营","weight":800,"arm":"airDefense","echelon":"battalion","equipment":{"m163-vulcan":24,"chaparral-sam":24,"m35-truck":36}},
+      {"name":"师属工兵营","weight":850,"arm":"engineer","echelon":"battalion","equipment":{"avlb-bridge":12,"engineer-truck":36,"m113-apc":24,"m35-truck":36}},
+      {"name":"师部、通信与情报分队","weight":950,"arm":"headquarters","echelon":"battalion","equipment":{"m577-command":18,"light-utility":90,"m35-truck":60}},
+      {"name":"师支援司令部及运输补给分队","weight":1200,"arm":"logistics","echelon":"regiment","equipment":{"fuel-tanker":84,"light-utility":48,"m35-truck":180}},
+      {"name":"师属维修营与医疗营","weight":1200,"arm":"support","echelon":"battalion","equipment":{"m113-ambulance":48,"m88-recovery":48,"m35-truck":72}}
+    ]
+  },
+  {
+    "id": "NATO-US1IDF", "name": "美军第1步兵师前进部队（第3旅）", "lat": 48.7035, "lon": 9.6545,
+    "town": "格平根（Göppingen）", "arm": "mechanized", "echelon": "brigade", "label": "3/1 ID",
+    "radius": 15, "personnel": 4500,
+    "equipment": {
+      "m60-tank": 108, "m113-apc": 132, "m109-155mm": 18, "m548-cargo": 18,
+      "m106-mortar": 12, "m125-mortar": 12, "dragon-missile": 72, "tow-b7384248": 36,
+      "avlb-bridge": 4, "engineer-truck": 12, "m577-command": 18, "m113-ambulance": 12,
+      "ammo-truck": 24, "fuel-tanker": 30, "light-utility": 84, "m35-truck": 180, "m88-recovery": 12
+    },
+    "children": [
+      {"name":"前进司令部、通信和宪兵分队","weight":300,"arm":"headquarters","echelon":"company","equipment":{"m577-command":6,"light-utility":36,"m35-truck":18}},
+      {"name":"第16步兵团第1营","weight":750,"arm":"mechanized","echelon":"battalion","equipment":{"m113-apc":48,"m106-mortar":3,"m125-mortar":6,"dragon-missile":36,"tow-b7384248":18,"m577-command":3,"m35-truck":24}},
+      {"name":"第26步兵团第1营","weight":750,"arm":"mechanized","echelon":"battalion","equipment":{"m113-apc":48,"m106-mortar":3,"m125-mortar":6,"dragon-missile":36,"tow-b7384248":18,"m577-command":3,"m35-truck":24}},
+      {"name":"第63装甲团第3营","weight":540,"arm":"armor","echelon":"battalion","equipment":{"m60-tank":54,"m113-apc":9,"m106-mortar":3,"m577-command":3,"m35-truck":18}},
+      {"name":"第73装甲团第4营","weight":540,"arm":"armor","echelon":"battalion","equipment":{"m60-tank":54,"m113-apc":9,"m106-mortar":3,"m577-command":3,"m35-truck":18}},
+      {"name":"第33野战炮兵团第2营","weight":550,"arm":"artillery","echelon":"battalion","equipment":{"m109-155mm":18,"m548-cargo":18,"ammo-truck":24,"m35-truck":18}},
+      {"name":"第4骑兵团第1中队C连","weight":150,"arm":"cavalry","echelon":"company","equipment":{"m113-apc":12,"light-utility":24}},
+      {"name":"第1工兵营D连","weight":170,"arm":"engineer","echelon":"company","equipment":{"avlb-bridge":4,"engineer-truck":12,"m113-apc":6}},
+      {"name":"前进支援、维修及医疗分队","weight":750,"arm":"logistics","echelon":"battalion","equipment":{"m113-ambulance":12,"fuel-tanker":30,"light-utility":24,"m35-truck":60,"m88-recovery":12}}
+    ]
+  }
+]

@@ -16,21 +16,48 @@ test('富尔达 1980 开局、席位、场外预备队与单位总表共享战�
   assert.equal(state.scenarioVersion, meta.version);
   const roster = projectPublicState(state);
   const airports = Object.values(state.airbases);
-  assert.equal(airports.length, 92);
-  assert.equal(roster.airbases.filter(a => a.location).length, 72);
-  assert.equal(airports.filter(a => a.main).length, 76);
+  assert.equal(airports.length, 110);
+  assert.equal(roster.airbases.filter(a => a.location).length, 90);
+  assert.equal(airports.filter(a => a.main).length, 94);
   assert.equal(airports.filter(a => a.side === 'civilian').length, 4);
   const users = airports.flatMap(a => a.users ?? []);
-  assert.equal(users.length, 79);
-  assert.equal(new Set(users).size, 19);
+  assert.equal(users.length, 98);
+  assert.equal(new Set(users).size, 29);
   for (const id of users) assert.ok(state.commandAssignments[id]);
-  assert.equal(roster.units.length, 88 + 6);
-  assert.equal(roster.reserves?.length, 23);
+  assert.equal(roster.units.length, 125 + 10);
+  assert.equal(roster.reserves?.length, 24);
   assert.ok(roster.reserves?.some(u => u.id === 'NATO-4ID'));
   assert.equal(state.units['NATO-4ID'], undefined);
   assert.equal(state.units['blue-3ad'], undefined);
-  assert.equal(state.formations.nodes.length, 26657 + 7);
+  const {readFileSync} = await import('node:fs');
+  const additions = meta.files.southAllies!.flatMap(({file,side,country}) => {
+    const cards = JSON.parse(readFileSync(resolve('assets/scenario',file),'utf8'));
+    return cards.map((card: {id:string;children:unknown[]}) => ({...card,side,country}));
+  });
+  assert.equal(additions.length,29);
+  const followOnNodes = meta.files.southFollowOn!.flatMap(({file}) => JSON.parse(readFileSync(resolve('assets/scenario',file),'utf8')) as Array<{children:unknown[]}>)
+    .reduce((n,c)=>n+1+c.children.length,0);
+  assert.equal(state.formations.nodes.length, 26792 + additions.reduce((n,c)=>n+1+c.children.length,0) + followOnNodes);
+  for (const card of additions) assert.equal(state.formations.nodes.find(n=>n.id===card.id)?.country,card.country);
+  for (const id of ['NATO-WG26AB','NATO-WG27AB']) assert.equal(state.commandAssignments[id],'blue:northag');
   assert.ok(commandableUnitsForSeat(state, 'blue:fulda').some(u => u.id === 'NATO-3AD'));
+  assert.equal(meta.seats.length, 8);
+  for (const side of ['blue','red'] as const) {
+    const ids = commandableUnitsForSeat(state, `${side}:south`).map(u=>u.id);
+    const data = JSON.parse(readFileSync(resolve('assets/scenario',meta.files.south![side]),'utf8'));
+    data.push(...additions.filter(c=>c.side===side));
+    const transferred = side === 'blue' ? ['NATO-2ACR','NATO-3ID','NATO-12PD','NATO-1CAG','NATO-2LWD'] : [];
+    assert.deepEqual(ids, [`${side}-south-hq`,...data.map((c:{id:string})=>c.id),...transferred].sort((a,b)=>a.localeCompare(b)));
+    for (const card of data) {
+      const unit = state.units[card.id]!;
+      const mobilization = state.mobilization?.plans.find(p=>p.motherId===card.id && p.approval==='approved');
+      assert.equal(unit.personnel,mobilization?.arrived?.personnel ?? card.personnel,card.id);
+      assert.deepEqual(unit.equipment,card.equipment);
+      assert.deepEqual(unit.location,{lat:card.lat,lon:card.lon});
+      assert.equal(unit.combatRadiusKm,card.radius);
+    }
+    for (const id of transferred) assert.equal(state.formations.nodes.find(n=>n.id===id)?.parent_id, 'blue-south-hq');
+  }
   const saveDir = makeTempDir('fulda');
   initializeStore(saveDir, state);
   const server = await listenViewerServer({ saveDir, port: 0 });
@@ -53,7 +80,7 @@ test('富尔达 1980 开局、席位、场外预备队与单位总表共享战�
   assert.equal(await browser.evaluate(`document.querySelector('#map').hasAttribute('data-radius-km')`), false);
   await browser.waitFor(`document.body.innerText.includes('NATO-MIL · 场外')`);
   await browser.evaluate(`document.querySelector('#formation-toggle').click()`);
-  assert.equal(await browser.evaluate(`document.querySelectorAll('#formation tbody tr').length`), 117);
+  assert.equal(await browser.evaluate(`document.querySelectorAll('#formation tbody tr').length`), 159);
   for (const id of ['NATO-4ID', 'NATO-3AD']) {
     await browser.evaluate(`document.querySelector('#formation [data-id="${id}"] button').click()`);
     await browser.waitFor(`document.querySelector('#formation .attributes')?.dataset.nodeId==='${id}'`, 15000);

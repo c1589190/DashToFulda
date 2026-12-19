@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SEAT_IDS, type SeatId } from "../src/model/types.js";
+import type { SeatId } from "../src/model/types.js";
+import { FIXTURE_SEATS as SEAT_IDS } from './fixture-scenario.js';
 import { DeliberationExecutor } from "../src/runtime/agent-executor.js";
 import type { SeatAgentConfig } from "../src/runtime/agent-config.js";
 import type { SeatModel, SeatModelContext, SeatModelReply } from "../src/runtime/agent-model.js";

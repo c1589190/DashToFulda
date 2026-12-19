@@ -6,7 +6,8 @@ import type {
   ReportDraft,
 } from "../intelligence/types.js";
 
-export type Theater = "fulda" | "northag";
+export type Theater = "fulda" | "northag" | "south";
+export type TheaterMap<T> = Record<Exclude<Theater, 'south'>, T> & { south?: T };
 export type AirSuperiority = "red" | "blue" | "contested";
 export type MissionType = "cap" | "close-support" | "independent-strike";
 export type TrialPhase = "3A" | "3B" | "3C";
@@ -38,7 +39,7 @@ export interface AirShare {
 
 export interface AirInput {
   adjudication?: {
-    superiority: Record<Theater, AirSuperiority>;
+    superiority: TheaterMap<AirSuperiority>;
     availableSorties: Record<Side, number>;
   };
   shares: AirShare[];
@@ -46,7 +47,7 @@ export interface AirInput {
   capCommitments?: import("./r1-types.js").R1CapCommitmentInput[];
   interceptions?: import("./r1-types.js").R1AirDefenseInput[];
   initialSituation?: import("./r1-types.js").R1AirSituation;
-  superiorityDice?: Record<Theater, import("./r1-types.js").DicePairInput> | import("./r1-types.js").DicePairInput;
+  superiorityDice?: TheaterMap<import("./r1-types.js").DicePairInput> | import("./r1-types.js").DicePairInput;
   weather?: "good" | "bad";
   noFormalAirAction?: boolean;
 }
@@ -150,7 +151,7 @@ export interface FrozenAirShare extends AirShare {
 export interface AirPhaseOutcome {
   interceptions?: import("./r1-types.js").R1AirDefenseInput[];
   window: TimeWindow;
-  superiority: Record<Theater, AirSuperiority>;
+  superiority: TheaterMap<AirSuperiority>;
   openingCoefficients: Record<string, number>;
   availableSorties: Record<Side, number>;
   allocatedEffectiveSorties: Record<Side, number>;
@@ -159,8 +160,8 @@ export interface AirPhaseOutcome {
   openingAvailableSorties?: Record<Side, number>;
   reconConsumedSorties?: Record<Side, number>;
   reconShareIds?: string[];
-  superiorityTiers?: Record<Side, Record<Theater, import("./r1-types.js").AirSuperiorityTier>>;
-  supportCoefficients?: Record<Side, Record<Theater, number>>;
+  superiorityTiers?: Record<Side, TheaterMap<import("./r1-types.js").AirSuperiorityTier>>;
+  supportCoefficients?: Record<Side, TheaterMap<number>>;
   airSituation?: import("./r1-types.js").R1AirSituation;
   cards?: import("./r1-types.js").R1AirCardComputed[];
   allocations?: import("./r1-types.js").R1AirAllocationRecord[];

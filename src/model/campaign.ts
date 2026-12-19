@@ -15,7 +15,8 @@ export interface UnitLosses {
 }
 
 export interface UnitSymbol {
-  arm: "armor" | "mechanized" | "cavalry" | "infantry" | "headquarters";
+  /** Military function/branch code used by the map's historical NATO-style symbol set. */
+  arm: string;
   echelon: "battalion" | "regiment" | "brigade" | "division" | "corps" | "army" | "armyGroup";
   label: string;
 }

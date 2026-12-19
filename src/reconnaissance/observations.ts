@@ -45,13 +45,14 @@ function defaultRecipients(
   side: Side,
   input: ReconObservationInput,
   context: ObservationContext,
+  tree: CampaignState['formations'],
 ): ReportRecipient[] {
   if (input.recipients && input.recipients.length > 0) return input.recipients;
   const availableAtHour = input.availableAtHour ?? input.observedAtHour;
   if (context.side && context.side !== context.taskSide) {
     return context.seat
       ? [{ seat: context.seat, availableAtHour }]
-      : defaultSideRecipients(side, availableAtHour);
+      : defaultSideRecipients(side, availableAtHour, tree);
   }
   const seats =
     context.feedbackScope.length > 0
@@ -59,7 +60,7 @@ function defaultRecipients(
       : context.taskSeat
         ? [context.taskSeat]
         : [];
-  if (seats.length === 0) return defaultSideRecipients(side, availableAtHour);
+  if (seats.length === 0) return defaultSideRecipients(side, availableAtHour, tree);
   return seats.map((seat) => ({ seat, availableAtHour }));
 }
 
@@ -157,7 +158,7 @@ export function processObservation(
         ...(input.validUntilHour !== undefined
           ? { validUntilHour: input.validUntilHour }
           : {}),
-        ...(input.recipients ? { recipients: defaultRecipients(side, input, context) } : {}),
+        ...(input.recipients ? { recipients: defaultRecipients(side, input, context, state.formations) } : {}),
         ...(input.targetUnitIds !== undefined ? { targetUnitIds: input.targetUnitIds } : {}),
         ...(input.privateNote ? { privateNote: input.privateNote } : {}),
       });
@@ -175,7 +176,7 @@ export function processObservation(
         deliveries,
       };
     }
-    const recipients = defaultRecipients(side, input, context);
+    const recipients = defaultRecipients(side, input, context, state.formations);
     validateRecipients(side, recipients, input.observedAtHour);
     const availableAtHour = input.availableAtHour ?? input.observedAtHour;
     const intelUnitId =

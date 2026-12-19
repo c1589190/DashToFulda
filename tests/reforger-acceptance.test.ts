@@ -8,7 +8,7 @@ import { enterReinforcements, reinforcementOverview } from "../src/simulation/re
 import type { RefereeInput } from "../src/simulation/types.js";
 import type { CampaignState } from "../src/model/campaign.js";
 
-const RECIPIENTS = ["NATO-4ID", "NATO-US3CSUP", "NATO-US3ACR", "NATO-US212FA", "NATO-US1CD", "NATO-US5MD"];
+const RECIPIENTS = ["NATO-4ID", "NATO-US3CSUP", "NATO-US3ACR", "NATO-US212FA", "NATO-US1CD", "NATO-US5MD", "NATO-US1ID"];
 
 function advance(state: CampaignState, endHour: number) {
   const referee = {
@@ -33,8 +33,8 @@ test("5.3 正式剧本跑至 H+312：六支逐项时间、库存、17 项旧增�
   let state = structuredClone(scenario.openingState);
   const reforger = state.reforger!;
   assert.equal(reforger.planVersion, "reforger-1980-v1");
-  assert.equal(reinforcementOverview(state).length, 23);
-  assert.equal(Object.keys(state.units).length, 94);
+  assert.equal(reinforcementOverview(state).length, 24);
+  assert.equal(Object.keys(state.units).length, 135);
   const observed: Record<number, Record<string, {
     arrived: boolean;
     refitComplete: boolean;
@@ -115,22 +115,24 @@ test("5.3 正式剧本跑至 H+312：六支逐项时间、库存、17 项旧增�
     );
     assert.equal(remaining, record.depotInitial! - modelTarget(record.model), record.model);
   }
-  // 23 reinforcement rows: six reforger recipients + other 17 legacy schedule untouched.
+  // 24 reinforcement rows: seven reforger recipients + other 17 legacy schedule untouched.
   const rows = reinforcementOverview(state);
-  assert.equal(rows.length, 23);
-  assert.equal(rows.filter((row) => RECIPIENTS.includes(row.unitId)).length, 6);
+  assert.equal(rows.length, 24);
+  assert.equal(rows.filter((row) => RECIPIENTS.includes(row.unitId)).length, 7);
   for (const row of rows) {
-    const expected = reinforcementSchedule[row.unitId]!;
-    assert.equal(row.hour, expected.hour, row.unitId);
     assert.equal(row.arrived, true, row.unitId);
-    if (!RECIPIENTS.includes(row.unitId)) {
+    if (RECIPIENTS.includes(row.unitId)) {
+      const planRow = state.reforger!.plan.recipients.find((item) => item.unitId === row.unitId)!;
+      assert.equal(row.hour, planRow.availableHour, row.unitId);
+    } else {
+      assert.equal(row.hour, reinforcementSchedule[row.unitId]!.hour, row.unitId);
       assert.equal((row as unknown as Record<string, unknown>).arrivalHour, undefined);
     }
   }
   for (const unitId of RECIPIENTS) {
     assert.equal(state.commandAssignments[unitId], "blue:hq");
   }
-  assert.equal(Object.keys(state.units).length, 94 + 23);
+  assert.equal(Object.keys(state.units).length, 135 + 24);
 
   // Old save / old scenario path without reforger field still uses legacy issue table.
   const legacyState = structuredClone(scenario.openingState);

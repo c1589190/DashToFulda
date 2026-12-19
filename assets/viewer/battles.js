@@ -92,7 +92,8 @@ export function battles(box, t, name, time, locate) {
       b.onclick = () => locate(e);
       b.title = `${e.site.lon}°E ${e.site.lat}°N`;
     }
-    add(title, "b", e.site?.name ?? `${e.theater === "fulda" ? "富尔达" : "北德"} · 地点未留档`);
+    const region = { fulda: "富尔达", northag: "北德", south: "南德" }[e.theater];
+    add(title, "b", e.site?.name ?? `${region ?? "战区"} · 地点未留档`);
     add(card, "small", `${e.id} · ${time(e)}`);
     add(card, "p", `攻 ${name(e.attackerUnit)} → 守 ${name(e.defenderUnit)}`);
     if (e.combatants) {

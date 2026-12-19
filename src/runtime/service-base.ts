@@ -28,7 +28,6 @@ import {
 } from "./delegations.js";
 import { generateCredential, credentialHash } from "./credentials.js";
 import type { RoundWorkFile } from "./work-types.js";
-import { SEAT_IDS } from "../model/types.js";
 import type { ReconRules } from "../reconnaissance/types.js";
 import type { Side } from "../model/types.js";
 

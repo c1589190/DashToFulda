@@ -5,7 +5,7 @@ import { validateAirOrders } from "./air-orders.js";
 import { PUBLIC_INTENTS } from "./types.js";
 import { isSeatId, SEAT_IDS, seatRegion, seatSide } from "../model/types.js";
 import type { CommandAssignments } from "../formations/assignment.js";
-import { canCommand } from "../formations/assignment.js";
+import { canCommand, effectiveSeat } from "../formations/assignment.js";
 import type { FormationTree } from "../formations/tree.js";
 import { validateFormationTree } from "../formations/tree.js";
 import { digestOf } from "../storage/digest.js";
@@ -152,7 +152,10 @@ export function validateSingleOrder(candidate: OrderCandidate, state: import("..
   validateAuthority({ ...candidate, candidateId: candidate.id }, input, validateFormationTree(input.tree));
 }
 
-function validateAuthority(decision: Omit<FrozenSeatDecision, "confirmedBy">, input: FreezeInput, nodes: Map<string, unknown>): void {
+function validateAuthority(decision: Omit<FrozenSeatDecision, "confirmedBy">, input: FreezeInput, nodes: ReturnType<typeof validateFormationTree>): void {
+  if (decision.transfer && decision.kind !== "transfer") {
+    throw new OrderError("TRANSFER_FORBIDDEN", "调拨指令必须使用总部调拨命令", { seat: decision.seat });
+  }
   if (decision.kind === "hold") return;
   if (decision.units.length === 0 && decision.kind !== "transfer") {
     throw new OrderError("INVALID_ORDER", "命令缺少受令单位", {
@@ -193,6 +196,19 @@ function validateAuthority(decision: Omit<FrozenSeatDecision, "confirmedBy">, in
         seat: decision.seat,
         candidateId: decision.candidateId,
       });
+    }
+    let node = nodes.get(transfer.nodeId);
+    let side = node?.side;
+    while (node) {
+      if (node.metadata?.offMap) {
+        throw new OrderError("TRANSFER_FORBIDDEN", "场外部队入场后方可调拨", { seat: decision.seat });
+      }
+      side ??= node.side;
+      node = node.parent_id ? nodes.get(node.parent_id) : undefined;
+    }
+    const owner = effectiveSeat(input.tree, input.assignments, transfer.nodeId);
+    if ((side ?? (owner && seatSide(owner))) !== seatSide(decision.seat)) {
+      throw new OrderError("TRANSFER_FORBIDDEN", "只能调拨本阵营建制", { seat: decision.seat });
     }
   }
 }

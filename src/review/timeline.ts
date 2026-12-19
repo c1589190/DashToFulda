@@ -1,6 +1,7 @@
 import type { AirbaseState, AirbaseStatus, CampaignState } from "../model/campaign.js";
 import type { GeoPoint, Side } from "../model/types.js";
 import { loadPublishedChain } from "../storage/campaign-store.js";
+import { reinforcementOverview } from '../simulation/reinforcement-entry.js';
 
 import { withFormationIndex } from '../formations/validate.js';
 import { projectTrace, unitDetails } from "./details.js";
@@ -37,6 +38,7 @@ export interface PublicState {
   campaignId: string;
   hour: number;
   units: PublicUnit[];
+  reinforcements?: ReturnType<typeof reinforcementOverview>;
   reserves?: Array<{ id: string; name: string; side: Side; formation: { nodeId: string } }>;
   airbases: PublicAirbase[];
 }
@@ -96,10 +98,13 @@ export function formatHour(hour: number): string {
 }
 
 export function projectPublicState(state: CampaignState): PublicState {
+  // Full-map referee replay only. Restricted seats use the separate R1 projection.
+  const reinforcements = reinforcementOverview(state);
   const reserves = state.formations.nodes.flatMap(({ id, name, side, metadata }) =>
     metadata?.offMap && side && !state.units[id] ? [{ id, name: name ?? id, side, formation: { nodeId: id } }] : []);
   return withFormationIndex(state.formations, () => ({
     ...(reserves.length ? { reserves } : {}),
+    ...(reinforcements.length ? { reinforcements } : {}),
     campaignId: state.campaignId,
     hour: state.hour,
     ...(state.victory ? { victory: structuredClone(state.victory) } : {}),

@@ -250,20 +250,20 @@ test("6.2 双方已核定样本试算、签署、恢复并逐项对照核查表"
   assert.equal(plans.some((plan) => plan.approval === "approved"), true);
   const nato = plans.find((plan) => plan.motherId === "NATO-5PD")!;
   assert.equal(nato.approval, "approved");
-  assert.equal(nato.normalHours, 120);
-  assert.equal(nato.arrived?.personnel, 21300);
-  assert.equal(nato.target?.personnel, 35500);
+  assert.equal(nato.normalHours, 96);
+  assert.equal(nato.arrived?.personnel, 12780);
+  assert.equal(nato.target?.personnel, 21300);
   const wp19 = plans.find((plan) => plan.motherId === "WP-19MSD")!;
-  assert.equal(wp19.approval, "pending");
+  assert.equal(wp19.approval, "excluded");
   assert.equal(wp19.target, undefined);
-  assert.equal(scenario.openingState.mobilization?.planVersion, "mobilization-0.1.0");
+  assert.equal(scenario.openingState.mobilization?.planVersion, "mob1980-v1");
   const approvedNodes = Object.values(scenario.openingState.mobilization!.nodes);
   assert.equal(approvedNodes.length > 0, true);
-  assert.equal(approvedNodes.every((node) => node.planVersion === "mobilization-0.1.0"), true);
+  assert.equal(approvedNodes.every((node) => node.planVersion === "mob1980-v1"), true);
   const sumInitialPersonnel = approvedNodes.reduce((sum, node) => sum + node.initial.personnel, 0);
   const sumTargetPersonnel = approvedNodes.reduce((sum, node) => sum + node.target.personnel, 0);
-  assert.equal(sumInitialPersonnel, 21300);
-  assert.equal(sumTargetPersonnel, 35500);
+  assert.equal(sumInitialPersonnel, 119596);
+  assert.equal(sumTargetPersonnel, 202418);
 
   // 双方样本在合成整例中完成试算、签署、提交与恢复；历史与核查表版本一致。
   const opening = sampleState();

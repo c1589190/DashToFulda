@@ -35,9 +35,9 @@ export function counterIndex(items, project) {
       if (points.length >= 4 && !points.some(p => p.item.status)) points.bundles = bundles(points);
     }
   }
-  function visible({ left, top, scale, w, h, zoom, battle }, result) {
+  function visible({ left, top, scale, w, h, zoom, battle, expanded }, result) {
     const size = tile * scale;
-    const compact = !battle && size * Math.SQRT2 < radiusFor(zoom);
+    const compact = !expanded && !battle && size * Math.SQRT2 < radiusFor(zoom);
     const x0 = Math.floor(-left / scale / tile), x1 = Math.floor((w - left) / scale / tile);
     const y0 = Math.floor(-top / scale / tile), y1 = Math.floor((h - top) / scale / tile);
     for (const [j, row] of rows) {

@@ -119,7 +119,9 @@ export async function serveCli(argv: string[]): Promise<void> {
   process.once("SIGTERM", () => void shutdown());
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+import { pathToFileURL } from 'node:url';
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   serveCli(process.argv.slice(2)).catch((error) => {
     process.stderr.write(`${error instanceof Error ? error.message : "启动失败"}\n`);
     process.exit(1);

@@ -1,7 +1,7 @@
 import { theater } from './atlas.js';
 import { battleEmblem } from "./battles.js";
 import { counterIndex } from './counter-index.js';
-import { counters } from "./cartography.js";
+import { counters, hitCounter } from "./cartography.js";
 const towns = [
   ["柏林", 13.4, 52.52],
   ["汉堡", 9.99, 53.55],
@@ -91,7 +91,7 @@ export async function national(canvas, g, vectors, refresh) {
     const [x, y] = xy(location);
     return [left + x * scale, top + y * scale];
   }
-  function draw(n, layers, selected, zoom, dx, dy, site) {
+  function draw(n, layers, selected, zoom, dx, dy, site, hovered) {
     const w = canvas.parentElement.clientWidth,
       h = canvas.parentElement.clientHeight,
       dpr = Math.min(devicePixelRatio, 2);
@@ -181,10 +181,10 @@ export async function national(canvas, g, vectors, refresh) {
       c.stroke();
       c.restore();
     }
-    const visible = [], view = { left, top, scale, w, h, zoom, battle };
+    const visible = [], view = { left, top, scale, w, h, zoom, battle, expanded: true };
     if (layers.units) index(n.state.units).visible(view, visible);
     if (layers.airports) index(n.state.airbases).visible(view, visible);
-    hits = counters(c, visible, zoom, w, h, selected, battle);
+    hits = counters(c, visible, zoom, w, h, hovered ?? selected, battle);
     canvas.dataset.visibleObjects = hits.reduce((count, group) => count + group.items.length, 0);
     canvas.dataset.counters = hits.length;
     if (layers.towns) {
@@ -226,8 +226,7 @@ export async function national(canvas, g, vectors, refresh) {
     atlas,
     xy,
     draw,
-    hit: (x, y) =>
-      hits.findLast((p) => Math.abs(p.x - x) <= p.width / 2 && Math.abs(p.y - y) <= p.height / 2)?.items,
+    hit: (x, y) => hitCounter(hits, x, y),
     point: (x, y) => [(x - left) / scale, (y - top) / scale],
   };
 }

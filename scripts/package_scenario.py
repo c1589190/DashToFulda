@@ -24,7 +24,7 @@ def read_file(name):
 def inputs():
     paths = ['assets/scenario/' + name for name in (
         'scenario.json', 'formations.json', 'state-h0.json', 'airbases.json', 'combat-radii.json',
-        'mobilization.json', 'round-0.json', 'round-1.json', 'intelligence/opening.json',
+        'mobilization.json', 'mob1980.json', 'round-0.json', 'round-1.json', 'intelligence/opening.json',
         'intelligence/round-0.json', 'intelligence/round-4.json',
     )]
     paths += [
@@ -32,7 +32,7 @@ def inputs():
         'assets/terrain/metadata.json', 'assets/terrain/fulda-elevation-i16.bin',
         'assets/terrain/fulda-slope-u16.bin', 'docs/terrain-sample.md',
         'docs/combat-radius-basis.md', 'docs/unit-completion.md', 'docs/legacy-scenario-migration.md',
-        'docs/mobilization-rules.md', 'docs/formation-mobilization.md', 'docs/mobilization-research.md',
+        'docs/mobilization-rules.md', 'docs/formation-mobilization.md', 'docs/mobilization-research.md', 'docs/mob1980.md',
     ]
     manifest = json.loads(read_file('assets/legacy/manifest.json'))
     ids = [unit['motherId'] for unit in manifest['units']]

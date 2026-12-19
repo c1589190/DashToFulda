@@ -1,5 +1,6 @@
 import { attachIntelligence } from './intelligence.js';
 import { assembleTheater } from './theater.js';
+import { applyMobilization1980 } from './mob1980.js';
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { CampaignState } from "../model/campaign.js";
@@ -42,6 +43,7 @@ export interface ScenarioMeta {
   terrainSample: string;
   reconRules?: ReconRules;
   files: {
+    mobilizationProfile?: string;
     combatRadii?: string;
     airbases?: string;
     orbat?: string;
@@ -131,6 +133,9 @@ export function loadScenario(assetsDir = resolve(process.cwd(), "assets")): Load
   const mobilizationFile = meta.files.mobilization ?? meta.mobilization;
   if (mobilizationFile) {
     attachMobilizationFile(openingState, readJson(resolve(scenarioDir, mobilizationFile)));
+  }
+  if (meta.files.mobilizationProfile) {
+    applyMobilization1980(openingState, resolve(scenarioDir, meta.files.mobilizationProfile));
   }
   const rounds = meta.files.rounds.map((file) => readJson<ScenarioRound>(resolve(scenarioDir, file)));
   if (meta.reconRules) {

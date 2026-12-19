@@ -3,6 +3,7 @@ import type { Side, SeatId } from "../model/types.js";
 import { isSide, SEAT_IDS } from "../model/types.js";
 import { projectR1ForSeat, unitMobilizationView } from "../review/r1-projection.js";
 import { settleMorale } from "./r1-morale.js";
+import { enterReinforcements } from './reinforcement-entry.js';
 import { settleSupply } from "./r1-supply.js";
 import { ensureR1UnitProfile, moraleModifier } from "./r1-units.js";
 import { TrialError } from "./errors.js";
@@ -494,7 +495,16 @@ function buildReports(
 export function settleR1Round(input: SettleR1RoundInput): R1SettlementSummary {
   const { state, referee, rules, window } = input;
   state.r1 = state.r1 ?? { schemaVersion: 1 };
-  const reinforcements = settleReinforcements(state, referee, window, rules);
+  const arrivals = enterReinforcements(state, window.endHour);
+  const reinforcements = settleReinforcements(state, referee, window, rules)
+    .filter(row => !arrivals.some(arrival => arrival.unitId === row.unitId));
+  for (const arrival of arrivals) {
+    const profile = ensureR1UnitProfile(state, arrival.unitId, rules, referee);
+    profile.availableFromHour = arrival.arriveHour;
+    profile.reinforcedAtHour = arrival.arriveHour;
+    reinforcements.push(arrival);
+  }
+  if (arrivals.length || state.reinforcementPlan) state.r1.reinforcements = structuredClone(reinforcements);
   const objectives = settleObjectives(state, referee, rules, window);
   const airSituation = input.airOutcome.airSituation ?? state.r1.airSituation;
   const supply = settleSupply(state, referee, rules, window, airSituation);

@@ -1,4 +1,5 @@
 import { determineExit } from './victory.js';
+import { enterReinforcements } from './reinforcement-entry.js';
 import { randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import type { Logger } from "../logging/logger.js";
@@ -245,6 +246,7 @@ export function runTrial(
     const verdict = determineExit(working,phase3B.outcome.movements);
     if(verdict) working.victory=verdict;
     working.hour = window.endHour;
+    enterReinforcements(working, window.endHour);
 
     const result: TrialResult = {
       trialId,

@@ -1,4 +1,5 @@
 import { installIntel } from './intel.js';
+import { seatName, sideName } from './intel-detail.js';
 import { battleUnits } from "./battles.js";
 import { workspace } from "./workspace.js";
 import { inspectTerrain } from './atlas.js';
@@ -93,6 +94,28 @@ function focusOn(item, move) {
 function group(box, title) {
   box.append(make("h3", title));
 }
+function reinforcementRows(list, state) {
+  const entries = state.reinforcements ?? [];
+  if (!entries.length) return;
+  const arrived = entries.filter(item => item.arrived).length;
+  group(list, `增援 · ${entries.length - arrived} 待到达，${arrived} 已到达`);
+  const ordered = [...entries].sort((a,b) => Number(a.arrived) - Number(b.arrived) || a.hour - b.hour);
+  for (const entry of ordered) {
+    const unit = entry.arrived && state.units.find(u => u.id === entry.unitId);
+    const owner = `${sideName(entry.side)} · ${seatName(entry.seat) ?? entry.seat}`;
+    const when = `H+${entry.hour}`;
+    const status = entry.arrived ? '已到达' : entry.remaining > 0 ? `剩余 ${entry.remaining} h` : '待入场';
+    const line = make(unit ? 'button' : 'div', '');
+    line.className = `row ${entry.side}`;
+    line.dataset.search = `${entry.name} ${entry.unitId} ${owner} ${entry.seat} ${when} ${status} 增援`.toLowerCase();
+    line.title = entry.basis;
+    const name = make('span', entry.name);
+    name.append(make('small', `${owner} · ${when}`));
+    line.append(name, make('em', status));
+    if (unit) line.onclick = () => focusOn(unit, true);
+    list.append(line);
+  }
+}
 function row(box, item, subtitle, value) {
   const button = make("button", "");
   button.className = "row " + item.side;
@@ -141,6 +164,7 @@ function render(index) {
     changes = node.changesFromPrevious;
   list.replaceChildren();
   diff.replaceChildren();
+  reinforcementRows(list, node.state);
   const inMap = airbases.filter(a => a.location).length;
   group(list, `机场 · ${airbases.length}（在图 ${inMap}，场外 ${airbases.length - inMap}）`);
   for (const a of airbases) row(list, a, coords(a.location), airStatus(a));
@@ -207,7 +231,7 @@ function controls() {
   el("latest").onclick = () => render(projection.nodes.length - 1);
   el("find-unit").oninput = () => {
     const q = el("find-unit").value.trim().toLowerCase();
-    for (const row of el("state-list").querySelectorAll("button")) row.hidden = !row.dataset.search.includes(q);
+    for (const row of el("state-list").querySelectorAll("[data-search]")) row.hidden = !row.dataset.search.includes(q);
   };
   for (const id of ["reports", "roster"])
     el(id).onclick = () => showPanel(el(id).getAttribute("aria-pressed") === "true" ? null : id);
@@ -308,8 +332,21 @@ function controls() {
     drag = [e.clientX, e.clientY, offsetX, offsetY];
     moved = false;
   };
+  let highlighted;
+  function highlight(item) {
+    if (highlighted === item?.id) return;
+    highlighted = item?.id;
+    canvas.title = item?.name ?? '';
+    canvas.style.cursor = item ? 'pointer' : '';
+    if (node) map.draw(node, layers, selected, zoom, offsetX, offsetY, battleSite, highlighted);
+  }
+  canvas.onpointerleave = () => highlight(null);
   canvas.onpointermove = (e) => {
-    if (!drag) return;
+    if (!drag) {
+      const rect = canvas.getBoundingClientRect();
+      highlight(map.hit(e.clientX - rect.left, e.clientY - rect.top)?.[0]);
+      return;
+    }
     const dx = e.clientX - drag[0],
       dy = e.clientY - drag[1];
     if (Math.hypot(dx, dy) > 4) moved = true;

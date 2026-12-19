@@ -7,6 +7,7 @@ import { cloneStock, emptyStock, parseRatio } from "./stock.js";
 import { gapStock } from "./progress.js";
 import { logFailure, type MobilizationOptions } from "./log.js";
 import { nodeAllocations, statusForPlan, stockGapZero } from "./nodes.js";
+import { validateCurve } from './curve.js';
 import type {
   MobilizationFile,
   MobilizationNodeState,
@@ -31,6 +32,7 @@ export function initializeMobilizationState(
     let approvedCount = 0;
     for (const plan of plans) {
       if (plan.approval !== "approved") continue;
+      if (plan.issueCurve !== undefined) validateCurve(plan.issueCurve);
       approvedCount += 1;
       const side =
         plan.side ??
@@ -76,6 +78,7 @@ export function initializeMobilizationState(
           side: side as Side,
           status,
           normalSeconds,
+          ...(plan.issueCurve ? { issueCurve: plan.issueCurve } : {}),
           effectiveSeconds: complete ? normalSeconds : 0,
           initial: cloneStock(allocation.arrived),
           target: cloneStock(allocation.target),
@@ -155,6 +158,7 @@ export function mobilizationPlanDigestInput(state: CampaignState): unknown {
       motherId: plan.motherId,
       nodeId: plan.nodeId,
       approval: plan.approval,
+      ...(plan.issueCurve ? { issueCurve: plan.issueCurve, normalHours: plan.normalHours } : {}),
     })),
   };
 }

@@ -1,4 +1,5 @@
 import type { SeatId, Side } from "../model/types.js";
+import { reinforcementOverview } from '../simulation/reinforcement-entry.js';
 import { SEAT_IDS, seatRegion, seatSide } from "../model/types.js";
 import { effectiveSeat } from "../formations/assignment.js";
 import { queryIntelligence } from "../intelligence/query.js";
@@ -241,6 +242,9 @@ export function buildSeatBriefing(
       communicationScope: "同阵营总部与友邻战区；敌对阵营默认隔离",
     },
     commandableUnits,
+    ...(seat === `${side}:hq` ? {
+      reinforcements: reinforcementOverview(state).filter(entry => entry.side === side),
+    } : {}),
     airbases,
     visiblePositions: {
       commandableUnitIds: commandableUnits.map((unit) => unit.id),

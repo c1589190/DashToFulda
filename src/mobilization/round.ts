@@ -3,6 +3,7 @@ import type { CampaignState } from "../model/campaign.js";
 import { toGameSeconds } from "../simulation/r1-time.js";
 import type { TimeWindow } from "../simulation/types.js";
 import { cloneStock, emptyStock } from "./stock.js";
+import { issueSeconds } from './curve.js';
 import {
   applyStockDeltaToFormation,
   cumulativeIssuedFor,
@@ -107,7 +108,7 @@ export class MobilizationRuntime {
       const desired = cumulativeIssuedFor(
         opening.initial,
         opening.target,
-        totalEffective,
+        issueSeconds(totalEffective, opening.normalSeconds, opening.issueCurve),
         opening.normalSeconds,
       );
       const delta = stockDifference(desired, current.cumulativeIssued);

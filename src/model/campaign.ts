@@ -62,6 +62,7 @@ export interface CampaignState {
   victory?: { hour: number; unitIds: string[]; winner: Side | "draw" };
   campaignId: string;
   scenarioVersion?: string;
+  reinforcementPlan?: Record<string, {hour:number; lat:number; lon:number; basis:string}>;
   /** 正式游戏时钟，以 H+0 起算的小时数表示。 */
   hour: number;
   /** 状态结构版本；旧快照缺省按 1 读取，新写入为 2。 */

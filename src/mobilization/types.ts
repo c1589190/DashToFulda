@@ -55,6 +55,7 @@ export interface MobilizationPlan {
   initialRatio?: number;
   arrivedEstimated?: boolean;
   normalHours?: number;
+  issueCurve?: Array<[number, number]>;
   nodes?: MobilizationPlanNodeInput[];
   source?: MobilizationPlanSource | string;
   credibility?: string;
@@ -84,6 +85,7 @@ export interface MobilizationNodeState {
   side: Side;
   status: MobilizationNodeStatus;
   normalSeconds: number;
+  issueCurve?: Array<[number, number]>;
   effectiveSeconds: number;
   firstStartedHour?: number;
   initial: MobilizationStock;

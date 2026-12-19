@@ -1,0 +1,27 @@
+// H+ hours. Ground entries use town centres. Air markers denote liaison only.
+// See docs/reinforcement-history.md for historical context and scenario assumptions.
+export const reinforcementSchedule: Record<string, { hour: number; lat: number; lon: number; basis: string }> = {
+  'NATO-USUKAIR': { hour: 4, lat: 51.201, lon: 6.130, basis: '驻英部队 H+0 离图待命，首轮末建立布吕根支援联络点（估值）' },
+  'NATO-NATOAUX': { hour: 4, lat: 51.601, lon: 6.141, basis: '驻英保障群 H+0 离图待命，首轮末建立拉尔布鲁赫支援联络点（估值）' },
+  'WP-AIR-PVO': { hour: 38, lat: 52.601, lon: 14.241, basis: '旧账 H+38 可用，马克思瓦尔德支援联络点（估值）' },
+  'NATO-CCF': { hour: 48, lat: 49.929, lon: 6.539, basis: '旧账 CRESTED CAP 第二天可用，比特堡支援联络点（估值）' },
+  'NATO-CCA': { hour: 48, lat: 49.952, lon: 6.670, basis: '旧账 CRESTED CAP 第二天可用，施潘达勒姆支援联络点（估值）' },
+  'NATO-AIR-B52': { hour: 56, lat: 50.864, lon: 7.046, basis: '旧账 H+56 可用，科隆/波恩支援联络点（估值）' },
+  'NATO-RRF': { hour: 72, lat: 49.941, lon: 7.246, basis: '旧账 RAPID REACTOR 第三天可用，哈恩支援联络点（估值）' },
+  'NATO-RRS': { hour: 72, lat: 49.430, lon: 7.628, basis: '旧账 RAPID REACTOR 第三天可用，拉姆施泰因支援联络点（估值）' },
+  'NATO-DKJUT': { hour: 72, lat: 54.781, lon: 9.437, basis: '剧本估算，本土集结 48 小时加转进接收 24 小时，弗伦斯堡入场' },
+  'NATO-NL4MD': { hour: 72, lat: 53.349, lon: 9.230, basis: '旧账塞多夫，按整师后续接收完成计' },
+  'NATO-NL1CSUP': { hour: 84, lat: 53.079, lon: 8.802, basis: '旧账不来梅，按军直属主要分队集结计' },
+  'NATO-4ID': { hour: 96, lat: 50.110, lon: 8.682, basis: '旧账人员 H+48、装备 H+72、可用 H+96、齐装 H+120，法兰克福接收点为估值' },
+  'NATO-US3CSUP': { hour: 96, lat: 51.844, lon: 6.859, basis: '旧账博尔肯，人员 H+48、取装 36 小时、集结 12 小时' },
+  'NATO-NL1MD': { hour: 96, lat: 53.111, lon: 9.410, basis: '旧账罗滕堡，荷军主力按四天计' },
+  'NATO-NL101IB': { hour: 120, lat: 52.280, lon: 8.047, basis: '剧本估算，荷军主力 H+96 后延一天，奥斯纳布吕克入场' },
+  'NATO-BE1ID': { hour: 120, lat: 51.718, lon: 8.758, basis: '旧账帕德博恩，含剧本配属的卢森堡轻步兵营' },
+  'NATO-NL5MD': { hour: 144, lat: 52.684, lon: 8.810, basis: '旧账苏林根，动员师在荷军主力之后两天到场' },
+  'NATO-US3ACR': { hour: 156, lat: 51.944, lon: 7.168, basis: '旧账科斯费尔德，人员 H+72、取装 72 小时、集结 12 小时' },
+  'NATO-BE10IB': { hour: 168, lat: 51.394, lon: 8.567, basis: '旧账布里隆，比军预备旅第一批接收' },
+  'NATO-US212FA': { hour: 192, lat: 52.279, lon: 7.439, basis: '旧账赖讷，人员 H+96、取装 72 小时、集结 24 小时' },
+  'NATO-BE12IB': { hour: 192, lat: 51.488, lon: 9.146, basis: '旧账瓦尔堡，比军预备旅第二批接收' },
+  'NATO-US1CD': { hour: 240, lat: 52.430, lon: 7.068, basis: '旧账诺德霍恩，人员 H+120、取装 96 小时、集结 24 小时' },
+  'NATO-US5MD': { hour: 312, lat: 52.692, lon: 7.292, basis: '旧账梅彭，人员 H+168、取装 120 小时、集结 24 小时' },
+};

@@ -22,6 +22,7 @@ import { echelonInfo } from "../formations/echelon.js";
 import type { EquipmentCatalog } from "../formations/equipment.js";
 import { assertSplitConservesLoss } from "./accounting.js";
 import { validateOperationalConsistency } from "./consistency.js";
+import { actionGateForNode } from "../reforger/guards.js";
 
 export interface DeployNodeInput {
   id?: string;
@@ -38,6 +39,19 @@ export interface DeployNodeOptions {
   logger?: Logger;
   catalog?: EquipmentCatalog;
   validateConsistency?: boolean;
+}
+
+function assertReforgerDeployGate(state: DeploymentStateView & { hour?: number }, nodeId: string): void {
+  if (!(state as unknown as { reforger?: unknown }).reforger) return;
+  const gate = actionGateForNode(state as never, nodeId, state.hour ?? 0);
+  if (gate && !gate.allowed) {
+    throw new DeploymentError(
+      "REFORGER_NOT_READY",
+      `返德者单位尚未就绪，不能调整部署：${nodeId}`,
+      nodeId,
+      { details: { reason: `reforger-${gate.reason ?? "not-ready"}`, readyHour: gate.readyHour } },
+    );
+  }
 }
 
 function sideOfNodeOrAncestors(tree: FormationTree, nodeId: string): Side | undefined {
@@ -85,6 +99,7 @@ export function deployFormationNode<T extends DeploymentStateView & { formations
     if (!node) {
       throw new DeploymentError("UNKNOWN_FORMATION_NODE", `编制节点不存在：${input.nodeId}`);
     }
+    assertReforgerDeployGate(state, input.nodeId);
     const doc = ensureDeploymentDocument(state);
     if (doc.entities.some((entity) => entity.formationNodeId === input.nodeId)) {
       throw new DeploymentError("DUPLICATE_DEPLOYMENT", `节点 ${input.nodeId} 已存在部署实体`);
@@ -172,6 +187,7 @@ export function reattachFormation<T extends DeploymentStateView & { formations: 
     if (!entity) {
       throw new DeploymentError("UNKNOWN_DEPLOYMENT", `部署实体不存在：${deploymentIdOrNodeId}`);
     }
+    assertReforgerDeployGate(state, entity.formationNodeId);
     const nextDoc: DeploymentDocument = {
       ...doc,
       entities: doc.entities.filter((item) => item.id !== entity.id),
@@ -219,6 +235,7 @@ export function moveDeployment<T extends DeploymentStateView & { formations: For
   validateDeployments(state.formations, doc, options.logger);
   const entity = findDeploymentEntity(doc, deploymentIdOrNodeId);
   if (!entity) throw new DeploymentError("UNKNOWN_DEPLOYMENT", `部署实体不存在：${deploymentIdOrNodeId}`);
+  assertReforgerDeployGate(state, entity.formationNodeId);
   entity.location = { ...location };
   validateDeployments(state.formations, doc, options.logger);
   const next = syncUnitProjection(

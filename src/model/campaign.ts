@@ -7,6 +7,7 @@ import type { IntelligenceState } from "../intelligence/types.js";
 import type { ReconCampaignState } from "../reconnaissance/types.js";
 import type { R1CampaignState } from "../simulation/r1-types.js";
 import type { MobilizationState } from "../mobilization/types.js";
+import type { ReforgerState } from "../reforger/types.js";
 
 export interface UnitLosses {
   personnel: number;
@@ -84,6 +85,8 @@ export interface CampaignState {
   r1?: R1CampaignState;
   /** 可选：开局动员计划与节点状态；旧存档缺省保持原行为。 */
   mobilization?: MobilizationState;
+  /** 可选：返德者预置仓库与分批换装计划；旧存档缺省保持原增援逻辑。 */
+  reforger?: ReforgerState;
   units: Record<string, OperationalUnit>;
   airbases: Record<string, AirbaseState>;
 }

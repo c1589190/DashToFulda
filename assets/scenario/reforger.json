@@ -1,0 +1,1010 @@
+{
+  "schemaVersion": 1,
+  "planVersion": "reforger-1980-v1",
+  "generatedAt": "2026-12-19",
+  "notice": "1980 年返德者 POMCUS/预置装备规划数据：站点与地名按公开史料近似落图，库房数作容量代理，初始 120% 与共享池为剧本设定。",
+  "coverageRatio": 1.2,
+  "coverageBasisPoints": 12000,
+  "era": "1980",
+  "estimate": true,
+  "siteWeightBasis": "已知控湿库房数，空缺取已知中位数 12；权重合计 96",
+  "historicalEvidence": [
+    {
+      "title": "USAREUR 史料汇编，Combat Equipment Group Europe",
+      "url": "https://www.usarmygermany.com/Units/21st%20SUPCOM/USAREUR_CEGE.htm",
+      "date": "1980",
+      "note": "CEBE/CEBW ORGANIZATION (1980) 与第3连附注；八处站点来源。"
+    },
+    {
+      "title": "6th CEC 1980 条目与检查员回忆",
+      "url": "https://www.usarmygermany.com/Units/21st%20SUPCOM/USAREUR_CEGE.htm",
+      "date": "1980-1982",
+      "note": "营级 24 小时量级参照，独立连 12 至 18 小时；非战时实测。"
+    },
+    {
+      "title": "GAO NSIAD-91-67",
+      "url": "https://www.gao.gov/assets/nsiad-91-67.pdf",
+      "date": "1991",
+      "note": "演习提前准备限制说明。"
+    },
+    {
+      "title": "原剧本增援表",
+      "locator": "docs/reinforcement-history.md",
+      "date": "2026-12-19",
+      "note": "人员落地与原可用时刻沿用。"
+    }
+  ],
+  "modelClassification": {
+    "ah-1": "airlift",
+    "ammo-truck": "prepositioned",
+    "avlb-bridge": "prepositioned",
+    "chaparral-sam": "prepositioned",
+    "dragon-missile": "prepositioned",
+    "engineer-truck": "prepositioned",
+    "fuel-tanker": "prepositioned",
+    "legacy-12696dcc85": "prepositioned",
+    "light-utility": "prepositioned",
+    "m106-mortar": "prepositioned",
+    "m109-155mm": "prepositioned",
+    "m109-howitzer": "prepositioned",
+    "m110": "prepositioned",
+    "m110-203mm": "prepositioned",
+    "m113-ambulance": "prepositioned",
+    "m113-apc": "prepositioned",
+    "m113-recce": "prepositioned",
+    "m125-mortar": "prepositioned",
+    "m151": "prepositioned",
+    "m163-vulcan": "prepositioned",
+    "m203": "carried",
+    "m35-truck": "prepositioned",
+    "m35-van": "prepositioned",
+    "m48": "prepositioned",
+    "m49": "prepositioned",
+    "m52": "prepositioned",
+    "m54": "prepositioned",
+    "m548-cargo": "prepositioned",
+    "m577-command": "prepositioned",
+    "m60-tank": "prepositioned",
+    "m725": "prepositioned",
+    "m817": "prepositioned",
+    "m818": "prepositioned",
+    "m88-recovery": "prepositioned",
+    "oh-58": "airlift",
+    "redeye-manpads": "carried",
+    "signal-truck": "prepositioned",
+    "tow-b7384248": "prepositioned",
+    "tow-missile": "prepositioned",
+    "uh-1": "airlift"
+  },
+  "sites": [
+    {
+      "id": "depot-mannheim-spinelli",
+      "name": "Mannheim / Spinelli Barracks",
+      "town": "Mannheim",
+      "historicalName": "Spinelli Barracks",
+      "region": "东 1",
+      "location": {
+        "lat": 49.506,
+        "lon": 8.493
+      },
+      "locationAccuracy": "approximate",
+      "warehouseCount": 12,
+      "weight": 12,
+      "weightBasis": "documented",
+      "era": "1980",
+      "estimate": true,
+      "selectable": true,
+      "evidence": {
+        "kind": "historic-table",
+        "title": "USAREUR 史料汇编 CEBE ORGANIZATION (1980)",
+        "url": "https://www.usarmygermany.com/Units/21st%20SUPCOM/USAREUR_CEGE.htm",
+        "date": "1980",
+        "credibility": "medium"
+      },
+      "source": "USAREUR CEBE 1980；地名与坐标为近似匹配",
+      "notes": [
+        "表列 12 间控湿库房；站点落图不逐栋建模。"
+      ]
+    },
+    {
+      "id": "depot-ettlingen-gerszewski",
+      "name": "Ettlingen / Gerszewski Barracks",
+      "town": "Ettlingen",
+      "historicalName": "Gerszewski Barracks（表中归 Karlsruhe）",
+      "region": "东 3",
+      "location": {
+        "lat": 48.9406,
+        "lon": 8.4079
+      },
+      "locationAccuracy": "approximate",
+      "warehouseCount": 12,
+      "weight": 12,
+      "weightBasis": "median-proxy",
+      "era": "1980",
+      "estimate": true,
+      "selectable": true,
+      "evidence": {
+        "kind": "historic-table",
+        "title": "USAREUR 史料汇编 CEBE ORGANIZATION (1980)",
+        "url": "https://www.usarmygermany.com/Units/21st%20SUPCOM/USAREUR_CEGE.htm",
+        "date": "1980",
+        "credibility": "low"
+      },
+      "source": "USAREUR CEBE 1980 第3连附注；库房数未核实，权重取已知中位数 12",
+      "notes": [
+        "1975 年合并追述；库房数空缺按代理权重处理。"
+      ]
+    },
+    {
+      "id": "depot-karlsruhe-neureut",
+      "name": "Karlsruhe / Neureut Kaserne",
+      "town": "Karlsruhe",
+      "historicalName": "Neureut Kaserne",
+      "region": "东 3",
+      "location": {
+        "lat": 49.0506,
+        "lon": 8.3869
+      },
+      "locationAccuracy": "approximate",
+      "warehouseCount": 12,
+      "weight": 12,
+      "weightBasis": "median-proxy",
+      "era": "1980",
+      "estimate": true,
+      "selectable": true,
+      "evidence": {
+        "kind": "historic-table",
+        "title": "USAREUR 史料汇编 CEBE ORGANIZATION (1980)",
+        "url": "https://www.usarmygermany.com/Units/21st%20SUPCOM/USAREUR_CEGE.htm",
+        "date": "1980",
+        "credibility": "low"
+      },
+      "source": "USAREUR CEBE 1980 第3连附注；库房数未核实，权重取已知中位数 12",
+      "notes": [
+        "地名按卡尔斯鲁厄北郊 Neureut 近似落图。"
+      ]
+    },
+    {
+      "id": "depot-germersheim",
+      "name": "Germersheim Army Depot",
+      "town": "Germersheim",
+      "historicalName": "Germersheim Army Depot",
+      "region": "东 4",
+      "location": {
+        "lat": 49.2233,
+        "lon": 8.3744
+      },
+      "locationAccuracy": "approximate",
+      "warehouseCount": 12,
+      "weight": 12,
+      "weightBasis": "median-proxy",
+      "era": "1980",
+      "estimate": true,
+      "selectable": true,
+      "evidence": {
+        "kind": "historic-table",
+        "title": "USAREUR 史料汇编 CEBE ORGANIZATION (1980)",
+        "url": "https://www.usarmygermany.com/Units/21st%20SUPCOM/USAREUR_CEGE.htm",
+        "date": "1980",
+        "credibility": "low"
+      },
+      "source": "USAREUR CEBE ORGANIZATION (1980)；库房数未核实，权重取已知中位数 12",
+      "notes": [
+        "库房数空缺按代理权重处理。"
+      ]
+    },
+    {
+      "id": "depot-pirmasens-husterhoeh",
+      "name": "Pirmasens / Husterhöh Kaserne",
+      "town": "Pirmasens",
+      "historicalName": "Husterhöh Kaserne",
+      "region": "西 5",
+      "location": {
+        "lat": 49.2007,
+        "lon": 7.6071
+      },
+      "locationAccuracy": "approximate",
+      "warehouseCount": 14,
+      "weight": 14,
+      "weightBasis": "documented",
+      "era": "1980",
+      "estimate": true,
+      "selectable": true,
+      "evidence": {
+        "kind": "historic-table",
+        "title": "USAREUR 史料汇编 CEBE ORGANIZATION (1980)",
+        "url": "https://www.usarmygermany.com/Units/21st%20SUPCOM/USAREUR_CEGE.htm",
+        "date": "1980",
+        "credibility": "medium"
+      },
+      "source": "USAREUR CEBE 1980；表列 14 间控湿库房",
+      "notes": []
+    },
+    {
+      "id": "depot-miesau",
+      "name": "Miesau Army Depot",
+      "town": "Miesau",
+      "historicalName": "Miesau Army Depot",
+      "region": "西 6",
+      "location": {
+        "lat": 49.3906,
+        "lon": 7.4372
+      },
+      "locationAccuracy": "approximate",
+      "warehouseCount": 10,
+      "weight": 10,
+      "weightBasis": "documented",
+      "era": "1980",
+      "estimate": true,
+      "selectable": true,
+      "evidence": {
+        "kind": "historic-table",
+        "title": "USAREUR 史料汇编 CEBE ORGANIZATION (1980)",
+        "url": "https://www.usarmygermany.com/Units/21st%20SUPCOM/USAREUR_CEGE.htm",
+        "date": "1980",
+        "credibility": "medium"
+      },
+      "source": "USAREUR CEBE 1980；仅计原列 10 间，后增 3 间不计",
+      "notes": [
+        "后增 3 间库房不计入权重。"
+      ]
+    },
+    {
+      "id": "depot-nahbollenbach",
+      "name": "Nahbollenbach Army Depot（Idar-Oberstein）",
+      "town": "Idar-Oberstein",
+      "historicalName": "Nahbollenbach Army Depot",
+      "region": "西 7",
+      "location": {
+        "lat": 49.7333,
+        "lon": 7.3167
+      },
+      "locationAccuracy": "approximate",
+      "warehouseCount": 12,
+      "weight": 12,
+      "weightBasis": "median-proxy",
+      "era": "1980",
+      "estimate": true,
+      "selectable": true,
+      "evidence": {
+        "kind": "historic-table",
+        "title": "USAREUR 史料汇编 CEBE ORGANIZATION (1980)",
+        "url": "https://www.usarmygermany.com/Units/21st%20SUPCOM/USAREUR_CEGE.htm",
+        "date": "1980",
+        "credibility": "low"
+      },
+      "source": "USAREUR CEBE ORGANIZATION (1980)；库房数未核实，权重取已知中位数 12",
+      "notes": [
+        "按 Idar-Oberstein 地区近似落图。"
+      ]
+    },
+    {
+      "id": "depot-kaiserslautern-rhein-ordnance",
+      "name": "Kaiserslautern / Rhein Ordnance Barracks",
+      "town": "Kaiserslautern",
+      "historicalName": "Rhein Ordnance Barracks",
+      "region": "西 8",
+      "location": {
+        "lat": 49.4432,
+        "lon": 7.766
+      },
+      "locationAccuracy": "approximate",
+      "warehouseCount": 12,
+      "weight": 12,
+      "weightBasis": "median-proxy",
+      "era": "1980",
+      "estimate": true,
+      "selectable": true,
+      "evidence": {
+        "kind": "historic-table",
+        "title": "USAREUR 史料汇编 CEBE ORGANIZATION (1980)",
+        "url": "https://www.usarmygermany.com/Units/21st%20SUPCOM/USAREUR_CEGE.htm",
+        "date": "1980",
+        "credibility": "low"
+      },
+      "source": "USAREUR CEBE ORGANIZATION (1980)；库房数未核实，权重取已知中位数 12",
+      "notes": [
+        "Landstuhl 营部不另算仓库。"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "groupId": "us-reforger-1980",
+      "side": "blue",
+      "siteIds": [
+        "depot-mannheim-spinelli",
+        "depot-ettlingen-gerszewski",
+        "depot-karlsruhe-neureut",
+        "depot-germersheim",
+        "depot-pirmasens-husterhoeh",
+        "depot-miesau",
+        "depot-nahbollenbach",
+        "depot-kaiserslautern-rhein-ordnance"
+      ],
+      "recipientIds": [
+        "NATO-4ID",
+        "NATO-US3CSUP",
+        "NATO-US3ACR",
+        "NATO-US212FA",
+        "NATO-US1CD",
+        "NATO-US5MD"
+      ],
+      "notes": "八站共享单一剧本池；按已知库房数加权。"
+    }
+  ],
+  "recipients": [
+    {
+      "unitId": "NATO-4ID",
+      "name": "美军第4步兵师",
+      "side": "blue",
+      "groupId": "us-reforger-1980",
+      "nodeId": "NATO-4ID",
+      "targetNodeId": "NATO-4ID",
+      "arrivalHour": 48,
+      "refitEndHour": 72,
+      "assemblyHour": 96,
+      "availableHour": 96,
+      "airliftDeliveryHour": 96,
+      "target": {
+        "ah-1": 30,
+        "ammo-truck": 72,
+        "avlb-bridge": 12,
+        "chaparral-sam": 24,
+        "dragon-missile": 250,
+        "engineer-truck": 36,
+        "fuel-tanker": 96,
+        "legacy-12696dcc85": 60,
+        "light-utility": 300,
+        "m106-mortar": 36,
+        "m109-155mm": 54,
+        "m110-203mm": 12,
+        "m113-ambulance": 48,
+        "m113-apc": 480,
+        "m125-mortar": 45,
+        "m163-vulcan": 24,
+        "m203": 405,
+        "m35-truck": 720,
+        "m548-cargo": 54,
+        "m577-command": 60,
+        "m60-tank": 260,
+        "m88-recovery": 48,
+        "oh-58": 60,
+        "redeye-manpads": 36,
+        "tow-b7384248": 140
+      },
+      "channels": {
+        "carried": {
+          "m203": 405,
+          "redeye-manpads": 36
+        },
+        "prepositioned": {
+          "ammo-truck": 72,
+          "avlb-bridge": 12,
+          "chaparral-sam": 24,
+          "dragon-missile": 250,
+          "engineer-truck": 36,
+          "fuel-tanker": 96,
+          "legacy-12696dcc85": 60,
+          "light-utility": 300,
+          "m106-mortar": 36,
+          "m109-155mm": 54,
+          "m110-203mm": 12,
+          "m113-ambulance": 48,
+          "m113-apc": 480,
+          "m125-mortar": 45,
+          "m163-vulcan": 24,
+          "m35-truck": 720,
+          "m548-cargo": 54,
+          "m577-command": 60,
+          "m60-tank": 260,
+          "m88-recovery": 48,
+          "tow-b7384248": 140
+        },
+        "airlift": {
+          "ah-1": 30,
+          "oh-58": 60
+        }
+      },
+      "location": {
+        "lat": 50.11,
+        "lon": 8.682
+      },
+      "arrivalBasis": "旧账人员 H+48、装备 H+72、可用 H+96、齐装 H+120，法兰克福接收点为估值",
+      "source": {
+        "kind": "legacy+scenario-estimate",
+        "locator": "src/simulation/reinforcement-entry.ts issue / legacy plannedTotals",
+        "credibility": "low",
+        "era": "1980"
+      },
+      "notes": [
+        "各型号按唯一渠道划分：随身轻武器保留、重装备预置、航空另运一次交付。"
+      ]
+    },
+    {
+      "unitId": "NATO-US3CSUP",
+      "name": "美军第3军直属群",
+      "side": "blue",
+      "groupId": "us-reforger-1980",
+      "nodeId": "NATO-US3CSUP",
+      "targetNodeId": "NATO-US3CSUP",
+      "arrivalHour": 48,
+      "refitEndHour": 84,
+      "assemblyHour": 96,
+      "availableHour": 96,
+      "airliftDeliveryHour": 96,
+      "target": {
+        "ammo-truck": 60,
+        "engineer-truck": 36,
+        "fuel-tanker": 72,
+        "m113-ambulance": 24,
+        "m151": 246,
+        "m35-truck": 546,
+        "m52": 48,
+        "m88-recovery": 36,
+        "signal-truck": 72
+      },
+      "channels": {
+        "carried": {},
+        "prepositioned": {
+          "ammo-truck": 60,
+          "engineer-truck": 36,
+          "fuel-tanker": 72,
+          "m113-ambulance": 24,
+          "m151": 246,
+          "m35-truck": 546,
+          "m52": 48,
+          "m88-recovery": 36,
+          "signal-truck": 72
+        },
+        "airlift": {}
+      },
+      "location": {
+        "lat": 51.844,
+        "lon": 6.859
+      },
+      "arrivalBasis": "旧账博尔肯，人员 H+48、取装 36 小时、集结 12 小时",
+      "source": {
+        "kind": "legacy+scenario-estimate",
+        "locator": "assets/legacy/units/NATO-US3CSUP/formation.json",
+        "credibility": "low",
+        "era": "1980"
+      },
+      "notes": [
+        "各型号按唯一渠道划分：随身轻武器保留、重装备预置、航空另运一次交付。"
+      ]
+    },
+    {
+      "unitId": "NATO-US3ACR",
+      "name": "美军第3装甲骑兵团",
+      "side": "blue",
+      "groupId": "us-reforger-1980",
+      "nodeId": "NATO-US3ACR",
+      "targetNodeId": "NATO-US3ACR",
+      "arrivalHour": 72,
+      "refitEndHour": 144,
+      "assemblyHour": 156,
+      "availableHour": 156,
+      "airliftDeliveryHour": 156,
+      "target": {
+        "ah-1": 4,
+        "ammo-truck": 30,
+        "avlb-bridge": 4,
+        "dragon-missile": 99,
+        "engineer-truck": 12,
+        "fuel-tanker": 36,
+        "m106-mortar": 9,
+        "m109-howitzer": 18,
+        "m113-ambulance": 12,
+        "m113-apc": 200,
+        "m125-mortar": 9,
+        "m151": 96,
+        "m35-truck": 216,
+        "m548-cargo": 18,
+        "m577-command": 18,
+        "m60-tank": 123,
+        "m88-recovery": 18,
+        "oh-58": 6,
+        "redeye-manpads": 12,
+        "signal-truck": 18,
+        "tow-missile": 60,
+        "uh-1": 2
+      },
+      "channels": {
+        "carried": {
+          "redeye-manpads": 12
+        },
+        "prepositioned": {
+          "ammo-truck": 30,
+          "avlb-bridge": 4,
+          "dragon-missile": 99,
+          "engineer-truck": 12,
+          "fuel-tanker": 36,
+          "m106-mortar": 9,
+          "m109-howitzer": 18,
+          "m113-ambulance": 12,
+          "m113-apc": 200,
+          "m125-mortar": 9,
+          "m151": 96,
+          "m35-truck": 216,
+          "m548-cargo": 18,
+          "m577-command": 18,
+          "m60-tank": 123,
+          "m88-recovery": 18,
+          "signal-truck": 18,
+          "tow-missile": 60
+        },
+        "airlift": {
+          "ah-1": 4,
+          "oh-58": 6,
+          "uh-1": 2
+        }
+      },
+      "location": {
+        "lat": 51.944,
+        "lon": 7.168
+      },
+      "arrivalBasis": "旧账科斯费尔德，人员 H+72、取装 72 小时、集结 12 小时",
+      "source": {
+        "kind": "legacy+scenario-estimate",
+        "locator": "assets/legacy/units/NATO-US3ACR/formation.json",
+        "credibility": "low",
+        "era": "1980"
+      },
+      "notes": [
+        "各型号按唯一渠道划分：随身轻武器保留、重装备预置、航空另运一次交付。"
+      ]
+    },
+    {
+      "unitId": "NATO-US212FA",
+      "name": "美军第212野战炮兵旅",
+      "side": "blue",
+      "groupId": "us-reforger-1980",
+      "nodeId": "NATO-US212FA",
+      "targetNodeId": "NATO-US212FA",
+      "arrivalHour": 96,
+      "refitEndHour": 168,
+      "assemblyHour": 192,
+      "availableHour": 192,
+      "airliftDeliveryHour": 192,
+      "target": {
+        "ammo-truck": 36,
+        "fuel-tanker": 12,
+        "m109-howitzer": 18,
+        "m110": 24,
+        "m113-ambulance": 8,
+        "m151": 48,
+        "m35-truck": 120,
+        "m548-cargo": 42,
+        "m577-command": 14,
+        "m88-recovery": 6,
+        "signal-truck": 18
+      },
+      "channels": {
+        "carried": {},
+        "prepositioned": {
+          "ammo-truck": 36,
+          "fuel-tanker": 12,
+          "m109-howitzer": 18,
+          "m110": 24,
+          "m113-ambulance": 8,
+          "m151": 48,
+          "m35-truck": 120,
+          "m548-cargo": 42,
+          "m577-command": 14,
+          "m88-recovery": 6,
+          "signal-truck": 18
+        },
+        "airlift": {}
+      },
+      "location": {
+        "lat": 52.279,
+        "lon": 7.439
+      },
+      "arrivalBasis": "旧账赖讷，人员 H+96、取装 72 小时、集结 24 小时",
+      "source": {
+        "kind": "legacy+scenario-estimate",
+        "locator": "assets/legacy/units/NATO-US212FA/formation.json",
+        "credibility": "low",
+        "era": "1980"
+      },
+      "notes": [
+        "各型号按唯一渠道划分：随身轻武器保留、重装备预置、航空另运一次交付。"
+      ]
+    },
+    {
+      "unitId": "NATO-US1CD",
+      "name": "美军第1骑兵师",
+      "side": "blue",
+      "groupId": "us-reforger-1980",
+      "nodeId": "NATO-US1CD",
+      "targetNodeId": "NATO-US1CD",
+      "arrivalHour": 120,
+      "refitEndHour": 216,
+      "assemblyHour": 240,
+      "availableHour": 240,
+      "airliftDeliveryHour": 240,
+      "target": {
+        "ah-1": 12,
+        "avlb-bridge": 12,
+        "dragon-missile": 108,
+        "m106-mortar": 40,
+        "m109-howitzer": 54,
+        "m110": 12,
+        "m113-apc": 364,
+        "m113-recce": 30,
+        "m125-mortar": 36,
+        "m151": 288,
+        "m163-vulcan": 24,
+        "m35-truck": 648,
+        "m35-van": 54,
+        "m48": 24,
+        "m49": 108,
+        "m54": 90,
+        "m548-cargo": 54,
+        "m577-command": 54,
+        "m60-tank": 324,
+        "m725": 36,
+        "m817": 36,
+        "m818": 36,
+        "m88-recovery": 54,
+        "oh-58": 18,
+        "redeye-manpads": 36,
+        "tow-missile": 112,
+        "uh-1": 6
+      },
+      "channels": {
+        "carried": {
+          "redeye-manpads": 36
+        },
+        "prepositioned": {
+          "avlb-bridge": 12,
+          "dragon-missile": 108,
+          "m106-mortar": 40,
+          "m109-howitzer": 54,
+          "m110": 12,
+          "m113-apc": 364,
+          "m113-recce": 30,
+          "m125-mortar": 36,
+          "m151": 288,
+          "m163-vulcan": 24,
+          "m35-truck": 648,
+          "m35-van": 54,
+          "m48": 24,
+          "m49": 108,
+          "m54": 90,
+          "m548-cargo": 54,
+          "m577-command": 54,
+          "m60-tank": 324,
+          "m725": 36,
+          "m817": 36,
+          "m818": 36,
+          "m88-recovery": 54,
+          "tow-missile": 112
+        },
+        "airlift": {
+          "ah-1": 12,
+          "oh-58": 18,
+          "uh-1": 6
+        }
+      },
+      "location": {
+        "lat": 52.43,
+        "lon": 7.068
+      },
+      "arrivalBasis": "旧账诺德霍恩，人员 H+120、取装 96 小时、集结 24 小时",
+      "source": {
+        "kind": "legacy+scenario-estimate",
+        "locator": "assets/legacy/units/NATO-US1CD/formation.json",
+        "credibility": "low",
+        "era": "1980"
+      },
+      "notes": [
+        "各型号按唯一渠道划分：随身轻武器保留、重装备预置、航空另运一次交付。"
+      ]
+    },
+    {
+      "unitId": "NATO-US5MD",
+      "name": "美军第5机械化步兵师",
+      "side": "blue",
+      "groupId": "us-reforger-1980",
+      "nodeId": "NATO-US5MD",
+      "targetNodeId": "NATO-US5MD",
+      "arrivalHour": 168,
+      "refitEndHour": 288,
+      "assemblyHour": 312,
+      "availableHour": 312,
+      "airliftDeliveryHour": 312,
+      "target": {
+        "ah-1": 12,
+        "avlb-bridge": 12,
+        "dragon-missile": 162,
+        "m106-mortar": 40,
+        "m109-howitzer": 54,
+        "m110": 12,
+        "m113-apc": 486,
+        "m113-recce": 30,
+        "m125-mortar": 54,
+        "m151": 288,
+        "m163-vulcan": 24,
+        "m35-truck": 648,
+        "m35-van": 54,
+        "m48": 24,
+        "m49": 108,
+        "m54": 90,
+        "m548-cargo": 54,
+        "m577-command": 54,
+        "m60-tank": 216,
+        "m725": 36,
+        "m817": 36,
+        "m818": 36,
+        "m88-recovery": 54,
+        "oh-58": 18,
+        "redeye-manpads": 36,
+        "tow-missile": 148,
+        "uh-1": 6
+      },
+      "channels": {
+        "carried": {
+          "redeye-manpads": 36
+        },
+        "prepositioned": {
+          "avlb-bridge": 12,
+          "dragon-missile": 162,
+          "m106-mortar": 40,
+          "m109-howitzer": 54,
+          "m110": 12,
+          "m113-apc": 486,
+          "m113-recce": 30,
+          "m125-mortar": 54,
+          "m151": 288,
+          "m163-vulcan": 24,
+          "m35-truck": 648,
+          "m35-van": 54,
+          "m48": 24,
+          "m49": 108,
+          "m54": 90,
+          "m548-cargo": 54,
+          "m577-command": 54,
+          "m60-tank": 216,
+          "m725": 36,
+          "m817": 36,
+          "m818": 36,
+          "m88-recovery": 54,
+          "tow-missile": 148
+        },
+        "airlift": {
+          "ah-1": 12,
+          "oh-58": 18,
+          "uh-1": 6
+        }
+      },
+      "location": {
+        "lat": 52.692,
+        "lon": 7.292
+      },
+      "arrivalBasis": "旧账梅彭，人员 H+168、取装 120 小时、集结 24 小时",
+      "source": {
+        "kind": "legacy+scenario-estimate",
+        "locator": "assets/legacy/units/NATO-US5MD/formation.json",
+        "credibility": "low",
+        "era": "1980"
+      },
+      "notes": [
+        "各型号按唯一渠道划分：随身轻武器保留、重装备预置、航空另运一次交付。"
+      ]
+    }
+  ],
+  "alliedReceivers": [
+    {
+      "nodeId": "NATO-12PD",
+      "name": "西德第12装甲师",
+      "country": "FRG",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-1CAG",
+      "name": "第1加拿大航空大队",
+      "country": "CAN",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-2LWD",
+      "name": "西德第2航空师",
+      "country": "FRG",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-2PGD",
+      "name": "西德第2装甲掷弹兵师",
+      "country": "FRG",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-4LWD",
+      "name": "西德第4航空师",
+      "country": "FRG",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-5PD",
+      "name": "西德第5装甲师",
+      "country": "FRG",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-BE10IB",
+      "name": "比利时第10机械化步兵旅",
+      "country": "BEL",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-BE12IB",
+      "name": "比利时第12摩托化步兵旅",
+      "country": "BEL",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-BE16AD",
+      "name": "比利时第16装甲师",
+      "country": "BEL",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-BE1ID",
+      "name": "比利时第1步兵师",
+      "country": "BEL",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-DKJUT",
+      "name": "丹麦日德兰师",
+      "country": "DNK",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-EUROA",
+      "name": "欧罗巴联合空域联队",
+      "country": "MULTI",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-IIICORPS",
+      "name": "西德第3军直属群",
+      "country": "FRG",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-NATOTRANS",
+      "name": "北约联合运输航空兵",
+      "country": "MULTI",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-NL101IB",
+      "name": "荷兰第101步兵旅",
+      "country": "NLD",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-NL1CSUP",
+      "name": "荷兰第1军直属群",
+      "country": "NLD",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-NL1MD",
+      "name": "荷兰第1机械化师",
+      "country": "NLD",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-NL4MD",
+      "name": "荷兰第4机械化师",
+      "country": "NLD",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-NL5MD",
+      "name": "荷兰第5机械化师",
+      "country": "NLD",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-UK1AD",
+      "name": "英国第1装甲师",
+      "country": "GBR",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-UK1ART",
+      "name": "英国第1炮兵师",
+      "country": "GBR",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-UK1CSUP",
+      "name": "欧洲前进指挥部",
+      "country": "MULTI",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-UK24IB",
+      "name": "英国第24步兵旅",
+      "country": "GBR",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-UK2AD",
+      "name": "英国第2装甲师",
+      "country": "GBR",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-UK3AD",
+      "name": "英国第3装甲师",
+      "country": "GBR",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-UK4AD",
+      "name": "英国第4装甲师",
+      "country": "GBR",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-WBGD",
+      "name": "西柏林卫戍师",
+      "country": "UNKNOWN",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-WG11PGD",
+      "name": "西德第11装甲掷弹兵师",
+      "country": "FRG",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-WG1CSUP",
+      "name": "西德第1军直属部队",
+      "country": "FRG",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-WG1PGD",
+      "name": "西德第1装甲掷弹兵师",
+      "country": "FRG",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-WG26AB",
+      "name": "西德第26空降旅",
+      "country": "FRG",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-WG27AB",
+      "name": "西德第27空降旅",
+      "country": "FRG",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-WG3PD",
+      "name": "西德第3装甲师",
+      "country": "FRG",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-WG6PGD",
+      "name": "西德第6装甲掷弹兵师",
+      "country": "FRG",
+      "side": "blue"
+    },
+    {
+      "nodeId": "NATO-WG7PGD",
+      "name": "西德第7装甲掷弹兵师",
+      "country": "FRG",
+      "side": "blue"
+    }
+  ]
+}

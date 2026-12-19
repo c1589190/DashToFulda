@@ -4,6 +4,8 @@ import { isSide, SEAT_IDS } from "../model/types.js";
 import { projectR1ForSeat, unitMobilizationView } from "../review/r1-projection.js";
 import { settleMorale } from "./r1-morale.js";
 import { enterReinforcements } from './reinforcement-entry.js';
+import { actionGateForUnit, assertReforgerActionGate } from '../reforger/guards.js';
+import { unitReforgerView } from '../reforger/projection.js';
 import { settleSupply } from "./r1-supply.js";
 import { ensureR1UnitProfile, moraleModifier } from "./r1-units.js";
 import { TrialError } from "./errors.js";
@@ -15,6 +17,7 @@ import type {
   R1SettlementSummary,
 } from "./r1-types.js";
 import type { MobilizationRoundResult } from "../mobilization/types.js";
+import type { ReforgerRoundResult } from "../reforger/types.js";
 import type {
   AirPhaseOutcome,
   GroundPhaseOutcome,
@@ -57,6 +60,7 @@ export function applyReinforcementSchedule(
         missing: [`reinforcements.${unitId ?? "?"}.arriveHour`],
       });
     }
+    if (state.reforger?.recipients[unitId]) continue;
     if (state.units[unitId]) {
       const profile = ensureR1UnitProfile(state, unitId, { version: "R1" } as R1Rules);
       const previous =
@@ -76,6 +80,8 @@ export function assertUnitAvailableAtHour(
   hour: number,
   phase: "3B" | "3C",
 ): void {
+  const gate = actionGateForUnit(state, unitId, hour);
+  assertReforgerActionGate(state, gate, unitId, hour, phase);
   const availableFrom = state.r1?.units?.[unitId]?.availableFromHour;
   if (typeof availableFrom === "number" && hour < availableFrom - 1e-9) {
     throw new TrialError("INVALID_REFEREE_INPUT", phase, `单位 ${unitId} 增援尚未到场`, {
@@ -101,6 +107,7 @@ function settleReinforcements(
         : typeof record.id === "string"
           ? record.id
           : "";
+    if (state.reforger?.recipients[unitId]) continue;
     const arriveHour = Number(record.arriveHour ?? record.availableAtHour);
     const unit = state.units[unitId];
     const arrived = !!unit && arriveHour <= window.endHour + 1e-9;
@@ -368,6 +375,7 @@ export interface SettleR1RoundInput {
   rulings?: Array<Record<string, unknown>>;
   auditLog?: Array<Record<string, string | number | boolean>>;
   mobilization?: MobilizationRoundResult;
+  reforger?: ReforgerRoundResult;
 }
 
 function buildReports(
@@ -477,6 +485,28 @@ function buildReports(
           ...(mobilizing.stopReason ? { stopReason: mobilizing.stopReason } : {}),
         });
       }
+      for (const recipient of Object.values(state.reforger?.recipients ?? {})) {
+        if (recipient.side !== side) continue;
+        const unit = state.units[recipient.unitId];
+        const view = unitReforgerView(state, recipient.unitId, input.window.endHour);
+        if (!view) continue;
+        facts.push({
+          kind: "own-reforger",
+          theater,
+          unitId: recipient.unitId,
+          status: view.status,
+          arrivalHour: view.arrivalHour,
+          refitEndHour: view.refitEndHour,
+          assemblyHour: view.assemblyHour,
+          availableHour: view.availableHour,
+          issued: JSON.stringify(view.issued),
+          target: JSON.stringify(view.target),
+          mobilizationAllowed: view.mobilizationAllowed,
+          actionAllowed: view.actionAllowed,
+          ...(view.shortageReason ? { shortageReason: view.shortageReason } : {}),
+          ...(unit ? { personnel: unit.personnel } : {}),
+        });
+      }
       reports.push({
         reportId: `${theater}-${side}-H${input.window.endHour}`,
         theater,
@@ -504,7 +534,29 @@ export function settleR1Round(input: SettleR1RoundInput): R1SettlementSummary {
     profile.reinforcedAtHour = arrival.arriveHour;
     reinforcements.push(arrival);
   }
-  if (arrivals.length || state.reinforcementPlan) state.r1.reinforcements = structuredClone(reinforcements);
+  for (const reforgerArrival of input.reforger?.arrivals ?? []) {
+    const recipient = state.reforger?.recipients[reforgerArrival.unitId];
+    if (!recipient) continue;
+    const unit = state.units[reforgerArrival.unitId];
+    if (unit) {
+      const profile = ensureR1UnitProfile(state, reforgerArrival.unitId, rules, referee);
+      profile.availableFromHour = recipient.availableHour;
+      profile.reinforcedAtHour = reforgerArrival.hour;
+      state.r1.units![reforgerArrival.unitId] = profile;
+    }
+    reinforcements.push({
+      unitId: reforgerArrival.unitId,
+      arriveHour: reforgerArrival.hour,
+      availableHour: recipient.availableHour,
+      refitEndHour: recipient.refitEndHour,
+      status: unit ? "arrived" : "unresolved",
+      hour: window.endHour,
+      phase: "reforger",
+    });
+  }
+  if (arrivals.length || state.reinforcementPlan || state.reforger) {
+    state.r1.reinforcements = structuredClone(reinforcements);
+  }
   const objectives = settleObjectives(state, referee, rules, window);
   const airSituation = input.airOutcome.airSituation ?? state.r1.airSituation;
   const supply = settleSupply(state, referee, rules, window, airSituation);
@@ -570,6 +622,7 @@ export function settleR1Round(input: SettleR1RoundInput): R1SettlementSummary {
       reports: reports.length,
       facilityEvents: facilityEvents.length,
       ...(input.mobilization ? { mobilizationNodes: input.mobilization.totals.nodes } : {}),
+      ...(input.reforger ? { reforgerEvents: input.reforger.totals.events } : {}),
     },
   ];
   const seatProjections: Record<string, unknown> = {};
@@ -585,6 +638,7 @@ export function settleR1Round(input: SettleR1RoundInput): R1SettlementSummary {
     hour: window.endHour,
     ...(state.victory ? { victories: structuredClone(state.victory) } : {}),
     ...(input.mobilization ? { mobilization: structuredClone(input.mobilization) } : {}),
+    ...(input.reforger ? { reforger: structuredClone(input.reforger) } : {}),
     objectives: objectives.map((item) => ({ ...item })),
     moraleChanges: moraleChanges.map((item) => ({ ...item })),
     supply,

@@ -297,6 +297,7 @@ export interface R1GroundPhaseOptions {
   openingState?: CampaignState;
   resolveDice?: (eventId: string, purpose: string, input?: import("./r1-types.js").DicePairInput) => import("./r1-types.js").R1DiceRecord;
   receipts?: Map<string, R1OrderReceipt>;
+  beforeAction?: (state: CampaignState, hour: number, kind: "movement" | "engagement") => void;
   beforeEngagement?: (state: CampaignState, engagement: EngagementInput) => void;
   strategicSpeedFactorBySide?: Partial<Record<"red" | "blue", number>>;
 }
@@ -341,6 +342,7 @@ export function runR1GroundPhase(
       throw new TrialError("UNKNOWN_UNIT", "3B", "机动引用未知单位");
     }
     validateTimeInterval(movement.startHour, movement.endHour, window, "3B");
+    options.beforeAction?.(candidate, movement.startHour, "movement");
     const unit = candidate.units[movement.unitId]!;
     assertDecisionTime(
       movement.startHour,

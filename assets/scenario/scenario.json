@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "campaignId": "fulda-1980",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "name": "富尔达 1980",
   "synthetic": false,
   "notice": "富尔达 1980 · H+0 旧账与估算编制，分队分配待复核。前两轮沿用合成裁判数据，地形采用现代公开高程。",
@@ -27,6 +27,7 @@
     "intelligence": "intelligence",
     "mobilization": "mobilization.json",
     "mobilizationProfile": "mob1980.json",
-    "orbat": "../legacy/manifest.json"
+    "orbat": "../legacy/manifest.json",
+    "reforger": "reforger.json"
   }
 }

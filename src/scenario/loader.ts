@@ -30,6 +30,7 @@ import {
   prepareReconCandidate,
 } from "../reconnaissance/index.js";
 import { attachMobilizationFile } from "../mobilization/plan.js";
+import { attachReforgerPlan } from "../reforger/plan.js";
 
 export interface ScenarioMeta {
   schemaVersion: number;
@@ -49,6 +50,7 @@ export interface ScenarioMeta {
     orbat?: string;
     intelligence?: string;
     mobilization?: string;
+    reforger?: string;
     formations: string;
     openingState: string;
     rounds: string[];
@@ -136,6 +138,9 @@ export function loadScenario(assetsDir = resolve(process.cwd(), "assets")): Load
   }
   if (meta.files.mobilizationProfile) {
     applyMobilization1980(openingState, resolve(scenarioDir, meta.files.mobilizationProfile));
+  }
+  if (meta.files.reforger) {
+    attachReforgerPlan(openingState, readJson(resolve(scenarioDir, meta.files.reforger)));
   }
   const rounds = meta.files.rounds.map((file) => readJson<ScenarioRound>(resolve(scenarioDir, file)));
   if (meta.reconRules) {

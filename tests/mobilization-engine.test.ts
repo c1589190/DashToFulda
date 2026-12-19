@@ -12,6 +12,8 @@ import {
   runMobilizationTrial,
 } from "./mobilization-helpers.js";
 import type { MobilizationPlan } from "../src/mobilization/types.js";
+import { loadScenario } from "../src/scenario/loader.js";
+import { reforgerGateAt } from "../src/reforger/guards.js";
 
 function singleNodePlan(overrides: Partial<MobilizationPlan> = {}): MobilizationPlan {
   return {
@@ -274,4 +276,20 @@ test("3.4 初始缺编不产生战损，战力不重复折减，离图/增援不
     () => assertUnitAvailableAtHour(late, "unit", 1, "3B"),
     (error: unknown) => error instanceof TrialError && error.code === "INVALID_REFEREE_INPUT",
   );
+});
+
+test("5.3 返德者换装门槛与 1980 动员计划兼容", () => {
+  const state = loadScenario().openingState;
+  const reforger = state.reforger!;
+  assert.equal(reforger.planVersion, "reforger-1980-v1");
+  const fourId = reforger.recipients["NATO-4ID"]!;
+  assert.equal(reforgerGateAt(state, fourId, 60).mobilizeAllowed, false);
+  assert.equal(reforgerGateAt(state, fourId, 60).allowed, false);
+  assert.equal(reforgerGateAt(state, fourId, 72).mobilizeAllowed, true);
+  assert.equal(reforgerGateAt(state, fourId, 72).allowed, false);
+  assert.equal(reforgerGateAt(state, fourId, 96).allowed, true);
+  const approvedPlans = state.mobilization!.plans.filter((plan) => plan.approval === "approved");
+  assert.equal(approvedPlans.length, 12);
+  assert.equal(approvedPlans.some((plan) => plan.motherId === "NATO-4ID"), false);
+  assert.equal(reforger.reconciliation.some((item) => item.scope === "group"), true);
 });

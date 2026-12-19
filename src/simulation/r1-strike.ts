@@ -10,6 +10,7 @@ import { fromGameSeconds, toGameSeconds, validatePointTime, validateTimeInterval
 import { assertShareOverlap } from "./r1-air-window.js";
 import { resolveR1Rules } from "./r1-rules.js";
 import { updateR1CombatPower, ensureR1UnitProfile } from "./r1-units.js";
+import { applyPreparedEvent, type PreparedReforgerEvent } from "../reforger/events.js";
 import type {
   R1AirDefenseInput,
   R1EffectInput,
@@ -37,6 +38,7 @@ export interface R1StrikeRuntime {
   releasedShareIds: string[];
   reportsApplied: string[];
   interceptionsApplied: Array<Record<string, unknown>>;
+  depotDamages: NonNullable<StrikePhaseOutcome["depotDamages"]>;
 }
 
 export function createR1StrikeRuntime(): R1StrikeRuntime {
@@ -51,6 +53,7 @@ export function createR1StrikeRuntime(): R1StrikeRuntime {
     releasedShareIds: [],
     reportsApplied: [],
     interceptionsApplied: [],
+    depotDamages: [],
   };
 }
 
@@ -280,12 +283,39 @@ export function applyDueR1StrikeLossesUpTo(
 function validateTarget(
   state: CampaignState,
   strike: StrikeInput & R1StrikeExtension,
-): { targetAirbaseId?: string; targetKind: string; target?: Record<string, unknown> } {
+): {
+  targetAirbaseId?: string;
+  targetDepotId?: string;
+  targetKind: string;
+  target?: Record<string, unknown>;
+} {
   const targetAirbaseId = strike.targetAirbaseId ?? strike.target?.airbaseId;
+  const explicitDepotId =
+    strike.targetDepotId ??
+    strike.target?.depotId ??
+    (strike.targetKind === "depot" || strike.target?.kind === "depot"
+      ? strike.targetId ?? strike.target?.id
+      : undefined);
   const targetKind =
     strike.targetKind ??
     strike.target?.kind ??
-    (targetAirbaseId ? "airbase" : "other");
+    (explicitDepotId ? "depot" : targetAirbaseId ? "airbase" : "other");
+  if (targetKind === "depot" || explicitDepotId !== undefined) {
+    const depotId = explicitDepotId ?? strike.targetId;
+    if (!depotId || !state.reforger?.depots[depotId]) {
+      throw new TrialError("UNKNOWN_DEPOT", "3C", `空袭目标仓库不存在：${depotId ?? "(缺失)"}`);
+    }
+    const group = state.reforger.plan.groups.find((item) => item.siteIds.includes(depotId));
+    const depotSide = group?.side ?? "blue";
+    if (depotSide === strike.side) {
+      throw new TrialError("INVALID_STRIKE", "3C", "不能空袭本方仓库");
+    }
+    return {
+      targetDepotId: depotId,
+      targetKind: "depot",
+      target: { kind: "depot", id: depotId, depotId },
+    };
+  }
   if (targetKind === "airbase" || targetAirbaseId !== undefined) {
     if (!targetAirbaseId || !state.airbases[targetAirbaseId]) {
       throw new TrialError("UNKNOWN_AIRBASE", "3C", "空袭目标机场不存在");
@@ -481,6 +511,104 @@ export function runR1StrikePhase(
         releasedShareIds.push(share.shareId);
       }
 
+      if (!cancelledBeforeStart) {
+        options.beforeStrike?.(working, strike, effectiveHour);
+      }
+
+      const depotTargetId = target.targetDepotId;
+      let depotDamageInfo: NonNullable<StrikePhaseOutcome["depotDamages"]>[number] | undefined;
+      if (depotTargetId) {
+        const prelisted = prelistedInterceptions.filter((item) =>
+          item.targetEventId === strike.id ||
+          (strike.actionId !== undefined && item.targetActionId === strike.actionId),
+        );
+        const allRefsForInterception = [
+          ...new Set([
+            ...(strike.interceptionRefs ?? []),
+            ...(strike.interceptionIds ?? []),
+            ...prelisted.map((item) => item.interceptionId),
+          ]),
+        ];
+        let fullIntercepted = false;
+        for (const interceptionId of allRefsForInterception) {
+          const interception = interceptionById.get(interceptionId);
+          if (!interception) continue;
+          const aircraft = interception.losses?.aircraft ?? 0;
+          const full =
+            (interception as R1AirDefenseInput & { fullyIntercepted?: boolean }).fullyIntercepted === true ||
+            ["full", "all", "intercepted"].includes(
+              String((interception as R1AirDefenseInput & { outcome?: string }).outcome ?? "").toLowerCase(),
+            ) ||
+            (aircraft > 0 && executedSorties > 0 && aircraft >= executedSorties);
+          if (full) {
+            fullIntercepted = true;
+            break;
+          }
+        }
+        const outcomeLower = String(strike.outcome ?? "").toLowerCase();
+        const inactiveOutcome = [
+          "missed", "miss", "no-damage", "none", "observation", "cancelled", "canceled", "aborted",
+        ].includes(outcomeLower);
+        const damageInput = strike.damage;
+        if (
+          !cancelledBeforeStart &&
+          executedSorties > 0 &&
+          !fullIntercepted &&
+          !inactiveOutcome &&
+          damageInput &&
+          damageInput.status !== "none"
+        ) {
+          const rawRate =
+            damageInput.damageRateBps ??
+            damageInput.rateBps ??
+            strike.depotDamageRateBps ??
+            (damageInput.status === "destroyed" ? 10000 : undefined);
+          if (rawRate === undefined || !Number.isInteger(rawRate) || rawRate < 0 || rawRate > 10000) {
+            if (rawRate === undefined) {
+              throw new TrialError("NEEDS_RULING", "3C", `空袭 ${strike.id} 命中仓库缺少损毁率`, {
+                missing: [`strikes.${strike.id}.damage.damageRateBps`],
+              });
+            }
+            throw new TrialError("INVALID_RULING", "3C", `空袭 ${strike.id} 仓库损毁率无效`, {
+              details: { strikeId: strike.id, rawRate },
+            });
+          }
+          if (rawRate > 0) {
+            const event: PreparedReforgerEvent = {
+              eventId: `depot-damage:${strike.id}`,
+              type: "depotDamage",
+              side: strike.side,
+              depotId: depotTargetId,
+              effectiveHour,
+              sourceRef: `strike:${strike.id}`,
+              eventKind: "strike",
+              ...(strike.actionId ? { actionId: strike.actionId } : {}),
+              ...(strike.basis ? { basis: strike.basis } : {}),
+              ...(strike.rulingVersion !== undefined ? { rulingVersion: strike.rulingVersion } : {}),
+              damageRateBps: rawRate,
+              phase: "3C",
+              origin: "strike",
+            };
+            let destroyed: number | undefined;
+            if (working.reforger && !working.reforger.appliedEvents[event.eventId]) {
+              const applied = applyPreparedEvent(working, event, { refreshSegments: true });
+              if (applied.record && applied.record.type === "depotDamage") {
+                destroyed = applied.record.totals.destroyed;
+              }
+            }
+            depotDamageInfo = {
+              strikeId: strike.id,
+              eventId: event.eventId,
+              depotId: depotTargetId,
+              damageRateBps: rawRate,
+              status: damageInput.status,
+              ...(destroyed !== undefined ? { destroyed } : {}),
+            };
+            runtime.depotDamages.push(depotDamageInfo);
+          }
+        }
+      }
+
       let facilityDamage: FacilityDamage | undefined;
       const damageInput = strike.damage;
       if (
@@ -533,7 +661,6 @@ export function runR1StrikePhase(
 
       // 单位/装备损失：若时间轴钩子已应用则跳过，否则在此应用。
       if (!cancelledBeforeStart) {
-        options.beforeStrike?.(working, strike, effectiveHour);
         applyStrikeUnitEffects(
           working,
           referee,
@@ -666,6 +793,8 @@ export function runR1StrikePhase(
         theater: strike.theater,
         side: strike.side,
         ...(target.targetAirbaseId ? { targetAirbaseId: target.targetAirbaseId } : {}),
+        ...(target.targetDepotId ? { targetDepotId: target.targetDepotId } : {}),
+        ...(depotDamageInfo ? { depotDamage: { ...depotDamageInfo } } : {}),
         shareIds: [...strike.shareIds],
         startHour: strike.startHour,
         endHour: strike.endHour,
@@ -722,6 +851,7 @@ export function runR1StrikePhase(
         ...item,
         ...(item.equipment ? { equipment: { ...item.equipment } } : {}),
       })),
+      depotDamages: runtime.depotDamages.map((item) => ({ ...item })),
     };
   } catch (error) {
     for (const snapshot of shareSnapshot) {

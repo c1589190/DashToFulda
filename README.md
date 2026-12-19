@@ -9,7 +9,9 @@
 - `groundPowerBonusPct` 按阵营填写 0 至 100 的百分数，可含小数。`blue` 为北约，`red` 为华约，均默认 0。填写 10 时该方在 R1 地面交战的有效战力乘 1.10，进攻与防御均适用。每场只乘一次，先算攻防比，再计近援。加成不写回基础战力，不改变空战、裁判指定的损失率或既定战果。
 - `play` 新局保存加成。旧档未记录加成时按零处理。续局时若剧本编号、版本或加成不符，启动器会停止并保留原档。试验不同加成时请同时换用新存档目录。
 
-当前本地剧本 v0.2.0 默认采用 [1980 动员方案](docs/mob1980.md)。12 个母建制从 H+0 开始按分段曲线动员。剧本加载时以 `mob1980.json` 覆盖早期调查底表，旧存档继续使用存档内计划。
+正式剧本 v0.3.0 默认采用 [1980 动员方案](docs/mob1980.md)。12 个母建制从 H+0 开始按分段曲线动员。剧本加载时以 `mob1980.json` 覆盖早期调查底表，旧存档继续使用存档内计划。
+
+六支美军返德增援采用独立的 [返德者预置仓库与分批换装计划](docs/reforger-pomcus.md)（`assets/scenario/reforger.json`）：人员提前到场、重装备逐步领取、分库守恒、欧洲盟军提领与袭仓损毁共用一本账，换装结束后才可动员；其余 17 项场外增援及未绑定计划的旧存档保持原逻辑。
 
 新版单回合推演从 [R1 总规程](docs/combat-resolution.md) 开始。开发者见 [实现交接与任务顺序](docs/combat/implementation.md)、[判定表](docs/combat/rules.md) 和 [两轮验收算例](docs/combat/acceptance.md)。相关接口见 [战术行动与侦察](docs/tactical-actions.md) 和 [DM–GM 文游工作流与共享 MCP](docs/decision-runtime-notes.md)。
 
@@ -169,6 +171,6 @@ DASHTOFULDA_TOKEN=<参与者凭据> node dist/src/mcp/serve.js --save <存档目
 
 - [初期调查与复用范围](docs/initial-research.md)
 - [旧版战役数据字典](docs/legacy-data-model.md) 与 [回合流程](docs/turn-workflow.md)
-- [编制样例字段说明](docs/formation-sample.md)、[地形样例与配准](docs/terrain-sample.md)、[日志说明](docs/logging.md)、[动员规则表](docs/mobilization-rules.md)、[动员剧本字段](docs/formation-mobilization.md)、[动员资料核查](docs/mobilization-research.md)
+- [编制样例字段说明](docs/formation-sample.md)、[地形样例与配准](docs/terrain-sample.md)、[日志说明](docs/logging.md)、[动员规则表](docs/mobilization-rules.md)、[动员剧本字段](docs/formation-mobilization.md)、[动员资料核查](docs/mobilization-research.md)、[返德者预置仓库与换装说明](docs/reforger-pomcus.md)
 - [H+0 部队数据补齐标准](docs/unit-completion.md) 与全量旧账目录 [assets/legacy/README.md](assets/legacy/README.md)
 - 主规范位于 `openspec/specs/`；首个里程碑变更位于 `openspec/changes/bootstrap-campaign-core/`，情报与侦察变更位于 `openspec/changes/implement-intelligence-recon/`，DM–GM 应用服务与共享 MCP 变更位于 `openspec/changes/implement-decision-runtime/`，DM Agent 研判与通信变更位于 `openspec/changes/implement-dm-agent-deliberation/`。可用 `openspec validate --all --strict` 检查规范格式。

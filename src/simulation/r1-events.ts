@@ -1,5 +1,6 @@
 import type { CampaignState } from "../model/campaign.js";
 import { applyLoss as applyFormationLoss } from "../deployment/ledger.js";
+import { actionGateForUnit, assertReforgerActionGate } from "../reforger/guards.js";
 import { TrialError } from "./errors.js";
 import {
   toGameSeconds,
@@ -92,12 +93,32 @@ export function normalizeEventRecord(
   ) {
     throw new TrialError("INVALID_EVENT", fallbackPhase, `事件 ${eventId} 效果生效时刻不在起止区间`);
   }
+  const type = typeof raw.type === "string" && raw.type.trim() ? raw.type.trim() : "custom";
+  const reforgerFields = [
+    "depotId", "depot", "side", "effectiveSecond", "sourceRef", "sourceEventId",
+    "sourceActionId", "attackTaskRef", "rulingRef", "rulingVersion", "damageRateBps",
+    "rateBps", "destructionPercent", "damagePercent", "damageRate", "destructionRate",
+    "depotDamageRateBps", "eventKind", "sourceKind", "outcome", "orderRef",
+    "authorizationRef", "receivingNodeId", "receiverNodeId", "receiverNode",
+    "receivingNode", "model", "equipmentModel", "quantity", "amount", "basis", "actionId",
+    "launcherUnitId", "launcherId", "sourceUnitId", "resourceRefs", "resourceBasis", "taskRef", "verifiedTaskRef",
+  ];
+  const extraPayload: Record<string, unknown> = {};
+  if (type === "depotDamage" || type === "alliedDraw") {
+    for (const key of reforgerFields) {
+      const value = (raw as Record<string, unknown>)[key];
+      if (value !== undefined) extraPayload[key] = structuredClone(value);
+    }
+  }
+  const mergedPayload = raw.payload || Object.keys(extraPayload).length > 0
+    ? { ...(raw.payload ?? {}), ...extraPayload }
+    : undefined;
   const record: R1EventRecord = {
     eventId,
     ...(raw.parentEventId ? { parentEventId: raw.parentEventId } : {}),
     ...(raw.actionId ? { actionId: raw.actionId } : {}),
     phase: eventPhase(raw.phase ?? fallbackPhase),
-    type: typeof raw.type === "string" && raw.type.trim() ? raw.type.trim() : "custom",
+    type,
     startHour,
     endHour,
     effectiveHour,
@@ -115,7 +136,7 @@ export function normalizeEventRecord(
     ...(raw.authorizationVersion !== undefined ? { authorizationVersion: raw.authorizationVersion } : {}),
     ...(raw.ongoing !== undefined ? { ongoing: raw.ongoing } : {}),
     ...(raw.alreadyInProgress !== undefined ? { alreadyInProgress: raw.alreadyInProgress } : {}),
-    ...(raw.payload ? { payload: structuredClone(raw.payload) } : {}),
+    ...(mergedPayload ? { payload: structuredClone(mergedPayload) } : {}),
   };
   return record;
 }
@@ -477,6 +498,8 @@ function applyExplicitEffect(
     }
     const unit = context.state.units[unitId];
     if (!unit) throw new TrialError("UNKNOWN_UNIT", event.phase, `移动引用未知单位：${unitId}`);
+    const gate = actionGateForUnit(context.state, unitId, event.effectiveHour);
+    assertReforgerActionGate(context.state, gate, unitId, event.effectiveHour, "summary", "move");
     if (
       !Number.isFinite(location.lon) ||
       !Number.isFinite(location.lat) ||

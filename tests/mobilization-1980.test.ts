@@ -15,7 +15,7 @@ test('曲线按有效时间插值，拒绝倒退，旧计划保持线性', () =>
 
 test('1980正式局逐节点核对开局、两轮、集结与终值', () => {
   const state = loadScenario().openingState;
-  assert.equal(state.scenarioVersion, '0.2.0');
+  assert.equal(state.scenarioVersion, '0.3.0');
   const plans = state.mobilization!.plans.filter(p => p.approval === 'approved');
   assert.equal(plans.length,12);
   assert.ok(!plans.some(p => p.motherId === 'WP-19MSD'));

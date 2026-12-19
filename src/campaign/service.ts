@@ -224,6 +224,7 @@ export function executeScenarioRound(
       confirmations,
       tree: state.formations,
       assignments: state.commandAssignments,
+      state,
       ...(reconPublication ? { reconDigest: reconPublication.signature.digest } : {}),
     },
     logger,

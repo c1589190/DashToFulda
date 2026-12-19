@@ -151,6 +151,27 @@ export async function national(canvas, g, vectors, refresh, render = {}) {
         c.fillRect(x - 2, y - 2, 4, 4);
       }
     }
+    const reforgerSites = layers.reforger ? n.state.reforgerSites ?? [] : [];
+    canvas.dataset.reforgerSites = String(reforgerSites.length);
+    if (reforgerSites.length) {
+      c.save();
+      for (const site of reforgerSites) {
+        const [x, y] = screen(site.location);
+        const size = 5;
+        c.beginPath();
+        c.moveTo(x, y - size);
+        c.lineTo(x + size, y);
+        c.lineTo(x, y + size);
+        c.lineTo(x - size, y);
+        c.closePath();
+        c.fillStyle = "#d4a017cc";
+        c.fill();
+        c.lineWidth = 1.4;
+        c.strokeStyle = "#4a3509";
+        c.stroke();
+      }
+      c.restore();
+    }
     const battle = site && { ...site, point: screen(site.site), units: layers.units ? site.units : [] };
     const focused = layers.units && selected && index(n.state.units).byId.get(selected);
     const units = battle ? battle.units : focused ? [focused] : [];

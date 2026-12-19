@@ -27,6 +27,15 @@ export interface MobilizationPlansResourceRef {
   path: string;
 }
 
+export interface ReforgerPlanResourceRef {
+  $resource: "reforger-plan";
+  digest: string;
+  planVersion: string;
+  groupCount: number;
+  recipientCount: number;
+  path: string;
+}
+
 export interface StateResourceBundle {
   catalog?: EquipmentCatalog;
   templates?: TemplateLibrary;
@@ -40,6 +49,18 @@ export function isFormationResourceRef(value: unknown): value is FormationResour
     typeof ref.digest === "string" &&
     typeof ref.path === "string" &&
     typeof ref.nodeCount === "number"
+  );
+}
+
+export function isReforgerPlanResourceRef(value: unknown): value is ReforgerPlanResourceRef {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const ref = value as Partial<ReforgerPlanResourceRef>;
+  return (
+    ref.$resource === "reforger-plan" &&
+    typeof ref.digest === "string" &&
+    typeof ref.path === "string" &&
+    typeof ref.planVersion === "string" &&
+    typeof ref.recipientCount === "number"
   );
 }
 
@@ -73,6 +94,63 @@ function formationRelativePath(digest: string): string {
 
 function mobilizationRelativePath(digest: string): string {
   return `${SAVE_RESOURCES_DIR}/mobilization-plans/${digest}.json`;
+}
+
+function reforgerPlanRelativePath(digest: string): string {
+  return `${SAVE_RESOURCES_DIR}/reforger-plans/${digest}.json`;
+}
+
+export function writeReforgerPlanResource(
+  saveDir: string,
+  planVersion: string,
+  plan: Record<string, unknown>,
+): ReforgerPlanResourceRef {
+  const digest = digestOf(plan);
+  const relativePath = reforgerPlanRelativePath(digest);
+  const path = join(saveDir, relativePath);
+  let reusable = false;
+  if (existsSync(path)) {
+    try {
+      const raw = readJsonFile<{ plan?: Record<string, unknown> }>(path);
+      if (raw?.plan && digestOf(raw.plan) === digest) reusable = true;
+    } catch {
+      reusable = false;
+    }
+  }
+  if (!reusable) {
+    writeJsonAtomic(path, {
+      schemaVersion: 1,
+      kind: "reforger-plan",
+      digest,
+      planVersion,
+      plan,
+    });
+  }
+  return {
+    $resource: "reforger-plan",
+    digest,
+    planVersion,
+    groupCount: Array.isArray(plan.groups) ? plan.groups.length : 0,
+    recipientCount: Array.isArray(plan.recipients) ? plan.recipients.length : 0,
+    path: relativePath,
+  };
+}
+
+export function readReforgerPlanResource(saveDir: string, digest: string): Record<string, unknown> {
+  const path = safeResourcePath(saveDir, reforgerPlanRelativePath(digest));
+  if (!existsSync(path)) {
+    throw new CommitError("STORAGE_READ_ERROR", `返德者计划资源缺失：${digest}`);
+  }
+  let raw: { plan?: Record<string, unknown>; digest?: string };
+  try {
+    raw = readJsonFile<{ plan?: Record<string, unknown>; digest?: string }>(path);
+  } catch {
+    throw new CommitError("STORAGE_READ_ERROR", "返德者计划资源无法解析");
+  }
+  if (!raw?.plan || digestOf(raw.plan) !== digest) {
+    throw new CommitError("STORAGE_READ_ERROR", "返德者计划资源摘要不一致");
+  }
+  return structuredClone(raw.plan);
 }
 
 export function writeMobilizationPlansResource(
@@ -196,6 +274,14 @@ export function serializeStateForStorage(saveDir: string, state: CampaignState):
     );
     stored.mobilization = { ...clone.mobilization, plans: ref };
   }
+  if (clone.reforger && byteLength(clone.reforger.plan) > FORMATION_EXTERNALIZE_BYTES) {
+    const ref = writeReforgerPlanResource(
+      saveDir,
+      clone.reforger.planVersion,
+      clone.reforger.plan as unknown as Record<string, unknown>,
+    );
+    stored.reforger = { ...clone.reforger, plan: ref };
+  }
   return stored as unknown as CampaignState;
 }
 
@@ -208,6 +294,10 @@ export function hydrateState(saveDir: string, rawState: CampaignState): Campaign
   const mobilization = clone.mobilization as Record<string, unknown> | undefined;
   if (mobilization && isMobilizationPlansResourceRef(mobilization.plans)) {
     mobilization.plans = readMobilizationPlansResource(saveDir, mobilization.plans.digest);
+  }
+  const reforger = clone.reforger as Record<string, unknown> | undefined;
+  if (reforger && isReforgerPlanResourceRef(reforger.plan)) {
+    reforger.plan = readReforgerPlanResource(saveDir, reforger.plan.digest);
   }
   return clone as unknown as CampaignState;
 }

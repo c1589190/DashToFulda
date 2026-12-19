@@ -3,6 +3,7 @@ import { TrialError } from "../simulation/errors.js";
 import type { CampaignState } from "../model/campaign.js";
 import { logFailure, type MobilizationOptions } from "./log.js";
 import type { MobilizationActivationRecord } from "./types.js";
+import { refitEndForNode } from "../reforger/guards.js";
 
 export interface StartMobilizationTarget {
   planId?: string;
@@ -68,6 +69,12 @@ export function startMobilizationPlan(
     }
     const records: MobilizationActivationRecord[] = [];
     for (const node of nodes) {
+      const refitEnd = refitEndForNode(state, node.nodeId);
+      if (refitEnd !== undefined && hour < refitEnd - 1e-9) {
+        throw new TrialError("INVALID_RULING", "summary", `换装未结束，不能提前动员：${plan.planId}`, {
+          details: { planId: plan.planId, nodeId: node.nodeId, hour, refitEndHour: refitEnd },
+        });
+      }
       if (node.status === "active" || node.status === "completed" || node.status === "terminated") {
         records.push({
           planId: plan.planId,

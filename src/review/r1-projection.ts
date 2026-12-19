@@ -6,6 +6,7 @@ import type { R1BattleReport, R1ObjectiveState, R1OrderReceipt } from "../simula
 import type { MobilizationUnitView } from "../mobilization/types.js";
 
 import { expandScopeToPlanNodes } from "../mobilization/adjudication.js";
+import { projectReforgerForSeat, unitReforgerView } from "../reforger/projection.js";
 
 function stockGapSum(
   initial: { personnel: number; equipment: Record<string, number> },
@@ -126,6 +127,7 @@ export interface R1SeatProjection {
   reports: R1BattleReport[];
   news: string[];
   objectives: Array<Record<string, unknown>>;
+  reforger?: Record<string, unknown>;
 }
 
 export function projectR1ForSeat(
@@ -151,6 +153,7 @@ export function projectR1ForSeat(
       const profile = state.r1?.units?.[unit.id];
       const raw = unit as unknown as Record<string, unknown>;
       const mobilization = unitMobilizationView(state, unit.formationNodeId);
+      const reforger = unitReforgerView(state, unit.formationNodeId, atHour);
       return {
         id: unit.id,
         name: unit.name,
@@ -176,6 +179,7 @@ export function projectR1ForSeat(
             }
           : {}),
         ...(mobilization ? { mobilization } : {}),
+        ...(reforger ? { reforger } : {}),
       };
     });
   const ownAirbases = Object.values(state.airbases)
@@ -196,6 +200,7 @@ export function projectR1ForSeat(
     ...(item.ownerSide !== undefined ? { ownerSide: item.ownerSide } : {}),
     ...(item.hour !== undefined ? { hour: item.hour } : {}),
   }));
+  const reforger = projectReforgerForSeat(state, seat, atHour);
   return {
     campaignId: state.campaignId,
     hour: atHour,
@@ -220,5 +225,6 @@ export function projectR1ForSeat(
     reports: (extras.reports ?? []).filter((report) => report.side === side),
     news: [...(extras.news ?? [])],
     objectives,
+    ...(reforger ? { reforger } : {}),
   };
 }

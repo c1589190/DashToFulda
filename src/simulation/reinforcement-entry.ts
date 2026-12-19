@@ -22,7 +22,40 @@ export function reinforcementOverview(state: CampaignState) {
   const schedule = state.reinforcementPlan ?? reinforcementSchedule;
   return state.formations.nodes.flatMap(node => {
     const unitId = node.id, plan = schedule[unitId], side = node.side;
-    if (!plan || !side || !(node.metadata?.offMap || node.metadata?.reinforcement)) return [];
+    if (!side || !(node.metadata?.offMap || node.metadata?.reinforcement)) return [];
+    const reforgerRecipient = state.reforger?.recipients[unitId];
+    if (reforgerRecipient) {
+      const arrived = reforgerRecipient.arrived || Boolean(state.units[unitId]);
+      const phase =
+        !arrived && state.hour < reforgerRecipient.arrivingHour
+          ? 'off-map'
+          : state.hour < reforgerRecipient.refitEndHour
+            ? 'refit'
+            : state.hour < reforgerRecipient.assemblyHour
+              ? 'assembly'
+              : 'available';
+      const issued: Record<string, number> = {};
+      for (const [model, count] of Object.entries(reforgerRecipient.issued)) {
+        if (count > 0) issued[model] = count;
+      }
+      const planRecipient = state.reforger!.plan.recipients.find(item => item.unitId === unitId);
+      return [{
+        unitId, name: node.name ?? unitId, side,
+        hour: reforgerRecipient.availableHour,
+        arrivalHour: reforgerRecipient.arrivingHour,
+        refitEndHour: reforgerRecipient.refitEndHour,
+        assemblyHour: reforgerRecipient.assemblyHour,
+        availableHour: reforgerRecipient.availableHour,
+        phase,
+        remaining: Math.max(0, reforgerRecipient.availableHour - state.hour),
+        arrived,
+        ...(Object.keys(issued).length ? { issued } : {}),
+        ...(reforgerRecipient.shortageReason ? { shortageReason: reforgerRecipient.shortageReason } : {}),
+        seat: arrived ? state.commandAssignments[unitId] ?? `${side}:hq` : `${side}:hq`,
+        basis: planRecipient?.arrivalBasis ?? '返德者预置装备换装',
+      }];
+    }
+    if (!plan || !(node.metadata?.offMap || node.metadata?.reinforcement)) return [];
     const arrived = Boolean(node.metadata?.reinforcement || state.units[unitId]);
     return [{unitId, name: node.name ?? unitId, side, hour: plan.hour,
       remaining: arrived ? 0 : Math.max(0, plan.hour - state.hour), arrived,
@@ -35,7 +68,7 @@ export function enterReinforcements(state: CampaignState, endHour: number) {
   const roster = reinforcementOverview(state);
   if (!roster.length) return [];
   const schedule = state.reinforcementPlan ??= structuredClone(reinforcementSchedule);
-  const due = roster.filter(row => !row.arrived && row.hour <= endHour);
+  const due = roster.filter(row => !row.arrived && row.hour <= endHour && !state.reforger?.recipients[row.unitId]);
   if (!due.length) return [];
   if (!state.deployments) throw Error('增援需要部署账本');
   const nodes = new Map(state.formations.nodes.map(node => [node.id, node]));

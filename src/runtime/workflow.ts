@@ -255,6 +255,7 @@ export function previewFrozenOrders(ctx: RunContext, round: RoundWorkFile) {
       tree: state.formations,
       assignments: state.commandAssignments,
       airbases: state.airbases,
+      state,
       reconDigest,
     },
     ctx.deps.logger,

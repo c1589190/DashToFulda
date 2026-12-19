@@ -27,6 +27,7 @@
     "intelligence": "intelligence",
     "mobilization": "mobilization.json",
     "mobilizationProfile": "mob1980.json",
-    "orbat": "../legacy/manifest.json"
+    "orbat": "../legacy/manifest.json",
+    "reforger": "reforger.json"
   }
 }

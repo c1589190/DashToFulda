@@ -102,7 +102,7 @@ export interface StrikeInput extends Partial<import("./r1-types.js").R1StrikeExt
   theater: Theater;
   side: Side;
   shareIds: string[];
-  targetAirbaseId: string;
+  targetAirbaseId?: string;
   startHour: number;
   endHour: number;
   alreadyInProgress?: boolean;
@@ -111,6 +111,8 @@ export interface StrikeInput extends Partial<import("./r1-types.js").R1StrikeExt
     status: "damaged" | "destroyed" | "none";
     repairHours?: number;
     severity?: "light" | "heavy";
+    damageRateBps?: number;
+    rateBps?: number;
   };
   /** 3C 战果报告，较晚可用，不用于已发布的先前阶段。 */
   reports?: ReportDraft[];
@@ -247,6 +249,7 @@ export interface StrikePhaseOutcome {
     theater: Theater;
     side: Side;
     targetAirbaseId?: string;
+    targetDepotId?: string;
     shareIds: string[];
     startHour: number;
     endHour: number;
@@ -275,6 +278,14 @@ export interface StrikePhaseOutcome {
     unitId: string;
     personnel?: number;
     equipment?: Record<string, number>;
+  }>;
+  depotDamages?: Array<{
+    strikeId: string;
+    eventId: string;
+    depotId: string;
+    damageRateBps: number;
+    status: string;
+    destroyed?: number;
   }>;
 }
 

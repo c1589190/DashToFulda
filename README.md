@@ -2,6 +2,8 @@
 
 当前本地剧本 v0.2.0 默认采用 [1980 动员方案](docs/mob1980.md)。12 个母建制从 H+0 开始按分段曲线动员。剧本加载时以 `mob1980.json` 覆盖早期调查底表，旧存档继续使用存档内计划。
 
+六支美军返德增援采用独立的 [返德者预置仓库与分批换装计划](docs/reforger-pomcus.md)（`assets/scenario/reforger.json`）：人员提前到场、重装备逐步领取、分库守恒、欧洲盟军提领与袭仓损毁共用一本账，换装结束后才可动员；其余 17 项场外增援及未绑定计划的旧存档保持原逻辑。
+
 新版单回合推演从 [R1 总规程](docs/combat-resolution.md) 开始。开发者见 [实现交接与任务顺序](docs/combat/implementation.md)、[判定表](docs/combat/rules.md) 和 [两轮验收算例](docs/combat/acceptance.md)。相关接口见 [战术行动与侦察](docs/tactical-actions.md) 和 [DM–GM 文游工作流与共享 MCP](docs/decision-runtime-notes.md)。
 
 《富尔达 1980》战役兵棋的独立无界面核心与只读离线复盘。首个里程碑实现六席本人确认、实编/模板汇总与临时配属、固定合成裁判输入的 3A → 3B → 3C 试算、GM 签署与幂等提交、跨轮存档恢复、结构化轮转日志，以及基于真实高程/坡度局部样例的只读地图时间线。在此基础上已实现文档记载的情报与侦察后端：分方情报单位与报告版本、前置侦察请求/冻结/裁定/签署发布、跨轮在途与恢复、3B 战斗情报优势。GM 工作台已支持情报预览与本地草稿，DM 端暂未提供图形界面。DM–GM 上层已实现参与者/任职/委托、共享 MCP（Streamable HTTP 与 stdio）、答疑与披露、两阶段收单、GM 分工工作稿、试算差异、审签发布与战报送达。DM Agent 已接入按任职过滤的 H+0 席位简报、本轮侦察回执、两阶段先行研判进度与主推控制、同阵营席间通信与限时等待、个人工作记忆，以及带并发/预算/等待约束的离线或模型席位执行器。
@@ -160,6 +162,6 @@ DASHTOFULDA_TOKEN=<参与者凭据> node dist/src/mcp/serve.js --save <存档目
 
 - [初期调查与复用范围](docs/initial-research.md)
 - [旧版战役数据字典](docs/legacy-data-model.md) 与 [回合流程](docs/turn-workflow.md)
-- [编制样例字段说明](docs/formation-sample.md)、[地形样例与配准](docs/terrain-sample.md)、[日志说明](docs/logging.md)、[动员规则表](docs/mobilization-rules.md)、[动员剧本字段](docs/formation-mobilization.md)、[动员资料核查](docs/mobilization-research.md)
+- [编制样例字段说明](docs/formation-sample.md)、[地形样例与配准](docs/terrain-sample.md)、[日志说明](docs/logging.md)、[动员规则表](docs/mobilization-rules.md)、[动员剧本字段](docs/formation-mobilization.md)、[动员资料核查](docs/mobilization-research.md)、[返德者预置仓库与换装说明](docs/reforger-pomcus.md)
 - [H+0 部队数据补齐标准](docs/unit-completion.md) 与全量旧账目录 [assets/legacy/README.md](assets/legacy/README.md)
 - 主规范位于 `openspec/specs/`；首个里程碑变更位于 `openspec/changes/bootstrap-campaign-core/`，情报与侦察变更位于 `openspec/changes/implement-intelligence-recon/`，DM–GM 应用服务与共享 MCP 变更位于 `openspec/changes/implement-decision-runtime/`，DM Agent 研判与通信变更位于 `openspec/changes/implement-dm-agent-deliberation/`。可用 `openspec validate --all --strict` 检查规范格式。

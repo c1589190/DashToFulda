@@ -10,6 +10,8 @@ import type { FormationTree } from "../formations/tree.js";
 import { validateFormationTree } from "../formations/tree.js";
 import { digestOf } from "../storage/digest.js";
 import { orderCandidateContentDigest } from "./digest.js";
+import { validateReforgerOrderCandidate } from "../reforger/guards.js";
+import { TrialError } from "../simulation/errors.js";
 import {
   OrderError,
   type FrozenOrders,
@@ -30,6 +32,7 @@ export interface FreezeInput {
   airbases?: import("../model/campaign.js").CampaignState["airbases"];
   /** 正式命令绑定已发布的前置侦察版本。 */
   reconDigest?: string;
+  state?: import("../model/campaign.js").CampaignState;
 }
 
 function validateCandidateBase(candidate: OrderCandidate, input: FreezeInput): void {
@@ -147,9 +150,25 @@ function validateAction(action: OrderAction, candidate: OrderCandidate): void {
 
 export function validateSingleOrder(candidate: OrderCandidate, state: import("../model/campaign.js").CampaignState) {
   const input: FreezeInput = { campaignId: state.campaignId, turn: state.hour, candidates: [candidate], confirmations: [],
-    tree: state.formations, assignments: state.commandAssignments, airbases: state.airbases };
+    tree: state.formations, assignments: state.commandAssignments, airbases: state.airbases, state };
   validateCandidateBase(candidate, input);
+  validateReforgerOrder(input, candidate);
   validateAuthority({ ...candidate, candidateId: candidate.id }, input, validateFormationTree(input.tree));
+}
+
+function validateReforgerOrder(input: FreezeInput, candidate: OrderCandidate): void {
+  if (!input.state) return;
+  try {
+    validateReforgerOrderCandidate(input.state, candidate);
+  } catch (error) {
+    if (error instanceof TrialError) {
+      throw new OrderError("REFORGER_NOT_READY", error.message, {
+        candidateId: candidate.id,
+        seat: candidate.seat,
+      });
+    }
+    throw error;
+  }
 }
 
 function validateAuthority(decision: Omit<FrozenSeatDecision, "confirmedBy">, input: FreezeInput, nodes: ReturnType<typeof validateFormationTree>): void {
@@ -157,7 +176,19 @@ function validateAuthority(decision: Omit<FrozenSeatDecision, "confirmedBy">, in
     throw new OrderError("TRANSFER_FORBIDDEN", "调拨指令必须使用总部调拨命令", { seat: decision.seat });
   }
   if (decision.kind === "hold") return;
-  if (decision.units.length === 0 && decision.kind !== "transfer") {
+  const strategicActionOnly = (decision.actions ?? []).some((action) => {
+    const type = action.type.trim().toLowerCase();
+    return [
+      "allied-draw",
+      "allieddraw",
+      "allied_draw",
+      "attack-depot",
+      "strike-depot",
+      "raid-depot",
+      "depot-attack",
+    ].includes(type);
+  });
+  if (decision.units.length === 0 && decision.kind !== "transfer" && !strategicActionOnly) {
     throw new OrderError("INVALID_ORDER", "命令缺少受令单位", {
       seat: decision.seat,
       candidateId: decision.candidateId,
@@ -337,6 +368,7 @@ export function freezeOrders(input: FreezeInput, logger?: Logger): FrozenOrders 
           ...(candidate.actions ? { actions: candidate.actions } : {}),
         }),
       };
+      validateReforgerOrder(input, candidate);
       validateAuthority(decision, input, nodes);
       confirmedBySeat.set(candidate.seat, decision);
     }

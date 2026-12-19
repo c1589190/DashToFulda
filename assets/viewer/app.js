@@ -9,7 +9,7 @@ const el = (id) => document.getElementById(id);
 const canvas = el("map"),
   stage = el("stage"),
   panel = document.querySelector("aside");
-const layers = { relief: true, roads: true, rivers: true, towns: true, airports: true, units: true };
+const layers = { relief: true, roads: true, rivers: true, towns: true, airports: true, units: true, reforger: true };
 const labels = { normal: "正常", damaged: "受损", destroyed: "全毁" };
 const unitParts = { tank: "坦克", ifv: "步战车" };
 const equipment = (items) =>
@@ -116,6 +116,20 @@ function reinforcementRows(list, state) {
     list.append(line);
   }
 }
+function reforgerSiteRows(list, state) {
+  const sites = state.reforgerSites ?? [];
+  if (!sites.length) return;
+  group(list, `返德者预置库点 · ${sites.length}（仅库址公开）`);
+  for (const site of sites) {
+    const line = make('div', '');
+    line.className = 'row';
+    line.dataset.search = `${site.name} ${site.siteId} ${site.town} ${site.region} 预置仓库`.toLowerCase();
+    const name = make('span', site.name);
+    name.append(make('small', `${site.region} · ${coords(site.location)}`));
+    line.append(name, make('em', '库点'));
+    list.append(line);
+  }
+}
 function row(box, item, subtitle, value) {
   const button = make("button", "");
   button.className = "row " + item.side;
@@ -165,6 +179,7 @@ function render(index) {
   list.replaceChildren();
   diff.replaceChildren();
   reinforcementRows(list, node.state);
+  reforgerSiteRows(list, node.state);
   const inMap = airbases.filter(a => a.location).length;
   group(list, `机场 · ${airbases.length}（在图 ${inMap}，场外 ${airbases.length - inMap}）`);
   for (const a of airbases) row(list, a, coords(a.location), airStatus(a));
@@ -280,6 +295,7 @@ function controls() {
     ["towns", "地名", "#e5ddbd"],
     ["airports", "机场", "#e3c179"],
     ["units", "兵牌", "#ce8074"],
+    ["reforger", "预置库", "#d4a017"],
     ...(map.atlas ? [
       ['forest', '森林', '#439562'], ['built', '建成区', '#967c85'], ['rail', '铁路', '#a397ae'],
       ['history', '1980 国界', '#bc7b93'], ['modern', '现代判胜界', '#a48a76'],

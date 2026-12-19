@@ -131,7 +131,8 @@ export type DeploymentErrorCode =
   | "LOSS_EXCEEDS_AVAILABLE"
   | "UNKNOWN_LOSS_TARGET"
   | "UNRESOLVED_AGGREGATE_LOSS"
-  | "INCONSISTENT_OPERATIONAL_STATE";
+  | "INCONSISTENT_OPERATIONAL_STATE"
+  | "REFORGER_NOT_READY";
 
 export interface OperationalConsistencyIssue {
   code: string;

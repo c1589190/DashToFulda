@@ -88,6 +88,17 @@ export function projectTrace(history: RoundHistoryFile) {
         shareIds,
       }),
     ),
+    ...(history.r1?.reforger
+      ? {
+          reforger: {
+            planVersion: history.r1.reforger.planVersion,
+            arrivals: history.r1.reforger.totals.arrived,
+            issued: history.r1.reforger.totals.issued,
+            events: history.r1.reforger.totals.events,
+            depotSites: history.r1.reforger.depots.length,
+          },
+        }
+      : {}),
     strikes: strike.strikes.map(
       ({ id, side, targetAirbaseId, effectiveSorties, shareIds, startHour, endHour }) => ({
         id,

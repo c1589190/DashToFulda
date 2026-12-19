@@ -126,6 +126,19 @@ export function diffTrialResults(
     }
   }
   const resourceChanges: Array<Record<string, unknown>> = [];
+  const beforeReforger = previous.result.r1?.reforger;
+  const afterReforger = current.result.r1?.reforger;
+  if (JSON.stringify(beforeReforger ?? null) !== JSON.stringify(afterReforger ?? null)) {
+    resourceChanges.push({
+      resource: "reforger",
+      before: beforeReforger
+        ? { totals: beforeReforger.totals, events: beforeReforger.events }
+        : null,
+      after: afterReforger
+        ? { totals: afterReforger.totals, events: afterReforger.events }
+        : null,
+    });
+  }
   for (const phase of ["3A", "3B", "3C"] as const) {
     const beforeOutcome = previous.result.phases.find((item) => item.phase === phase)?.outcome as unknown as Record<string, unknown> | undefined;
     const afterOutcome = current.result.phases.find((item) => item.phase === phase)?.outcome as unknown as Record<string, unknown> | undefined;
@@ -169,6 +182,17 @@ export function trialSummary(result: TrialResult) {
     unitCount: Object.keys(result.candidateState.units).length,
     airbaseCount: Object.keys(result.candidateState.airbases).length,
     receiptCount: result.r1?.receipts?.length ?? 0,
+    ...(result.r1?.reforger
+      ? {
+          reforger: {
+            events: result.r1.reforger.totals.events,
+            arrived: result.r1.reforger.totals.arrived,
+            issued: result.r1.reforger.totals.issued,
+            destroyed: result.r1.reforger.totals.destroyed,
+            alliedDrawn: result.r1.reforger.totals.alliedDrawn,
+          },
+        }
+      : {}),
   };
 }
 
@@ -201,6 +225,7 @@ export function buildReviewSummary(round: RoundWorkFile) {
   ];
   return {
     latestTrialId: latest?.trialId,
+    ...(latest?.summary?.reforger ? { reforger: latest.summary.reforger } : {}),
     actionIds,
     handledActionIds: [...handled],
     unhandledActionIds: actionIds.filter((id) => !handled.has(id)),

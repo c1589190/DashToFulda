@@ -190,6 +190,13 @@ export interface TrialRecord {
     unitCount: number;
     airbaseCount: number;
     receiptCount: number;
+    reforger?: {
+      events: number;
+      arrived: number;
+      issued: number;
+      destroyed: number;
+      alliedDrawn: number;
+    };
   };
   diff?: TrialDiffSummary;
   receipts?: Array<{ actionId: string; status: string; reason?: string }>;

@@ -27,6 +27,7 @@ import {
 import { resolveR1Rules } from "./r1-rules.js";
 import { ensureR1UnitProfiles } from "./r1-units.js";
 import { prepareMobilizationRound } from "../mobilization/prepare.js";
+import { prepareReforgerRound } from "../reforger/runtime.js";
 import type { MobilizationRoundResult } from "../mobilization/types.js";
 import { marchSpeedFactorBySide } from "./r1-supply.js";
 import {
@@ -465,7 +466,20 @@ export function runR1Trial(
     const receipts: Map<string, R1OrderReceipt> = normalizedDecisions.receipts;
 
     const rawEvents = worksheet.events ?? referee.events ?? [];
-    let scheduled = normalizeExplicitEvents(rawEvents, openingHour, window);
+    const reforgerExtraEvents = [
+      ...(Array.isArray(worksheet.depotDamage)
+        ? worksheet.depotDamage.map((item) => ({ ...(item as Record<string, unknown>), type: "depotDamage" }))
+        : []),
+      ...(Array.isArray(worksheet.alliedDraw)
+        ? worksheet.alliedDraw.map((item) => ({ ...(item as Record<string, unknown>), type: "alliedDraw" }))
+        : []),
+      ...(Array.isArray(worksheet.reforgerEvents) ? worksheet.reforgerEvents : []),
+    ];
+    let scheduled = normalizeExplicitEvents(
+      [...rawEvents, ...reforgerExtraEvents] as typeof rawEvents,
+      openingHour,
+      window,
+    );
     const openingDigest = digestOf(openingState);
     const resolvedDice = resolveEventDice(referee, scheduled, store, {
       campaignId,
@@ -509,13 +523,27 @@ export function runR1Trial(
       actionLookup,
       extraReports,
     );
+    const reforgerRuntime = prepareReforgerRound(working, domainReferee, window, {
+      ...(logger ? { logger } : {}),
+      trialId,
+      phase: "summary",
+      frozenOrders,
+      actionLookup,
+      rulings,
+      scheduled,
+    });
     const replay = runR1Replay(working, openingHour, window, scheduled, {
       receipts,
       rulings,
-      ...(mobilizationRuntime
+      ...(mobilizationRuntime || reforgerRuntime
         ? {
             beforeEvent: (context) => {
-              mobilizationRuntime.applyForReplayEvent(
+              reforgerRuntime?.applyForReplayEvent(
+                context.state,
+                context.event.effectiveHour,
+                "summary",
+              );
+              mobilizationRuntime?.applyForReplayEvent(
                 context.state,
                 context.event.effectiveHour,
                 "summary",
@@ -685,6 +713,10 @@ export function runR1Trial(
       }, {
         receipts,
         strategicSpeedFactorBySide: groundSpeedFactors,
+        beforeAction: (state, hour) => {
+          reforgerRuntime?.applyDueUpTo(state, hour, "3B");
+          mobilizationRuntime?.applyDueUpTo(state, hour, "3B");
+        },
         beforeEngagement: (snapshot, engagement) => {
           applyDueR1StrikeLossesUpTo(
             snapshot,
@@ -693,11 +725,14 @@ export function runR1Trial(
             rules.rules,
             strikeRuntime,
             engagement.startHour,
-            mobilizationRuntime
-              ? (state, _strike, hour) =>
-                  mobilizationRuntime.applyDueUpTo(state, hour, "3B")
+            reforgerRuntime
+              ? (state, _strike, hour) => {
+                  reforgerRuntime.applyDueUpTo(state, hour, "3B");
+                  mobilizationRuntime?.applyDueUpTo(state, hour, "3B");
+                }
               : undefined,
           );
+          reforgerRuntime?.applyDueUpTo(snapshot, engagement.startHour, "3B");
           mobilizationRuntime?.applyDueUpTo(snapshot, engagement.startHour, "3B");
         },
         resolveDice: (eventId, purpose, inputDice) => {
@@ -781,10 +816,12 @@ export function runR1Trial(
           ...(phase3A.outcome.interceptions
             ? { prelistedInterceptions: phase3A.outcome.interceptions }
             : {}),
-          ...(mobilizationRuntime
+          ...(mobilizationRuntime || reforgerRuntime
             ? {
-                beforeStrike: (state, _strike, hour) =>
-                  mobilizationRuntime.applyDueUpTo(state, hour, "3C"),
+                beforeStrike: (state, _strike, hour) => {
+                  reforgerRuntime?.applyDueUpTo(state, hour, "3C");
+                  mobilizationRuntime?.applyDueUpTo(state, hour, "3C");
+                },
               }
             : {}),
         },
@@ -812,6 +849,7 @@ export function runR1Trial(
       window.endHour,
       "summary",
     );
+    const reforgerResult = reforgerRuntime?.finalize(finalState, window.endHour, "summary");
     finalState.airbases = transitionFacilitiesR1(
       openingState.airbases,
       finalState.airbases,
@@ -919,6 +957,7 @@ export function runR1Trial(
       rulings: rulings as unknown as Array<Record<string, unknown>>,
       auditLog: baseAuditLog,
       ...(mobilizationResult ? { mobilization: mobilizationResult } : {}),
+      ...(reforgerResult ? { reforger: reforgerResult } : {}),
     });
     const auditLog = settlement.auditLog;
     const r1: R1TrialSummary = {
@@ -926,6 +965,7 @@ export function runR1Trial(
       rulesDigest: rules.digest,
       rulesContentDigest: rules.contentDigest,
       ...(mobilizationResult ? { mobilization: mobilizationResult } : {}),
+      ...(reforgerResult ? { reforger: reforgerResult } : {}),
       decisions: normalizedDecisions.decisions,
       rulings,
       events: replay.events,
@@ -964,6 +1004,7 @@ export function runR1Trial(
         airLosses: phase3C.outcome.airLosses ?? [],
         parkedLosses: phase3C.outcome.parkedLosses ?? [],
         unitLosses: phase3C.outcome.unitLosses ?? [],
+        depotDamages: phase3C.outcome.depotDamages ?? [],
       },
       ground: {
         movements: phase3B.outcome.movements,
@@ -1023,6 +1064,7 @@ export function runR1Trial(
         events: replay.events.length,
         effects: replay.effects.length,
         receipts: receipts.size,
+        ...(reforgerResult ? { reforgerEvents: reforgerResult.totals.events } : {}),
       } as LogSummary,
     });
     return result;

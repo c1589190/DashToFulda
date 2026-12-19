@@ -6,6 +6,7 @@ import { queryIntelligence } from "../intelligence/query.js";
 import { loadPublishedChain } from "../storage/campaign-store.js";
 import { loadPublishedRecon } from "../storage/recon-store.js";
 import { projectR1ForSeat, unitMobilizationView } from "../review/r1-projection.js";
+import { projectReforgerForSeat, publicReforgerSites, unitReforgerView } from "../reforger/projection.js";
 import type { CampaignState } from "../model/campaign.js";
 import type { RunContext } from "./core.js";
 import { RuntimeError } from "./errors.js";
@@ -80,6 +81,7 @@ function defaultAtHour(
 function unitView(state: CampaignState, unit: CampaignState["units"][string]) {
   const raw = unit as unknown as Record<string, unknown>;
   const mobilization = unitMobilizationView(state, unit.formationNodeId);
+  const reforger = unitReforgerView(state, unit.formationNodeId, state.hour);
   return {
     id: unit.id,
     name: unit.name,
@@ -97,6 +99,7 @@ function unitView(state: CampaignState, unit: CampaignState["units"][string]) {
     ...(typeof raw.morale === "string" ? { morale: raw.morale } : {}),
     ...(typeof raw.currentCombatPower === "number" ? { currentCombatPower: raw.currentCombatPower } : {}),
     ...(mobilization ? { mobilization } : {}),
+    ...(reforger ? { reforger } : {}),
   };
 }
 
@@ -202,6 +205,8 @@ export function buildSeatBriefing(
     ? getDecisionMemory(ctx, { seat })
     : { facts: [], decisions: [], commitments: [], openItems: [], version: 0 };
   const reconReceiptAvailable = Boolean(round?.reconPublication);
+  const reforger = projectReforgerForSeat(state, seat, atHour);
+  const reforgerSites = publicReforgerSites(state);
   const intelligencePositions = intelligence.units
     .map((unit) => ({
       intelUnitId: unit.id,
@@ -245,6 +250,7 @@ export function buildSeatBriefing(
     ...(seat === `${side}:hq` ? {
       reinforcements: reinforcementOverview(state).filter(entry => entry.side === side),
     } : {}),
+    ...(reforger ? { reforger } : {}),
     airbases,
     visiblePositions: {
       commandableUnitIds: commandableUnits.map((unit) => unit.id),
@@ -260,6 +266,7 @@ export function buildSeatBriefing(
         status: airbase.status,
       }] : []),
       knownIntelPositions: intelligencePositions,
+      reforgerSites,
     },
     intelligence,
     reconnaissance: {

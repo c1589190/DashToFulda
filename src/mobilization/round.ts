@@ -11,6 +11,9 @@ import {
   stockDifference,
 } from "./progress.js";
 import { syncUnitProjection } from "../deployment/projection.js";
+import { refitEndForNode } from "../reforger/guards.js";
+
+const EPS = 1e-9;
 import type {
   MobilizationActivationRecord,
   MobilizationIssue,
@@ -100,7 +103,20 @@ export class MobilizationRuntime {
         continue;
       }
       const windowEnd = Math.min(effectiveHour, this.window.endHour);
-      const activeStart = Math.max(opening.firstStartedHour ?? this.window.startHour, this.window.startHour);
+      const refitEnd = refitEndForNode(state, nodeId);
+      const activeStart = Math.max(
+        opening.firstStartedHour ?? this.window.startHour,
+        this.window.startHour,
+        refitEnd ?? Number.NEGATIVE_INFINITY,
+      );
+      if (
+        refitEnd !== undefined &&
+        opening.status === "active" &&
+        opening.firstStartedHour !== undefined &&
+        opening.firstStartedHour < refitEnd - EPS
+      ) {
+        current.firstStartedHour = refitEnd;
+      }
       const capHour = Math.min(windowEnd, config.stopHour ?? Number.POSITIVE_INFINITY);
       const addedSeconds = effectiveSecondsForInterval(activeStart, capHour, config.reduction);
       const rawEffective = opening.effectiveSeconds + addedSeconds;
@@ -248,7 +264,9 @@ export class MobilizationRuntime {
         effectiveSecondsAdded: Math.max(0, cur.effectiveSeconds - opening.effectiveSeconds),
         reduction: config.reduction,
         interference: config.reduction > 0,
-        ...(opening.firstStartedHour !== undefined ? { firstStartedHour: opening.firstStartedHour } : {}),
+        ...((cur.firstStartedHour ?? opening.firstStartedHour) !== undefined
+          ? { firstStartedHour: cur.firstStartedHour ?? opening.firstStartedHour }
+          : {}),
         ...(cur.expectedCompletionHour !== undefined
           ? { expectedCompletionHour: cur.expectedCompletionHour }
           : {}),

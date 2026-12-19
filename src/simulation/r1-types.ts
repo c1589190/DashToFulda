@@ -551,13 +551,18 @@ export interface R1StrikeExtension {
   status?: "completed" | "cancelled" | "canceled" | "aborted" | "in-transit" | "in-progress" | "in_flight";
   outcome?: "hit" | "missed" | "cancelled" | "aborted" | "no-damage" | "damage" | "observation";
   altitude?: "low" | "medium-high";
-  targetKind?: "airbase" | "other" | "unit" | "pool";
+  targetKind?: "airbase" | "other" | "unit" | "pool" | "depot";
   targetId?: string;
-  target?: { kind: string; id?: string; airbaseId?: string; description?: string; location?: GeoPoint };
+  targetDepotId?: string;
+  depotDamageRateBps?: number;
+  rulingVersion?: number | string;
+  target?: { kind: string; id?: string; airbaseId?: string; depotId?: string; description?: string; location?: GeoPoint };
   damage?: {
     status: "damaged" | "destroyed" | "none";
     repairHours?: number;
     severity?: "light" | "heavy";
+    damageRateBps?: number;
+    rateBps?: number;
   };
   severity?: "light" | "heavy";
   airLosses?: number;
@@ -710,6 +715,7 @@ export interface R1BattleReport {
 export interface R1SettlementSummary {
   hour: number;
   mobilization?: import("../mobilization/types.js").MobilizationRoundResult;
+  reforger?: import("../reforger/types.js").ReforgerRoundResult;
   victories?: unknown;
   objectives: Array<Record<string, unknown>>;
   moraleChanges: Array<Record<string, unknown>>;
@@ -725,6 +731,7 @@ export interface R1SettlementSummary {
 export interface R1TrialSummary {
   rulesVersion: string;
   mobilization?: import("../mobilization/types.js").MobilizationRoundResult;
+  reforger?: import("../reforger/types.js").ReforgerRoundResult;
   rulesDigest: string;
   rulesContentDigest: string;
   decisions: R1DecisionRecord[];

@@ -20,48 +20,6 @@ export function registerDeliberationTools(
   service: DecisionRuntimeService,
 ) {
   server.registerTool(
-    "seat_briefing",
-    {
-      description:
-        "获取按当前任职过滤的席位简报：职责、可指挥单位、可见位置与情报、上轮回执、待办、席间待办与个人记忆；H+0 开局独立可用。",
-      inputSchema: {
-        seat: seatSchema.optional(),
-        openingHour: z.number().optional(),
-        atHour: z.number().optional(),
-        stage: stageSchema.optional(),
-      },
-    },
-    async (args) =>
-      run((principal) =>
-        service.getSeatBriefing(principal, {
-          ...args,
-          ...(args.seat ? { seat: args.seat as never } : {}),
-          ...(args.stage ? { stage: args.stage as never } : {}),
-        }),
-      ),
-  );
-
-  server.registerTool(
-    "recon_receipt",
-    {
-      description:
-        "读取本轮已发布且本席有权获知的侦察报告、任务回执、实际覆盖与资源消耗；不包含敌方消耗或私有目标关联。",
-      inputSchema: {
-        openingHour: z.number().optional(),
-        atHour: z.number().optional(),
-        seat: seatSchema.optional(),
-      },
-    },
-    async (args) =>
-      run((principal) =>
-        service.getReconReceipt(principal, {
-          ...args,
-          ...(args.seat ? { seat: args.seat as never } : {}),
-        }),
-      ),
-  );
-
-  server.registerTool(
     "activity_status",
     {
       description: "查询两阶段先行研判进度、当前任职对应记录、暂停状态与待处理信件。",

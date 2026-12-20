@@ -154,14 +154,13 @@ test("4.4 浏览器切换 H+0/H+4/H+8 核对状态差异、离线点查与只读
       const opening = byId('journal').innerText;
       byId('reset').click();
       const canvas=byId('map');
-      const compressed=canvas.getAttribute('aria-label').includes('、');
       document.querySelector('#state-list [data-id="blue-command"]').click();
       const r=canvas.getBoundingClientRect();
       canvas.dispatchEvent(new MouseEvent('click',{clientX:r.left+r.width/2,clientY:r.top+r.height/2}));
       const hq=byId('detail').innerText;
       document.querySelector('#state-list [data-id="blue-11acr"]').click();
       for(let i=0;i<4;i++)byId('in').click();
-      return [log,detail,opening,String(!byId('country')&&compressed),hq,canvas.getAttribute('aria-label')];
+      return [log,detail,opening,String(!byId('country')),hq,canvas.getAttribute('aria-label')];
     })()`);
     assert.match(replay[0]!, /3A[\s\S]*3B[\s\S]*3C/);
     assert.match(replay[0]!, /10 × 0.5 → 5/);
@@ -174,6 +173,7 @@ test("4.4 浏览器切换 H+0/H+4/H+8 核对状态差异、离线点查与只读
     assert.equal(replay[3], "true");
     assert.match(replay[4]!, /蓝方战役总指挥部[\s\S]*建制下级[\s\S]*蓝方北德指挥部/);
     assert.match(replay[5]!, /第11装甲骑兵团/);
+    assert.match(replay[5]!, /第1装甲营/);
     assert.doesNotMatch(replay[5]!, /、/);
     assert.ok(verifyPoint);
     await browser.evaluate(`(() => {

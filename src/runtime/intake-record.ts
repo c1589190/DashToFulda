@@ -33,6 +33,7 @@ import {
 } from "./intake-build.js";
 import { loadOfficialState, requireSeatId } from "./core.js";
 import { requireSeatControl } from "./agent-seat-guard.js";
+import { syncIntentFromIntakeMutation } from "./command-intent-link.js";
 import { RuntimeError } from "./errors.js";
 import type {
   ActorSnapshot,
@@ -53,6 +54,12 @@ export interface ActionRecordInput {
   candidate: OrderActionCandidateInput | ReconActionCandidateInput;
 }
 
+export interface IntakeRecorder {
+  actor: Actor;
+  snapshot: ActorSnapshot;
+  delegationId?: string;
+}
+
 export function recordIntakeAction(ctx: RunContext, input: ActionRecordInput, round: RoundWorkFile) {
   const seat = requireSeatId(input.seat);
   if (input.stage !== "recon" && input.stage !== "orders") {
@@ -60,6 +67,31 @@ export function recordIntakeAction(ctx: RunContext, input: ActionRecordInput, ro
   }
   requireSeatControl(ctx, round, input.stage, seat);
   const recorder = resolveRecorder(ctx, seat);
+  const written = writeIntakeAction(ctx, input, round, recorder);
+  const record = round.intake[written.intakeId];
+  if (record) {
+    syncIntentFromIntakeMutation(
+      ctx,
+      round,
+      record,
+      recorder,
+      input.candidate as unknown as Record<string, unknown>,
+    );
+  }
+  return written;
+}
+
+/** 供命令意图链路使用：提交来源已由上层校验并记录，不改变正式行动格式。 */
+export function writeIntakeAction(
+  ctx: RunContext,
+  input: ActionRecordInput,
+  round: RoundWorkFile,
+  recorder: IntakeRecorder,
+) {
+  const seat = requireSeatId(input.seat);
+  if (input.stage !== "recon" && input.stage !== "orders") {
+    throw new RuntimeError("INVALID_RUNTIME_INPUT", "行动阶段无效");
+  }
   const now = ctx.deps.now();
   const existing = input.intakeId ? round.intake[input.intakeId] : undefined;
   if (existing) {

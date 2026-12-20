@@ -85,6 +85,7 @@ export function resolveRecorder(ctx: RunContext, seat: SeatId): {
   snapshot: ActorSnapshot;
   delegationId?: string;
 } {
+  // 既有 action_record 代录路径保持原权限；命令意图链路在 command-intent 中显式解析真实来源。
   if (ctx.auth.dmSeats.has(seat)) {
     const actor: Actor = { id: ctx.auth.participant.id, role: "dm", seat };
     return { actor, snapshot: actorSnapshot(ctx, "dm", seat) };

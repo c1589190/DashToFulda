@@ -1,6 +1,8 @@
 import { readStartup } from '../config/startup.js';
 import { agentJobs } from "../runtime/agent-jobs.js";
 import { createOpenAiCompatibleModel, loadSeatAgentConfigs } from "../runtime/agent-config.js";
+import { createOpenAiCompatibleTranslationModel } from "../runtime/command-translation.js";
+import { createOpenAiCompatibleAssessmentModel } from "../runtime/command-assessment.js";
 import { join, resolve } from "node:path";
 import { Logger } from "../logging/logger.js";
 import { RotatingFileSink } from "../logging/file-sink.js";
@@ -96,6 +98,8 @@ export async function serveCli(argv: string[]): Promise<void> {
   if (options.llmFile) {
     const { seats, llm } = loadSeatAgentConfigs({ llmFile: options.llmFile });
     agentJobs(service).configure({ seats, model: createOpenAiCompatibleModel(llm!) });
+    service.setCommandTranslationModel(createOpenAiCompatibleTranslationModel(llm!));
+    service.setCommandAssessmentModel(createOpenAiCompatibleAssessmentModel(llm!));
   }
   if (options.stdio) {
     const token = options.token?.trim();

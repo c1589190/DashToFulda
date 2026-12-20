@@ -5,6 +5,7 @@ import { workspace } from "./workspace.js";
 import { inspectTerrain } from './atlas.js';
 import { national } from "./overview.js";
 import { shortName } from "./cartography.js";
+import { installCommandReview, readWorkbenchToken } from "./command-review.js";
 const el = (id) => document.getElementById(id);
 const canvas = el("map"),
   stage = el("stage"),
@@ -27,6 +28,9 @@ const make = (tag, text) => {
 };
 let map,
   windows,
+  reviewPanel,
+  reviewController,
+  previewState = null,
   projection,
   node,
   selected,
@@ -35,7 +39,7 @@ let map,
   offsetX = 0,
   offsetY = 0;
 function paintMap() {
-  if (node) map.draw(node, layers, selected, zoom, offsetX, offsetY, battleSite);
+  if (node) map.draw(node, layers, selected, zoom, offsetX, offsetY, battleSite, undefined, previewState);
   if (canvas.dataset.atlas === 'error') el('terrain-query').textContent = '战区图块读取失败，部分图层缺失';
 }
 function redraw() {
@@ -164,9 +168,11 @@ function row(box, item, subtitle, value) {
   box.append(button);
 }
 function render(index) {
+  previewState = null;
   if (battleSite) el("terrain-query").textContent = "点选地图查看高程与坡度";
   battleSite = null;
   node = projection.nodes[index];
+  reviewController?.changeNode(node.hour);
   const { units, airbases } = node.state,
     objects = [...units, ...airbases];
   const get = (id) => objects.find((item) => item.id === id);
@@ -262,7 +268,7 @@ function controls() {
   };
   for (const id of ["reports", "roster"])
     el(id).onclick = () => showPanel(el(id).getAttribute("aria-pressed") === "true" ? null : id);
-  windows = workspace(
+  const workspaceApi = workspace(
     focusOn,
     projection.nodes,
     (battle) => {
@@ -298,6 +304,8 @@ function controls() {
     },
     render,
   );
+  windows = workspaceApi;
+  reviewPanel = workspaceApi.reviewPanel;
 
   el("close").onclick = () => showPanel();
   if (innerWidth <= 910) showPanel();
@@ -343,6 +351,7 @@ function controls() {
   el("prev").onclick = () => render(projection.nodes.indexOf(node) - 1);
   el("next").onclick = () => render(projection.nodes.indexOf(node) + 1);
   el("reset").onclick = () => {
+    reviewController?.clear();
     zoom = 1;
     offsetX = offsetY = 0;
     fit();
@@ -369,7 +378,7 @@ function controls() {
     highlighted = item?.id;
     canvas.title = item?.name ?? '';
     canvas.style.cursor = item ? 'pointer' : '';
-    if (node) map.draw(node, layers, selected, zoom, offsetX, offsetY, battleSite, highlighted);
+    if (node) map.draw(node, layers, selected, zoom, offsetX, offsetY, battleSite, highlighted, previewState);
   }
   canvas.onpointerleave = () => highlight(null);
   canvas.onpointermove = (e) => {
@@ -425,6 +434,49 @@ async function init() {
   const south = data.nodes[0].state.units.some(u => u.id === 'blue-south-hq');
   installIntel(data.terrain.grid, vectors, () => node.hour, south);
   controls();
+  const token = readWorkbenchToken();
+  el('review-toggle').hidden = !data.commandReview;
+  if (reviewPanel && data.commandReview) {
+    reviewController = installCommandReview({
+      campaignId: data.campaignId,
+      locate(id, point, route) {
+        const rect = reviewPanel.win.getBoundingClientRect();
+        const narrow = rect.width > stage.clientWidth * .65;
+        if (route) {
+          const { fullWidth, fullHeight } = map.bounds;
+          const width = stage.clientWidth, height = stage.clientHeight;
+          const ratio = Math.min(width / fullWidth, height / fullHeight);
+          const pixels = route.map(p => map.xy(p));
+          const xs = pixels.map(p => p[0]), ys = pixels.map(p => p[1]);
+          const left = Math.min(...xs), right = Math.max(...xs);
+          const top = Math.min(...ys), bottom = Math.max(...ys);
+          const visibleW = width - (narrow ? 0 : rect.width);
+          const visibleH = height - (narrow ? rect.height : 0);
+          zoom = Math.max(1, Math.min(128, visibleW * .72 / ((right-left || 1)*ratio), visibleH * .6 / ((bottom-top || 1)*ratio)));
+          offsetX = (fullWidth - left - right) * ratio * zoom / 2;
+          offsetY = (fullHeight - top - bottom) * ratio * zoom / 2;
+        } else {
+          const location = point ?? [...node.state.units, ...node.state.airbases].find(u => u.id === id)?.location;
+          if (!Number.isFinite(location?.lon) || !Number.isFinite(location?.lat)) return;
+          center({ location });
+        }
+        battleSite = null;
+        if (narrow) offsetY -= rect.height / 2;
+        else offsetX += (rect.left < stage.clientWidth / 2 ? 1 : -1) * rect.width / 2;
+        fit();
+      },
+      ...reviewPanel,
+      token,
+      onPreview: (preview) => {
+        previewState = preview;
+        redraw();
+      },
+      onClearPreview: () => {
+        previewState = null;
+        redraw();
+      },
+    });
+  }
   render(data.nodes.length - 1);
   el("current-time").textContent = data.currentLabel;
   el("loading").hidden = true;

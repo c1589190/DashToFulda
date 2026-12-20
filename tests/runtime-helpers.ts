@@ -6,7 +6,7 @@ import { seedIntelligence, type IntelSeed } from "../src/intelligence/index.js";
 import { Logger } from "../src/logging/index.js";
 import { DecisionRuntimeService } from "../src/runtime/service.js";
 import type { Principal } from "../src/runtime/types.js";
-import type { SeatId } from "../src/model/types.js";
+import { activeSeats, type SeatId } from "../src/model/types.js";
 import { MemorySink, makeTempDir } from "./helpers.js";
 
 export const TOKENS = {
@@ -28,11 +28,19 @@ export function clock() {
 
 export function setupRuntime(
   prefix: string,
-  options: { seats?: boolean; withIntel?: boolean } = {},
+  options: { seats?: boolean; withIntel?: boolean; eightSeats?: boolean } = {},
 ) {
   const scenario = loadScenario(resolve(process.cwd(), "assets"));
   const saveDir = makeTempDir(prefix);
   let openingState = structuredClone(scenario.openingState);
+  if (options.eightSeats) {
+    for (const side of ['blue', 'red'] as const) {
+      const id = `${side}-south-hq`;
+      const parent = openingState.formations.nodes.find(n => n.id === `${side}-north-hq`)!;
+      openingState.formations.nodes.push({ ...structuredClone(parent), id, name: `${side} 南德指挥部` });
+      openingState.commandAssignments[id] = `${side}:south`;
+    }
+  }
   if (options.withIntel) {
     const seed = JSON.parse(
       readFileSync(join(scenario.scenarioDir, "intelligence", "opening.json"), "utf8"),
@@ -88,7 +96,7 @@ export function setupRuntime(
     ga: service.authenticate(TOKENS.ga),
   };
   if (options.seats !== false) {
-    for (const seat of SEAT_IDS) {
+    for (const seat of activeSeats(openingState.formations)) {
       const token = seatToken(seat);
       service.assignParticipant(host, {
         operationId: `assign-dm-${seat}`,
@@ -149,6 +157,33 @@ export function allNoneReconReferee(turn: number) {
     rules: RECON_RULES as never,
     tasks: [] as never[],
   };
+}
+
+/** 将合成六席回合推进到正式命令收单阶段，供命令意图/预演测试复用。 */
+export function openOrdersStage(env: ReturnType<typeof setupRuntime>) {
+  const service = env.getService();
+  const host = service.authenticate(TOKENS.host);
+  service.openRound(host, { operationId: "helper-orders-open", reconRules: RECON_RULES });
+  for (const seat of SEAT_IDS) {
+    const dm = service.authenticate(env.tokens[seat]!);
+    const recorded = service.actionRecord(dm, {
+      operationId: `helper-orders-recon-${seat}`,
+      stage: "recon",
+      seat,
+      candidate: { kind: "none" },
+    });
+    service.actionConfirm(dm, {
+      operationId: `helper-orders-recon-confirm-${seat}`,
+      intakeId: recorded.intakeId,
+      expectedVersion: 1,
+    });
+  }
+  service.freezeRecon(host, { operationId: "helper-orders-freeze-recon" });
+  service.publishRecon(host, {
+    operationId: "helper-orders-publish-recon",
+    referee: allNoneReconReferee(0),
+  });
+  return { service, host };
 }
 
 export function scenarioRoundReferee(round: ScenarioRound) {

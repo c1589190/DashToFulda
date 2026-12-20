@@ -139,7 +139,9 @@ export function loadScenario(assetsDir = resolve(process.cwd(), "assets")): Load
   const openingState = meta.files.orbat ? assembleTheater(base, resolve(scenarioDir, meta.files.orbat)) : base;
   if (meta.files.south) attachSouthernFront(openingState, scenarioDir, meta.files.south);
   if (meta.files.southAllies) addSouthernAllies(openingState, scenarioDir, meta.files.southAllies);
-  reassignSouthernAirCommand(openingState);
+  if (meta.files.south || meta.files.southAllies || meta.files.southFollowOn) {
+    reassignSouthernAirCommand(openingState);
+  }
   if (meta.files.southFollowOn) addSouthernFollowOn(openingState, scenarioDir, meta.files.southFollowOn);
   const mobilizationFile = meta.files.mobilization ?? meta.mobilization;
   if (mobilizationFile) {

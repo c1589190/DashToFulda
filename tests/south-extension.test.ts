@@ -63,6 +63,17 @@ test("南德新增捷军、历史兵种符号及第七支返德者换装", () =>
   assert.ok(state.airbases["NATO-BRE"]?.users?.includes("NATO-2LWD"));
   assert.equal(state.airbases["NATO-ING"]?.users?.includes("NATO-2LWD"),false);
 
+  const reserveTable = {
+    "WP-CS13TD": { initial: 4680, limit: 7800 },
+    "WP-CS14TD": { initial: 4680, limit: 7800 },
+    "WP-CS16TD": { initial: 1925, limit: 7700 },
+  } as const;
+  for (const [id, expected] of Object.entries(reserveTable)) {
+    assert.equal(state.units[id]!.personnel, expected.initial, `${id} 初始人数`);
+  }
+  const reserveRows = Object.values(reserveTable);
+  assert.equal(reserveRows.reduce((sum, item) => sum + item.initial, 0), 11285);
+  assert.equal(reserveRows.reduce((sum, item) => sum + item.limit, 0), 23300);
   const clock = structuredClone(state);
   assert.equal(clock.units["WP-CS13TD"]!.personnel,4680);
   assert.equal(clock.units["WP-CS14TD"]!.personnel,4680);
@@ -76,9 +87,10 @@ test("南德新增捷军、历史兵种符号及第七支返德者换装", () =>
   }
   assert.ok(after48.cs13 > 4680 && after48.cs13 < 7800);
   assert.ok(after48.cs16 > 1925 && after48.cs16 < 7700);
-  assert.equal(clock.units["WP-CS13TD"]!.personnel,7800);
-  assert.equal(clock.units["WP-CS14TD"]!.personnel,7800);
-  assert.equal(clock.units["WP-CS16TD"]!.personnel,7700);
+  for (const [id, expected] of Object.entries(reserveTable)) {
+    assert.equal(clock.units[id]!.personnel, expected.limit, `${id} 上限人数`);
+    assert.ok(expected.limit > expected.initial, `${id} 应完成补充`);
+  }
 
   advance(state, 48);
   assert.equal(state.reforger?.recipients["NATO-US1ID"]?.arrived, false);

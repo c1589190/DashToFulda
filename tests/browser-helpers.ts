@@ -9,6 +9,9 @@ export interface BrowserSession {
   evaluate<T>(expression: string): Promise<T>;
   waitFor(expression: string, timeoutMs?: number): Promise<void>;
   drag(x: number, y: number, dx: number, dy: number): Promise<void>;
+  viewport(width: number, height: number): Promise<void>;
+  screenshot(): Promise<Buffer>;
+  key(key: string): Promise<void>;
   getExceptions(): string[];
   close(): Promise<void>;
 }
@@ -220,6 +223,16 @@ async function connectBrowser(child: ChildProcess, port: number, executable: str
       await mouse('mousePressed', 0);
       for (let step = 1; step <= 8; step++) await mouse('mouseMoved', step / 8);
       await mouse('mouseReleased', 1);
+    },
+    async viewport(width, height) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    },
+    async screenshot() {
+      const capture = await send('Page.captureScreenshot', { format: 'png' }) as { data: string };
+      return Buffer.from(capture.data, 'base64');
+    },
+    async key(key) {
+      for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key, code: key });
     },
     getExceptions: () => [...exceptions],
     close: async () => {

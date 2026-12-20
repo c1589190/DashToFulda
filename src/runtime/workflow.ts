@@ -25,6 +25,7 @@ import type { RunContext } from "./core.js";
 import { loadOfficialState } from "./core.js";
 import { RuntimeError } from "./errors.js";
 import { intakeCandidates, markIntakeFrozen } from "./intake.js";
+import { markCommandIntentsFrozen } from "./command-intent.js";
 import type { RoundWorkFile } from "./work-types.js";
 
 export function requireRoundVersion(round: RoundWorkFile, expected: unknown): void {
@@ -88,6 +89,7 @@ export function freezeReconRound(
   round.frozenRecon = frozen;
   round.phase = "recon_frozen";
   markIntakeFrozen(round, "recon", frozen.digest, now);
+  markCommandIntentsFrozen(round, "recon", now);
   return {
     phase: round.phase,
     frozenDigest: frozen.digest,
@@ -228,6 +230,7 @@ export function freezeOrdersRound(
   round.phase = "orders_frozen";
   delete round.signed;
   markIntakeFrozen(round, "orders", frozen.digest, now);
+  markCommandIntentsFrozen(round, "orders", now);
   return {
     phase: round.phase,
     frozenDigest: frozen.digest,

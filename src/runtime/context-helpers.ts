@@ -26,8 +26,11 @@ export function viewerSeats(auth: AuthContext): SeatId[] {
   return [...seats].sort();
 }
 
-function intakeSummary(record: IntakeRecord) {
+function intakeSummary(round: RoundWorkFile, record: IntakeRecord) {
   const current = record.versions.find((item) => item.version === record.currentVersion);
+  const intent = Object.values(round.commandInterpretations ?? {}).find(
+    (item) => item.intakeId === record.intakeId,
+  );
   const candidate = (current?.candidate ?? {}) as Record<string, unknown>;
   return {
     intakeId: record.intakeId,
@@ -38,6 +41,7 @@ function intakeSummary(record: IntakeRecord) {
     version: record.currentVersion,
     contentDigest: current?.contentDigest,
     preparedByParticipantId: record.preparedByParticipantId,
+    ...(intent ? { intentId: intent.intentId } : {}),
     delegationId: record.delegationId,
     activeDmParticipantIds: record.activeDmParticipantIds,
     updatedAt: record.updatedAt,
@@ -69,7 +73,7 @@ export function seatSummary(round: RoundWorkFile | null, seat: SeatId): WorkCont
         (item) => item.seat === seat && item.stage === stage && item.status === "withdrawn",
       ).length,
       missing: list.length === 0,
-      records: list.map(intakeSummary),
+      records: list.map((item) => intakeSummary(round, item)),
     };
   };
   const recon = byStage("recon");

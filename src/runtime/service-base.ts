@@ -1,3 +1,5 @@
+import type { CommandToolBudget } from "./agent-tool-executor.js";
+import { resolveCommandToolBudget } from "./agent-tool-executor.js";
 import { performance } from "node:perf_hooks";
 import type { Logger } from "../logging/logger.js";
 import { loadPublishedCampaign } from "../storage/campaign-store.js";
@@ -35,6 +37,9 @@ export interface DecisionRuntimeOptions {
   saveDir: string;
   logger?: Logger;
   now?: () => string;
+  translationModel?: import("./command-translation.js").CommandTranslationModel;
+  assessmentModel?: import("./command-assessment.js").CommandAssessmentModel;
+  commandToolBudget?: Partial<CommandToolBudget>;
 }
 
 export interface BootstrapHostInput {
@@ -63,7 +68,44 @@ export class DecisionRuntimeServiceBase {
       store,
       ...(options.logger ? { logger: options.logger } : {}),
       now: options.now ?? (() => new Date().toISOString()),
+      ...(options.translationModel ? { translationModel: options.translationModel } : {}),
+      ...(options.assessmentModel ? { assessmentModel: options.assessmentModel } : {}),
+      ...(options.commandToolBudget ? { commandToolBudget: options.commandToolBudget } : {}),
     };
+  }
+
+  setCommandTranslationModel(
+    model: import("./command-translation.js").CommandTranslationModel,
+  ): void {
+    this.deps.translationModel = model;
+  }
+
+  getCommandTranslationModel():
+    | import("./command-translation.js").CommandTranslationModel
+    | undefined {
+    return this.deps.translationModel;
+  }
+
+  setCommandAssessmentModel(
+    model: import("./command-assessment.js").CommandAssessmentModel,
+  ): void {
+    this.deps.assessmentModel = model;
+  }
+
+  getCommandAssessmentModel():
+    | import("./command-assessment.js").CommandAssessmentModel
+    | undefined {
+    return this.deps.assessmentModel;
+  }
+
+  setCommandToolBudget(budget: Partial<CommandToolBudget>): void {
+    this.deps.commandToolBudget = budget;
+  }
+
+  getCommandToolBudget(): CommandToolBudget | undefined {
+    return this.deps.commandToolBudget
+      ? resolveCommandToolBudget(this.deps.commandToolBudget)
+      : undefined;
   }
 
   protected officialHour(): number {

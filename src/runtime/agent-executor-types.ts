@@ -131,6 +131,9 @@ export function emptyResult(seat: SeatId): SeatAgentResult {
 
 export interface ActionSummary {
   intakeId: string;
+  intentId?: string;
+  intentVersion?: number;
+  intentContentDigest?: string;
   status: string;
   version: number;
   contentDigest?: string;
@@ -150,6 +153,7 @@ export function currentAction(
     if (item.status === "withdrawn") continue;
     return {
       intakeId: String(item.intakeId),
+      ...(typeof item.intentId === "string" ? { intentId: item.intentId } : {}),
       status: String(item.status),
       version: Number(item.version ?? 1),
       ...(typeof item.contentDigest === "string" ? { contentDigest: item.contentDigest } : {}),

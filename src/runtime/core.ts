@@ -1,10 +1,11 @@
+import type { CommandToolBudget } from "./agent-tool-executor.js";
 import { performance } from "node:perf_hooks";
 import type { Logger } from "../logging/logger.js";
 import { activeSeats, isSeatId, type SeatId } from "../model/types.js";
 import type { CampaignState } from "../model/campaign.js";
 import { loadPublishedCampaign } from "../storage/campaign-store.js";
 import { digestOf } from "../storage/digest.js";
-import { buildAuthContext, type AuthContext } from "./auth.js";
+import { buildAuthContext, toolScope, type AuthContext } from "./auth.js";
 import { RuntimeError, toRuntimeError } from "./errors.js";
 import type { WorkStore } from "./store.js";
 import type {
@@ -20,6 +21,9 @@ export interface ServiceDeps {
   store: WorkStore;
   logger?: Logger;
   now: () => string;
+  translationModel?: import("./command-translation.js").CommandTranslationModel;
+  assessmentModel?: import("./command-assessment.js").CommandAssessmentModel;
+  commandToolBudget?: Partial<CommandToolBudget>;
 }
 
 export function loadOfficialState(saveDir: string): CampaignState {
@@ -109,7 +113,7 @@ export function resolveAuth(
     roster = activeSeats(loadOfficialState(deps.saveDir).formations);
     rosterByService.set(deps, roster);
   }
-  return buildAuthContext(campaign, principal.participantId, roster);
+  return buildAuthContext(campaign, principal.participantId, roster, toolScope(principal));
 }
 
 export function authenticateToken(

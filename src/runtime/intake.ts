@@ -8,6 +8,13 @@ import { RuntimeError } from "./errors.js";
 import { actorSnapshot } from "./intake-build.js";
 import { requireSeatControl } from "./agent-seat-guard.js";
 import { recordImplicitSubmission } from "./deliberation.js";
+import {
+  assertIntakeLinkForFreeze,
+  precheckOldActionConfirm,
+  syncIntentFromIntakeConfirm,
+  syncIntentFromIntakeReturn,
+  syncIntentFromIntakeWithdraw,
+} from "./command-intent-link.js";
 import type {
   ActorSnapshot,
   IntakeRecord,
@@ -55,7 +62,7 @@ export interface ActionConfirmInput {
   contentDigest?: string;
 }
 
-export function confirmIntakeAction(ctx: RunContext, input: ActionConfirmInput, round: RoundWorkFile) {
+export function confirmIntakeActionCore(ctx: RunContext, input: ActionConfirmInput, round: RoundWorkFile) {
   const record = loadIntake(round, input.intakeId);
   const seat = record.seat;
   if (!ctx.auth.dmSeats.has(seat)) {
@@ -120,6 +127,14 @@ export function confirmIntakeAction(ctx: RunContext, input: ActionConfirmInput, 
   };
 }
 
+export function confirmIntakeAction(ctx: RunContext, input: ActionConfirmInput, round: RoundWorkFile) {
+  const record = loadIntake(round, input.intakeId);
+  precheckOldActionConfirm(round, record);
+  const result = confirmIntakeActionCore(ctx, input, round);
+  syncIntentFromIntakeConfirm(ctx, round, record);
+  return result;
+}
+
 export interface ActionReturnInput {
   operationId: string;
   openingHour?: number;
@@ -128,7 +143,7 @@ export interface ActionReturnInput {
   reason?: string;
 }
 
-export function returnIntakeAction(ctx: RunContext, input: ActionReturnInput, round: RoundWorkFile) {
+export function returnIntakeActionCore(ctx: RunContext, input: ActionReturnInput, round: RoundWorkFile) {
   const record = loadIntake(round, input.intakeId);
   ctx.auth.require("action.return", { seat: record.seat });
   if (record.status !== "awaiting_confirmation" && record.status !== "confirmed") {
@@ -168,6 +183,13 @@ export function returnIntakeAction(ctx: RunContext, input: ActionReturnInput, ro
   };
 }
 
+export function returnIntakeAction(ctx: RunContext, input: ActionReturnInput, round: RoundWorkFile) {
+  const record = loadIntake(round, input.intakeId);
+  const result = returnIntakeActionCore(ctx, input, round);
+  syncIntentFromIntakeReturn(ctx, round, record);
+  return result;
+}
+
 export interface ActionWithdrawInput {
   operationId: string;
   openingHour?: number;
@@ -176,7 +198,7 @@ export interface ActionWithdrawInput {
   reason?: string;
 }
 
-export function withdrawIntakeAction(ctx: RunContext, input: ActionWithdrawInput, round: RoundWorkFile) {
+export function withdrawIntakeActionCore(ctx: RunContext, input: ActionWithdrawInput, round: RoundWorkFile) {
   const record = loadIntake(round, input.intakeId);
   ctx.auth.require("action.withdraw", { seat: record.seat });
   if (!ctx.auth.host) requireSeatControl(ctx, round, record.stage, record.seat);
@@ -221,6 +243,13 @@ export function withdrawIntakeAction(ctx: RunContext, input: ActionWithdrawInput
   };
 }
 
+export function withdrawIntakeAction(ctx: RunContext, input: ActionWithdrawInput, round: RoundWorkFile) {
+  const record = loadIntake(round, input.intakeId);
+  const result = withdrawIntakeActionCore(ctx, input, round);
+  syncIntentFromIntakeWithdraw(ctx, round, record);
+  return result;
+}
+
 export function intakeCandidates(
   ctx: RunContext,
   round: RoundWorkFile,
@@ -256,6 +285,9 @@ export function intakeCandidates(
       );
     }
     for (const record of active) {
+      if (record.status === "confirmed" || record.status === "frozen") {
+        assertIntakeLinkForFreeze(round, record);
+      }
       if (record.status !== "confirmed" && record.status !== "frozen") {
         throw new RuntimeError("INTAKE_NOT_CONFIRMED", "存在尚未确认或已退回的行动", {
           seat,

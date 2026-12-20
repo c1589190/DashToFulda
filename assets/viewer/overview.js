@@ -1,4 +1,5 @@
 import { commandOverlay } from './command-overlay.js';
+import { drawPreviewOverlay } from './command-preview-overlay.js';
 import { theater } from './atlas.js';
 import { battleEmblem } from "./battles.js";
 import { counterIndex } from './counter-index.js';
@@ -103,7 +104,7 @@ export async function national(canvas, g, vectors, refresh, render = {}) {
     const [x, y] = xy(location);
     return [left + x * scale, top + y * scale];
   }
-  function draw(n, layers, selected, zoom, dx, dy, site, hovered) {
+  function draw(n, layers, selected, zoom, dx, dy, site, hovered, preview) {
     const w = canvas.parentElement.clientWidth,
       h = canvas.parentElement.clientHeight,
       dpr = render.pixelRatio ?? Math.min(devicePixelRatio, 2);
@@ -266,6 +267,7 @@ export async function national(canvas, g, vectors, refresh, render = {}) {
       }
     }
     if (battle) battleEmblem(c, ...battle.point);
+    drawPreviewOverlay(c, preview, screen, scale, w, h, canvas);
     canvas.setAttribute(
       "aria-label",
       `德国战区 · ${hits.map(({ items }) => items.length > 6

@@ -5,6 +5,7 @@ import type {
   CampaignWorkFile,
   Delegation,
   Participant,
+  Principal,
   RuntimePermission,
   RuntimeRole,
 } from "./types.js";
@@ -41,10 +42,25 @@ const GM_PERMISSIONS: RuntimePermission[] = [
   "trial.sign",
 ];
 
+// 仅由进程内执行器收窄权限，模型参数和 HTTP 请求不能构造此绑定。
+const toolScopes = new WeakMap<Principal, ReadonlySet<SeatId>>();
+
+export function restrictToolPrincipal(principal: Principal, seats: ReadonlySet<SeatId>): Principal {
+  const scoped = { participantId: principal.participantId };
+  const existing = toolScopes.get(principal);
+  toolScopes.set(scoped, new Set([...seats].filter(seat => !existing || existing.has(seat))));
+  return scoped;
+}
+
+export function toolScope(principal: Principal) {
+  return toolScopes.get(principal);
+}
+
 export function buildAuthContext(
   campaign: CampaignWorkFile,
   participantId: string,
   roster: readonly SeatId[] = activeSeats(),
+  scope?: ReadonlySet<SeatId>,
 ): AuthContext {
   const participant = campaign.participants[participantId];
   if (!participant) {
@@ -60,10 +76,13 @@ export function buildAuthContext(
   if (appointments.length === 0) {
     throw new RuntimeError("NO_ACTIVE_APPOINTMENT", "参与者没有有效任职");
   }
-  const roles = new Set<RuntimeRole>(appointments.map((item) => item.role));
+  const allRoles = new Set<RuntimeRole>(appointments.map((item) => item.role));
+  const globalReader = allRoles.has('host') || allRoles.has('gm');
+  if (scope) roster = roster.filter(seat => scope.has(seat));
+  const roles = scope ? new Set([...allRoles].filter(role => role !== 'gm' && role !== 'host')) : allRoles;
   const dmSeats = new Set<SeatId>();
   for (const appointment of appointments) {
-    if (appointment.role === "dm" && appointment.seat) dmSeats.add(appointment.seat);
+    if (appointment.role === "dm" && appointment.seat && roster.includes(appointment.seat)) dmSeats.add(appointment.seat);
   }
   const host = roles.has("host");
   const gm = roles.has("gm") || host;
@@ -105,15 +124,14 @@ export function buildAuthContext(
 
   const canReadSeat = (seat: SeatId): boolean => {
     if (!roster.includes(seat)) return false;
-    if (host) return true;
+    if (globalReader) return true;
     if (dmSeats.has(seat)) return true;
-    if (roles.has("gm")) return true;
     return delegationFor("context.read", seat) !== undefined;
   };
 
   const canQuerySeat = (seat: SeatId): boolean => {
     if (!roster.includes(seat)) return false;
-    if (host || roles.has("gm")) return true;
+    if (globalReader) return true;
     if (dmSeats.has(seat)) return true;
     return delegationFor("intel.query.seat", seat) !== undefined;
   };
@@ -134,6 +152,7 @@ export function buildAuthContext(
   ): boolean => {
     const { seat, taskId } = options;
     if (seat !== undefined && !roster.includes(seat)) return false;
+    if (scope && permission !== 'context.read' && permission !== 'intel.query.seat') return false;
     if (permission === "action.confirm") {
       return seat !== undefined && dmSeats.has(seat);
     }

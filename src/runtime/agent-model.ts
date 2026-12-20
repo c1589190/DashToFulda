@@ -41,6 +41,8 @@ export interface SeatModelContext {
 
 export interface SeatModelReply {
   memo?: string;
+  /** 玩家口吻原话或 Agent 代述原话，用于命令意图审计链。 */
+  originalText?: string;
   complete?: boolean;
   send?: AgentLetterAction[];
   reply?: Array<{ letterId: string; text: string; requiresReply?: boolean; key?: string }>;
@@ -157,6 +159,8 @@ export class OfflineSeatModel implements SeatModel {
 
     return {
       memo,
+      originalText:
+        stage === "recon" ? "离线研判后明确不主动侦察" : "离线研判后维持现状",
       complete: true,
       send: sendActions,
       reply: replyActions,

@@ -51,6 +51,16 @@ const METHOD_MAP: Record<string, keyof DecisionRuntimeService> = {
   decision_memory_get: "getDecisionMemory",
   decision_memory_update: "updateDecisionMemory",
   operation_receipt: "getOperationReceipt",
+  command_intent_submit: "submitCommandIntent",
+  command_intent_update: "updateCommandIntent",
+  command_intent_get: "getCommandIntent",
+  command_intent_confirm: "confirmCommandIntent",
+  command_intent_return: "returnCommandIntent",
+  command_intent_review: "reviewCommandIntents",
+  command_preview: "previewCommand",
+  command_preview_group: "previewCommandGroup",
+  command_intent_assess: "assessCommandIntent",
+  command_intent_adopt: "adoptCommandIntent",
 };
 
 const MAX_BODY_BYTES = 1024 * 1024;
@@ -134,6 +144,15 @@ function statusFor(error: RuntimeError): number {
     error.code === "VERSION_CONFLICT" ||
     error.code === "OPERATION_CONFLICT" ||
     error.code === "STALE_CONFIRMATION" ||
+    error.code === "STALE_PREVIEW_VERSION" ||
+    error.code === "PREVIEW_BASELINE_MISMATCH" ||
+    error.code === "PREVIEW_RULES_MISMATCH" ||
+    error.code === "STALE_ASSESSMENT" ||
+    error.code === "STALE_PREVIEW_SELECTION" ||
+    error.code === "PREVIEW_BASELINE_UNAVAILABLE" ||
+    error.code === "ASSESSMENT_NOT_COMPLETED" ||
+    error.code === "ASSESSMENT_NO_SUGGESTION" ||
+    error.code === "INVALID_INTENT_STATE" ||
     error.code === "ROUND_ALREADY_OPEN" ||
     error.code === "ROUND_ALREADY_PUBLISHED" ||
     error.code === "DELIBERATION_PAUSED" ||
@@ -164,14 +183,21 @@ export async function handleRuntimeApi(
   req: IncomingMessage,
   res: ServerResponse,
   service: DecisionRuntimeService,
+  trustedViewerPrincipal?: () => Principal | undefined,
 ): Promise<boolean> {
   const url = new URL(req.url ?? "/", "http://127.0.0.1");
   if (!url.pathname.startsWith("/api/runtime/")) return false;
   try {
-    const token = bearerToken(req);
-    if (!token) throw new RuntimeError("AUTH_REQUIRED", "缺少 Bearer 连接凭据");
-    const principal = service.authenticate(token);
     const method = req.method ?? "GET";
+    const reviewPath =
+      url.pathname === "/api/runtime/commands" ||
+      url.pathname === "/api/runtime/command-preview" ||
+      url.pathname === "/api/runtime/command-preview-group";
+    const token = bearerToken(req);
+    const explicit = req.headers.authorization !== undefined || req.headers['x-dash-to-fulda-token'] !== undefined;
+    const principal = token ? service.authenticate(token)
+      : !explicit && method === 'GET' && reviewPath ? trustedViewerPrincipal?.() : undefined;
+    if (!principal) throw new RuntimeError('AUTH_REQUIRED', '缺少有效 Bearer 连接凭据');
     if (method === "GET") {
       if (url.pathname === "/api/runtime/context") {
         const openingHour = queryNumber(url, "openingHour");
@@ -257,6 +283,99 @@ export async function handleRuntimeApi(
           ...(seat ? { seat: seat as SeatId } : {}),
           ...(stage ? { stage } : {}),
           ...(openingHour !== undefined ? { openingHour } : {}),
+        });
+        sendJson(res, 200, { ok: true, result });
+        return true;
+      }
+      if (url.pathname === "/api/runtime/commands") {
+        const openingHour = queryNumber(url, "openingHour");
+        const seatRaw = url.searchParams.get("seat");
+        const seat = seatRaw ? seatRaw : undefined;
+        if (seat && !isSeatId(seat)) throw new RuntimeError("INVALID_RUNTIME_INPUT", "席位无效");
+        const stageRaw = url.searchParams.get("stage");
+        const stage =
+          stageRaw === "recon" || stageRaw === "orders"
+            ? stageRaw
+            : stageRaw
+              ? (() => {
+                  throw new RuntimeError("INVALID_RUNTIME_INPUT", "阶段无效");
+                })()
+              : undefined;
+        const includePreviewRaw = url.searchParams.get("includePreview");
+        const includePreview = !(includePreviewRaw === "0" || includePreviewRaw === "false");
+        const result = service.reviewCommandIntents(principal, {
+          ...(openingHour !== undefined ? { openingHour } : {}),
+          ...(seat ? { seat: seat as SeatId } : {}),
+          ...(stage ? { stage } : {}),
+          includePreview,
+        });
+        sendJson(res, 200, { ok: true, result });
+        return true;
+      }
+      if (url.pathname === "/api/runtime/command") {
+        const intentId = url.searchParams.get("intentId") ?? "";
+        const version = queryNumber(url, "version");
+        const openingHour = queryNumber(url, "openingHour");
+        const result = service.getCommandIntent(principal, {
+          intentId,
+          ...(version !== undefined ? { version } : {}),
+          ...(openingHour !== undefined ? { openingHour } : {}),
+        });
+        sendJson(res, 200, { ok: true, result });
+        return true;
+      }
+      if (url.pathname === "/api/runtime/command-preview") {
+        const intentId = url.searchParams.get("intentId") ?? "";
+        const intentVersion = queryNumber(url, "intentVersion");
+        const openingHour = queryNumber(url, "openingHour");
+        const baselineDigest = url.searchParams.get("baselineDigest") ?? undefined;
+        const rulesVersion = url.searchParams.get("rulesVersion") ?? undefined;
+        const result = service.previewCommand(principal, {
+          intentId,
+          ...(intentVersion !== undefined ? { intentVersion } : {}),
+          ...(openingHour !== undefined ? { openingHour } : {}),
+          ...(baselineDigest ? { baselineDigest } : {}),
+          ...(rulesVersion ? { rulesVersion } : {}),
+        });
+        sendJson(res, 200, { ok: true, result });
+        return true;
+      }
+      if (url.pathname === "/api/runtime/command-preview-group") {
+        const openingHour = queryNumber(url, "openingHour");
+        const stageRaw = url.searchParams.get("stage");
+        const stage =
+          stageRaw === "recon" || stageRaw === "orders"
+            ? stageRaw
+            : stageRaw
+              ? (() => {
+                  throw new RuntimeError("INVALID_RUNTIME_INPUT", "阶段无效");
+                })()
+              : undefined;
+        const scopeRaw = url.searchParams.get("scope");
+        const scope =
+          scopeRaw === "seat" || scopeRaw === "side" || scopeRaw === "campaign"
+            ? scopeRaw
+            : scopeRaw
+              ? (() => {
+                  throw new RuntimeError("INVALID_RUNTIME_INPUT", "预演范围无效");
+                })()
+              : undefined;
+        const seatRaw = url.searchParams.get("seat");
+        if (seatRaw && !isSeatId(seatRaw)) {
+          throw new RuntimeError("INVALID_RUNTIME_INPUT", "席位无效");
+        }
+        const sideRaw = url.searchParams.get("side");
+        if (sideRaw && sideRaw !== "red" && sideRaw !== "blue") {
+          throw new RuntimeError("INVALID_RUNTIME_INPUT", "阵营无效");
+        }
+        const selectionDigest = url.searchParams.get("selectionDigest") ?? undefined;
+        const result = service.previewCommandGroup(principal, {
+          ...(openingHour !== undefined ? { openingHour } : {}),
+          ...(stage ? { stage } : {}),
+          ...(scope ? { scope } : {}),
+          ...(seatRaw ? { seat: seatRaw as SeatId } : {}),
+          ...(sideRaw ? { side: sideRaw as "red" | "blue" } : {}),
+          ...(selectionDigest ? { selectionDigest } : {}),
         });
         sendJson(res, 200, { ok: true, result });
         return true;

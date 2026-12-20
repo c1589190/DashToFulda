@@ -4,6 +4,7 @@ import { readJsonFile, writeJsonAtomic } from "../storage/io.js";
 import { RuntimeError } from "./errors.js";
 import type { CampaignWorkFile } from "./types.js";
 import type { RoundWorkFile, TrialResultFile } from "./work-types.js";
+import { normalizeCommandAssessments, normalizeCommandInterpretations } from "./command-intent-store.js";
 
 export function padHour(hour: number): string {
   return String(hour).padStart(3, "0");
@@ -112,6 +113,16 @@ export class WorkStore {
       file.deliberationControl = {};
     }
     if (!Array.isArray(file.letters)) file.letters = [];
+    const intents = normalizeCommandInterpretations(file.commandInterpretations);
+    if (!intents) {
+      throw new RuntimeError("WORK_STORAGE_ERROR", "回合工作存档命令意图字段无效");
+    }
+    file.commandInterpretations = intents;
+    const assessments = normalizeCommandAssessments(file.commandAssessments);
+    if (!assessments) {
+      throw new RuntimeError("WORK_STORAGE_ERROR", "回合工作存档命令审核意见字段无效");
+    }
+    file.commandAssessments = assessments;
     return file;
   }
 

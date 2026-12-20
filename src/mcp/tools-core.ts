@@ -31,22 +31,6 @@ const permissionSchema = z.enum([
 
 export function registerCoreTools(server: McpServer, run: ToolRunner, service: DecisionRuntimeService) {
   server.registerTool(
-    "get_work_context",
-    {
-      description: "恢复当前战局与回合工作上下文，返回阶段、席位进度、待办和授权范围内的记录摘要。",
-      inputSchema: {
-        openingHour: z.number().optional(),
-      },
-    },
-    async (args) =>
-      run((principal) =>
-        service.getWorkContext(principal, {
-          ...(args.openingHour !== undefined ? { openingHour: args.openingHour } : {}),
-        }),
-      ),
-  );
-
-  server.registerTool(
     "round_status",
     {
       description: "查看当前回合阶段、阻塞原因、待办和试算复核摘要。",
@@ -179,24 +163,6 @@ export function registerCoreTools(server: McpServer, run: ToolRunner, service: D
           ...args,
           ...(args.reconRules ? { reconRules: args.reconRules as never } : {}),
           ...(args.availableSorties ? { availableSorties: args.availableSorties as never } : {}),
-        }),
-      ),
-  );
-
-  server.registerTool(
-    "intelligence_query",
-    {
-      description: "按席位与游戏时点查询该玩家实际获知并存档的情报报告。",
-      inputSchema: {
-        seat: seatSchema,
-        atHour: z.number(),
-      },
-    },
-    async (args) =>
-      run((principal) =>
-        service.queryIntelligence(principal, {
-          seat: args.seat as never,
-          atHour: args.atHour,
         }),
       ),
   );

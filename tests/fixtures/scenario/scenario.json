@@ -8,9 +8,11 @@
   "seats": [
     "red:fulda",
     "red:northag",
+    "red:south",
     "red:hq",
     "blue:fulda",
     "blue:northag",
+    "blue:south",
     "blue:hq"
   ],
   "terrainSample": "assets/terrain/metadata.json",

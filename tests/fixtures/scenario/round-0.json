@@ -21,6 +21,7 @@
       "preparedBy": { "id": "ga-red-northag", "role": "ga", "seat": "red:northag" },
       "confirmedBy": { "id": "dm-red-northag", "role": "dm", "seat": "red:northag" }
     },
+    {"id": "r0-red-south", "campaignId": "fulda-synthetic-1980", "seat": "red:south", "kind": "hold", "units": [], "preparedBy": {"id": "dm-red:south", "role": "dm", "seat": "red:south"}, "confirmedBy": {"id": "dm-red:south", "role": "dm", "seat": "red:south"}},
     {
       "id": "r0-red-hq",
       "campaignId": "fulda-synthetic-1980",
@@ -56,6 +57,7 @@
       "preparedBy": { "id": "ga-blue-northag", "role": "ga", "seat": "blue:northag" },
       "confirmedBy": { "id": "dm-blue-northag", "role": "dm", "seat": "blue:northag" }
     },
+    {"id": "r0-blue-south", "campaignId": "fulda-synthetic-1980", "seat": "blue:south", "kind": "hold", "units": [], "preparedBy": {"id": "dm-blue:south", "role": "dm", "seat": "blue:south"}, "confirmedBy": {"id": "dm-blue:south", "role": "dm", "seat": "blue:south"}},
     {
       "id": "r0-blue-hq",
       "campaignId": "fulda-synthetic-1980",

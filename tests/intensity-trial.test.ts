@@ -5,7 +5,7 @@ import {mobilizationReferee} from './mobilization-helpers.js';
 import type {Principal} from '../src/runtime/types.js';
 
 test('八席主裁缺档退回、重大分歧、真人指定烈度重裁与结果核验',()=>{
-  const env=setupRuntime('intensity-trial',{south:true});
+  const env=setupRuntime('intensity-trial');
   prepareFrozenRound0(env);
   const {service,host}=env, reviewer=env.principals.gm2!;
   let seq=0;

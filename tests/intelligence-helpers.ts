@@ -1,9 +1,8 @@
-import { resolve } from "node:path";
-import { loadScenario } from "./fixture-scenario.js";
+import { loadFixture } from "./fixture-scenario.js";
 import type { IntelUnitSnapshot } from "../src/intelligence/index.js";
 
 export function scenarioState() {
-  return structuredClone(loadScenario(resolve(process.cwd(), "assets")).openingState);
+  return structuredClone(loadFixture().openingState);
 }
 
 export function snapshot(overrides: Partial<IntelUnitSnapshot> = {}): IntelUnitSnapshot {

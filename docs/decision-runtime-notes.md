@@ -72,6 +72,7 @@ GA 受 GM 组委托，可服务多名玩家。代录保留玩家来源、代录�
 | 交流与情报 | `inquiry_record`、`inquiry_escalate`、`response_record`、`response_deliver`、`intelligence_query` | 玩家与推演组答疑、送达与情报查询 |
 | 简报与研判 | `seat_briefing`、`recon_receipt`、`activity_status`、`activity_complete`、`activity_control` | 按任职过滤的席位简报、本轮侦察回执、两阶段研判进度与主推控制 |
 | 席间通信与记忆 | `communication_contacts`、`communication_send`、`communication_reply`、`communication_inbox`、`communication_handle`、`communication_wait`、`decision_memory_get`、`decision_memory_update` | 同阵营定向信件/待办/回复/限时等待与个人工作记忆 |
+| 阵营群聊 | `chat_channels`、`chat_read`、`chat_send`、`chat_wait`、`chat_mark_read`、`chat_history` | 动态阵营频道、引用回复、`@`、增量等待、已读进度与跨回合历史 |
 | 行动与侦察 | `action_record`、`recon_request`、`action_get`、`action_confirm`、`action_return`、`action_withdraw` | 代录、读稿、确认、退回和撤回 |
 | 命令意图与预演 | `command_intent_submit`、`command_intent_update`、`command_intent_get`、`command_intent_confirm`、`command_intent_return`、`command_intent_review`、`command_preview` | 原话—GA 翻译—版本链、目标席位 DM 确认、授权审阅与只读预演 |
 | 冻结与反馈 | `recon_freeze`、`recon_publish`、`round_freeze` | 冻结两阶段原令并发布侦察结果 |
@@ -101,7 +102,7 @@ GA 受 GM 组委托，可服务多名玩家。代录保留玩家来源、代录�
 
 `src/orders/freeze.ts` 接收候选和本人确认，校验席位、权限与可选版本/内容摘要绑定后冻结。`src/simulation/signing.ts` 检查 GM 角色并将签署绑定至试算摘要。现有演示由剧本准备这些输入。已发布正式历史可核对 DM 确认席位和 GM 摘要；GA 代录者、玩家来源、版本与委托依据保留在 `work/` 工作记录中。工作台 `src/review/details.ts` 只投影席位和核对结果，不返回参与者凭据、命令正文、候选或私人说明。
 
-### 现有六席演示的接入建议
+### 当前剧本演示的接入建议
 
 1. 从 WorldSimulator 的 `packages/runtime/src/decision/assistance.ts` 借鉴按回合、席位和事项授权的做法。GA 每次读取上下文和准备候选都复核授权。撤换、冻结或进入下一轮时，旧授权失效。GA 只能读取本事项及准备候选。
 2. 为人类与 AI 提供相同的席位操作。将参与者、席位、指挥部单位 ID 及任期单独保存，按时点解析关联。本人确认绑定候选版本，改稿、撤回或 GM 退回后重验版本。保留已冻结的原令。
@@ -123,15 +124,16 @@ GA 受 GM 组委托，可服务多名玩家。代录保留玩家来源、代录�
 | `src/runtime/service-*.ts` | `DecisionRuntimeService` 分步应用服务：身份、参与者、收单、冻结、侦察发布、命令意图/审阅/预演、答疑、任务、试算、签署、提交、送达，以及简报/回执/研判/通信/记忆 |
 | `src/runtime/briefing.ts`、`intel-state.ts` | 按任职过滤的席位简报、本轮侦察回执与按游戏时点选择正式/侦察发布节点状态 |
 | `src/runtime/deliberation.ts`、`communications-seat.ts`、`memory.ts` | 两阶段研判进度与主推控制、同阵营席间通信、个人工作记忆 |
-| `src/runtime/agent-*.ts` | 按席位模型/凭据配置、离线确定性模型与席位执行器（并发、预算、等待释放、重启幂等） |
+| `src/runtime/chat-*.ts`、`service-chat.ts` | 动态阵营频道、独立 `work/chat/` 群聊存储、权限/阶段只读、引用回复、`@`、读取进度与历史 |
+| `src/runtime/agent-*.ts` | 按席位模型/凭据配置、离线确定性模型与席位执行器（并发、预算、等待释放、群聊按需唤醒、重启幂等） |
 | `src/runtime/command-intent*.ts`、`command-assessment.ts`、`command-translation.ts`、`command-tool-loop.ts`、`command-preview*.ts`、`shared-tools.ts` | 命令意图版本链、独立语义审核与采纳、GA 翻译与受限工具循环、共享只读工具定义、只读预演投影与有界缓存 |
 | `src/runtime/auth.ts` | 按连接凭据解析参与者，按当前有效任职与委托逐次校验权限 |
 | `src/runtime/store.ts` | `work/` 工作存档：按战局和回合拆分，原子写入，不进入正式快照与历史 |
 | `src/mcp/server.ts`、`tools-*.ts` | 共享 MCP 工具注册；薄层转发到应用服务，统一错误码与结构化 JSON 回执 |
 | `src/mcp/http.ts`、`serve.ts` | 本机 Streamable HTTP 会话与 stdio 入口，逐请求解析 Bearer 凭据 |
-| `src/runtime/http-api.ts` | GM 工作台受权 HTTP 接口，与 MCP 共用同一服务实例 |
+| `src/runtime/http-api.ts` | GM 工作台受权 HTTP 接口（含 `/api/runtime/chat/*` 只读查询与群聊调用），与 MCP 共用同一服务实例 |
 
-工作目录位于 `<存档目录>/work/`：
+工作目录位于 `<存档目录>/work/`，群聊单独保存在 `work/chat/H###.json`（不写入回合工作文件）：
 
 - `campaign.json`：参与者、任职、委托、个人工作记忆、战役级操作收据；凭据只保存摘要，明文仅在创建/轮换时返回一次。
 - `rounds/H###.json`：该回合收单、冻结、交流与披露、两阶段研判进度与暂停控制、席间信件、裁判任务、工作稿、试算摘要、签署与发布回执，以及可选的 `commandInterpretations` 命令意图桶。旧回合缺省 `commandInterpretations` 时按无意图读取，首次写入后补上。
@@ -162,6 +164,6 @@ DSH/Pi 连接 `http://127.0.0.1:8765/mcp` 并在请求头携带 `Authorization: 
 
 ### 验收与限制
 
-合成回归位于 `tests/dm-gm-runtime.test.ts`、`dm-gm-intake.test.ts`、`dm-gm-adjudication.test.ts`、`dm-gm-access.test.ts`、`dm-gm-mcp.test.ts`、`dm-agent-*.test.ts` 与 `tests/command-intent-*.test.ts`、`command-preview.test.ts`，覆盖跨会话重启接续、无权/撤权隔离、重复代录收据、版本冲突、代理更换、答疑披露、两次收单、任务分派、工作稿修订、试算差异、签署与撤销授权、原子发布、战报送达、工作台接口、命令意图/GA 翻译权限与版本、只读预演隔离/缓存/错误路径、日志脱敏及 Chromium 地图工作台验收；DM Agent 用例覆盖 H+0 简报、实际观测发布节点反馈与引用、跨阵营拒绝、研判暂停/超时/接管、未完成研判提交、离线六席双阶段研判、友席互相回复、重启幂等、命令意图链一致性、发布 H+4 与下一轮待办恢复。运行 `npm test` 与 `openspec validate --all --strict`。
+合成回归位于 `tests/dm-gm-runtime.test.ts`、`dm-gm-intake.test.ts`、`dm-gm-adjudication.test.ts`、`tests/integration/dm-gm-access.test.ts`、`dm-gm-mcp.test.ts`、`dm-agent-*.test.ts` 与 `tests/command-intent-*.test.ts`、`command-preview.test.ts`，覆盖跨会话重启接续、无权/撤权隔离、重复代录收据、版本冲突、代理更换、答疑披露、两次收单、任务分派、工作稿修订、试算差异、签署与撤销授权、原子发布、战报送达、工作台接口、命令意图/GA 翻译权限与版本、只读预演隔离/缓存/错误路径、日志脱敏及 Chromium 地图工作台验收；DM Agent 用例覆盖 H+0 简报、实际观测发布节点反馈与引用、跨阵营拒绝、研判暂停/超时/接管、未完成研判提交、离线全席双阶段研判、友席互相回复、重启幂等、命令意图链一致性、发布 H+4 与下一轮待办恢复。运行 `npm test` 与 `openspec validate --all --strict`。
 
 当前不提供独立 DM 图形界面与外部聊天渠道接入；剧本/战役管理工具的完整编辑面、真实 DSH/Pi 客户端进程内的端到端抓包验收与多进程文件锁仍属后续工作。当前部署按“一个本机常驻服务进程作为唯一写入方”运行。席位执行器默认使用离线确定性模型；真实模型接入通过按席位配置和 OpenAI 兼容适配器，本地 `.runtime/dm/` 配置仅作可选运行输入，构建与自动化测试不依赖它。

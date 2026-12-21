@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolve } from "node:path";
-import { loadScenario, materializeScenarioOrders } from "./fixture-scenario.js";
+import { loadFixture, materializeScenarioOrders } from "./fixture-scenario.js";
 import { freezeOrders } from "../src/orders/index.js";
 import { runR1AirPhase } from "../src/simulation/air-phase.js";
 import { runTrial } from "../src/simulation/trial.js";
@@ -17,7 +16,7 @@ const RULES = {
 };
 
 function baseScenario() {
-  return loadScenario(resolve(process.cwd(), "assets"));
+  return loadFixture();
 }
 
 function freezeFor(scenario: ReturnType<typeof baseScenario>, state = scenario.openingState) {

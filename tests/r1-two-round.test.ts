@@ -1,9 +1,10 @@
+import { FIXTURE_SEATS } from "./fixture-scenario.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { cpSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { loadScenario, type ScenarioOrderSubmission, type ScenarioRound } from "./fixture-scenario.js";
+import { join } from "node:path";
+import { loadFixture, type ScenarioOrderSubmission, type ScenarioRound } from "./fixture-scenario.js";
 import { executeScenarioRound, publishScenarioRecon } from "../src/campaign/service.js";
 import { initializeStore, loadPublishedCampaign, loadPublishedChain, readCurrentPointer } from "../src/storage/campaign-store.js";
 import { loadPublishedRecon } from "../src/storage/recon-store.js";
@@ -49,7 +50,7 @@ const RECON_RULES = {
 };
 
 function fixtureState() {
-  const scenario = loadScenario(resolve(process.cwd(), "assets"));
+  const scenario = loadFixture();
   const state = structuredClone(scenario.openingState);
   for (const [id, name] of [
     ["red-1st-armor", "U1"],
@@ -82,7 +83,7 @@ function fixtureState() {
   return { scenario, state };
 }
 
-function ordersForRound0(scenario: ReturnType<typeof loadScenario>): ScenarioOrderSubmission[] {
+function ordersForRound0(scenario: ReturnType<typeof loadFixture>): ScenarioOrderSubmission[] {
   return scenario.rounds[0]!.orderSubmissions.map((submission) => {
     const copy = structuredClone(submission) as ScenarioOrderSubmission & Record<string, unknown>;
     copy.decisionHour = submission.seat === "blue:fulda" ? 0.25 : 0.3;
@@ -96,7 +97,7 @@ function ordersForRound0(scenario: ReturnType<typeof loadScenario>): ScenarioOrd
   });
 }
 
-function ordersForRound1(scenario: ReturnType<typeof loadScenario>): ScenarioOrderSubmission[] {
+function ordersForRound1(scenario: ReturnType<typeof loadFixture>): ScenarioOrderSubmission[] {
   return scenario.rounds[1]!.orderSubmissions.map((submission) => {
     const copy = structuredClone(submission) as ScenarioOrderSubmission & Record<string, unknown>;
     copy.decisionHour = 4.25;
@@ -106,7 +107,7 @@ function ordersForRound1(scenario: ReturnType<typeof loadScenario>): ScenarioOrd
   });
 }
 
-function round0(scenario: ReturnType<typeof loadScenario>, state: ReturnType<typeof fixtureState>["state"]): ScenarioRound {
+function round0(scenario: ReturnType<typeof loadFixture>, state: ReturnType<typeof fixtureState>["state"]): ScenarioRound {
   const active = activeSubmission("blue:hq", "recon-b", {
     area: { kind: "point", point: { lon: 9.9, lat: 50.6 } },
     method: "air-recon",
@@ -249,7 +250,7 @@ function round0(scenario: ReturnType<typeof loadScenario>, state: ReturnType<typ
   return round;
 }
 
-function round1(scenario: ReturnType<typeof loadScenario>, state: ReturnType<typeof fixtureState>["state"]): ScenarioRound {
+function round1(scenario: ReturnType<typeof loadFixture>, state: ReturnType<typeof fixtureState>["state"]): ScenarioRound {
   const recon = reconReferee(4, [], {
     deadlineHour: 4.25,
     decisionEffectiveHour: 4.25,
@@ -350,13 +351,16 @@ test("整例一/二：前置侦察、3A/3B/3C、结算、签署复位与两轮�
   assert.equal(state4.airbases["red-werra-ab"]?.repairHoursRemaining, 4);
   assert.equal(state4.airbases["blue-fulda-ab"]?.status, "normal");
   assert.equal(state4.r1?.airSituation?.theaters.fulda.redTier, "contested");
-  assert.equal(first.result.r1?.reports.length, 4);
+  assert.deepEqual(
+    first.result.r1?.reports.map(report => `${report.side}:${report.theater}`).sort(),
+    FIXTURE_SEATS.filter(seat => !seat.endsWith(':hq')).sort(),
+  );
   assert.equal(first.result.r1?.news.length >= 1, true);
-  assert.equal(Object.keys(first.result.r1?.seatProjections ?? {}).length, 6);
+  assert.deepEqual(Object.keys(first.result.r1?.seatProjections ?? {}).sort(), [...FIXTURE_SEATS].sort());
   const history = loadPublishedChain(saveDir);
   assert.equal(history.rounds.length, 1);
   assert.equal(history.rounds[0]!.history.reconDigest, reconDigest);
-  assert.equal(history.rounds[0]!.history.r1?.settlement?.reports.length, 4);
+  assert.deepEqual(history.rounds[0]!.history.r1?.settlement?.reports, first.result.r1?.reports);
   assert.equal(history.rounds[0]!.history.r1?.dice.some((d) => d.dice[0] === 2 && d.dice[1] === 5), true);
 
   // 分方投影与日志不泄露私令/隐藏关联/私有备注。
@@ -411,7 +415,10 @@ test("整例一/二：前置侦察、3A/3B/3C、结算、签署复位与两轮�
   assert.equal(air2.shares.length, 0);
   assert.equal(air2.supportCoefficients?.blue.fulda, 0.7);
   assert.equal(air2.supportCoefficients?.red.fulda, 0.7);
-  assert.equal(second.result.r1?.settlement?.reports.length, 4);
+  assert.deepEqual(
+    second.result.r1?.settlement?.reports.map(report => `${report.side}:${report.theater}`).sort(),
+    FIXTURE_SEATS.filter(seat => !seat.endsWith(':hq')).sort(),
+  );
   const state8 = loadPublishedCampaign(saveDir, { log: false }).state;
   assert.equal(state8.hour, 8);
   assert.equal(state8.airbases["red-werra-ab"]?.status, "normal");

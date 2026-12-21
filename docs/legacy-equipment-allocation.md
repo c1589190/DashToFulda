@@ -56,7 +56,7 @@
 ```pwsh
 python -X utf8 scripts/build_legacy_units.py
 npm run build
-node --test dist/tests/unit-completion.test.js dist/tests/legacy-equipment-allocation.test.js
+node --test dist/tests/scenario/unit-completion.test.js dist/tests/scenario/legacy-equipment-allocation.test.js
 npm run audit:legacy
 ```
 

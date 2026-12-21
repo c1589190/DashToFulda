@@ -1,5 +1,4 @@
-import { resolve } from "node:path";
-import { loadScenario, type ScenarioReconSubmission, type ScenarioRound } from "./fixture-scenario.js";
+import { loadFixture, type ScenarioReconSubmission, type ScenarioRound } from "./fixture-scenario.js";
 import type { SeatId } from "../src/model/types.js";
 import { FIXTURE_SEATS as SEAT_IDS } from './fixture-scenario.js';
 import type { ReconAreaRequest, ReconConstraintsInput, ReconForceInput, ReconMethod, ReconRefereeInput, ReconRules, ReconTaskAdjudicationInput } from "../src/reconnaissance/index.js";
@@ -26,7 +25,7 @@ export function dm(seat: SeatId) {
 }
 
 export function scenario() {
-  return loadScenario(resolve(process.cwd(), "assets"));
+  return loadFixture();
 }
 
 export function activeSubmission(

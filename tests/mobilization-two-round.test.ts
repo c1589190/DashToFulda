@@ -7,7 +7,6 @@ import { initializeStore, loadPublishedCampaign, loadPublishedChain } from "../s
 import { commitTrial } from "../src/storage/commit.js";
 import { digestOf } from "../src/storage/digest.js";
 import { signTrial } from "../src/simulation/signing.js";
-import { loadScenario } from "../src/scenario/index.js";
 import {
   buildMobilizationState,
   holdOrders,
@@ -245,27 +244,7 @@ test("6.1 两轮整例：连续运行与 H+4 新进程读档续推的 H+8 一致
   assert.equal(restartChain.rounds[1]!.history.r1?.mobilization?.totals.progressed, first.result.r1?.mobilization?.totals.progressed);
 });
 
-test("6.2 双方已核定样本试算、签署、恢复并逐项对照核查表", () => {
-  const scenario = loadScenario(resolve(process.cwd(), "assets"));
-  const plans = scenario.openingState.mobilization?.plans ?? [];
-  assert.equal(plans.some((plan) => plan.approval === "approved"), true);
-  const nato = plans.find((plan) => plan.motherId === "NATO-5PD")!;
-  assert.equal(nato.approval, "approved");
-  assert.equal(nato.normalHours, 96);
-  assert.equal(nato.arrived?.personnel, 12780);
-  assert.equal(nato.target?.personnel, 21300);
-  const wp19 = plans.find((plan) => plan.motherId === "WP-19MSD")!;
-  assert.equal(wp19.approval, "excluded");
-  assert.equal(wp19.target, undefined);
-  assert.equal(scenario.openingState.mobilization?.planVersion, "mob1980-v1");
-  const approvedNodes = Object.values(scenario.openingState.mobilization!.nodes);
-  assert.equal(approvedNodes.length > 0, true);
-  assert.equal(approvedNodes.every((node) => node.planVersion === "mob1980-v1"), true);
-  const sumInitialPersonnel = approvedNodes.reduce((sum, node) => sum + node.initial.personnel, 0);
-  const sumTargetPersonnel = approvedNodes.reduce((sum, node) => sum + node.target.personnel, 0);
-  assert.equal(sumInitialPersonnel, 130881);
-  assert.equal(sumTargetPersonnel, 225718);
-
+test("6.2 合成样本试算、签署、恢复并逐项对照核查表", () => {
   // 双方样本在合成整例中完成试算、签署、提交与恢复；历史与核查表版本一致。
   const opening = sampleState();
   const saveDir = makeTempDir("mob-acceptance");

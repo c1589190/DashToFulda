@@ -7,6 +7,7 @@ import type { ToolRunner } from "./runner.js";
 const seatSchema = z.string().refine((value) => isSeatId(value), "席位无效");
 const stageSchema = z.enum(["recon", "orders"]);
 const letterKindSchema = z.enum(["letter", "todo"]);
+const channelSchema = z.enum(["red", "blue"]);
 const memoryFields = {
   facts: z.array(z.string()).optional(),
   decisions: z.array(z.string()).optional(),
@@ -208,6 +209,143 @@ export function registerDeliberationTools(
         service.communicationWait(principal, {
           ...args,
           ...(args.seat ? { seat: args.seat as never } : {}),
+        }),
+      ),
+  );
+
+  server.registerTool(
+    "chat_channels",
+    {
+      description: "列出当前身份可访问的阵营群聊频道、成员、未读计数与当前阶段是否只读。",
+      inputSchema: {
+        openingHour: z.number().optional(),
+        seat: seatSchema.optional(),
+      },
+    },
+    async (args) =>
+      run((principal) =>
+        service.chatChannels(principal, {
+          ...args,
+          ...(args.seat ? { seat: args.seat as never } : {}),
+        }),
+      ),
+  );
+
+  server.registerTool(
+    "chat_read",
+    {
+      description:
+        "读取阵营频道消息，支持按 afterSequence 或读取游标增量读取；同阵营 DM 仅能读取本方频道，主持人只读旁观。",
+      inputSchema: {
+        openingHour: z.number().optional(),
+        seat: seatSchema.optional(),
+        channelId: channelSchema.optional(),
+        afterSequence: z.number().optional(),
+        limit: z.number().optional(),
+        unreadOnly: z.boolean().optional(),
+      },
+    },
+    async (args) =>
+      run((principal) =>
+        service.chatRead(principal, {
+          ...args,
+          ...(args.seat ? { seat: args.seat as never } : {}),
+          ...(args.channelId ? { channelId: args.channelId as never } : {}),
+        }),
+      ),
+  );
+
+  server.registerTool(
+    "chat_send",
+    {
+      description:
+        "向本方阵营频道发送群消息，可带 @ 席位与引用回复；冻结后只读，不推进时钟，也不修改正式命令版本。",
+      inputSchema: {
+        operationId: z.string(),
+        openingHour: z.number().optional(),
+        stage: stageSchema.optional(),
+        seat: seatSchema.optional(),
+        channelId: channelSchema.optional(),
+        text: z.string(),
+        mentions: z.array(seatSchema).optional(),
+        replyTo: z.string().optional(),
+      },
+    },
+    async (args) =>
+      run((principal) =>
+        service.chatSend(principal, {
+          ...args,
+          ...(args.seat ? { seat: args.seat as never } : {}),
+          ...(args.channelId ? { channelId: args.channelId as never } : {}),
+          ...(args.stage ? { stage: args.stage as never } : {}),
+          ...(args.mentions ? { mentions: args.mentions as never } : {}),
+        }),
+      ),
+  );
+
+  server.registerTool(
+    "chat_wait",
+    {
+      description:
+        "限时等待阵营频道新消息，可仅等待 @ 本席或引用本席发言的消息；暂停返回 paused，冻结返回 read_only。",
+      inputSchema: {
+        openingHour: z.number().optional(),
+        seat: seatSchema.optional(),
+        channelId: channelSchema.optional(),
+        afterSequence: z.number().optional(),
+        mentionOnly: z.boolean().optional(),
+        timeoutMs: z.number().optional(),
+      },
+    },
+    async (args) =>
+      run((principal) =>
+        service.chatWait(principal, {
+          ...args,
+          ...(args.seat ? { seat: args.seat as never } : {}),
+          ...(args.channelId ? { channelId: args.channelId as never } : {}),
+        }),
+      ),
+  );
+
+  server.registerTool(
+    "chat_mark_read",
+    {
+      description: "更新本席在指定阵营频道的读取进度，按当前任职保存并支持操作编号幂等。",
+      inputSchema: {
+        operationId: z.string(),
+        openingHour: z.number().optional(),
+        seat: seatSchema.optional(),
+        channelId: channelSchema.optional(),
+        lastReadSequence: z.number(),
+      },
+    },
+    async (args) =>
+      run((principal) =>
+        service.chatMarkRead(principal, {
+          ...args,
+          ...(args.seat ? { seat: args.seat as never } : {}),
+          ...(args.channelId ? { channelId: args.channelId as never } : {}),
+        }),
+      ),
+  );
+
+  server.registerTool(
+    "chat_history",
+    {
+      description: "按历史回合读取本方或主持人指定阵营频道的群聊记录。",
+      inputSchema: {
+        seat: seatSchema.optional(),
+        channelId: channelSchema.optional(),
+        openingHour: z.number().int().nonnegative().optional(),
+        limitPerRound: z.number().optional(),
+      },
+    },
+    async (args) =>
+      run((principal) =>
+        service.chatHistory(principal, {
+          ...args,
+          ...(args.seat ? { seat: args.seat as never } : {}),
+          ...(args.channelId ? { channelId: args.channelId as never } : {}),
         }),
       ),
   );

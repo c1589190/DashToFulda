@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { executeScenarioRound } from "../src/campaign/service.js";
 import { Logger } from "../src/logging/index.js";
 import { freezeOrders } from "../src/orders/index.js";
 import {
-  loadScenario,
+  loadFixture,
   materializeScenarioOrders,
 } from "./fixture-scenario.js";
 import { signTrial } from "../src/simulation/signing.js";
@@ -108,7 +108,7 @@ test("3.3 幂等提交不重复扣损/推进，且提交后日志写入故障单
 });
 
 test("3.4 按轮独立历史与状态快照，快照不复制历史或地图资源", () => {
-  const scenario = loadScenario(resolve(process.cwd(), "assets"));
+  const scenario = loadFixture();
   const saveDir = makeTempDir("history-layout");
   initializeStore(saveDir, structuredClone(scenario.openingState));
   executeScenarioRound({ saveDir, round: scenario.rounds[0]! });
@@ -151,7 +151,7 @@ test("3.4 按轮独立历史与状态快照，快照不复制历史或地图资�
 });
 
 test("3.4 提交中断后恢复读到上一正式版本并记录恢复结果", () => {
-  const scenario = loadScenario(resolve(process.cwd(), "assets"));
+  const scenario = loadFixture();
   const saveDir = makeTempDir("commit-interrupt");
   initializeStore(saveDir, structuredClone(scenario.openingState));
   const built = buildSignedRound(0);

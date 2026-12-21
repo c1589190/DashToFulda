@@ -52,6 +52,12 @@ const METHOD_MAP: Record<string, keyof DecisionRuntimeService> = {
   communication_handle: "communicationHandle",
   communication_inbox: "communicationInbox",
   communication_wait: "communicationWait",
+  chat_channels: "chatChannels",
+  chat_read: "chatRead",
+  chat_send: "chatSend",
+  chat_wait: "chatWait",
+  chat_mark_read: "chatMarkRead",
+  chat_history: "chatHistory",
   decision_memory_get: "getDecisionMemory",
   decision_memory_update: "updateDecisionMemory",
   operation_receipt: "getOperationReceipt",
@@ -162,6 +168,7 @@ function statusFor(error: RuntimeError): number {
     error.code === "DELIBERATION_PAUSED" ||
     error.code === "DELIBERATION_ALREADY_COMPLETED" ||
     error.code === "DELIBERATION_TIMED_OUT" ||
+    error.code === "CHAT_READ_ONLY" ||
     error.code === "INVALID_LETTER_STATE"
   ) {
     return 409;
@@ -380,6 +387,57 @@ export async function handleRuntimeApi(
           ...(seatRaw ? { seat: seatRaw as SeatId } : {}),
           ...(sideRaw ? { side: sideRaw as "red" | "blue" } : {}),
           ...(selectionDigest ? { selectionDigest } : {}),
+        });
+        sendJson(res, 200, { ok: true, result });
+        return true;
+      }
+      if (url.pathname === "/api/runtime/chat/channels") {
+        const seatRaw = url.searchParams.get("seat");
+        if (seatRaw && !isSeatId(seatRaw)) throw new RuntimeError("INVALID_RUNTIME_INPUT", "席位无效");
+        const openingHour = queryNumber(url, "openingHour");
+        const result = service.chatChannels(principal, {
+          ...(seatRaw ? { seat: seatRaw as SeatId } : {}),
+          ...(openingHour !== undefined ? { openingHour } : {}),
+        });
+        sendJson(res, 200, { ok: true, result });
+        return true;
+      }
+      if (url.pathname === "/api/runtime/chat" || url.pathname === "/api/runtime/chat/messages") {
+        const seatRaw = url.searchParams.get("seat");
+        if (seatRaw && !isSeatId(seatRaw)) throw new RuntimeError("INVALID_RUNTIME_INPUT", "席位无效");
+        const channelRaw = url.searchParams.get("channelId");
+        if (channelRaw && channelRaw !== "red" && channelRaw !== "blue") {
+          throw new RuntimeError("INVALID_RUNTIME_INPUT", "频道无效");
+        }
+        const openingHour = queryNumber(url, "openingHour");
+        const afterSequence = queryNumber(url, "afterSequence");
+        const limit = queryNumber(url, "limit");
+        const unreadOnly = ["1", "true"].includes(url.searchParams.get("unreadOnly") ?? "");
+        const result = service.chatRead(principal, {
+          ...(seatRaw ? { seat: seatRaw as SeatId } : {}),
+          ...(channelRaw ? { channelId: channelRaw as "red" | "blue" } : {}),
+          ...(openingHour !== undefined ? { openingHour } : {}),
+          ...(afterSequence !== undefined ? { afterSequence } : {}),
+          ...(limit !== undefined ? { limit } : {}),
+          ...(unreadOnly ? { unreadOnly } : {}),
+        });
+        sendJson(res, 200, { ok: true, result });
+        return true;
+      }
+      if (url.pathname === "/api/runtime/chat/history") {
+        const seatRaw = url.searchParams.get("seat");
+        if (seatRaw && !isSeatId(seatRaw)) throw new RuntimeError("INVALID_RUNTIME_INPUT", "席位无效");
+        const channelRaw = url.searchParams.get("channelId");
+        if (channelRaw && channelRaw !== "red" && channelRaw !== "blue") {
+          throw new RuntimeError("INVALID_RUNTIME_INPUT", "频道无效");
+        }
+        const limitPerRound = queryNumber(url, "limitPerRound");
+        const openingHour = queryNumber(url, "openingHour");
+        const result = service.chatHistory(principal, {
+          ...(openingHour !== undefined ? { openingHour } : {}),
+          ...(seatRaw ? { seat: seatRaw as SeatId } : {}),
+          ...(channelRaw ? { channelId: channelRaw as "red" | "blue" } : {}),
+          ...(limitPerRound !== undefined ? { limitPerRound } : {}),
         });
         sendJson(res, 200, { ok: true, result });
         return true;

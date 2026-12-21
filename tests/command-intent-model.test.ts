@@ -1,14 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { RuntimeError } from "../src/runtime/errors.js";
-import { DecisionRuntimeService } from "../src/runtime/service.js";
-import { initializeStore } from "../src/storage/campaign-store.js";
 import { activeSeats } from "../src/model/types.js";
-import { loadScenario as loadFormalScenario } from "../src/scenario/index.js";
-import { FIXTURE_SEATS as SEAT_IDS, loadScenario } from "./fixture-scenario.js";
-import { makeTempDir } from "./helpers.js";
+import { FIXTURE_SEATS as SEAT_IDS, loadFixture } from "./fixture-scenario.js";
 import {
   RECON_RULES,
   TOKENS,
@@ -20,23 +16,13 @@ function assertCode(error: unknown, code: string) {
   return error instanceof RuntimeError && error.code === code;
 }
 
-test("命令意图模型表达侦察/正式命令两阶段及六席、八席剧本名单", async () => {
-  const fixture = loadScenario();
+test("命令意图模型表达侦察/正式命令两阶段及合成席位名单", async () => {
+  const fixture = loadFixture();
   assert.deepEqual(activeSeats(fixture.openingState.formations), [...SEAT_IDS]);
   assert.equal(fixture.openingState.units["NATO-1CAG"], undefined);
   assert.equal(fixture.openingState.units["WP-CS13TD"], undefined);
-  const formal = loadFormalScenario(resolve(process.cwd(), "assets"));
-  const formalSeats = activeSeats(formal.openingState.formations);
-  assert.equal(formalSeats.length, 8);
-  assert.equal(formalSeats.includes("blue:south"), true);
-  assert.equal(formalSeats.includes("red:south"), true);
-  assert.equal(formal.openingState.units["NATO-1CAG"]?.personnel, 132);
-  assert.equal(formal.openingState.units["WP-CS13TD"]?.personnel, 4680);
-  assert.equal(formal.openingState.units["WP-CS14TD"]?.personnel, 4680);
-  assert.equal(formal.openingState.units["WP-CS16TD"]?.personnel, 1925);
-
-  // 六席合成剧本：侦察阶段意图可保存并关联现有行动候选。
-  const env = setupRuntime("intent-model-six");
+  // 全席合成剧本：侦察阶段意图可保存并关联现有行动候选。
+  const env = setupRuntime("intent-model-fixture");
   const service = env.getService();
   const host = service.authenticate(TOKENS.host);
   service.grantDelegation(host, {
@@ -60,7 +46,7 @@ test("命令意图模型表达侦察/正式命令两阶段及六席、八席剧�
     assert.equal(typeof result.intakeId, "string");
   }
   const reconReview = service.reviewCommandIntents(host, { stage: "recon", includePreview: false });
-  assert.equal(reconReview.intents.length, 6);
+  assert.equal(reconReview.intents.length, SEAT_IDS.length);
 
   // 正式命令阶段：两个阶段均使用同一意图与版本结构。
   const ordersEnv = setupRuntime("intent-model-orders");
@@ -78,27 +64,6 @@ test("命令意图模型表达侦察/正式命令两阶段及六席、八席剧�
   assert.equal(orderIntent.status, "awaiting_confirmation");
   assert.equal(orderIntent.submittedBy.role, "gm");
   assert.equal(orderIntent.candidate?.kind, "hold");
-
-  // 八席正式剧本：席位名单动态纳入意图审核，不硬编码六席。
-  const saveDir = makeTempDir("intent-model-eight");
-  initializeStore(saveDir, structuredClone(formal.openingState));
-  const formalService = new DecisionRuntimeService({ saveDir });
-  const hostCredential = "formal-host-token-0123456789";
-  formalService.bootstrapHost({ id: "host-1", credential: hostCredential });
-  const formalHost = formalService.authenticate(hostCredential);
-  formalService.openRound(formalHost, { operationId: "formal-open" });
-  const south = await formalService.submitCommandIntent(formalHost, {
-    operationId: "formal-south-intent",
-    stage: "recon",
-    seat: "blue:south",
-    originalText: "南德方向暂不主动侦察",
-    candidate: { kind: "none" },
-  });
-  assert.equal(south.seat, "blue:south");
-  assert.equal(south.status, "awaiting_confirmation");
-  const formalReview = formalService.reviewCommandIntents(formalHost, { includePreview: false });
-  assert.equal(formalReview.seats.length, 8);
-  assert.equal(formalReview.intents.some((item) => item.seat === "blue:south"), true);
 });
 
 test("旧存档缺少命令意图桶按无意图读取，保存后重启原话/候选/版本/摘要一致", async () => {

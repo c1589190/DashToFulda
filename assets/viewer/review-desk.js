@@ -304,7 +304,7 @@ function render(status) {
     else add(panel,'p',({off:'本轮未开启半自动审核。',blind:'等待独审员封存预判。',draft:'请主裁通过原有工作稿流程试算。',revision:'请主裁修订工作稿并重新试算。',ready:'等待主持人确认候选。',approved:'已通过，请按现有流程签署并发布。',paused:'请主持人核查争议并决定重裁。'})[stage] ?? `等待${stageTitle(stage)}。`);
   }
 }
-get('toggle').onclick = () => {reset();desk.showModal();get('token').focus();};
+get('desk-toggle').onclick = () => {reset();desk.showModal();get('token').focus();};
 get('close').onclick = () => desk.close();
 desk.onclose = reset;
 desk.oninput = () => { if (view) changed = true; };

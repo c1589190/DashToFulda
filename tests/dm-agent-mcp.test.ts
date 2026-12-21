@@ -1,3 +1,4 @@
+import { FIXTURE_SEATS } from "./fixture-scenario.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -50,13 +51,19 @@ test("共享 MCP 提供简报、回执、研判、席间通信和个人记忆工
       "communication_inbox",
       "communication_handle",
       "communication_wait",
+      "chat_channels",
+      "chat_read",
+      "chat_send",
+      "chat_wait",
+      "chat_mark_read",
+      "chat_history",
       "decision_memory_get",
       "decision_memory_update",
     ]) {
       assert.equal(names.includes(expected), true, `缺少工具 ${expected}`);
     }
     const status = textOf(await hostClient.call("activity_status", {}));
-    assert.equal((status.seats as unknown[]).length, 6);
+    assert.equal((status.seats as unknown[]).length, FIXTURE_SEATS.length);
 
     const blue = await connect(running.url, env.tokens["blue:fulda"]!);
     const hq = await connect(running.url, env.tokens["blue:hq"]!);
@@ -109,6 +116,32 @@ test("共享 MCP 提供简报、回执、研判、席间通信和个人记忆工
       await blue.call("communication_wait", { afterSequence: 9999, timeoutMs: 20 }),
     );
     assert.equal(wait.status, "timeout");
+
+    const chatSent = textOf(
+      await blue.call("chat_send", {
+        operationId: "mcp-chat-send",
+        text: "MCP 群聊通报 @blue:hq",
+        mentions: ["blue:hq"],
+      }),
+    );
+    assert.equal(chatSent.channelId, "blue");
+    const chatRead = textOf(await hq.call("chat_read", { afterSequence: 0 }));
+    assert.equal((chatRead.messages as unknown[]).length, 1);
+    assert.equal(
+      JSON.stringify(textOf(await red.call("chat_history", { add: undefined }))).includes("MCP 群聊通报"),
+      false,
+    );
+    const chatMarked = textOf(
+      await hq.call("chat_mark_read", {
+        operationId: "mcp-chat-read",
+        lastReadSequence: 1,
+      }),
+    );
+    assert.equal(chatMarked.lastReadSequence, 1);
+    const chatTimeout = textOf(
+      await blue.call("chat_wait", { afterSequence: 9999, timeoutMs: 20 }),
+    );
+    assert.equal(chatTimeout.status, "timeout");
 
     const completed = textOf(
       await blue.call("activity_complete", {

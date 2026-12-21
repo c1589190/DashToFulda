@@ -20,7 +20,7 @@ function setup() {
 
 const decision = { complete: true, candidate: { id: "dm-choice", kind: "none" } };
 
-test("六席排队也不能超过全局预算，单独登记研判不等于完成交单", async () => {
+test("全席排队也不能超过全局预算，单独登记研判不等于完成交单", async () => {
   const { service, seats } = setup();
   const executor = new DeliberationExecutor({ service, seats, concurrency: 1, maxModelCalls: 2,
     maxStepsPerSeat: 1, model: { generate: () => ({ complete: true, memo: "已阅" }) } });

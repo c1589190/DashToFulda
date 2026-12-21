@@ -1,6 +1,5 @@
-import { resolve } from "node:path";
 import { addReport } from "../src/intelligence/index.js";
-import { loadScenario } from "./fixture-scenario.js";
+import { loadFixture } from "./fixture-scenario.js";
 
 export const ENGAGEMENT = {
   id: "eng-intel",
@@ -10,7 +9,7 @@ export const ENGAGEMENT = {
 };
 
 export function baseState() {
-  return structuredClone(loadScenario(resolve(process.cwd(), "assets")).openingState);
+  return structuredClone(loadFixture().openingState);
 }
 
 export function addValidReport(

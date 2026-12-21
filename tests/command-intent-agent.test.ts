@@ -66,7 +66,7 @@ test("DM Agent 两阶段候选输出接入命令意图链路，原话/候选/确
   const reconIntents = Object.values(round.commandInterpretations ?? {}).filter(
     (item) => item.stage === "recon",
   );
-  assert.equal(reconIntents.length, 6);
+  assert.equal(reconIntents.length, SEAT_IDS.length);
   for (const intent of reconIntents) {
     assert.equal(intent.status, "confirmed");
     assert.equal(intent.source, "dm_agent");
@@ -106,7 +106,7 @@ test("DM Agent 两阶段候选输出接入命令意图链路，原话/候选/确
     Object.values(roundAfterRepeat.commandInterpretations ?? {}).filter(
       (item) => item.stage === "recon",
     ).length,
-    6,
+    SEAT_IDS.length,
   );
   assert.deepEqual(
     Object.values(roundAfterRepeat.commandInterpretations ?? {})
@@ -143,7 +143,7 @@ test("DM Agent 两阶段候选输出接入命令意图链路，原话/候选/确
   const orderIntents = Object.values(orderRound.commandInterpretations ?? {}).filter(
     (item) => item.stage === "orders",
   );
-  assert.equal(orderIntents.length, 6);
+  assert.equal(orderIntents.length, SEAT_IDS.length);
   assert.equal(orderIntents.every((item) => item.source === "dm_agent"), true);
   assert.equal(orderIntents.every((item) => item.status === "confirmed"), true);
   assert.equal(orderIntents.every((item) => (item.originalText ?? "").length > 0), true);

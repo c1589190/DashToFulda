@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { resolve } from "node:path";
-import { loadScenario } from "./fixture-scenario.js";
+import { loadFixture } from "./fixture-scenario.js";
 import { runGroundPhase } from "../src/simulation/ground-phase.js";
 
 function fixture() {
-  const scenario = loadScenario(resolve("assets"));
+  const scenario = loadFixture();
   const input = scenario.rounds[0]!.referee;
   const first = { ...input.ground.engagements[0]!, shareIds: [], startHour: 1, endHour: 2 };
   const second = { ...first, id: "next", startHour: 2, endHour: 3 };

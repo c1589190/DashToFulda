@@ -1,6 +1,6 @@
 # 只读复盘浏览器验收记录
 
-- 验收方式：`tests/browser-acceptance.test.ts` 启动本地只读复盘服务并用 headless Chromium（Chromium 159，`--headless=new --no-sandbox`）实际打开页面、点击时间线节点与地图像元。
+- 验收方式：`tests/integration/browser-acceptance.test.ts` 启动本地只读复盘服务并用 headless Chromium（Chromium 159，`--headless=new --no-sandbox`）实际打开页面、点击时间线节点与地图像元。
 - 数据前提：先由合成裁判输入连续执行 H+0 → H+4 → H+8，生成正式存档；页面默认选中最新节点 H+8。
 
 ## 离线图层
@@ -29,4 +29,4 @@
 - 页面请求只有本地静态文件、`/api/projection` 与 `/api/terrain/*.bin`；无外部网络资源。
 - 页面 DOM 与投影中未出现 `PRIVATE_ORDER`、`PRIVATE_GUIDANCE`、`frozenOrders`、`refereeInput` 等私令或候选内容；`POST`/`DELETE` 返回 405，存档路径 404。
 - 浏览前后对演示存档目录全部 6 个文件做 SHA-256 清单比较，文件列表与每个文件的摘要完全一致（清单摘要 `1cc90e177ab2dedd6ea74e0d646134639b2d1da221c7d02f13c18bc4f7bed6e6` 前后相同）；页面与 API 仅调用只读加载，不写日志、快照或指针。
-- 自动化覆盖：`tests/viewer.test.ts`（API、点查、投影与存档摘要比对）与 `tests/browser-acceptance.test.ts`（真实浏览器切换、点查、DOM 核对）。
+- 自动化覆盖：`tests/integration/viewer.test.ts`（API、点查、投影与存档摘要比对）与 `tests/integration/browser-acceptance.test.ts`（真实浏览器切换、点查、DOM 核对）。

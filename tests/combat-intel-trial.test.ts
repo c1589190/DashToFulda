@@ -1,8 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolve } from "node:path";
 import { addReport, type EngagementIntelInput } from "../src/intelligence/index.js";
-import { loadScenario, materializeScenarioOrders } from "./fixture-scenario.js";
+import { loadFixture, materializeScenarioOrders } from "./fixture-scenario.js";
 import { freezeOrders } from "../src/orders/index.js";
 import { runTrial } from "../src/simulation/trial.js";
 import { TrialError } from "../src/simulation/errors.js";
@@ -12,7 +11,7 @@ import { MemorySink } from "./helpers.js";
 import { addValidReport } from "./combat-helpers.js";
 
 test("试算 3B 接入交战情报优势并保持日志白名单，失败不改期初", () => {
-  const scenario = loadScenario(resolve(process.cwd(), "assets"));
+  const scenario = loadFixture();
   const opening = structuredClone(scenario.openingState);
   let state = opening;
   state = addValidReport(state, "red", "trial-red").state;

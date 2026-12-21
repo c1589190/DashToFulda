@@ -1,3 +1,4 @@
+import { FIXTURE_SEATS } from "./fixture-scenario.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -136,8 +137,8 @@ test("列表内嵌与独立预演共用视角投影，双向缓存预热不串�
 
   // 列表内嵌预演与独立预演完全一致；availableSeats 保留完整授权列表，seats 保留筛选语义。
   const hostReview = service.reviewCommandIntents(host, { includePreview: true });
-  assert.equal(hostReview.availableSeats.length, 6);
-  assert.equal(hostReview.seats.length, 6);
+  assert.equal(hostReview.availableSeats.length, FIXTURE_SEATS.length);
+  assert.equal(hostReview.seats.length, FIXTURE_SEATS.length);
   const hostEmbedded = hostReview.intents.find((item) => item.intentId === blueIntent.intentId)
     ?.preview as typeof hostPreview;
   assert.deepEqual(hostEmbedded, hostPreview);

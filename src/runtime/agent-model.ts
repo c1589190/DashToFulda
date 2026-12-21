@@ -1,5 +1,6 @@
 import type { SeatId } from "../model/types.js";
 import type { SeatLetterRecord } from "./work-types.js";
+import type { ChatContextView } from "./chat-types.js";
 
 export type AgentStage = "recon" | "orders";
 
@@ -10,6 +11,14 @@ export interface AgentLetterAction {
   replyTo?: string;
   requiresReply?: boolean;
   /** 稳定幂等键；相同目标、正文与键在重启后复用同一操作编号。 */
+  key?: string;
+}
+
+export interface AgentChatAction {
+  text: string;
+  mentions?: SeatId[];
+  replyTo?: string;
+  /** 稳定幂等键；相同动作在重启后复用同一群聊操作编号。 */
   key?: string;
 }
 
@@ -34,6 +43,7 @@ export interface SeatModelContext {
   activity: Record<string, unknown>;
   inbox: SeatLetterRecord[];
   sent: SeatLetterRecord[];
+  chat: ChatContextView;
   memory: AgentModelMemory;
   modelName?: string;
   onUsage?: (tokens: number) => void;
@@ -47,6 +57,7 @@ export interface SeatModelReply {
   send?: AgentLetterAction[];
   reply?: Array<{ letterId: string; text: string; requiresReply?: boolean; key?: string }>;
   handle?: string[];
+  chat?: AgentChatAction[];
   wait?: { replyTo?: string; afterSequence?: number; timeoutMs?: number };
   confirmDigest?: string;
   candidate?: Record<string, unknown>;
@@ -80,6 +91,43 @@ export class OfflineSeatModel implements SeatModel {
     const pending = inbox.filter((letter) => letter.status === "pending");
     const replyActions: Array<{ letterId: string; text: string; key?: string }> = [];
     const sendActions: AgentLetterAction[] = [];
+    const chatActions: AgentChatAction[] = [];
+    const recentChat = context.chat?.recent ?? [];
+    const ownChatThisStage = recentChat.some(
+      (item) => item.fromSeat === seat && item.stage === stage,
+    );
+    if (stage === "recon") {
+      if (seat === this.pair.from && !ownChatThisStage) {
+        chatActions.push({
+          text: `离线群聊通报：${seat} 请求 ${this.pair.to} 确认本轮协同重点。`,
+          mentions: [this.pair.to],
+          key: `chat-contact-${stage}-${this.pair.to}`,
+        });
+      }
+      if (seat === this.pair.to) {
+        const incoming = recentChat.find(
+          (item) =>
+            item.fromSeat === this.pair.from &&
+            item.stage === stage &&
+            (item.mentions.includes(seat) || item.replyToFromSeat === seat) &&
+            !recentChat.some(
+              (candidate) => candidate.replyTo === item.messageId && candidate.fromSeat === seat,
+            ),
+        );
+        if (incoming) {
+          chatActions.push({
+            text: `离线群聊回复：${seat} 已确认协同重点。`,
+            replyTo: incoming.messageId,
+            key: `chat-reply-${incoming.messageId}`,
+          });
+        }
+      }
+    } else if (seat === this.pair.from && !ownChatThisStage) {
+      chatActions.push({
+        text: `离线群聊通报：${seat} 已按当前情报更新正式命令研判。`,
+        key: `chat-orders-${context.openingHour}`,
+      });
+    }
     const handled: string[] = [];
     const handledTopics = new Set<string>();
 
@@ -164,6 +212,7 @@ export class OfflineSeatModel implements SeatModel {
       complete: true,
       send: sendActions,
       reply: replyActions,
+      chat: chatActions,
       handle: handled,
       candidate,
       submit: true,

@@ -73,16 +73,31 @@ export class DeliberationExecutor {
       totalCalls: 0,
       waits: 0,
       waitsReleased: 0,
+      chatWakes: 0,
       budgetExhausted: false,
     };
     const results = new Map<SeatId, SeatAgentResult>();
     const seenPending = new Map<SeatId, Set<string>>();
-    let runSeats = [...targets];
+    const needsChatWake = (config: SeatAgentConfig) => {
+      const { principal } = this.service.authenticateDetail(config.token);
+      return this.service.getSeatChatContext(principal, {
+        openingHour: input.openingHour, seat: config.seat, stage: input.stage,
+      }).mentioned;
+    };
+    type Scheduled = { config: SeatAgentConfig; chatWake: boolean };
+    let runSeats: Scheduled[] = targets.map((config) => {
+      try {
+        return { config, chatWake: needsChatWake(config) };
+      } catch {
+        return { config, chatWake: false };
+      }
+    });
     let cycles = 0;
     while (runSeats.length > 0 && cycles < this.maxCycles) {
       cycles += 1;
       await Promise.all(
-        runSeats.map(async (config) => {
+        runSeats.map(async ({ config, chatWake }) => {
+          if (chatWake) counters.chatWakes += 1;
           const result = await runAgentSeat({
             service: this.service,
             config,
@@ -96,13 +111,15 @@ export class DeliberationExecutor {
             waitTimeoutMs: this.waitTimeoutMs,
             maxWaitTimeoutMs: this.maxWaitTimeoutMs,
             counters,
-            ...(this.logger ? { logger: this.logger } : {}),
+            logger: this.logger,
             ...(results.get(config.seat) ? { previous: results.get(config.seat)! } : {}),
+            chatWake,
           });
           results.set(config.seat, result);
         }),
       );
-      const next: SeatAgentConfig[] = [];
+      const next: Scheduled[] = [];
+      const queued = new Set<SeatId>();
       for (const config of targets) {
         const previous = results.get(config.seat);
         if (
@@ -115,7 +132,8 @@ export class DeliberationExecutor {
         }
         if (previous.steps >= this.maxSteps) continue;
         if (previous.status === "in_progress" && previous.completed > 0) {
-          next.push(config);
+          next.push({ config, chatWake: false });
+          queued.add(config.seat);
           continue;
         }
         let detail;
@@ -144,7 +162,17 @@ export class DeliberationExecutor {
         if (fresh.length > 0) {
           for (const id of fresh) seen.add(id);
           seenPending.set(config.seat, seen);
-          next.push(config);
+          next.push({ config, chatWake: false });
+          queued.add(config.seat);
+          continue;
+        }
+        try {
+          if (needsChatWake(config) && !queued.has(config.seat)) {
+            next.push({ config, chatWake: true });
+            queued.add(config.seat);
+          }
+        } catch {
+          continue;
         }
       }
       runSeats = next;
@@ -159,6 +187,8 @@ export class DeliberationExecutor {
         maxConcurrentModelCalls: semaphore.peak,
         waits: counters.waits,
         waitsReleased: counters.waitsReleased,
+        chatWakes: counters.chatWakes,
+        chatMessages: ordered.reduce((sum, item) => sum + item.chatSends, 0),
         budgetExhausted: counters.budgetExhausted,
         cycles,
         durationMs: performance.now() - started,
@@ -168,6 +198,7 @@ export class DeliberationExecutor {
         completed: ordered.filter((item) => item.status === "completed").length,
         pending: ordered.filter((item) => item.status !== "completed").length,
         modelCalls: counters.totalCalls,
+        chatMessages: ordered.reduce((sum, item) => sum + item.chatSends, 0),
       },
     };
     this.logger?.info("agent.stage.completed", {
@@ -182,6 +213,8 @@ export class DeliberationExecutor {
         completed: summary.counts.completed,
         pending: summary.counts.pending,
         modelCalls: summary.counts.modelCalls,
+        chatMessages: summary.counts.chatMessages,
+        chatWakes: counters.chatWakes,
         cycles,
         waits: counters.waits,
       },

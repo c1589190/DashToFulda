@@ -51,7 +51,7 @@ function setupAgentRuntime(prefix: string) {
   };
 }
 
-test("六席离线执行器完成两次研判、友席回复、重启幂等并推进到下一轮恢复待办", async () => {
+test("全席离线执行器完成两次研判、友席回复、重启幂等并推进到下一轮恢复待办", async () => {
   const ctx = setupAgentRuntime("dm-agent-executor");
   let service = ctx.getService();
   let host = ctx.getHost();
@@ -65,7 +65,7 @@ test("六席离线执行器完成两次研判、友席回复、重启幂等并�
     logger: ctx.env.logger,
   });
   const reconRun = await executor.runStage({ stage: "recon" });
-  assert.equal(reconRun.counts.seats, 6);
+  assert.equal(reconRun.counts.seats, SEAT_IDS.length);
   assert.equal(reconRun.results.every((item) => item.status === "completed"), true);
   assert.equal(reconRun.metrics.maxConcurrentModelCalls <= 2, true);
   assert.equal(reconRun.metrics.modelCalls > 0, true);
@@ -90,10 +90,10 @@ test("六席离线执行器完成两次研判、友席回复、重启幂等并�
     false,
   );
   const reconRecords = Object.values(round0.intake).filter((item) => item.stage === "recon");
-  assert.equal(reconRecords.length, 6);
+  assert.equal(reconRecords.length, SEAT_IDS.length);
   assert.equal(reconRecords.every((item) => item.status === "confirmed"), true);
   const check = service.getActivityStatus(host, { stage: "recon" });
-  assert.equal(check.counts.completed, 6);
+  assert.equal(check.counts.completed, SEAT_IDS.length);
 
   // 重启后重复执行同一阶段：沿用收据与进度，不重复发信、交单或推进时钟。
   service = ctx.env.restart();
@@ -114,7 +114,7 @@ test("六席离线执行器完成两次研判、友席回复、重启幂等并�
   assert.equal(Object.keys(roundAfterRepeat.intake).length, Object.keys(round0.intake).length);
   assert.equal(loadPublishedCampaign(ctx.env.saveDir, { log: false }).state.hour, 0);
 
-  // 主推冻结发布侦察，六席在正式命令阶段继续通信并完成第二次研判。
+  // 主推冻结发布侦察，全席在正式命令阶段继续通信并完成第二次研判。
   service.freezeRecon(host, { operationId: "freeze-recon" });
   const published = service.publishRecon(host, {
     operationId: "publish-recon",
@@ -140,7 +140,7 @@ test("六席离线执行器完成两次研判、友席回复、重启幂等并�
   assert.equal(ordersRun.results.every((item) => item.status === "completed"), true);
   const roundOrders = service.store.readRound(0)!;
   const orderRecords = Object.values(roundOrders.intake).filter((item) => item.stage === "orders");
-  assert.equal(orderRecords.length, 6);
+  assert.equal(orderRecords.length, SEAT_IDS.length);
   assert.equal(orderRecords.every((item) => item.status === "confirmed"), true);
   assert.equal(loadPublishedCampaign(ctx.env.saveDir, { log: false }).state.hour, 0);
 
@@ -174,7 +174,7 @@ test("六席离线执行器完成两次研判、友席回复、重启幂等并�
     assert.equal(briefing.previousRound?.closingHour, 4);
   }
   const nextStatus = service.getActivityStatus(host, { openingHour: 4, stage: "recon" });
-  assert.equal(nextStatus.counts.seats, 6);
+  assert.equal(nextStatus.counts.seats, SEAT_IDS.length);
   assert.equal(nextStatus.counts.completed, 0);
   const logText = JSON.stringify(ctx.env.sink.records);
   assert.equal(logText.includes("离线研判"), false);

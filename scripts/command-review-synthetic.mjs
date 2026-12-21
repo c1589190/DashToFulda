@@ -1,11 +1,11 @@
 // 独立合成局。只使用测试身份与合成数据，不调用外部服务。
 import { setupRuntime, RECON_RULES, allNoneReconReferee } from '../dist/tests/runtime-helpers.js';
-import { SEAT_IDS } from '../dist/src/model/types.js';
 import { listenViewerServer } from '../dist/src/viewer/server.js';
 
-const { service, host, principals, saveDir } = setupRuntime('review-demo', { eightSeats: true });
+const { service, host, principals, saveDir, scenario } = setupRuntime('review-demo');
+const seats = scenario.meta.seats;
 service.openRound(host, { operationId: 'open', reconRules: RECON_RULES });
-for (const seat of SEAT_IDS) {
+for (const seat of seats) {
   const intent = await service.submitCommandIntent(principals[seat], {
     operationId: `recon-${seat}`, seat, stage: 'recon', candidate: { kind: 'none' },
   });
@@ -29,7 +29,7 @@ await service.updateCommandIntent(principals[seat], {
   operationId: 'revise', intentId: original.intentId, expectedVersion: 1,
   originalText: '第 11 装甲骑兵团沿铺装道路向西机动至东经 6.2°、北纬 50.6°，未完成路程留待下轮。', candidate: move(6.2),
 });
-for (const key of SEAT_IDS.filter(item => item !== seat && item !== 'red:fulda')) {
+for (const key of seats.filter(item => item !== seat && item !== 'red:fulda')) {
   const intent = await service.submitCommandIntent(principals[key], {
     operationId: `hold-${key}`, seat: key, stage: 'orders',
     ...(key === 'red:northag' ? { originalText: '原地待命' } : { candidate: { kind: 'hold', units: [],

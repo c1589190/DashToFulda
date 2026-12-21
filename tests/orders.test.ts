@@ -1,7 +1,7 @@
+import { FIXTURE_SEATS } from "./fixture-scenario.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolve } from "node:path";
-import { loadScenario, materializeScenarioOrders } from "./fixture-scenario.js";
+import { loadFixture, materializeScenarioOrders } from "./fixture-scenario.js";
 import {
   OrderError,
   confirmCandidate,
@@ -15,11 +15,11 @@ import { Logger } from "../src/logging/index.js";
 import { MemorySink } from "./helpers.js";
 
 function scenarioSetup(): {
-  state: ReturnType<typeof loadScenario>["openingState"];
+  state: ReturnType<typeof loadFixture>["openingState"];
   candidates: OrderCandidate[];
   confirmations: OrderConfirmation[];
 } {
-  const scenario = loadScenario(resolve(process.cwd(), "assets"));
+  const scenario = loadFixture();
   const materialized = materializeScenarioOrders(scenario.rounds[0]!);
   return {
     state: scenario.openingState,
@@ -39,8 +39,8 @@ function freezeInput(setup: ReturnType<typeof scenarioSetup>) {
   };
 }
 
-test("2.3 GA 候选、DM 确认、六席冻结与不可变原令", () => {
-  const scenario = loadScenario(resolve(process.cwd(), "assets"));
+test("2.3 GA 候选、DM 确认、全席冻结与不可变原令", () => {
+  const scenario = loadFixture();
   const sink = new MemorySink();
   const logger = new Logger({ sink, level: "info" });
   const materialized = materializeScenarioOrders(scenario.rounds[0]!, logger);
@@ -107,7 +107,7 @@ test("2.3 GA 候选、DM 确认、六席冻结与不可变原令", () => {
   );
 
   const frozen = freezeOrders(freezeInput(setup), logger);
-  assert.equal(Object.keys(frozen.decisions).length, 6);
+  assert.equal(Object.keys(frozen.decisions).length, FIXTURE_SEATS.length);
   assert.equal(frozen.decisions["red:hq"]?.kind, "hold");
   assert.equal(frozen.decisions["blue:hq"]?.kind, "hold");
   verifyFrozenOrders(frozen);
@@ -215,5 +215,5 @@ test("2.3 拒绝缺席、只有候选、越权、过期命令与非法维持现�
   assert.equal(rejected.result, "rejected");
   assert.equal(JSON.stringify(sink.records).includes("PRIVATE_ORDER_R0"), false);
   // 重新确认冻结输入本身未被错误路径修改。
-  assert.equal(base.candidates.length, 6);
+  assert.equal(base.candidates.length, FIXTURE_SEATS.length);
 });

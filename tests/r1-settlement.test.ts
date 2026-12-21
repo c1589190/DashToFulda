@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolve } from "node:path";
-import { loadScenario } from "./fixture-scenario.js";
+import { loadFixture } from "./fixture-scenario.js";
 import { addReport } from "../src/intelligence/index.js";
 import { settleMorale } from "../src/simulation/r1-morale.js";
 import { applyMoraleStep, moraleAllowsOperation } from "../src/simulation/r1-morale.js";
@@ -26,7 +25,7 @@ const RULES: R1Rules = {
 };
 
 function baseState() {
-  const state = structuredClone(loadScenario(resolve(process.cwd(), "assets")).openingState);
+  const state = structuredClone(loadFixture().openingState);
   const unit = state.units["red-1st-armor"]!;
   unit.personnel = 30;
   unit.equipment = { tank: 10 };

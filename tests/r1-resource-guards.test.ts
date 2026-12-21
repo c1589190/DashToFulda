@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { resolve } from 'node:path';
-import { loadScenario } from './fixture-scenario.js';
+import { loadFixture } from './fixture-scenario.js';
 import { runR1StrikePhase, applyDueR1StrikeLossesUpTo, createR1StrikeRuntime } from '../src/simulation/r1-strike.js';
 import { runR1AirPhase } from '../src/simulation/r1-air-phase.js';
 import { runR1GroundPhase } from '../src/simulation/ground-phase.js';
@@ -11,7 +10,7 @@ import { digestOf } from '../src/storage/digest.js';
 const window = { startHour: 0, endHour: 4 };
 const rules = { version: 'R1' };
 function fixture() {
-  const state = loadScenario(resolve('assets')).openingState;
+  const state = loadFixture().openingState;
   const share: FrozenAirShare = {
     shareId: 'S', side: 'blue', theater: 'fulda', mission: 'independent-strike',
     baseId: 'blue-fulda-ab', sorties: 4, coefficient: 1, effectiveSorties: 4,

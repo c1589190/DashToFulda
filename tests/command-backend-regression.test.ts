@@ -1,3 +1,4 @@
+import { FIXTURE_SEATS } from "./fixture-scenario.js";
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { AgentToolRuntime, DEFAULT_COMMAND_TOOL_BUDGET } from '../src/runtime/agent-tool-executor.js';
@@ -25,7 +26,7 @@ test('全席预演绑定本轮已发布侦察，成功试算不生成任何正�
   refereeInput.air.shares = [];
   const before = hashFiles(env.saveDir);
   const result = service.previewCommandGroup(env.host, { scope: 'campaign', stage, refereeInput });
-  assert.equal(result.members.length, 6);
+  assert.equal(result.members.length, FIXTURE_SEATS.length);
   assert.deepEqual(result.missing, []);
   assert.equal(result.status, 'ready');
   assert.deepEqual(hashFiles(env.saveDir), before);

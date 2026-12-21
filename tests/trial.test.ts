@@ -1,12 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { executeScenarioRound } from "../src/campaign/service.js";
 import { Logger, RotatingFileSink } from "../src/logging/index.js";
 import { freezeOrders } from "../src/orders/index.js";
 import {
-  loadScenario,
+  loadFixture,
   materializeScenarioOrders,
   type ScenarioRound,
 } from "./fixture-scenario.js";
@@ -21,7 +20,7 @@ import {
 import { MemorySink, hashFiles, makeTempDir } from "./helpers.js";
 
 function prepareRound(
-  scenario: ReturnType<typeof loadScenario>,
+  scenario: ReturnType<typeof loadFixture>,
   round: ScenarioRound,
   state = scenario.openingState,
 ) {
@@ -37,7 +36,7 @@ function prepareRound(
 }
 
 test("3.2 两轮试算：三阶段共用四小时窗，首轮机场损伤只影响下一轮系数", () => {
-  const scenario = loadScenario(resolve(process.cwd(), "assets"));
+  const scenario = loadFixture();
   const saveDir = makeTempDir("trial-facilities");
   initializeStore(saveDir, structuredClone(scenario.openingState));
   const first = executeScenarioRound({
@@ -115,7 +114,7 @@ test("3.2 两轮试算：三阶段共用四小时窗，首轮机场损伤只影�
 });
 
 test("3.1 跨战区 3C 重复核销 3B 份额时拒绝试算、保留正式状态并可按编号定位日志", () => {
-  const scenario = loadScenario(resolve(process.cwd(), "assets"));
+  const scenario = loadFixture();
   const saveDir = makeTempDir("trial-duplicate");
   initializeStore(saveDir, structuredClone(scenario.openingState));
   const officialBefore = loadPublishedCampaign(saveDir, { log: false });
@@ -193,7 +192,7 @@ test("3.1 跨战区 3C 重复核销 3B 份额时拒绝试算、保留正式状�
 });
 
 test("3.1 缺少显式空中裁定与越界时间窗不静默猜测", () => {
-  const scenario = loadScenario(resolve(process.cwd(), "assets"));
+  const scenario = loadFixture();
   const frozen = prepareRound(scenario, scenario.rounds[0]!);
   const noAir = structuredClone(scenario.rounds[0]!.referee) as unknown as Record<
     string,
@@ -233,7 +232,7 @@ test("3.1 缺少显式空中裁定与越界时间窗不静默猜测", () => {
 });
 
 test("3.1 失败试算不修改传入期初副本且日志可按编号定位", () => {
-  const scenario = loadScenario(resolve(process.cwd(), "assets"));
+  const scenario = loadFixture();
   const state = structuredClone(scenario.openingState);
   const before = digestOf(state);
   const frozen = prepareRound(scenario, scenario.rounds[0]!, state);

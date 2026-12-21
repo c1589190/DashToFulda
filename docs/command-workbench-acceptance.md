@@ -18,13 +18,13 @@
 | 范围 | 结果 |
 |---|---|
 | 前三阶段复核 | `tests/command-backend-regression.test.ts` 覆盖收据与撤权、工具越席、缓存与冲突、受限情报、全席侦察绑定和只读内存试算。|
-| Chromium 六席 | `tests/command-intent-browser.test.ts` 和 `tests/command-workbench-lifecycle.test.ts` 验证无令牌、错误凭据、撤权、空席、长文、迟到响应、历史版本零请求、关闭及刷新清场、机动与冲突、无工作档隐藏入口。|
+| Chromium 全席 | `tests/integration/command-intent-browser.test.ts` 和 `tests/integration/command-workbench-lifecycle.test.ts` 验证无令牌、错误凭据、撤权、空席、长文、迟到响应、历史版本零请求、关闭及刷新清场、机动与冲突、无工作档隐藏入口。|
 | 编制显示 | 工作台沿用现有地图默认单独兵牌。`browser-acceptance` 验证总部与下级及放大后的营级兵牌。`counter-index` 测试另验远景聚合、展开与边界裁剪。|
-| 八席可控模型 | `tests/command-workbench.test.ts` 使用合成六席加两座南德总部，经 MCP 处理侦察和三种命令输入。审核旧版、采纳、重新确认，完成分派、试算、签署、发布。重启重放发布，文件摘要不变。Chromium 检查两个宽度、四种预演范围、审核版本、正式试算、键盘退出和存档只读。|
+| 八席可控模型 | `tests/integration/command-workbench.test.ts` 使用包含双方南德总部的合成样例，经 MCP 处理侦察和三种命令输入。审核旧版、采纳、重新确认，完成分派、试算、签署、发布。重启重放发布，文件摘要不变。Chromium 检查两个宽度、四种预演范围、审核版本、正式试算、键盘退出和存档只读。|
 | 真实模型 | 另建同规格临时局。沿用现有 Flash 路由，南德两席采用默认模型。第一次 8 个 DM 请求、4 个 GA 请求，首席翻译超出单项请求预算，进入待澄清，未冻结发布。随后为工具循环保留最后一次结论请求，补充全席待命翻译示例。第二次限制每席翻译 1 次，8 个 DM 请求和 8 个 GA 请求均成功，记录 12,192 tokens。两次共 28 个请求，未统计首次完整用量。|
 | 真实联调边界 | 侦察统一不出动。正式阶段限定原地待命，DM 自选内部检查事项，GA 翻译原话。脚本以各席身份核对待命类型、提交确认，主持流程使用合成裁判输入。Chromium 读取 8 条翻译并触发全局预演。签署发布到 H+4，重启重放相同发布操作，文件摘要不变。未覆盖自由对抗、实际交战消耗和多轮模型决策。|
 
-`REVIEW_SCREENSHOTS=1 node --test dist/tests/command-workbench*.test.js` 在 `.runtime/review-acceptance/` 生成合成截图。Windows Computer Use 驱动未允许浏览器附加，验收用单独的 Chromium 测试配置和浏览器协议完成。
+`REVIEW_SCREENSHOTS=1 node --test dist/tests/integration/command-workbench*.test.js` 在 `.runtime/review-acceptance/` 生成合成截图。Windows Computer Use 驱动未允许浏览器附加，验收用单独的 Chromium 测试配置和浏览器协议完成。
 
 ## 回退
 

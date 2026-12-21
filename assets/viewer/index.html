@@ -10,12 +10,14 @@
     <link rel="stylesheet" href="/formation-window.css" />
     <link rel="stylesheet" href="/review-desk.css" />
     <link rel="stylesheet" href="/command-review.css" />
+    <link rel="stylesheet" href="/chat-desk.css" />
   </head>
   <body>
     <header>
       <strong><i></i>DashToFulda</strong><span class="title">战役推演工作台</span>
       <nav>
-        <button id="review-toggle" aria-haspopup="dialog" aria-controls="review-desk">指挥所</button>
+        <button id="review-desk-toggle" aria-haspopup="dialog" aria-controls="review-desk">指挥所</button>
+        <button id="chat-toggle" aria-haspopup="dialog" aria-controls="chat-desk">席间通信</button>
         <button id="reports" aria-pressed="false">回合简报</button
         ><button id="roster" aria-pressed="false">兵力与机场</button>
         <button id="intel-toggle" aria-haspopup="dialog">情报态势</button>
@@ -93,6 +95,29 @@
         <section class="rd-side rd-blue"><h3>北约指挥部</h3><div id="review-blue"></div></section>
       </div>
     </dialog>
+    <dialog id="chat-desk" aria-labelledby="chat-title">
+      <div class="chat-bar">
+        <h2 id="chat-title">席间通信</h2>
+        <span id="chat-session">主持人只读旁观</span>
+        <button id="chat-refresh" hidden>刷新</button>
+        <button id="chat-close" aria-label="关闭席间通信并清除凭据">关闭 ×</button>
+      </div>
+      <div id="chat-message" role="status" aria-live="polite"></div>
+      <form id="chat-login" autocomplete="off">
+        <label>主持人凭据<input type="password" id="chat-token" required autocomplete="off" spellcheck="false" /></label>
+        <button class="chat-primary">连接并旁观群聊</button>
+        <p>仅真人主持人可只读旁观双方阵营频道；独审员与裁判无权访问。关闭窗口后清除凭据与当前视图。</p>
+      </form>
+      <div id="chat-app" hidden>
+        <nav id="chat-sidebar" aria-label="频道和回合"><div id="chat-channels"></div><div id="chat-rounds"></div></nav>
+        <section id="chat-main">
+          <div id="chat-main-head"><h3 id="chat-channel-title">席间通信</h3><span id="chat-channel-summary"></span></div>
+          <div id="chat-stream"></div>
+        </section>
+        <section id="chat-members-pane"><div id="chat-members"></div></section>
+      </div>
+    </dialog>
+    <script type="module" src="/chat-desk.js"></script>
     <script type="module" src="/review-desk.js"></script>
     <script type="module" src="/app.js"></script>
   </body>

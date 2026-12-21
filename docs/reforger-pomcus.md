@@ -184,7 +184,7 @@
 
 ```bash
 npm run build
-node --test dist/tests/reforger-*.test.js dist/tests/reinforcement-entry.test.js
+node --test dist/tests/reforger-*.test.js dist/tests/scenario/reinforcement-entry.test.js
 npm test
 openspec validate add-reforger-pomcus --strict
 git diff --check
@@ -196,4 +196,4 @@ git diff --check
 - 快照外置、逐轮历史、改判失签、跨进程续推与重复提交：`tests/reforger-persistence.test.ts`。
 - 白名单日志、失败标志、敏感字段与轮转：`tests/reforger-logging.test.ts`。
 - 分方投影/简报/战报权限与敌方可见性：`tests/reforger-visibility.test.ts`。
-- 正式 1980 剧本 H+312 七支逐项时间、库存与 17 项旧增援：`tests/reforger-acceptance.test.ts`、`tests/reinforcement-entry.test.ts`。
+- 正式 1980 剧本 H+312 七支逐项时间、库存与 17 项旧增援：`tests/integration/reforger-acceptance.test.ts`、`tests/scenario/reinforcement-entry.test.ts`。

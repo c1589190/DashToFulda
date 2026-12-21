@@ -1,3 +1,4 @@
+import { FIXTURE_SEATS } from "./fixture-scenario.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { RuntimeError } from "../src/runtime/errors.js";
@@ -150,7 +151,7 @@ test("研判进度按任职恢复，主推暂停、超时与接管，未完成�
   const initial = service.getActivityStatus(host);
   assert.equal(initial.active, true);
   assert.equal(initial.stage, "recon");
-  assert.equal(initial.counts.seats, 6);
+  assert.equal(initial.counts.seats, FIXTURE_SEATS.length);
   assert.equal(initial.counts.completed, 0);
   assert.equal(initial.seats.every((seat) => seat.status === "pending" && seat.recordStatus === "not_started"), true);
 

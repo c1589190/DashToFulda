@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { initializeStore } from "../src/storage/campaign-store.js";
-import { loadScenario, type ScenarioRound } from "./fixture-scenario.js";
+import { loadFixture, type ScenarioRound } from "./fixture-scenario.js";
 import { seedIntelligence, type IntelSeed } from "../src/intelligence/index.js";
 import { Logger } from "../src/logging/index.js";
 import { DecisionRuntimeService } from "../src/runtime/service.js";
@@ -28,23 +28,11 @@ export function clock() {
 
 export function setupRuntime(
   prefix: string,
-  options: { seats?: boolean; withIntel?: boolean; south?: boolean; eightSeats?: boolean } = {},
+  options: { seats?: boolean; withIntel?: boolean } = {},
 ) {
-  const scenario = loadScenario(resolve(process.cwd(), "assets"));
+  const scenario = loadFixture();
   const saveDir = makeTempDir(prefix);
   let openingState = structuredClone(scenario.openingState);
-  if (options.south || options.eightSeats) {
-    for (const side of ['blue','red'] as const) {
-      const id=`${side}-south-hq`, seat=`${side}:south` as const;
-      const source=openingState.units[`${side}-north-hq`]!;
-      openingState.formations.nodes.push({id,parent_id:`${side}-command`,side,direct:{personnel:{status:'known',value:source.personnel}}});
-      openingState.units[id]={...structuredClone(source),id,formationNodeId:id};
-      openingState.commandAssignments[id]=seat;
-      scenario.meta.seats.push(seat);
-      const actor={id:`dm-${seat}`,seat,role:'dm' as const};
-      scenario.rounds[0]!.orderSubmissions.push({id:`hold-${seat}`,campaignId:openingState.campaignId,seat,units:[],kind:'hold',preparedBy:actor,confirmedBy:actor});
-    }
-  }
   if (options.withIntel) {
     const seed = JSON.parse(
       readFileSync(join(scenario.scenarioDir, "intelligence", "opening.json"), "utf8"),
@@ -163,7 +151,7 @@ export function allNoneReconReferee(turn: number) {
   };
 }
 
-/** 将合成六席回合推进到正式命令收单阶段，供命令意图/预演测试复用。 */
+/** 将合成全席回合推进到正式命令收单阶段，供命令意图/预演测试复用。 */
 export function openOrdersStage(env: ReturnType<typeof setupRuntime>) {
   const service = env.getService();
   const host = service.authenticate(TOKENS.host);

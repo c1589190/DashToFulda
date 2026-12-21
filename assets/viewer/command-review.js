@@ -25,7 +25,7 @@ function select(id, label, choices, value, change) {
 }
 const confirmed = item => ['confirmed', 'frozen'].includes(item.status);
 export function installCommandReview({ box, win, toggle, token, campaignId, locate, onPreview, onClearPreview }) {
-  let hour, data, request, seat = '', stage = '', sequence = 0;
+  let hour, latest, data, request, seat = '', stage = '', sequence = 0;
   const versions = new Map();
   const headers = token ? { Authorization: `Bearer ${token}` } : {};
   const live = () => data?.round.openingHour === hour && hour === data?.officialHour && !data.round.published;
@@ -50,7 +50,9 @@ export function installCommandReview({ box, win, toggle, token, campaignId, loca
     const id = sequence;
     request = new AbortController();
     try {
-      const response = await fetch(`/api/runtime/${path}?${new URLSearchParams({ openingHour: hour, ...params })}`,
+      const query = new URLSearchParams(params);
+      if (path !== 'commands' || !latest) query.set('openingHour', hour);
+      const response = await fetch(`/api/runtime/${path}?${query}`,
         { headers, signal: request.signal, cache: 'no-store' });
       const body = await response.json();
       if (id !== sequence || win.hidden) return;
@@ -69,7 +71,8 @@ export function installCommandReview({ box, win, toggle, token, campaignId, loca
     win.dataset.state = 'loading';
     box.append(el('p', `正在读取 H+${hour} 命令…`));
     return get('commands', { includePreview: false }, review => {
-      if (review.campaignId !== campaignId || review.round.openingHour !== hour) throw Error('战局或回合已变化，请刷新地图');
+      const justPublished = latest && review.officialHour === hour && review.round.published && review.round.targetHour === hour;
+      if (review.campaignId !== campaignId || (review.round.openingHour !== hour && !justPublished)) throw Error('战局或回合已变化，请刷新地图');
       data = review;
       if (!data.availableSeats.includes(seat)) seat = '';
       if (!stage) stage = data.round.phase.startsWith('recon') ? 'recon' : 'orders';
@@ -138,7 +141,7 @@ export function installCommandReview({ box, win, toggle, token, campaignId, loca
     const nav = el('details', '', 'review-nav');
     nav.open = win.dataset.collapsed !== 'true';
     nav.ontoggle = () => { if (nav.isConnected) win.dataset.collapsed = String(!nav.open); };
-    nav.append(el('summary', `H+${hour} → H+${data.round.targetHour}　已确认 ${ready}/${seats.length} 席　待澄清 ${list.filter(i => i.status === 'needs_clarification').length} 条`));
+    nav.append(el('summary', `H+${data.round.openingHour} → H+${data.round.targetHour}　已确认 ${ready}/${seats.length} 席 待澄清 ${list.filter(i => i.status === 'needs_clarification').length} 条`));
     for (const side of ['blue', 'red']) {
       const row = el('div', '', `seat-strip ${side}`);
       row.append(el('b', sideName(side)));
@@ -167,7 +170,9 @@ export function installCommandReview({ box, win, toggle, token, campaignId, loca
     trials.ontoggle = () => { if (trials.open && trials.isConnected) clear(); };
     for (const trial of data.trials) trials.append(el('p', `${trial.trialId} · ${trial.status} · ${trial.createdAt}`), el('pre', JSON.stringify(trial.summary ?? trial.errorCode ?? '', null, 2)));
     box.replaceChildren(top, nav, controls, joint, trials);
-    if (!live()) box.append(el('p', `历史节点只读 · 正式时间 H+${data.officialHour}`, 'review-warning'));
+    if (!live()) box.append(el('p', data.round.openingHour !== hour
+      ? `H+${hour} 下一轮尚未开启，当前只读显示上一轮已发布命令`
+      : `历史节点只读 · 正式时间 H+${data.officialHour}`, 'review-warning'));
     if (!filtered.length) box.append(el('p', '该阶段暂无命令记录', 'review-empty'));
     for (const intent of filtered) {
       const create = () => card(intent, versions.get(intent.intentId) ?? intent.currentVersion, {
@@ -198,5 +203,5 @@ export function installCommandReview({ box, win, toggle, token, campaignId, loca
   });
   window.addEventListener('pageshow', event => { if (event.persisted && !win.hidden) load(); });
   window.addEventListener('pagehide', discard);
-  return { clear() { if (data) clear(); }, changeNode(next) { hour = next; stage = seat = ''; load(); } };
+  return { clear() { if (data) clear(); }, changeNode(next, isLatest) { hour = next; latest = isLatest; stage = seat = ''; load(); } };
 }

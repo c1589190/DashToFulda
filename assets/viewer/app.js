@@ -172,7 +172,7 @@ function render(index) {
   if (battleSite) el("terrain-query").textContent = "点选地图查看高程与坡度";
   battleSite = null;
   node = projection.nodes[index];
-  reviewController?.changeNode(node.hour);
+  reviewController?.changeNode(node.hour, index === projection.nodes.length - 1);
   const { units, airbases } = node.state,
     objects = [...units, ...airbases];
   const get = (id) => objects.find((item) => item.id === id);
@@ -435,7 +435,9 @@ async function init() {
   installIntel(data.terrain.grid, vectors, () => node.hour, south);
   controls();
   const token = readWorkbenchToken();
-  el('review-toggle').hidden = !data.commandReview;
+  for (const id of ['review-toggle', 'review-desk-toggle', 'chat-toggle']) {
+    el(id).hidden = !data.commandReview;
+  }
   if (reviewPanel && data.commandReview) {
     reviewController = installCommandReview({
       campaignId: data.campaignId,

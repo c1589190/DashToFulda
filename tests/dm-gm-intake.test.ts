@@ -9,7 +9,7 @@ import { RuntimeError } from "../src/runtime/errors.js";
 import { freezeOrders, type OrderCandidate, type OrderConfirmation } from "../src/orders/index.js";
 import { RECON_RULES, allNoneReconReferee, seatToken, setupRuntime, TOKENS } from "./runtime-helpers.js";
 
-test("两次收单：六席侦察冻结发布、正式命令冻结与发布版本绑定", () => {
+test("两次收单：全席侦察冻结发布、正式命令冻结与发布版本绑定", () => {
   const env = setupRuntime("dm-gm-intake");
   let service = env.getService();
   const host = service.authenticate(TOKENS.host);
@@ -45,7 +45,7 @@ test("两次收单：六席侦察冻结发布、正式命令冻结与发布版�
       error instanceof RuntimeError && error.code === "MISSING_SEAT_DECISION",
   );
 
-  // 补齐六席（含明确不侦察），GA 代录、各席 DM 分别确认。
+  // 补齐全席（含明确不侦察），GA 代录、各席 DM 分别确认。
   for (const seat of SEAT_IDS) {
     if (seat === "red:fulda") continue;
     const token = env.tokens[seat]!;

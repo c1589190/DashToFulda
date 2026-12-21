@@ -10,7 +10,9 @@
     {"id":"blue-command","parent_id":"fulda-theater","name":"蓝方战役总指挥部","direct":{"personnel":{"status":"known","value":60},"equipment":{}}},
     {"id":"red-command","parent_id":"fulda-theater","name":"红方战役总指挥部","direct":{"personnel":{"status":"known","value":60},"equipment":{}}},
     {"id":"blue-north-hq","parent_id":"blue-command","name":"蓝方北德指挥部","direct":{"personnel":{"status":"known","value":40},"equipment":{}}},
+    {"id":"blue-south-hq","parent_id":"blue-command","name":"蓝方南德指挥部","direct":{"personnel":{"status":"known","value":40},"equipment":{}}},
     {"id":"red-north-hq","parent_id":"red-command","name":"红方北德指挥部","direct":{"personnel":{"status":"known","value":40},"equipment":{}}},
+    {"id":"red-south-hq","parent_id":"red-command","name":"红方南德指挥部","direct":{"personnel":{"status":"known","value":40},"equipment":{}}},
     {"id":"blue-central-hq","parent_id":"blue-command","name":"蓝方富尔达指挥部","direct":{"personnel":{"status":"known","value":32},"equipment":{}}},
     {"id":"red-central-hq","parent_id":"red-command","name":"红方富尔达指挥部","direct":{"personnel":{"status":"known","value":32},"equipment":{}}},
     {

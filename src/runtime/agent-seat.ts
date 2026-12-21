@@ -31,6 +31,7 @@ export interface RunAgentSeatOptions {
   counters: ExecutorCounters;
   logger?: Logger;
   previous?: SeatAgentResult;
+  chatWake?: boolean;
 }
 
 function identify(service: DecisionRuntimeService, config: SeatAgentConfig): {
@@ -92,6 +93,7 @@ export async function runAgentSeat(options: RunAgentSeatOptions): Promise<SeatAg
   } = options;
   const result: SeatAgentResult = previous ? { ...previous } : emptyResult(config.seat);
   if (result.status === "completed") result.status = "in_progress";
+  let chatWake = options.chatWake === true;
   const initial = identify(service, config);
   if (initial.result) return { ...result, ...initial.result };
   let principal = initial.principal!;
@@ -146,12 +148,18 @@ export async function runAgentSeat(options: RunAgentSeatOptions): Promise<SeatAg
       status: "all",
     });
     const memory = service.getDecisionMemory(principal, { seat: config.seat });
+    const chat = service.getSeatChatContext(principal, {
+      seat: config.seat,
+      stage,
+      openingHour: actualOpening,
+    });
+    result.chatLatestSequence = chat.latestSequence;
     const context = service.getWorkContext(principal, { openingHour: actualOpening });
     const pendingLetters = inbox.received.filter((item) => item.status === "pending");
     const action = currentAction(context, config.seat, stage);
     const needsAction = !actionComplete(action);
     const needsDeliberation = seatInfo.recordStatus !== "completed";
-    if (!needsAction && !needsDeliberation && pendingLetters.length === 0) {
+    if (!needsAction && !needsDeliberation && pendingLetters.length === 0 && !chatWake) {
       result.status = "completed";
       return result;
     }
@@ -182,6 +190,7 @@ export async function runAgentSeat(options: RunAgentSeatOptions): Promise<SeatAg
       activity: status as unknown as Record<string, unknown>,
       inbox: inbox.received as unknown as SeatModelContext["inbox"],
       sent: inbox.sent as unknown as SeatModelContext["sent"],
+      chat,
       memory: {
         facts: [...memory.facts],
         decisions: [...memory.decisions],
@@ -239,6 +248,7 @@ export async function runAgentSeat(options: RunAgentSeatOptions): Promise<SeatAg
       durationMs: performance.now() - modelStarted,
       counts: { modelCalls: result.modelCalls, pending: pendingLetters.length },
     });
+    chatWake = false;
     let outcome: Awaited<ReturnType<typeof applySeatReply>>;
     try {
       outcome = await applySeatReply({
@@ -271,6 +281,20 @@ export async function runAgentSeat(options: RunAgentSeatOptions): Promise<SeatAg
       result.status = outcome.terminalStatus;
       return result;
     }
+    if (chat.readThrough > chat.lastReadSequence) {
+      try {
+        service.chatMarkRead(principal, {
+          operationId: `agent-chat-read:${briefing.campaignId}:H${actualOpening}:${stage}:${config.seat.replace(":", "-")}:${result.appointmentId ?? "seat"}:${chat.readThrough}`,
+          openingHour: actualOpening,
+          seat: config.seat,
+          channelId: chat.channelId,
+          lastReadSequence: chat.readThrough,
+        });
+      } catch (error) {
+        const code = toRuntimeError(error).code;
+        if (code !== "CHAT_READ_ONLY" && code !== "OPERATION_CONFLICT") throw error;
+      }
+    }
     let progress = outcome.progress;
     if (reply.wait) {
       counters.waits += 1;
@@ -299,7 +323,10 @@ export async function runAgentSeat(options: RunAgentSeatOptions): Promise<SeatAg
       }
     }
     if (!progress) {
-      result.status = "in_progress";
+      result.status =
+        !needsAction && !needsDeliberation && pendingLetters.length === 0
+          ? "completed"
+          : "in_progress";
       return result;
     }
     if (result.status === "wait_timeout") return result;

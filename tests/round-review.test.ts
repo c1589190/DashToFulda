@@ -13,12 +13,12 @@ import { prepareFrozenRound0, RECON_RULES, setupRuntime } from './runtime-helper
 const guidance = 'HOST_ONLY_GUIDANCE：按实际到场时刻审理';
 const prediction = 'SEALED_PREDICTION：核对双方原令与延迟';
 test('八席开局封存不可遗漏任一南德席',()=>{
-  const env=setupRuntime('review-eight',{south:true});
+  const env=setupRuntime('review-eight');
   const {service,host,principals}=env;
   prepareFrozenRound0(env);
   service.reviewAct(host,{...start,openingHour:0,operationId:'begin-8',expectedVersion:service.reviewGet(host).version});
   const reviewer=principals.gm2!, view=service.reviewGet(reviewer);
-  assert.equal(view.orders.length,8);
+  assert.deepEqual(view.orders.map(order => order.seat).sort(), [...env.scenario.meta.seats].sort());
   const seal={action:'seal',operationId:'seal-8',expectedVersion:view.version,prediction};
   const checks=view.orders.map(o=>({id:o.id,note:o.seat}));
   for(const side of ['red','blue']) assert.throws(()=>service.reviewAct(reviewer,{

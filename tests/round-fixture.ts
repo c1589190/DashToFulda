@@ -1,14 +1,13 @@
-import { resolve } from "node:path";
 import { freezeOrders } from "../src/orders/index.js";
 import {
-  loadScenario,
+  loadFixture,
   materializeScenarioOrders,
 } from "./fixture-scenario.js";
 import { signTrial } from "../src/simulation/signing.js";
 import { runTrial } from "../src/simulation/trial.js";
 
 export function buildSignedRound(roundIndex = 0) {
-  const scenario = loadScenario(resolve(process.cwd(), "assets"));
+  const scenario = loadFixture();
   const round = scenario.rounds[roundIndex]!;
   const state = scenario.openingState;
   const materialized = materializeScenarioOrders(round);

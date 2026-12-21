@@ -1,5 +1,4 @@
-import { resolve } from "node:path";
-import { loadScenario } from "./fixture-scenario.js";
+import { loadFixture } from "./fixture-scenario.js";
 import {
   confirmReconCandidate,
   freezeReconOrders,
@@ -42,7 +41,7 @@ export const RULES: ReconRules = {
 };
 
 export function baseState() {
-  return structuredClone(loadScenario(resolve(process.cwd(), "assets")).openingState);
+  return structuredClone(loadFixture().openingState);
 }
 
 export function dm(seat: SeatId) {

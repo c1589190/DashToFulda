@@ -1,6 +1,6 @@
 # A · DM Agent 两次先行研判与席间通信
 
-优先开发。建议变更名 `implement-dm-agent-deliberation`。在现有六席合成局完成验收，无需等待 [B 旧剧本迁移](legacy-scenario-migration.md)。主持权限与提交边界沿用 [DM–GM 工作流](decision-runtime-notes.md)。
+`implement-dm-agent-deliberation` 的程序测试按合成样例名单运行，正式剧本集成验收读取 `assets/scenario/scenario.json`。主持权限与提交边界沿用 [DM–GM 工作流](decision-runtime-notes.md)。
 
 ## 一轮怎么玩
 
@@ -16,11 +16,11 @@
 2. **接入研判和通信**。在两次收单中分别记录每席研判进度，按战局、轮次、阶段和任职恢复。支持同阵营总部与下级、同级之间的定向信件、回复、待办和限时等待。敌对阵营默认隔离。正式收单期间可继续交流。主推能查进度、暂停、处理超时与接管，换任后重新校验可见范围。
 3. **接入执行器**。按席位加载模型和独立凭据，通过应用服务或共享 MCP 操作。复用现有候选、确认、冻结和收据。限制并发、调用预算与等待时长，等待来信时释放模型并发名额。个人记忆只保留可见事实、决定、承诺和未办事项，不保存完整模型对话。诊断日志按白名单脱敏。
 
-参考 WorldSimulator 的 `packages/decision-agent/src/{activity-round,seat-mail,memory}.ts` 与 `scenarios/default/pilot/activity.mjs`。本机 `.runtime/dm/` 有六席配置和 H+0 测试局。自动化测试用独立临时局与离线模型，构建不依赖相邻仓库、本地凭据或真实模型。
+参考 WorldSimulator 的 `packages/decision-agent/src/{activity-round,seat-mail,memory}.ts` 与 `scenarios/default/pilot/activity.mjs`。自动化测试用独立临时局与离线模型，构建不依赖相邻仓库、本地凭据或真实模型。
 
 ## 首轮验收
 
-六席走完两次研判，至少一对友席互相回复，一份新侦察报告只改变获报席位的简报。中途重启后不重复发信、交单或扣账。覆盖跨阵营拒绝、换任、超时、真人接管和未完成研判的提交处理。主推正式发布一次到 H+4，下一轮能恢复各席待办。
+全部启用席位走完两次研判，至少一对友席互相回复，一份新侦察报告只改变获报席位的简报。中途重启后不重复发信、交单或扣账。覆盖跨阵营拒绝、换任、超时、真人接管和未完成研判的提交处理。主推正式发布一次到 H+4，下一轮能恢复各席待办。
 
 ## 实现状态
 
@@ -31,3 +31,14 @@
 - `agent-config.ts`、`agent-model.ts` 与 `agent-executor.ts` 按席位加载独立凭据和模型，提供离线确定性模型与 OpenAI 兼容适配器；限制并发、调用预算和等待时长，等待回信时释放模型名额，重启重跑不重复发信或交单。
 - 共享 MCP 新增 `seat_briefing`、`recon_receipt`、`activity_status`、`activity_complete`、`activity_control`、`communication_contacts`、`communication_send`、`communication_reply`、`communication_inbox`、`communication_handle`、`communication_wait`、`decision_memory_get` 与 `decision_memory_update`，GM 工作台 HTTP 接口同步接入。
 - 自动化测试使用独立临时局与离线模型，不读取相邻仓库、`.runtime/dm/` 凭据或真实模型。
+
+
+## 阵营群聊
+
+`implement-dm-agent-group-chat` 在原定向信件之外增加阵营群聊，私信、待办、研判与记忆语义保持不变。群聊消息保存在独立的 `work/chat/H###.json`，按频道维护序号、按任职维护读取进度和操作收据；缺失该文件的旧存档视为空频道。群聊写入不修改回合工作文件，也不改变原令版本、冻结摘要、裁判工作稿、独审封存、试算或正式账本。
+
+- **频道与权限。** 频道按当前剧本启用席位与有效 DM 任职动态生成（蓝方 / 红方），不硬编码席位数量。同阵营 DM 可在本方频道发送、引用回复、`@` 同阵营席位、按序号或游标增量读取、标记已读与限时等待。跨阵营读写或 `@` 返回 `CROSS_SIDE_COMMUNICATION_DENIED`；独审员、主裁与 GA 无访问权；真人主持人只读旁观双方频道，不能发言。换任后旧任职失去访问，新任职按席位权限读取历史。
+- **阶段联动。** `recon_intake` 与 `orders_intake` 期间可发言；正式命令冻结、盲审、试算、仲裁、重裁和已发布阶段只读（`CHAT_READ_ONLY`），不触发 Agent 讨论。群聊不产生命令、候选或待办，也不进入审裁材料。
+- **Agent 按需参与。** 席位执行器上下文包含本方频道最近消息、成员和未读提醒；模型动作增加 `chat` 数组（正文、`mentions`、`replyTo`、稳定 `key`）。普通群消息不会唤醒其他席位；被 `@` 或发言被引用的活跃席位按需唤醒。读取进度随席位与任职持久化，重启后不重复唤醒或追加消息，发言仍受并发、调用预算、步数、暂停、超时、接管和冻结约束。
+- **接口与工作台。** 共享 MCP 新增 `chat_channels`、`chat_read`、`chat_send`、`chat_wait`、`chat_mark_read`、`chat_history`；HTTP `/api/runtime/call` 与 `/api/runtime/chat/*` 查询路由同步接入。工作台顶栏「席间通信」为独立窗口，供主持人只读旁观双方频道、席位状态、阶段分隔和历史回合，不改造指挥所布局。
+- **日志与验收。** `runtime.chat_*` 只记录战局号、游戏时间、阶段、耗时、计数与稳定错误码，不记录消息正文、引用正文或模型上下文。程序测试使用最小合成样例覆盖权限、跨阵营、引用/`@`、增量、重启幂等、只读冻结、独审隔离与按需唤醒；正式剧本集成测试验证八席动态成员与双方南德席位参与。

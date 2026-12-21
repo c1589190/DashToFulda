@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolve } from "node:path";
 import {
   DeploymentError,
   applyTemporaryAssignment,
@@ -27,7 +26,7 @@ import {
   releaseTemporaryCommand,
   type DeploymentStateView,
 } from "../src/deployment/index.js";
-import { loadScenario } from "./fixture-scenario.js";
+import { loadFixture } from "./fixture-scenario.js";
 import { smallCampaignState } from "./deployment-fixture.js";
 
 test("B1 整师集中部署、旅/营/连独立部署、多级嵌套、归建与兵力去重", () => {
@@ -144,7 +143,7 @@ test("B2 指挥部直属兵力与所辖兵力区分（显式与旧版状态）",
   assert.equal(effectiveHq?.inherited, true);
 
   // 旧版无 deployments 状态：从 units 推导，不写盘。
-  const scenario = loadScenario(resolve(process.cwd(), "assets"));
+  const scenario = loadFixture();
   const legacy = scenario.openingState as DeploymentStateView;
   assert.equal(legacy.deployments, undefined);
   const legacyHq = getEffectiveHeadquarters(legacy, "blue-11acr");
@@ -157,7 +156,7 @@ test("B2 指挥部直属兵力与所辖兵力区分（显式与旧版状态）",
     ["blue-11acr", "blue-3ad"],
   );
   assert.equal(legacyProfile.commandedStrength.personnel.total, 32 + 140 + 130);
-  assert.equal(listIndependentDeployments(legacy).length, 12);
+  assert.equal(listIndependentDeployments(legacy).length, Object.keys(scenario.openingState.units).length);
   assert.equal(getMapEntityForUnit(legacy, "blue-11acr")?.id, "map:blue-11acr");
   assert.equal(getMapEntityForUnit(legacy, "blue-3ad")?.deploymentId, "blue-3ad");
   const nodesInMap = getFormationNodesInMapEntity(legacy, "map:blue-11acr");

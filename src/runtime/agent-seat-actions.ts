@@ -99,6 +99,29 @@ export async function applySeatReply(input: ApplySeatReplyInput): Promise<ApplyS
     result.replies += 1;
     progress = true;
   }
+  for (const item of reply.chat ?? []) {
+    if (!item || typeof item.text !== "string") {
+      throw new RuntimeError("INVALID_RUNTIME_INPUT", "群聊动作缺少正文");
+    }
+    const key =
+      item.key ??
+      hash({
+        text: item.text,
+        mentions: item.mentions ?? [],
+        replyTo: item.replyTo,
+      });
+    service.chatSend(principal, {
+      operationId: opId("chat", key),
+      openingHour: actualOpening,
+      stage,
+      seat: config.seat,
+      text: item.text,
+      ...(item.mentions ? { mentions: item.mentions } : {}),
+      ...(item.replyTo ? { replyTo: item.replyTo } : {}),
+    });
+    result.chatSends += 1;
+    progress = true;
+  }
   for (const item of reply.send ?? []) {
     const key =
       item.key ??

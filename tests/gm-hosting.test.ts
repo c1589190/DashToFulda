@@ -36,7 +36,7 @@ test("总部空 request 在收单时拒绝，航空任务限制总部与本方�
       stage: "orders", seat, candidate: { kind, units: [], airOrders: airOrders && [...airOrders] } }), { code });
   }
   assert.throws(() => service.preflightOrders(principals["red:hq"]!), { code: "PERMISSION_DENIED" });
-  assert.equal(service.preflightOrders(host).issues.length, 6);
+  assert.equal(service.preflightOrders(host).issues.length, SEAT_IDS.length);
   assert.deepEqual(service.store.readRound(0), before);
 });
 
@@ -67,7 +67,7 @@ test("正式命令预检和冻结摘要相同，工作表绑定总部决定，�
   service.signTrial(host, { operationId: "sign" });
   service.publishRound(host, { operationId: "commit" });
   const batch = { openingHour: 0, seats: [...SEAT_IDS] };
-  assert.equal(service.exportReportBatch(host, batch).reports.length, 6);
+  assert.equal(service.exportReportBatch(host, batch).reports.length, SEAT_IDS.length);
   assert.throws(() => service.exportReportBatch(principals["red:hq"]!, batch), { code: "PERMISSION_DENIED" });
   const deliveries = SEAT_IDS.map(seat => ({ seat, reportId: `report-${seat}` }));
   const attempt = { operationId: "all", openingHour: 0, deliveries };
@@ -75,7 +75,7 @@ test("正式命令预检和冻结摘要相同，工作表绑定总部决定，�
     { code: "REPORT_ALREADY_DELIVERED" });
   assert.equal(service.store.readRound(0)!.reportDeliveries.length, 0);
   const delivered = service.deliverReportBatch(host, attempt);
-  assert.equal(delivered.counts.deliveries, 6);
+  assert.equal(delivered.counts.deliveries, SEAT_IDS.length);
   assert.deepEqual(service.deliverReportBatch(host, attempt), delivered);
   assert.deepEqual(service.getRoundStatus(host).blockers, []);
 });

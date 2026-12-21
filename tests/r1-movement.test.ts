@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolve } from "node:path";
-import { loadScenario } from "./fixture-scenario.js";
+import { loadFixture } from "./fixture-scenario.js";
 import { runR1GroundPhase } from "../src/simulation/ground-phase.js";
 import { TrialError } from "../src/simulation/errors.js";
 import { digestOf } from "../src/storage/digest.js";
@@ -12,7 +11,7 @@ const RULES = { version: "R1" };
 const KM_PER_DEG = (6371 * Math.PI) / 180;
 
 function baseScenario() {
-  return loadScenario(resolve(process.cwd(), "assets"));
+  return loadFixture();
 }
 
 function referee(turn: number, movements: unknown[], extra: Record<string, unknown> = {}): RefereeInput {

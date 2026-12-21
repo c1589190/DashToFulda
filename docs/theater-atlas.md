@@ -9,7 +9,7 @@
 ```sh
 python3 scripts/build-atlas.py
 npm run build
-node --test dist/tests/atlas.test.js dist/tests/browser-acceptance.test.js
+node --test dist/tests/atlas.test.js dist/tests/integration/browser-acceptance.test.js
 node scripts/check-atlas.mjs
 ```
 

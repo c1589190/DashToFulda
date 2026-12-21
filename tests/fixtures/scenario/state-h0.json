@@ -3,6 +3,7 @@
   "hour": 0,
   "commandAssignments": {
     "red-command": "red:hq", "blue-command": "blue:hq",
+    "red-south-hq": "red:south", "blue-south-hq": "blue:south",
     "red-north-hq": "red:northag", "blue-north-hq": "blue:northag",
     "red-central-hq": "red:fulda", "blue-central-hq": "blue:fulda",
     "red-1st-armor": "red:fulda",
@@ -28,10 +29,20 @@
       "symbol":{"arm":"headquarters","echelon":"army","label":"NORTH R"},
       "location":{"lon":11.83,"lat":53.24},"personnel":40,"equipment":{},"losses":{"personnel":0,"equipment":{}}
     },
+    "red-south-hq": {
+      "id":"red-south-hq", "formationNodeId":"red-south-hq", "side":"red", "name":"红方南德指挥部",
+      "symbol":{"arm":"headquarters","echelon":"army","label":"SOUTH R"},
+      "location":{"lon":11.83,"lat":49.24},"personnel":40,"equipment":{},"losses":{"personnel":0,"equipment":{}}
+    },
     "blue-north-hq": {
       "id":"blue-north-hq", "formationNodeId":"blue-north-hq", "side":"blue", "name":"蓝方北德指挥部",
       "symbol":{"arm":"headquarters","echelon":"army","label":"NORTH B"},
       "location":{"lon":9.24,"lat":52.64},"personnel":40,"equipment":{},"losses":{"personnel":0,"equipment":{}}
+    },
+    "blue-south-hq": {
+      "id":"blue-south-hq", "formationNodeId":"blue-south-hq", "side":"blue", "name":"蓝方南德指挥部",
+      "symbol":{"arm":"headquarters","echelon":"army","label":"SOUTH B"},
+      "location":{"lon":9.24,"lat":49.64},"personnel":40,"equipment":{},"losses":{"personnel":0,"equipment":{}}
     },
     "red-central-hq": {
       "id":"red-central-hq", "formationNodeId":"red-central-hq", "side":"red", "name":"红方富尔达指挥部",

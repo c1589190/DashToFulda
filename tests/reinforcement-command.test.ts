@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadScenario } from './fixture-scenario.js';
+import { loadFixture } from './fixture-scenario.js';
 import { freezeOrders, validateSingleOrder } from '../src/orders/freeze.js';
 import type { OrderCandidate } from '../src/orders/types.js';
 import { activeSeats } from '../src/model/types.js';
@@ -8,7 +8,7 @@ import { mobilizationReferee } from './mobilization-helpers.js';
 import { runTrial } from '../src/simulation/trial.js';
 
 test('增援入场后总部调拨，下一轮由受领席发令，位置与上级不变', () => {
-  const state = loadScenario().openingState;
+  const state = loadFixture().openingState;
   const id = 'blue-3ad';
   const node = state.formations.nodes.find(n => n.id === id)!;
   node.parent_id = 'blue-command';

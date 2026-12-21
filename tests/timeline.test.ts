@@ -1,11 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolve } from "node:path";
 import { executeScenarioRound } from "../src/campaign/service.js";
 import { freezeOrders } from "../src/orders/index.js";
 import { buildTimeline } from "../src/review/timeline.js";
 import {
-  loadScenario,
+  loadFixture,
   materializeScenarioOrders,
 } from "./fixture-scenario.js";
 import { runTrial } from "../src/simulation/trial.js";
@@ -18,7 +17,7 @@ import { makeTempDir } from "./helpers.js";
 
 function runTwoRounds(
   saveDir: string,
-  scenario = loadScenario(resolve(process.cwd(), "assets")),
+  scenario = loadFixture(),
 ) {
   initializeStore(saveDir, structuredClone(scenario.openingState));
   executeScenarioRound({ saveDir, round: scenario.rounds[0]! });
@@ -131,7 +130,7 @@ test("4.3 修改合成输入重新推演后时间线变化摘要跟随结果变�
   runTwoRounds(baselineDir);
   const baseline = buildTimeline(baselineDir);
 
-  const modifiedScenario = loadScenario(resolve(process.cwd(), "assets"));
+  const modifiedScenario = loadFixture();
   modifiedScenario.rounds[0]!.referee.ground.movements[0]!.to = {
     lon: 9.73,
     lat: 50.64,
@@ -185,7 +184,7 @@ test("4.3 修改合成输入重新推演后时间线变化摘要跟随结果变�
 });
 
 test("4.3 失败或未签署试算不产生历史节点，页面链保持已有正式节点", () => {
-  const scenario = loadScenario(resolve(process.cwd(), "assets"));
+  const scenario = loadFixture();
   const saveDir = makeTempDir("timeline-unpublished");
   initializeStore(saveDir, structuredClone(scenario.openingState));
   executeScenarioRound({ saveDir, round: scenario.rounds[0]! });

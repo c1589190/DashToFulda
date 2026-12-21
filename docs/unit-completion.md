@@ -66,7 +66,7 @@
 
 ## 五、复核样例
 
-在仓库根目录运行 `npm run build`，然后执行 `node --test dist/tests/unit-completion.test.js`。测试核对样例的目录映射、编制树、已知和估算小计及缺报状态。它不验证历史真实性。
+在仓库根目录运行 `npm run build`，然后执行 `node --test dist/tests/scenario/unit-completion.test.js`。测试核对样例的目录映射、编制树、已知和估算小计及缺报状态。它不验证历史真实性。
 
 
 ## 六、全量旧账补齐结果
@@ -82,7 +82,7 @@
 
 ```bash
 npm run build
-node --test dist/tests/unit-completion.test.js
+node --test dist/tests/scenario/unit-completion.test.js
 ```
 
 测试覆盖样例以及全部 111 个目录：目录计数、编制树校验、装备目录映射、母账逐型号对账、部署实体校验、离图入场条件、`readyForPlay=false` 与 `review.md` 必备章节。

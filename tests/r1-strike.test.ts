@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolve } from "node:path";
-import { loadScenario, materializeScenarioOrders } from "./fixture-scenario.js";
+import { loadFixture, materializeScenarioOrders } from "./fixture-scenario.js";
 import { freezeOrders } from "../src/orders/index.js";
 import { runR1StrikePhase } from "../src/simulation/strike-phase.js";
 import { transitionFacilitiesR1 } from "../src/simulation/facilities.js";
@@ -16,7 +15,7 @@ const RULES = {
 };
 
 function baseScenario() {
-  return loadScenario(resolve(process.cwd(), "assets"));
+  return loadFixture();
 }
 
 function makeShare(

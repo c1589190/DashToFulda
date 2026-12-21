@@ -9,7 +9,10 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test dist/tests/*.test.js",
+    "test": "npm run build && node scripts/run-tests.mjs",
+    "test:core": "npm run build && node scripts/run-tests.mjs core",
+    "test:scenario": "npm run build && node scripts/run-tests.mjs scenario",
+    "test:integration": "npm run build && node scripts/run-tests.mjs integration",
     "scenario:pack": "python3 scripts/package_scenario.py",
     "play": "npm run build && node dist/src/demo/play.js",
     "play:mob1980": "tsc -p tsconfig.json && node dist/src/demo/play.js --mob1980",

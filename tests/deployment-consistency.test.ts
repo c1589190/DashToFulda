@@ -7,8 +7,7 @@ import {
   reattachFormation,
   validateOperationalConsistency,
 } from "../src/deployment/index.js";
-import { loadScenario } from "./fixture-scenario.js";
-import { resolve } from "node:path";
+import { loadFixture } from "./fixture-scenario.js";
 import { smallCampaignState } from "./deployment-fixture.js";
 import { deployedTotals, expectDeploymentError, snapshot } from "./deployment-helpers.js";
 
@@ -172,7 +171,7 @@ test("H2 未部署/预备部队单独核算，旧版状态可兼容校验", () =
   assert.equal(report.unassignedNodeIds.includes("bn1"), false);
   assert.equal(report.unassignedNodeIds.includes("co1"), false);
 
-  const legacy = loadScenario(resolve(process.cwd(), "assets")).openingState;
+  const legacy = loadFixture().openingState;
   const legacyReport = validateOperationalConsistency(legacy);
   assert.equal(legacyReport.ok, true);
   assert.ok(legacyReport.deployedStrength.personnel > 0);

@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolve } from "node:path";
-import { loadScenario } from "./fixture-scenario.js";
+import { loadFixture } from "./fixture-scenario.js";
 import { addReport, applyCorrection, intelligenceQuery } from "../src/intelligence/index.js";
 import { runR1GroundPhase } from "../src/simulation/ground-phase.js";
 import { closeSupportBonus } from "../src/simulation/r1-engagement.js";
@@ -13,7 +12,7 @@ import type { RefereeInput, FrozenAirShare } from "../src/simulation/types.js";
 const RULES = { version: "R1", air: { closeSupportStepSorties: 10, closeSupportStepBonus: 0.1, closeSupportCap: 0.3 } };
 
 function baseScenario() {
-  return loadScenario(resolve(process.cwd(), "assets"));
+  return loadFixture();
 }
 
 function setupState() {

@@ -36,6 +36,10 @@ export class WorkStore {
     return join(this.rootDir, "rounds", `H${padHour(openingHour)}.json`);
   }
 
+  chatPath(openingHour: number): string {
+    return join(this.rootDir, "chat", `H${padHour(openingHour)}.json`);
+  }
+
   trialPath(openingHour: number, trialId: string): string {
     return join(this.rootDir, "rounds", `H${padHour(openingHour)}`, "trials", `${trialId}.json`);
   }

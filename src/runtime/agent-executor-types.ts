@@ -40,6 +40,8 @@ export interface SeatAgentResult {
   steps: number;
   sends: number;
   replies: number;
+  chatSends: number;
+  chatLatestSequence?: number;
   handled: number;
   waits: number;
   recorded: number;
@@ -58,6 +60,8 @@ export interface DeliberationRunResult {
     maxConcurrentModelCalls: number;
     waits: number;
     waitsReleased: number;
+    chatWakes: number;
+    chatMessages: number;
     budgetExhausted: boolean;
     cycles: number;
     durationMs: number;
@@ -67,6 +71,7 @@ export interface DeliberationRunResult {
     completed: number;
     pending: number;
     modelCalls: number;
+    chatMessages: number;
   };
 }
 
@@ -105,6 +110,7 @@ export interface ExecutorCounters {
   totalCalls: number;
   waits: number;
   waitsReleased: number;
+  chatWakes: number;
   budgetExhausted: boolean;
 }
 
@@ -120,6 +126,7 @@ export function emptyResult(seat: SeatId): SeatAgentResult {
     steps: 0,
     sends: 0,
     replies: 0,
+    chatSends: 0,
     handled: 0,
     waits: 0,
     recorded: 0,

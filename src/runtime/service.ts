@@ -3,6 +3,7 @@ import { RuntimeError } from "./errors.js";
 import { resolveAuth } from "./core.js";
 import type { Principal } from "./types.js";
 import { buildRoundStatus, buildWorkContext } from "./context.js";
+import { reviewAct, reviewGet, type ReviewInput } from "./review.js";
 import type { RoundWorkFile } from "./work-types.js";
 import type { OperationReceipt } from "./types.js";
 import type { SeatId as ModelSeatId } from "../model/types.js";
@@ -16,7 +17,35 @@ import {
 
 export type { DecisionRuntimeOptions, BootstrapHostInput, OpenRoundInput } from "./service-base.js";
 
+function validateReviewHour(hour: number | undefined) {
+  if (hour !== undefined && (!Number.isSafeInteger(hour) || hour < 0)) {
+    throw new RuntimeError('INVALID_RUNTIME_INPUT', '审核回合须为非负整数');
+  }
+}
+
 export class DecisionRuntimeService extends DecisionRuntimeDeliberationService {
+  reviewGet(principal: Principal, input: { openingHour?: number } = {}) {
+    validateReviewHour(input.openingHour);
+    const campaign = this.store.readCampaign();
+    if (!campaign) throw new RuntimeError("WORK_NOT_INITIALIZED", "DM–GM 工作存档尚未初始化");
+    const auth = resolveAuth(this.deps, campaign, principal);
+    const round = this.store.readRound(this.roundFor({openingHour:input.openingHour}));
+    if (!round || round.campaignId !== campaign.campaignId) {
+      throw new RuntimeError("INVALID_ROUND_STATE", "本轮工作记录尚未开启");
+    }
+    return reviewGet({ campaign, auth, deps: this.deps }, round);
+  }
+
+  reviewAct(principal: Principal, input: ReviewInput) {
+    validateReviewHour(input.openingHour);
+    if (!Number.isSafeInteger(input.expectedVersion) || input.expectedVersion < 0) {
+      throw new RuntimeError('INVALID_RUNTIME_INPUT', '请提供审核页显示的回合版本 expectedVersion');
+    }
+    return this.roundOp(principal, this.roundFor(input), "review_act", input, ctx =>
+      reviewAct(ctx, input, ctx.round),
+    );
+  }
+
   private gmRound(principal: Principal, openingHour?: number) {
     const { campaign, auth, officialHour } = this.seatContext(principal);
     auth.require("action.return");
@@ -38,7 +67,7 @@ export class DecisionRuntimeService extends DecisionRuntimeDeliberationService {
   getWorkContext(principal: Principal, input: { openingHour?: number } = {}) {
     const campaign = this.store.readCampaign();
     if (!campaign) throw new RuntimeError("WORK_NOT_INITIALIZED", "DM–GM 工作存档尚未初始化");
-    const auth = resolveAuth(this.deps, campaign, principal);
+    const auth = this.ordinaryAuth(campaign, principal);
     auth.require("context.read");
     const officialHour = this.officialHour();
     const round = this.resolveVisibleRound(input.openingHour ?? officialHour, officialHour);
@@ -67,7 +96,7 @@ export class DecisionRuntimeService extends DecisionRuntimeDeliberationService {
   getRoundStatus(principal: Principal, input: { openingHour?: number } = {}) {
     const campaign = this.store.readCampaign();
     if (!campaign) throw new RuntimeError("WORK_NOT_INITIALIZED", "DM–GM 工作存档尚未初始化");
-    const auth = resolveAuth(this.deps, campaign, principal);
+    const auth = this.ordinaryAuth(campaign, principal);
     auth.require("context.read");
     const officialHour = this.officialHour();
     const round = this.resolveVisibleRound(input.openingHour ?? officialHour, officialHour);
@@ -116,8 +145,9 @@ export class DecisionRuntimeService extends DecisionRuntimeDeliberationService {
         if (receipt) break;
       }
     }
+    if (receipt?.method !== 'review_act') this.ordinaryAuth(campaign, principal);
     if (!receipt) throw new RuntimeError("UNKNOWN_RECEIPT", "操作收据不存在");
-    if (receipt.actorParticipantId !== auth.participant.id && !auth.host) {
+    if (receipt.actorParticipantId !== auth.participant.id && (!auth.host || receipt.method === "review_act")) {
       throw new RuntimeError("PERMISSION_DENIED", "当前身份无权读取该操作收据");
     }
     return structuredClone(receipt);

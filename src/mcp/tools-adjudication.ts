@@ -3,6 +3,8 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { DecisionRuntimeService } from "../runtime/service.js";
 import { isSeatId } from "../model/types.js";
 import type { ToolRunner } from "./runner.js";
+import { INTENSITY_LEVELS } from '../simulation/r1-intensity.js';
+import { overrideSchema } from '../runtime/review-intensity.js';
 
 const jsonObject = z.record(z.string(), z.unknown());
 const seatSchema = z.string().refine((value) => isSeatId(value), "席位无效");
@@ -10,6 +12,30 @@ const taskPhase = z.enum(["recon", "3A", "3B", "3C", "summary", "cross"]);
 const theater = z.enum(["fulda", "northag", "south"]);
 
 export function registerAdjudicationTools(server: McpServer, run: ToolRunner, service: DecisionRuntimeService) {
+  const text = z.string().trim().min(1);
+  const openingHour = z.number().int().nonnegative().optional();
+  server.registerTool("review_get", {
+    description: "按当前身份读取半自动审裁进度和获准材料。独审员只用此工具接收盲审包和揭卷；主裁在此读取主持人的事前倾向。写入后重读 version。",
+    inputSchema: { openingHour },
+  }, args => run(p => service.reviewGet(p, args)));
+  server.registerTool("review_act", {
+    description: "半自动审裁。主持人 start 指派主裁与独审并保存倾向，revise 退回重裁。独审 seal 逐令封存，试算后 review 提交 issues（空数组通过）。主裁 reply、独审 recheck 逐项答复。仲裁和最终确认仅限真人主持人在已认证的指挥所操作，之后仍需签署、发布。",
+    inputSchema: {
+      operationId: text, openingHour, expectedVersion: z.number().int().nonnegative(),
+      action: z.enum(["start", "seal", "review", "reply", "recheck", "revise"]),
+      judgeId: text.optional(), reviewerId: text.optional(), guidance: z.string().optional(),
+      prediction: text.optional(), checks: z.array(z.strictObject({id:text, note:text, intensity:z.enum(INTENSITY_LEVELS).optional()})).optional(),
+      issues: z.array(z.strictObject({id:text, eventId:text.describe("本版事件编号或 round"), reason:text})).optional(),
+      answers: z.array(z.strictObject({
+        id:text, reply:text.optional(), verdict:z.enum(["accept", "revise", "maintain"]).optional(),
+        explanation:text.optional(),
+      })).optional(),
+      scope: z.enum(["local", "full"]).optional(), eventIds: z.array(text).optional(),
+      intensityOverrides: z.array(overrideSchema).optional().describe('仅局部重裁，使用已勾选事件及有效交战段的编号指定烈度'),
+      reason: text.optional(), sourceTrialId: text.optional(),
+    },
+  }, args => run(p => service.reviewAct(p, args)));
+
   server.registerTool(
     "task_assign",
     {

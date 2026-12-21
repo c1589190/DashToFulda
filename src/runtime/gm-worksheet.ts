@@ -1,4 +1,5 @@
 import { seatSide, type SeatId } from "../model/types.js";
+import { INTENSITY_RULE } from '../simulation/r1-intensity.js';
 import { approvedShares } from "../orders/air-orders.js";
 import type { FrozenOrders, OrderCandidate } from "../orders/types.js";
 import { validateSingleOrder } from "../orders/freeze.js";
@@ -90,7 +91,10 @@ export function prepareWorksheet(ctx: RunContext, round: RoundWorkFile) {
   }
   const refereeTemplate = { turn: round.openingHour, targetTurn: round.targetHour,
     air: { shares }, ground: { movements: [], engagements: [] }, strikes: [] };
-  return { frozenDigest: frozen.digest, orders, conflicts, refereeTemplate,
+  return { frozenDigest: frozen.digest, orders, conflicts, refereeTemplate, intensityRule:INTENSITY_RULE,
+    ...(round.review && ctx.auth.participant.id === round.review.judgeId ? {
+      review: { stage: round.review.stage, guidance: round.review.guidance, revision: round.review.revision },
+    } : {}),
     pending: ["synthetic", "air.adjudication", "ground.movements", "ground.engagements", "strikes"],
     counts: { seats: orders.length, shares: shares.length, conflicts: conflicts.length } };
 }

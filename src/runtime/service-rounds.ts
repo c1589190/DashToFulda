@@ -1,7 +1,6 @@
 import type { Principal } from "./types.js";
 import { RuntimeError } from "./errors.js";
 import {
-  resolveAuth,
   requireOperationId,
   inputDigest,
   replayReceipt,
@@ -43,7 +42,7 @@ export class DecisionRuntimeRoundsService extends DecisionRuntimeServiceBase {
     if (!campaign) {
       throw new RuntimeError("WORK_NOT_INITIALIZED", "DM–GM 工作存档尚未初始化");
     }
-    const auth = resolveAuth(this.deps, campaign, principal);
+    const auth = this.ordinaryAuth(campaign, principal);
     auth.require("round.control");
     const state = loadPublishedCampaign(this.deps.saveDir, { log: false }).state;
     if (campaign.campaignId !== state.campaignId) {
@@ -209,7 +208,7 @@ export class DecisionRuntimeRoundsService extends DecisionRuntimeServiceBase {
   ) {
     const campaign = this.store.readCampaign();
     if (!campaign) throw new RuntimeError("WORK_NOT_INITIALIZED", "DM–GM 工作存档尚未初始化");
-    const auth = resolveAuth(this.deps, campaign, principal);
+    const auth = this.ordinaryAuth(campaign, principal);
     const round = this.store.readRound(this.roundFor(input));
     if (!round) throw new RuntimeError("INVALID_ROUND_STATE", "本轮工作记录尚未开启");
     const record = round.intake[input.intakeId];

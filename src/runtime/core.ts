@@ -240,7 +240,32 @@ export function executeCampaignOp<T>(
   }
 }
 
+import { openSync, closeSync, unlinkSync, mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+
 export function executeRoundOp<T>(
+  deps: ServiceDeps,
+  principal: Principal,
+  openingHour: number,
+  method: string,
+  input: object,
+  handler: (ctx: RunContext & { round: RoundWorkFile }) => T,
+): T {
+  // Both the viewer and MCP can mutate this round in separate processes.
+  const lock = deps.store.roundPath(openingHour)+'.lock';
+  mkdirSync(dirname(lock),{recursive:true});
+  let fd: number;
+  try { fd=openSync(lock,'wx'); }
+  catch(error) {
+    if ((error as NodeJS.ErrnoException).code==='EEXIST')
+      throw new RuntimeError('VERSION_CONFLICT','本轮正在写入，请刷新后重试');
+    throw error;
+  }
+  try { return runLockedRoundOp(deps,principal,openingHour,method,input,handler); }
+  finally { closeSync(fd); unlinkSync(lock); }
+}
+
+function runLockedRoundOp<T>(
   deps: ServiceDeps,
   principal: Principal,
   openingHour: number,

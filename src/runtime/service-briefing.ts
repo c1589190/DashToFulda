@@ -35,7 +35,7 @@ export class DecisionRuntimeBriefingService extends DecisionRuntimeAdjudicationS
   protected seatContext(principal: Principal) {
     const campaign = this.store.readCampaign();
     if (!campaign) throw new RuntimeError("WORK_NOT_INITIALIZED", "DM–GM 工作存档尚未初始化");
-    const auth = resolveAuth(this.deps, campaign, principal);
+    const auth = this.ordinaryAuth(campaign, principal);
     return { campaign, auth, officialHour: this.officialHour() };
   }
 

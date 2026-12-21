@@ -54,6 +54,8 @@ function validateRefereeShape(referee: RefereeInput, round: RoundWorkFile): void
   }
 }
 
+import { requireJudge } from './review.js';
+
 export function saveAdjudicationDraft(
   ctx: RunContext,
   input: DraftSaveInput,
@@ -61,6 +63,7 @@ export function saveAdjudicationDraft(
 ) {
   ctx.auth.require("adjudication.write");
   requireFrozenPhase(round);
+  requireJudge(ctx,round);
   const now = ctx.deps.now();
   const task = input.taskId
     ? round.tasks.find((item) => item.taskId === input.taskId)

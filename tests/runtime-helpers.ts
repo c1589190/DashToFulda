@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { initializeStore } from "../src/storage/campaign-store.js";
-import { FIXTURE_SEATS as SEAT_IDS, loadScenario, type ScenarioRound } from "./fixture-scenario.js";
+import { loadScenario, type ScenarioRound } from "./fixture-scenario.js";
 import { seedIntelligence, type IntelSeed } from "../src/intelligence/index.js";
 import { Logger } from "../src/logging/index.js";
 import { DecisionRuntimeService } from "../src/runtime/service.js";
@@ -28,11 +28,23 @@ export function clock() {
 
 export function setupRuntime(
   prefix: string,
-  options: { seats?: boolean; withIntel?: boolean } = {},
+  options: { seats?: boolean; withIntel?: boolean; south?: boolean } = {},
 ) {
   const scenario = loadScenario(resolve(process.cwd(), "assets"));
   const saveDir = makeTempDir(prefix);
   let openingState = structuredClone(scenario.openingState);
+  if (options.south) {
+    for (const side of ['blue','red'] as const) {
+      const id=`${side}-south-hq`, seat=`${side}:south` as const;
+      const source=openingState.units[`${side}-north-hq`]!;
+      openingState.formations.nodes.push({id,parent_id:`${side}-command`,side,direct:{personnel:{status:'known',value:source.personnel}}});
+      openingState.units[id]={...structuredClone(source),id,formationNodeId:id};
+      openingState.commandAssignments[id]=seat;
+      scenario.meta.seats.push(seat);
+      const actor={id:`dm-${seat}`,seat,role:'dm' as const};
+      scenario.rounds[0]!.orderSubmissions.push({id:`hold-${seat}`,campaignId:openingState.campaignId,seat,units:[],kind:'hold',preparedBy:actor,confirmedBy:actor});
+    }
+  }
   if (options.withIntel) {
     const seed = JSON.parse(
       readFileSync(join(scenario.scenarioDir, "intelligence", "opening.json"), "utf8"),
@@ -88,7 +100,7 @@ export function setupRuntime(
     ga: service.authenticate(TOKENS.ga),
   };
   if (options.seats !== false) {
-    for (const seat of SEAT_IDS) {
+    for (const seat of scenario.meta.seats) {
       const token = seatToken(seat);
       service.assignParticipant(host, {
         operationId: `assign-dm-${seat}`,
@@ -162,14 +174,14 @@ export function prepareFrozenRound0(env: ReturnType<typeof setupRuntime>, option
   service.grantDelegation(host, {
     operationId: "helper-ga-all",
     delegateParticipantId: "ga-1",
-    seats: [...SEAT_IDS],
+    seats: [...env.scenario.meta.seats],
   });
   service.openRound(host, {
     operationId: "helper-open",
     reconRules: RECON_RULES,
     reconDeadlineHour: 0.25,
   });
-  for (const seat of SEAT_IDS) {
+  for (const seat of env.scenario.meta.seats) {
     const recorded = service.actionRecord(ga, {
       operationId: `helper-recon-${seat}`,
       stage: "recon",

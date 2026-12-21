@@ -321,6 +321,7 @@ export interface SeatLetterRecord {
 }
 
 export interface RoundWorkFile {
+  review?: import('./review.js').RoundReview;
   schemaVersion: 1;
   campaignId: string;
   openingHour: number;

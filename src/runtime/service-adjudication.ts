@@ -1,7 +1,6 @@
 import { performance } from "node:perf_hooks";
 import { RuntimeError, toRuntimeError } from "./errors.js";
 import { readCurrentPointer } from "../storage/campaign-store.js";
-import { resolveAuth } from "./core.js";
 import type { Principal } from "./types.js";
 import type { SeatId as ModelSeatId } from "../model/types.js";
 import {
@@ -44,7 +43,7 @@ export class DecisionRuntimeAdjudicationService extends DecisionRuntimeRoundsSer
     const campaign = this.store.readCampaign();
     if (!campaign) throw new RuntimeError("WORK_NOT_INITIALIZED", "DM–GM 工作存档尚未初始化");
     try {
-      const auth = resolveAuth(this.deps, campaign, principal);
+      const auth = this.ordinaryAuth(campaign, principal);
       const result = queryIntelligenceForSeat({ auth, deps: this.deps }, input);
       this.deps.logger?.info("runtime.intelligence_query", {
         operation: "runtime",
@@ -132,7 +131,7 @@ export class DecisionRuntimeAdjudicationService extends DecisionRuntimeRoundsSer
   ) {
     const campaign = this.store.readCampaign();
     if (!campaign) throw new RuntimeError("WORK_NOT_INITIALIZED", "DM–GM 工作存档尚未初始化");
-    const auth = resolveAuth(this.deps, campaign, principal);
+    const auth = this.ordinaryAuth(campaign, principal);
     auth.require("trial.run");
     const round = this.store.readRound(this.roundFor(input));
     if (!round) throw new RuntimeError("INVALID_ROUND_STATE", "本轮工作记录尚未开启");
@@ -261,7 +260,7 @@ export class DecisionRuntimeAdjudicationService extends DecisionRuntimeRoundsSer
     const started = performance.now();
     const campaign = this.store.readCampaign();
     if (!campaign) throw new RuntimeError("WORK_NOT_INITIALIZED", "DM–GM 工作存档尚未初始化");
-    const auth = resolveAuth(this.deps, campaign, principal);
+    const auth = this.ordinaryAuth(campaign, principal);
     const result = seatReport({ auth, deps: this.deps }, input);
     this.deps.logger?.info("runtime.report_export", {
       operation: "runtime",

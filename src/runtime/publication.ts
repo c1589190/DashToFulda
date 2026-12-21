@@ -27,6 +27,8 @@ function signerStillAuthorized(ctx: RunContext, participantId: string): boolean 
   );
 }
 
+import { requireApproval } from './review.js';
+
 export function publishRound(
   ctx: RunContext,
   input: PublishRoundInput,
@@ -41,6 +43,7 @@ export function publishRound(
   }
   requireRoundVersion(round, input.expectedVersion);
   const signed = round.signed;
+  requireApproval(ctx,round,signed.trialId,signed.digest);
   if (signed.signerId === "gm-synthetic" || signed.signerParticipantId === "gm-synthetic") {
     throw new RuntimeError("SYNTHETIC_SIGNER_FORBIDDEN", "演示默认签署人不能正式发布");
   }

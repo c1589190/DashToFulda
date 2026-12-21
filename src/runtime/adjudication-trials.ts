@@ -1,4 +1,8 @@
 import { bindAirOrders } from "./gm-worksheet.js";
+import { checkIntensityOverrides } from './review-intensity.js';
+import { checkTrialIntensity } from '../simulation/r1-intensity.js';
+import { requireJudge, requireApproval, reviewedFile, submitForReview } from './review.js';
+import { checkReplay, checkReplayResult } from './review-replay.js';
 import { digestOf } from "../storage/digest.js";
 import { computeResultDigest, signTrial, verifySignature } from "../simulation/signing.js";
 import { R1DraftStore } from "../simulation/r1-draft-store.js";
@@ -94,6 +98,7 @@ export function runRoundTrial(
 ) {
   ctx.auth.require("trial.run");
   requireFrozenPhase(round);
+  requireJudge(ctx,round);
   const frozenOrders = requireFrozenOrders(round);
   if (input.taskId) {
     const task = round.tasks.find((item) => item.taskId === input.taskId);
@@ -119,6 +124,9 @@ export function runRoundTrial(
   }
   validateRefereeShape(refereeInput, round);
   bindAirOrders(frozenOrders, refereeInput);
+  const revision=round.review?.revision;
+  const source=revision && reviewedFile(ctx,round,revision.sourceTrialId);
+  if (revision && source) checkReplay(source.refereeInput,refereeInput,revision.scope,revision.eventIds);
   if (input.trialId !== undefined && !/^[A-Za-z0-9_.-]{1,64}$/.test(input.trialId)) {
     throw new RuntimeError("INVALID_RUNTIME_INPUT", "试算编号格式无效");
   }
@@ -139,6 +147,7 @@ export function runRoundTrial(
   }
   let result: TrialResult;
   try {
+    checkTrialIntensity(refereeInput);
     result = runTrial(state, frozenOrders, refereeInput, {
       trialId,
       ...(ctx.deps.logger ? { logger: ctx.deps.logger } : {}),
@@ -172,6 +181,8 @@ export function runRoundTrial(
       counts: { trials: round.trials.length, failed: 1 },
     };
   }
+  if (revision && source) checkReplayResult(source.result,result,revision.scope,revision.eventIds);
+  checkIntensityOverrides(round,result,refereeInput);
   const resultDigest = computeResultDigest(result);
   const previousRecord = [...round.trials]
     .reverse()
@@ -224,6 +235,7 @@ export function runRoundTrial(
   });
   round.trials.push(record);
   invalidateSignature(round);
+  submitForReview(ctx,round,record);
   return {
     status: "completed" as const,
     trialId,
@@ -266,6 +278,7 @@ export function signRoundTrial(
     ? completed.find((item) => item.trialId === input.trialId)
     : completed[completed.length - 1];
   if (!record) throw new RuntimeError("TRIAL_NOT_COMPLETED", "没有可签署的已完成试算");
+  requireApproval(ctx,round,record.trialId,record.resultDigest!);
   const draft = round.drafts.find((item) => item.draftId === record.draftId);
   if (record !== completed[completed.length - 1] ||
       (record.draftId && draft?.currentVersion !== record.draftVersion) ||

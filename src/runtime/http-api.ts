@@ -27,6 +27,10 @@ const METHOD_MAP: Record<string, keyof DecisionRuntimeService> = {
   recon_freeze: "freezeRecon",
   recon_publish: "publishRecon",
   round_freeze: "freezeOrders",
+  review_get: "reviewGet",
+  review_act: "reviewAct",
+  round_preflight: "preflightOrders",
+  adjudication_prepare: "prepareAdjudication",
   task_assign: "assignTask",
   task_update: "updateTask",
   adjudication_save_draft: "saveAdjudicationDraft",
@@ -276,15 +280,17 @@ export async function handleRuntimeApi(
     }
     if (method === "POST" && url.pathname === "/api/runtime/call") {
       const body = (await readBody(req)) as { method?: unknown; input?: unknown };
-      if (typeof body.method !== "string" || !body.method.trim()) {
+      if (!body || typeof body.method !== "string" || !body.method.trim()) {
         throw new RuntimeError("INVALID_RUNTIME_INPUT", "缺少调用的方法名");
       }
-      const key = METHOD_MAP[body.method];
+      const key = Object.hasOwn(METHOD_MAP, body.method) ? METHOD_MAP[body.method] : undefined;
       if (!key) {
         throw new RuntimeError("INVALID_RUNTIME_INPUT", "工作台不允许调用该方法");
       }
-      const input =
-        body.input && typeof body.input === "object" ? (body.input as Record<string, unknown>) : {};
+      if (body.input !== undefined && (!body.input || typeof body.input !== 'object' || Array.isArray(body.input))) {
+        throw new RuntimeError('INVALID_RUNTIME_INPUT', '工作台参数须为对象');
+      }
+      const input = body.input ?? {};
       const target = service[key] as unknown as (
         principal: Principal,
         input?: unknown,

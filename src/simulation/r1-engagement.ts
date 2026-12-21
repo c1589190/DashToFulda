@@ -6,6 +6,7 @@ import { assessEngagementIntelligence } from "../intelligence/assessment.js";
 import { IntelligenceError, type EngagementIntelligenceOutcome, type ReportDraft } from "../intelligence/types.js";
 import { applyLoss, validGeoPoint } from "./ground-loss.js";
 import { TrialError } from "./errors.js";
+import { lossFactor, validateIntensity } from './r1-intensity.js';
 import {
   assertDecisionTime,
   assertReconOccupancy,
@@ -402,7 +403,7 @@ function processLossSide(
     const modProductSegment = sumModifiers(segmentMods);
     const modProduct = modProductBase.product * modProductSegment.product;
     const diceMult = diceMultiplierFor(side, dice);
-    const factor = rate * modProduct * diceMult;
+    const {factor,intensity}=lossFactor(engagement,segmentInput,engagementMods,segmentMods,rate,modProduct,diceMult,exposure.personnel);
     const personnelRaw = exposure.personnel * factor;
     const personnelLoss = roundHalfEven(personnelRaw);
     if (personnelLoss > exposure.personnel) {
@@ -451,6 +452,7 @@ function processLossSide(
       endHour: segment.endHour,
       exposure,
       baseRate: rate,
+      ...(intensity ? {intensity} : {}),
       modifiers: {
         engagement: engagementMods ?? null,
         segment: segmentMods ?? null,
@@ -529,6 +531,7 @@ export function runR1Engagements(
         throw new TrialError("DUPLICATE_ENGAGEMENT", "3B", "交战编号重复或缺失");
       }
       seenIds.add(engagement.id);
+      validateIntensity(engagement);
       if (engagement.theater !== "fulda" && engagement.theater !== "northag" && engagement.theater !== "south") {
         throw new TrialError("INVALID_REFEREE_INPUT", "3B", "交战战区无效");
       }
@@ -632,8 +635,6 @@ export function runR1Engagements(
             ...(engagement.attackerLossRate !== undefined ? { attackerLossRate: engagement.attackerLossRate } : {}),
             ...(engagement.defenderLossRate !== undefined ? { defenderLossRate: engagement.defenderLossRate } : {}),
             ...(engagement.baseLossRate !== undefined ? { baseLossRate: engagement.baseLossRate } : {}),
-            ...(engagement.attackerModifiers ? { attackerModifiers: engagement.attackerModifiers } : {}),
-            ...(engagement.defenderModifiers ? { defenderModifiers: engagement.defenderModifiers } : {}),
           },
         });
       }

@@ -8,11 +8,13 @@
     <link rel="stylesheet" href="/workspace.css" />
     <link rel="stylesheet" href="/intel.css" />
     <link rel="stylesheet" href="/formation-window.css" />
+    <link rel="stylesheet" href="/review-desk.css" />
   </head>
   <body>
     <header>
       <strong><i></i>DashToFulda</strong><span class="title">战役推演工作台</span>
       <nav>
+        <button id="review-toggle" aria-haspopup="dialog" aria-controls="review-desk">指挥所</button>
         <button id="reports" aria-pressed="false">回合简报</button
         ><button id="roster" aria-pressed="false">兵力与机场</button>
         <button id="intel-toggle" aria-haspopup="dialog">情报态势</button>
@@ -68,6 +70,28 @@
         </div>
         <output id="terrain-query">点选地图查看高程与坡度 · 滚轮缩放 · 拖动平移</output>
     </div>
+    <dialog id="review-desk" aria-labelledby="review-title">
+      <div class="rd-bar">
+        <h2 id="review-title">指挥所</h2>
+        <span id="review-session">半自动推演</span>
+        <button id="review-refresh" hidden>刷新进度</button>
+        <button id="review-close" aria-label="关闭指挥所并断开连接">关闭 ×</button>
+      </div>
+      <div id="review-message" role="status" aria-live="polite"></div>
+      <div id="review-columns">
+        <section class="rd-side rd-red"><h3>华约指挥部</h3><div id="review-red"></div></section>
+        <section class="rd-judge"><h3>裁判 · 回合管理</h3>
+          <form id="review-login" autocomplete="off">
+            <label>主持人或裁判凭据<input type="password" id="review-token" required autocomplete="off" spellcheck="false" /></label>
+            <button class="rd-primary">连接当前战局</button>
+            <p>使用本局授予的连接凭据。关闭指挥所后清除凭据和当前视图。</p>
+          </form>
+          <div id="review-controls"></div>
+        </section>
+        <section class="rd-side rd-blue"><h3>北约指挥部</h3><div id="review-blue"></div></section>
+      </div>
+    </dialog>
+    <script type="module" src="/review-desk.js"></script>
     <script type="module" src="/app.js"></script>
   </body>
 </html>

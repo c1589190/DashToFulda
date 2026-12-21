@@ -487,6 +487,7 @@ export interface R1LossParameters {
 }
 
 export interface R1EngagementSegmentInput {
+  intensity?: import('./r1-intensity.js').IntensityInput;
   segmentId?: string;
   startHour: number;
   endHour: number;
@@ -502,6 +503,7 @@ export interface R1EngagementSegmentInput {
 }
 
 export interface R1EngagementExtension {
+  intensity?: import('./r1-intensity.js').IntensityInput;
   actionId?: string;
   taskId?: string;
   terrain?: string;

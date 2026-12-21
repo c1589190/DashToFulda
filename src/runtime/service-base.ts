@@ -1,6 +1,6 @@
 import { performance } from "node:perf_hooks";
 import type { Logger } from "../logging/logger.js";
-import { loadPublishedCampaign } from "../storage/campaign-store.js";
+import { loadPublishedCampaign, readCurrentPointer } from "../storage/campaign-store.js";
 import { RuntimeError, toRuntimeError } from "./errors.js";
 import {
   executeCampaignOp,
@@ -68,6 +68,21 @@ export class DecisionRuntimeServiceBase {
 
   protected officialHour(): number {
     return loadPublishedCampaign(this.deps.saveDir, { log: false }).state.hour;
+  }
+
+  // Resolve the live round, never a client-supplied historical hour, for isolation.
+  protected ordinaryAuth(campaign: CampaignWorkFile, principal: Principal) {
+    const auth = resolveAuth(this.deps, campaign, principal);
+    if (!auth.host && auth.gm) {
+      this.requireOrdinaryAccess(principal, this.store.readRound(readCurrentPointer(this.deps.saveDir).hour));
+    }
+    return auth;
+  }
+
+  private requireOrdinaryAccess(principal: Principal, round: RoundWorkFile | null) {
+    if (round?.review?.reviewerId === principal.participantId && round.phase !== 'published') {
+      throw new RuntimeError('PERMISSION_DENIED', '本轮独审员请通过 review_get 读取获准的审核材料');
+    }
   }
 
   protected roundFor(input: { openingHour?: number; operationId?: string }): number {
@@ -171,6 +186,8 @@ export class DecisionRuntimeServiceBase {
     handler: (ctx: RunContext) => T,
     options: { skipEntityVersion?: boolean } = {},
   ): T {
+    const campaign = this.store.readCampaign();
+    if (campaign) this.ordinaryAuth(campaign, principal);
     return executeCampaignOp(this.deps, principal, method, input, handler, options);
   }
 
@@ -181,7 +198,15 @@ export class DecisionRuntimeServiceBase {
     input: object,
     handler: (ctx: RunContext & { round: RoundWorkFile }) => T,
   ): T {
-    return executeRoundOp(this.deps, principal, openingHour, method, input, handler);
+    // Check before the operation-receipt replay path, then again on the locked round.
+    if (method !== 'review_act') {
+      const campaign = this.store.readCampaign();
+      if (campaign) this.ordinaryAuth(campaign, principal);
+    }
+    return executeRoundOp(this.deps, principal, openingHour, method, input, ctx => {
+      if (method !== 'review_act') this.requireOrdinaryAccess(principal, ctx.round);
+      return handler(ctx);
+    });
   }
 
   assignParticipant(principal: Principal, input: AssignParticipantInput) {

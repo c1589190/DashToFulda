@@ -5,6 +5,7 @@ import { loadScenario } from "./fixture-scenario.js";
 import { addReport, applyCorrection, intelligenceQuery } from "../src/intelligence/index.js";
 import { runR1GroundPhase } from "../src/simulation/ground-phase.js";
 import { closeSupportBonus } from "../src/simulation/r1-engagement.js";
+import { checkTrialIntensity, INTENSITY_LEVELS } from '../src/simulation/r1-intensity.js';
 import { TrialError } from "../src/simulation/errors.js";
 import { digestOf } from "../src/storage/digest.js";
 import type { RefereeInput, FrozenAirShare } from "../src/simulation/types.js";
@@ -77,6 +78,53 @@ function refereeWith(engagements: unknown[]): RefereeInput {
     r1: { rulings: [], events: [] },
   } as RefereeInput;
 }
+
+function intensitySample(extra: Record<string,unknown>) {
+  const state=setupState();
+  for (const id of ['red-1st-armor','blue-11acr']) {
+    state.units[id]!.personnel=1000;
+    state.formations.nodes.find(n=>n.id===id)!.direct.personnel.value=1000;
+  }
+  const exposure={personnel:1000,equipment:{tank:10}};
+  const ref=refereeWith([{id:'I1',theater:'fulda',attackerUnit:'red-1st-armor',defenderUnit:'blue-11acr',
+    startHour:1,endHour:3,baseLossRate:.1,attackerExposure:exposure,defenderExposure:exposure,
+    dice:[3,4],terrain:'clear',outcome:'encounter',...extra}]);
+  return {ref,run:()=>runR1GroundPhase(state,ref,{startHour:0,endHour:4},new Map(),{},{}).engagements[0]!};
+}
+
+test('同骰四档，双方共用烈度但各用自己的损率；连续接触按余量扣账',()=>{
+  const single=[],double=[];
+  for(const level of INTENSITY_LEVELS){
+    const intensity={level,reason:'合成测试，核对续战'};
+    const {ref,run}=intensitySample({intensity,defenderLossRate:.2});
+    checkTrialIntensity(ref);
+    const output=run();
+    const loss=output.combatants![0]!.loss.personnel;
+    single.push(loss);
+    assert.equal(output.combatants![1]!.loss.personnel,loss*2);
+    const left={personnel:1000-loss,equipment:{}};
+    const next=intensitySample({intensity,segments:[{startHour:1,endHour:2},
+      {startHour:2,endHour:3,attackerExposure:left,defenderExposure:left}]}).run();
+    double.push(next.combatants![0]!.loss.personnel);
+  }
+  assert.deepEqual(single,[100,115,140,170]);
+  assert.deepEqual(double,[190,217,260,311]);
+});
+
+test('烈度只取一档，具名修正只计一次，取整前拒绝超额',()=>{
+  const intensity={level:'high',reason:'多批次持续接续'};
+  const sample=intensitySample({intensity,attackerModifiers:{special:1.2}}).run();
+  assert.equal(sample.combatants![0]!.loss.personnel,168);
+  assert.equal(sample.combatants![0]!.loss.equipment.tank,2);
+  assert.equal(intensitySample({intensity,segments:[{startHour:1,endHour:3,intensity:{level:'low',reason:'短暂接触'}}]}).run().combatants![0]!.loss.personnel,100);
+  assert.throws(()=>checkTrialIntensity(intensitySample({}).ref),{code:'NEEDS_RULING'});
+  for (const extra of [{attackerModifiers:[1.5]},{attackerModifiers:{intensity:1.5}},
+    {attackerModifiers:{smoke:1.1},segments:[{startHour:1,endHour:3,attackerModifiers:{Smoke:1.3}}]},
+    {intensity:{level:'extreme',reason:'  '}},{intensity:{...intensity,multiplier:2}},{noLoss:true}]) {
+    assert.throws(()=>intensitySample({intensity,...extra}).run(),{code:'INVALID_REFEREE_INPUT'});
+  }
+  assert.throws(()=>intensitySample({intensity,baseLossRate:.715,attackerExposure:{personnel:1}}).run(),{code:'INVALID_LOSS'});
+});
 
 test("B2 近援同口径、情报去重与双方损失/累计加权战力", () => {
   assert.equal(closeSupportBonus(5, { stepSorties: 10, stepBonus: 0.1, cap: 0.3 }), 0);

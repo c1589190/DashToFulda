@@ -11,6 +11,7 @@ import type {
   IntakeStage,
   OperationReceipt,
 } from "./types.js";
+import type { CommandIntentAssessment, CommandInterpretation } from "./command-intent-types.js";
 
 export type RoundPhase =
   | "recon_intake"
@@ -332,6 +333,10 @@ export interface RoundWorkFile {
   updatedAt: string;
   reconConfig: ReconRoundConfig;
   intake: Record<string, IntakeRecord>;
+  /** 可选：旧存档缺省时按无命令意图处理。 */
+  commandInterpretations?: Record<string, CommandInterpretation>;
+  /** 可选：按回合保存的语义审核意见；旧存档缺省为空。 */
+  commandAssessments?: Record<string, CommandIntentAssessment>;
   frozenRecon?: FrozenReconOrders;
   reconPublication?: ReconPublicationRef;
   frozenOrders?: FrozenOrders;

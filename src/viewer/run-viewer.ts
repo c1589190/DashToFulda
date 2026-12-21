@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 import { listenViewerServer } from "./server.js";
+import { DecisionRuntimeService } from "../runtime/service.js";
 
 function parseArgs(argv: string[], defaults: Startup['viewer']): {
   saveDir: string;
@@ -41,6 +42,10 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   const scenarioAssets = resolve(config.assetsDir);
+  const workFile = resolve(args.saveDir, "work", "campaign.json");
+  const runtime = existsSync(workFile)
+    ? new DecisionRuntimeService({ saveDir: args.saveDir })
+    : undefined;
   const running = await listenViewerServer({
     saveDir: args.saveDir,
     terrainDir: resolve(scenarioAssets, "terrain"),
@@ -48,6 +53,7 @@ async function main(): Promise<void> {
     viewerAssetsDir: resolve(scenarioAssets, "viewer"),
     host: args.host,
     port: args.port,
+    ...(runtime ? { runtime } : {}),
   });
   console.log(`DashToFulda 只读复盘已启动：${running.url}`);
   console.log(`读取存档：${args.saveDir}`);

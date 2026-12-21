@@ -2,12 +2,14 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { buildViewerProjection } from "../review/projection.js";
+import { isIPv4 } from 'node:net';
 import { commandGroups } from './command-groups.js';
 import { intelligenceFrame } from './intelligence.js';
 import { publishedOrbat } from "./orbat.js";
 import { TheaterAtlas } from '../terrain/atlas.js';
 import { TerrainRaster } from "../terrain/raster.js";
 import type { DecisionRuntimeService } from "../runtime/service.js";
+import type { Principal } from "../runtime/types.js";
 import { handleRuntimeApi } from "../runtime/http-api.js";
 
 export interface ViewerServerOptions {
@@ -53,6 +55,10 @@ const STATIC_FILES: Record<string, { file: string; contentType: string }> = {
   "/review-desk.css": { file: "review-desk.css", contentType: "text/css; charset=utf-8" },
   "/atlas.js": { file: "atlas.js", contentType: "text/javascript; charset=utf-8" },
   "/command-overlay.js": { file: "command-overlay.js", contentType: "text/javascript; charset=utf-8" },
+  '/command-cards.js': { file: 'command-cards.js', contentType: 'text/javascript; charset=utf-8' },
+  "/command-review.js": { file: "command-review.js", contentType: "text/javascript; charset=utf-8" },
+  "/command-preview-overlay.js": { file: "command-preview-overlay.js", contentType: "text/javascript; charset=utf-8" },
+  "/command-review.css": { file: "command-review.css", contentType: "text/css; charset=utf-8" },
   "/poster.html": { file: "poster.html", contentType: "text/html; charset=utf-8" },
   "/poster.js": { file: "poster.js", contentType: "text/javascript; charset=utf-8" },
   "/poster-map.js": { file: "poster-map.js", contentType: "text/javascript; charset=utf-8" },
@@ -96,6 +102,19 @@ export function createViewerServer(options: ViewerServerOptions): Server {
   const atlasDir = resolve(options.atlasDir ?? (
     existsSync(resolve('.runtime/atlas/manifest.json')) ? '.runtime/atlas' : 'assets/atlas'
   ));
+  const viewerHost = options.host ?? "127.0.0.1";
+  const local = (address = '') => {
+    const ip = address.replace(/^::ffff:/, '');
+    return ip === '::1' || (isIPv4(ip) && ip.startsWith('127.'));
+  };
+  function localReviewer(req: IncomingMessage): Principal | undefined {
+    if (!(viewerHost === 'localhost' || local(viewerHost)) || !local(req.socket.localAddress) ||
+        !local(req.socket.remoteAddress) || !/^(localhost|127(?:\.\d+){3}|\[::1\])(:\d+)?$/i.test(req.headers.host ?? '') ||
+        (req.headers['sec-fetch-site'] && !['same-origin', 'none'].includes(String(req.headers['sec-fetch-site'])))) return;
+    const appointment = options.runtime?.store.readCampaign()?.appointments.find(item =>
+      item.status === 'active' && (item.role === 'host' || item.role === 'gm'));
+    if (appointment) return { participantId: appointment.participantId };
+  }
   const atlas = existsSync(resolve(atlasDir, 'manifest.json')) ? new TheaterAtlas(atlasDir) : undefined;
   const raster = TerrainRaster.loadFromDirectory(terrainDir);
   const staticBodies = new Map<string, { body: Buffer; contentType: string }>();
@@ -115,7 +134,7 @@ export function createViewerServer(options: ViewerServerOptions): Server {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     const pathname = url.pathname;
     if (options.runtime && pathname.startsWith("/api/runtime/")) {
-      void handleRuntimeApi(req, res, options.runtime);
+      void handleRuntimeApi(req, res, options.runtime, () => localReviewer(req));
       return;
     }
     if (method !== "GET") {
@@ -195,7 +214,7 @@ export function createViewerServer(options: ViewerServerOptions): Server {
           scenarioDir,
         });
         for (const node of projection.nodes) attachGroups(projection.campaignId, node.state.units);
-        sendJson(res, 200, projection);
+        sendJson(res, 200, { ...projection, commandReview: Boolean(options.runtime?.store.readCampaign()) });
       } catch {
         sendJson(res, 503, {
           errorCode: "SAVE_NOT_READY",

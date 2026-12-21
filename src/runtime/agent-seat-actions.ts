@@ -38,7 +38,7 @@ export interface ApplySeatReplyOutcome {
   terminalStatus?: "paused" | "timed_out";
 }
 
-export function applySeatReply(input: ApplySeatReplyInput): ApplySeatReplyOutcome {
+export async function applySeatReply(input: ApplySeatReplyInput): Promise<ApplySeatReplyOutcome> {
   const {
     service,
     principal,
@@ -142,7 +142,15 @@ export function applySeatReply(input: ApplySeatReplyInput): ApplySeatReplyOutcom
       if (code !== "DELIBERATION_ALREADY_COMPLETED") throw error;
     }
   }
-  if ((reply.candidate || reply.confirmDigest) && reply.submit !== false && reply.complete !== false) {
+  const explicitText =
+    typeof reply.originalText === "string" && reply.originalText.trim()
+      ? reply.originalText.trim()
+      : undefined;
+  if (
+    (reply.candidate || reply.confirmDigest || explicitText) &&
+    reply.submit !== false &&
+    reply.complete !== false
+  ) {
     const refreshed = service.getWorkContext(principal, { openingHour: actualOpening });
     let actionNow = currentAction(refreshed, config.seat, stage);
     if (!actionComplete(actionNow)) {
@@ -153,46 +161,114 @@ export function applySeatReply(input: ApplySeatReplyInput): ApplySeatReplyOutcom
       }
       if (actionNow?.status === "awaiting_confirmation" &&
           (!reply.confirmDigest || reply.confirmDigest !== actionNow.contentDigest || reply.candidate)) {
-        throw new RuntimeError("STALE_CONFIRMATION", "需明确确认本席已查阅的草稿摘要");
+        if (reply.candidate || reply.confirmDigest || explicitText) {
+          throw new RuntimeError("STALE_CONFIRMATION", "需明确确认本席已查阅的草稿摘要");
+        }
       }
       if (!actionNow || actionNow.status === "returned") {
-        if (!reply.candidate) throw new RuntimeError("STALE_CONFIRMATION", "缺少可确认的候选");
-        const recorded = service.actionRecord(principal, {
-          operationId: opId(
-            `${stage}-record`,
-            hash({ candidate: reply.candidate, intakeId: actionNow?.intakeId, version: actionNow?.version }),
-          ),
-          openingHour: actualOpening,
-          stage,
-          seat: config.seat,
-          ...(actionNow ? { intakeId: actionNow.intakeId, expectedVersion: actionNow.version } : {}),
-          candidate: reply.candidate as never,
+        if (!reply.candidate && !explicitText) {
+          throw new RuntimeError("STALE_CONFIRMATION", "缺少可确认的候选");
+        }
+        const key = hash({
+          candidate: reply.candidate,
+          originalText: explicitText,
+          intakeId: actionNow?.intakeId,
+          version: actionNow?.version,
         });
+        let submitted;
+        if (actionNow?.intentId && actionNow.status === "returned") {
+          const existing = service.getCommandIntent(principal, {
+            intentId: actionNow.intentId,
+            openingHour: actualOpening,
+          });
+          submitted = await service.updateCommandIntent(principal, {
+            operationId: opId(`${stage}-intent-update`, key),
+            openingHour: actualOpening,
+            intentId: actionNow.intentId,
+            expectedVersion: existing.currentVersion,
+            ...(explicitText !== undefined ? { originalText: explicitText } : {}),
+            ...(reply.candidate ? { candidate: reply.candidate as never } : {}),
+          });
+        } else {
+          submitted = await service.submitCommandIntent(principal, {
+            operationId: opId(`${stage}-intent-submit`, key),
+            openingHour: actualOpening,
+            stage,
+            seat: config.seat,
+            ...(explicitText !== undefined ? { originalText: explicitText } : {}),
+            ...(reply.candidate ? { candidate: reply.candidate as never } : {}),
+          });
+        }
         result.recorded += 1;
-        actionNow = {
-          intakeId: recorded.intakeId,
-          status: recorded.status,
-          version: recorded.version,
-          contentDigest: recorded.contentDigest,
-        };
         progress = true;
+        if (
+          submitted.status === "awaiting_confirmation" &&
+          submitted.intakeId &&
+          submitted.intakeVersion !== undefined &&
+          submitted.intakeContentDigest
+        ) {
+          actionNow = {
+            intakeId: submitted.intakeId,
+            intentId: submitted.intentId,
+            intentVersion: submitted.version,
+            intentContentDigest: submitted.contentDigest,
+            status: submitted.status,
+            version: submitted.intakeVersion,
+            contentDigest: submitted.intakeContentDigest,
+          };
+        } else {
+          actionNow = undefined;
+        }
       }
-      if (actionNow && actionNow.status === "awaiting_confirmation") {
-        service.actionConfirm(principal, {
-          operationId: opId(
-            `${stage}-confirm`,
-            hash({
-              intakeId: actionNow.intakeId,
-              version: actionNow.version,
-              digest: actionNow.contentDigest,
-            }),
-          ),
-          openingHour: actualOpening,
-          intakeId: actionNow.intakeId,
-          expectedVersion: actionNow.version,
-          candidateVersion: actionNow.version,
-          ...(actionNow.contentDigest ? { contentDigest: actionNow.contentDigest } : {}),
-        });
+      const explicitDecision = Boolean(reply.candidate || reply.confirmDigest);
+      if (actionNow && actionNow.status === "awaiting_confirmation" && explicitDecision) {
+        if (actionNow.intentId) {
+          const intent = service.getCommandIntent(principal, {
+            intentId: actionNow.intentId,
+            openingHour: actualOpening,
+          });
+          if (
+            intent.intakeId !== actionNow.intakeId ||
+            (actionNow.contentDigest !== undefined &&
+              intent.versions.find((item) => item.version === intent.currentVersion)
+                ?.intakeContentDigest !== actionNow.contentDigest)
+          ) {
+            throw new RuntimeError("STALE_CONFIRMATION", "命令意图与行动候选版本不一致");
+          }
+          service.confirmCommandIntent(principal, {
+            operationId: opId(
+              `${stage}-confirm`,
+              hash({
+                intakeId: actionNow.intakeId,
+                version: actionNow.version,
+                digest: actionNow.contentDigest,
+                intentId: actionNow.intentId,
+                intentVersion: intent.currentVersion,
+              }),
+            ),
+            openingHour: actualOpening,
+            intentId: actionNow.intentId,
+            expectedVersion: intent.currentVersion,
+            intentVersion: intent.currentVersion,
+            contentDigest: intent.contentDigest,
+          });
+        } else {
+          service.actionConfirm(principal, {
+            operationId: opId(
+              `${stage}-confirm`,
+              hash({
+                intakeId: actionNow.intakeId,
+                version: actionNow.version,
+                digest: actionNow.contentDigest,
+              }),
+            ),
+            openingHour: actualOpening,
+            intakeId: actionNow.intakeId,
+            expectedVersion: actionNow.version,
+            candidateVersion: actionNow.version,
+            ...(actionNow.contentDigest ? { contentDigest: actionNow.contentDigest } : {}),
+          });
+        }
         result.confirmed += 1;
         progress = true;
       }

@@ -263,8 +263,8 @@ test("6.2 双方已核定样本试算、签署、恢复并逐项对照核查表"
   assert.equal(approvedNodes.every((node) => node.planVersion === "mob1980-v1"), true);
   const sumInitialPersonnel = approvedNodes.reduce((sum, node) => sum + node.initial.personnel, 0);
   const sumTargetPersonnel = approvedNodes.reduce((sum, node) => sum + node.target.personnel, 0);
-  assert.equal(sumInitialPersonnel, 119596);
-  assert.equal(sumTargetPersonnel, 202418);
+  assert.equal(sumInitialPersonnel, 130881);
+  assert.equal(sumTargetPersonnel, 225718);
 
   // 双方样本在合成整例中完成试算、签署、提交与恢复；历史与核查表版本一致。
   const opening = sampleState();

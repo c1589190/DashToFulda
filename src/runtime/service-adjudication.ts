@@ -35,9 +35,9 @@ import {
 } from "./publication.js";
 import { diffTrialResults, trialSummary, buildReviewSummary } from "./trial-diff.js";
 import type { RoundWorkFile } from "./work-types.js";
-import { DecisionRuntimeRoundsService } from "./service-rounds.js";
+import { DecisionRuntimeCommandPreviewGroupService } from "./service-command-preview-group.js";
 
-export class DecisionRuntimeAdjudicationService extends DecisionRuntimeRoundsService {
+export class DecisionRuntimeAdjudicationService extends DecisionRuntimeCommandPreviewGroupService {
   queryIntelligence(principal: Principal, input: { seat: ModelSeatId; atHour: number }) {
     const started = performance.now();
     const campaign = this.store.readCampaign();

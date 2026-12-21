@@ -4,6 +4,8 @@ import { makeToolRunner } from "./runner.js";
 import { registerCoreTools } from "./tools-core.js";
 import { registerWorkflowTools } from "./tools-workflow.js";
 import { registerGmTools } from "./tools-gm.js";
+import { registerCommandTools } from "./tools-commands.js";
+import { registerSharedTools } from "./tools-shared.js";
 import { registerAdjudicationTools } from "./tools-adjudication.js";
 import { registerDeliberationTools } from "./tools-deliberation.js";
 
@@ -22,9 +24,11 @@ export function createDecisionMcpServer(
   );
   const run = makeToolRunner(service, token);
   registerCoreTools(server, run, service);
+  registerSharedTools(server, run, service);
   registerWorkflowTools(server, run, service);
   registerAdjudicationTools(server, run, service);
   registerDeliberationTools(server, run, service);
   registerGmTools(server, run, service);
+  registerCommandTools(server, run, service);
   return server;
 }

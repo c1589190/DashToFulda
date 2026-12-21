@@ -1,3 +1,8 @@
+import { toolScope } from "./auth.js";
+import { seatSummary } from "./context-helpers.js";
+import { isSeatId } from "../model/types.js";
+import { minimalCommandIntentReceipt } from "./command-intent-request.js";
+import type { CommandIntentResult } from "./command-intent-model.js";
 import { preflight, prepareWorksheet } from "./gm-worksheet.js";
 import { RuntimeError } from "./errors.js";
 import { resolveAuth } from "./core.js";
@@ -72,6 +77,20 @@ export class DecisionRuntimeService extends DecisionRuntimeDeliberationService {
     const officialHour = this.officialHour();
     const round = this.resolveVisibleRound(input.openingHour ?? officialHour, officialHour);
     const context = buildWorkContext(campaign, auth, officialHour, round);
+    const scope = toolScope(principal);
+    if (scope) {
+      const seats = [...scope].filter(seat => auth.canReadSeat(seat));
+      if (!seats.length) throw new RuntimeError("PERMISSION_DENIED", "当前任务没有可读取的席位");
+      return {
+        campaignId: context.campaignId,
+        officialHour,
+        round: round ? { openingHour: round.openingHour, targetHour: round.targetHour, phase: round.phase } : null,
+        counts: { visibleSeats: seats.length },
+        todos: context.todos.filter(todo => todo.seat && seats.includes(todo.seat)),
+        viewer: { ...context.viewer, seats },
+        seats: seats.map(seat => seatSummary(round, seat)),
+      };
+    }
     const extraSeats = new Set<ModelSeatId>();
     for (const delegation of auth.delegations) {
       if (delegation.permissions.includes("context.read")) {
@@ -149,6 +168,19 @@ export class DecisionRuntimeService extends DecisionRuntimeDeliberationService {
     if (!receipt) throw new RuntimeError("UNKNOWN_RECEIPT", "操作收据不存在");
     if (receipt.actorParticipantId !== auth.participant.id && (!auth.host || receipt.method === "review_act")) {
       throw new RuntimeError("PERMISSION_DENIED", "当前身份无权读取该操作收据");
+    }
+    if (!auth.host && (receipt.method.startsWith("command_intent_") || receipt.method.startsWith("action_"))) {
+      const result = receipt.result as { intentId?: string; seat?: string };
+      const seat = result.seat ?? (result.intentId && receipt.openingHour !== undefined
+        ? this.store.readRound(receipt.openingHour)?.commandInterpretations?.[result.intentId]?.seat
+        : undefined);
+      if (!seat || !isSeatId(seat) || !auth.canReadSeat(seat)) {
+        if (seat && isSeatId(seat) && auth.has("action.record", { seat }) &&
+            (receipt.method === "command_intent_submit" || receipt.method === "command_intent_update")) {
+          return structuredClone({ ...receipt, result: minimalCommandIntentReceipt(result as CommandIntentResult) });
+        }
+        throw new RuntimeError("PERMISSION_DENIED", "当前身份无权读取该席位操作收据");
+      }
     }
     return structuredClone(receipt);
   }

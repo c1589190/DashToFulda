@@ -239,9 +239,9 @@ export async function runAgentSeat(options: RunAgentSeatOptions): Promise<SeatAg
       durationMs: performance.now() - modelStarted,
       counts: { modelCalls: result.modelCalls, pending: pendingLetters.length },
     });
-    let outcome: ReturnType<typeof applySeatReply>;
+    let outcome: Awaited<ReturnType<typeof applySeatReply>>;
     try {
-      outcome = applySeatReply({
+      outcome = await applySeatReply({
         service,
         principal,
         config,

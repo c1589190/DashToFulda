@@ -105,6 +105,7 @@ test('独审封存要求逐令覆盖，主裁试算前不可见底稿，玩家�
   }
   const blind = get(reviewer);
   assert.equal(blind.role,'reviewer');
+  assert.throws(()=>service().reviewCommandIntents(reviewer, {openingHour:0}),{code:'PERMISSION_DENIED'});
   assert.equal(blind.stage,'blind');
   assert.equal(blind.orders.length,env.scenario.meta.seats.length);
   assert.match(JSON.stringify(blind.orders),/PRIVATE_ORDER_R0_BLUE_FULDA/);

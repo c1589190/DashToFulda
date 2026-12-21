@@ -3,7 +3,8 @@ import type { SeatId } from "../model/types.js";
 import { RuntimeError } from "./errors.js";
 import type { RunContext } from "./core.js";
 import type { Principal } from "./types.js";
-import { DecisionRuntimeBriefingService, requireSeatInput } from "./service-briefing.js";
+import { requireSeatInput } from "./service-briefing.js";
+import { DecisionRuntimeQueryService } from "./service-queries.js";
 import { currentRoundForHour } from "./intel-state.js";
 import {
   communicationContacts as contactsForSeat,
@@ -32,7 +33,7 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
 }
 
-export class DecisionRuntimeDeliberationService extends DecisionRuntimeBriefingService {
+export class DecisionRuntimeDeliberationService extends DecisionRuntimeQueryService {
   communicationContacts(principal: Principal, input: { seat?: SeatId } = {}) {
     const started = performance.now();
     const { campaign, auth } = this.seatContext(principal);

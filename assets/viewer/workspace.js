@@ -52,6 +52,7 @@ function create(id, title) {
   movable(win);
   const toggle = (open) => {
     win.hidden = !open;
+    win.dispatchEvent(new CustomEvent('workspace-toggle', { detail: open }));
     win.style.zIndex = ++topLayer;
     get(id + "-toggle")?.setAttribute("aria-pressed", open);
   };
@@ -120,6 +121,7 @@ function journal(box, n, locate) {
 export function workspace(select, nodes, locate, visit) {
   const log = create("journal", "推演日志"),
     command = create("command", "决策席位 · 已发布记录"),
+    review = create("review", "命令审阅"),
     detail = create("detail", "单位档案");
   const formation = formationWindow(create("formation", "单位总表"), nodes);
   let current, focusId;
@@ -163,10 +165,11 @@ export function workspace(select, nodes, locate, visit) {
       }
       detail.toggle(true);
     },
+    reviewPanel: review,
     update(n) {
       if (!focusId) detail.toggle(false);
       current = n;
-      for (const w of [log, command, detail]) w.win.querySelector("b").textContent = n.label;
+      for (const w of [log, command, review, detail]) w.win.querySelector("b").textContent = n.label;
       log.box.replaceChildren();
       journal(log.box, n, locate);
       log.box.scrollTop = 0;

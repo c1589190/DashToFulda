@@ -60,18 +60,6 @@ export function registerWorkflowTools(server: McpServer, run: ToolRunner, servic
   );
 
   server.registerTool(
-    "action_get",
-    {
-      description: "读取授权范围内行动记录的完整版本内容与当前候选。",
-      inputSchema: {
-        intakeId: z.string(),
-        openingHour: z.number().optional(),
-      },
-    },
-    async (args) => run((principal) => service.actionGet(principal, args)),
-  );
-
-  server.registerTool(
     "action_confirm",
     {
       description: "本席 DM 明确确认当前行动版本，确认绑定版本号与内容摘要；GA 不能确认。",

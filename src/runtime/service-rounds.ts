@@ -134,6 +134,8 @@ export class DecisionRuntimeRoundsService extends DecisionRuntimeServiceBase {
         ...(input.availableSorties ? { availableSorties: input.availableSorties } : {}),
       },
       intake: {},
+      commandInterpretations: {},
+      commandAssessments: {},
       inquiries: [],
       responses: [],
       escalations: [],

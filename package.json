@@ -20,6 +20,7 @@
     "orbat:benchmark": "npm run build && node dist/src/orbat/benchmark.js",
     "mcp": "npm run build && node dist/src/mcp/serve.js",
     "llm:check": "npm run build && node scripts/check-llm.mjs",
+    "audit:legacy": "python scripts/audit_legacy_equipment.py",
     "mcp:stdio": "npm run build && node dist/src/mcp/serve.js --stdio"
   },
   "devDependencies": {

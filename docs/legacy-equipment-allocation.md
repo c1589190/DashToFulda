@@ -57,6 +57,7 @@
 python -X utf8 scripts/build_legacy_units.py
 npm run build
 node --test dist/tests/unit-completion.test.js dist/tests/legacy-equipment-allocation.test.js
+npm run audit:legacy
 ```
 
 生成器读取被 Git 忽略的 `old/` 输入；运行与测试不依赖它。

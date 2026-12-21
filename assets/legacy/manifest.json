@@ -18,7 +18,7 @@
     "legacyNumericStocks": 1948,
     "legacyModelStrings": 417,
     "equipmentCatalogItems": 421,
-    "formationNodes": 26657,
+    "formationNodes": 26407,
     "equipmentKnownDirectSum": 361,
     "equipmentEstimatedDirectSum": 133387,
     "readyForPlay": 0
@@ -203,7 +203,7 @@
       },
       "formationNodes": 198,
       "formationDepth": 4,
-      "equipmentEntries": 188,
+      "equipmentEntries": 110,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -323,7 +323,7 @@
       },
       "formationNodes": 441,
       "formationDepth": 4,
-      "equipmentEntries": 388,
+      "equipmentEntries": 274,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -452,7 +452,7 @@
       },
       "formationNodes": 479,
       "formationDepth": 4,
-      "equipmentEntries": 453,
+      "equipmentEntries": 307,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -581,7 +581,7 @@
       },
       "formationNodes": 479,
       "formationDepth": 4,
-      "equipmentEntries": 453,
+      "equipmentEntries": 307,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -710,7 +710,7 @@
       },
       "formationNodes": 589,
       "formationDepth": 4,
-      "equipmentEntries": 523,
+      "equipmentEntries": 367,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -813,7 +813,7 @@
       },
       "formationNodes": 124,
       "formationDepth": 3,
-      "equipmentEntries": 89,
+      "equipmentEntries": 75,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -927,7 +927,7 @@
       },
       "formationNodes": 126,
       "formationDepth": 3,
-      "equipmentEntries": 189,
+      "equipmentEntries": 175,
       "templates": [
         "air-defence-battery",
         "air-squadron-flights",
@@ -1044,7 +1044,7 @@
       },
       "formationNodes": 364,
       "formationDepth": 4,
-      "equipmentEntries": 325,
+      "equipmentEntries": 272,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -1167,7 +1167,7 @@
       },
       "formationNodes": 359,
       "formationDepth": 4,
-      "equipmentEntries": 543,
+      "equipmentEntries": 281,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -1256,7 +1256,7 @@
       },
       "formationNodes": 322,
       "formationDepth": 4,
-      "equipmentEntries": 188,
+      "equipmentEntries": 128,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -1901,7 +1901,7 @@
       },
       "formationNodes": 474,
       "formationDepth": 4,
-      "equipmentEntries": 494,
+      "equipmentEntries": 298,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -2021,7 +2021,7 @@
       },
       "formationNodes": 441,
       "formationDepth": 4,
-      "equipmentEntries": 367,
+      "equipmentEntries": 274,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -2140,7 +2140,7 @@
       },
       "formationNodes": 441,
       "formationDepth": 4,
-      "equipmentEntries": 367,
+      "equipmentEntries": 274,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -2277,7 +2277,7 @@
       },
       "formationNodes": 556,
       "formationDepth": 4,
-      "equipmentEntries": 617,
+      "equipmentEntries": 362,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -2383,7 +2383,7 @@
       },
       "formationNodes": 121,
       "formationDepth": 4,
-      "equipmentEntries": 83,
+      "equipmentEntries": 65,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -2476,9 +2476,9 @@
         "scud-b": 12,
         "tracked-engineer": 18
       },
-      "formationNodes": 121,
+      "formationNodes": 102,
       "formationDepth": 4,
-      "equipmentEntries": 118,
+      "equipmentEntries": 54,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -2576,7 +2576,7 @@
       },
       "formationNodes": 165,
       "formationDepth": 4,
-      "equipmentEntries": 132,
+      "equipmentEntries": 105,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -2674,7 +2674,7 @@
       },
       "formationNodes": 170,
       "formationDepth": 4,
-      "equipmentEntries": 98,
+      "equipmentEntries": 77,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -2795,7 +2795,7 @@
       },
       "formationNodes": 517,
       "formationDepth": 4,
-      "equipmentEntries": 381,
+      "equipmentEntries": 277,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -2920,7 +2920,7 @@
       },
       "formationNodes": 517,
       "formationDepth": 4,
-      "equipmentEntries": 381,
+      "equipmentEntries": 277,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -3039,7 +3039,7 @@
       },
       "formationNodes": 479,
       "formationDepth": 4,
-      "equipmentEntries": 367,
+      "equipmentEntries": 252,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -3298,7 +3298,7 @@
       },
       "formationNodes": 227,
       "formationDepth": 4,
-      "equipmentEntries": 177,
+      "equipmentEntries": 117,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -3409,7 +3409,7 @@
       },
       "formationNodes": 225,
       "formationDepth": 4,
-      "equipmentEntries": 173,
+      "equipmentEntries": 115,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -3520,7 +3520,7 @@
       },
       "formationNodes": 172,
       "formationDepth": 4,
-      "equipmentEntries": 149,
+      "equipmentEntries": 90,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -3640,7 +3640,7 @@
       },
       "formationNodes": 256,
       "formationDepth": 4,
-      "equipmentEntries": 489,
+      "equipmentEntries": 240,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -3755,7 +3755,7 @@
       },
       "formationNodes": 109,
       "formationDepth": 3,
-      "equipmentEntries": 179,
+      "equipmentEntries": 148,
       "templates": [
         "air-defence-battery",
         "air-squadron-flights",
@@ -3847,9 +3847,9 @@
         "uaz-469": 96,
         "zil-131-missile-transport": 48
       },
-      "formationNodes": 218,
+      "formationNodes": 209,
       "formationDepth": 4,
-      "equipmentEntries": 177,
+      "equipmentEntries": 142,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -4309,9 +4309,9 @@
         "uaz-gs": 84,
         "zil-ural-gs": 264
       },
-      "formationNodes": 105,
+      "formationNodes": 104,
       "formationDepth": 4,
-      "equipmentEntries": 78,
+      "equipmentEntries": 62,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -4324,7 +4324,7 @@
         "generic-mechanized-company",
         "soviet-mr-battalion"
       ],
-      "personnelTotal": 2862,
+      "personnelTotal": 2837,
       "reconciliation": {
         "balanced": true,
         "unallocatedAfterEstimated": 0,
@@ -4418,14 +4418,13 @@
         "zil-ural-gs": 660,
         "zsu-23-4": 16
       },
-      "formationNodes": 430,
+      "formationNodes": 425,
       "formationDepth": 4,
-      "equipmentEntries": 410,
+      "equipmentEntries": 266,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
         "air-defence-regiment",
-        "air-squadron-flights",
         "anti-tank-company",
         "artillery-battalion",
         "artillery-battery",
@@ -4534,14 +4533,13 @@
         "zil-ural-gs": 660,
         "zsu-23-4": 16
       },
-      "formationNodes": 464,
+      "formationNodes": 459,
       "formationDepth": 4,
-      "equipmentEntries": 364,
+      "equipmentEntries": 275,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
         "air-defence-regiment",
-        "air-squadron-flights",
         "anti-tank-company",
         "artillery-battalion",
         "artillery-battery",
@@ -4653,14 +4651,13 @@
         "zil-ural-gs": 720,
         "zsu-23-4": 16
       },
-      "formationNodes": 525,
+      "formationNodes": 520,
       "formationDepth": 4,
-      "equipmentEntries": 483,
+      "equipmentEntries": 326,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
         "air-defence-regiment",
-        "air-squadron-flights",
         "anti-tank-battalion",
         "anti-tank-company",
         "artillery-battalion",
@@ -4812,7 +4809,7 @@
       },
       "formationNodes": 155,
       "formationDepth": 4,
-      "equipmentEntries": 131,
+      "equipmentEntries": 89,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -4925,14 +4922,13 @@
         "zil-ural-gs": 660,
         "zsu-23-4": 16
       },
-      "formationNodes": 470,
+      "formationNodes": 465,
       "formationDepth": 4,
-      "equipmentEntries": 379,
+      "equipmentEntries": 281,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
         "air-defence-regiment",
-        "air-squadron-flights",
         "anti-tank-company",
         "artillery-battalion",
         "artillery-battery",
@@ -5040,14 +5036,13 @@
         "zil-ural-gs": 660,
         "zsu-23-4": 16
       },
-      "formationNodes": 470,
+      "formationNodes": 465,
       "formationDepth": 4,
-      "equipmentEntries": 379,
+      "equipmentEntries": 281,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
         "air-defence-regiment",
-        "air-squadron-flights",
         "anti-tank-company",
         "artillery-battalion",
         "artillery-battery",
@@ -5157,14 +5152,13 @@
         "zil-ural-gs": 660,
         "zsu-23-4": 16
       },
-      "formationNodes": 470,
+      "formationNodes": 465,
       "formationDepth": 4,
-      "equipmentEntries": 397,
+      "equipmentEntries": 281,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
         "air-defence-regiment",
-        "air-squadron-flights",
         "anti-tank-company",
         "artillery-battalion",
         "artillery-battery",
@@ -5276,14 +5270,13 @@
         "zil-ural-gs": 720,
         "zsu-23-4": 16
       },
-      "formationNodes": 525,
+      "formationNodes": 520,
       "formationDepth": 4,
-      "equipmentEntries": 422,
+      "equipmentEntries": 326,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
         "air-defence-regiment",
-        "air-squadron-flights",
         "anti-tank-battalion",
         "anti-tank-company",
         "artillery-battalion",
@@ -5398,14 +5391,13 @@
         "zil-ural-gs": 720,
         "zsu-23-4": 16
       },
-      "formationNodes": 519,
+      "formationNodes": 514,
       "formationDepth": 4,
-      "equipmentEntries": 422,
+      "equipmentEntries": 320,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
         "air-defence-regiment",
-        "air-squadron-flights",
         "anti-tank-battalion",
         "anti-tank-company",
         "artillery-battalion",
@@ -5507,9 +5499,9 @@
         "signal-truck": 24,
         "uaz-gs": 72
       },
-      "formationNodes": 139,
+      "formationNodes": 105,
       "formationDepth": 4,
-      "equipmentEntries": 124,
+      "equipmentEntries": 62,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -5520,7 +5512,7 @@
         "artillery-battery",
         "artillery-regiment"
       ],
-      "personnelTotal": 4612,
+      "personnelTotal": 4172,
       "reconciliation": {
         "balanced": true,
         "unallocatedAfterEstimated": 0,
@@ -5620,9 +5612,9 @@
         "uaz-gs": 144,
         "zsu-23-4": 16
       },
-      "formationNodes": 615,
+      "formationNodes": 584,
       "formationDepth": 4,
-      "equipmentEntries": 452,
+      "equipmentEntries": 312,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -5736,9 +5728,9 @@
         "uaz-gs": 120,
         "zsu-23-4": 16
       },
-      "formationNodes": 558,
+      "formationNodes": 527,
       "formationDepth": 4,
-      "equipmentEntries": 460,
+      "equipmentEntries": 272,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -5858,9 +5850,9 @@
         "uaz-gs": 144,
         "zsu-23-4": 16
       },
-      "formationNodes": 545,
+      "formationNodes": 522,
       "formationDepth": 4,
-      "equipmentEntries": 481,
+      "equipmentEntries": 288,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -5980,9 +5972,9 @@
         "uaz-gs": 144,
         "zsu-23-4": 16
       },
-      "formationNodes": 524,
+      "formationNodes": 518,
       "formationDepth": 4,
-      "equipmentEntries": 479,
+      "equipmentEntries": 272,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -6101,9 +6093,9 @@
         "uaz-gs": 144,
         "zsu-23-4": 16
       },
-      "formationNodes": 524,
+      "formationNodes": 518,
       "formationDepth": 4,
-      "equipmentEntries": 479,
+      "equipmentEntries": 272,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -6222,9 +6214,9 @@
         "uaz-gs": 144,
         "zsu-23-4": 16
       },
-      "formationNodes": 524,
+      "formationNodes": 518,
       "formationDepth": 4,
-      "equipmentEntries": 479,
+      "equipmentEntries": 272,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -6343,9 +6335,9 @@
         "uaz-gs": 144,
         "zsu-23-4": 16
       },
-      "formationNodes": 524,
+      "formationNodes": 518,
       "formationDepth": 4,
-      "equipmentEntries": 479,
+      "equipmentEntries": 272,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -6515,7 +6507,7 @@
       },
       "formationNodes": 238,
       "formationDepth": 5,
-      "equipmentEntries": 145,
+      "equipmentEntries": 133,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -6608,7 +6600,7 @@
       },
       "formationNodes": 48,
       "formationDepth": 3,
-      "equipmentEntries": 55,
+      "equipmentEntries": 51,
       "templates": [
         "air-squadron-flights",
         "air-wing-squadrons",
@@ -6700,7 +6692,7 @@
       },
       "formationNodes": 190,
       "formationDepth": 4,
-      "equipmentEntries": 149,
+      "equipmentEntries": 125,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -6773,12 +6765,12 @@
       },
       "formationNodes": 28,
       "formationDepth": 3,
-      "equipmentEntries": 28,
+      "equipmentEntries": 31,
       "templates": [
         "air-squadron-flights",
         "air-wing-squadrons"
       ],
-      "personnelTotal": 684,
+      "personnelTotal": 816,
       "reconciliation": {
         "balanced": true,
         "unallocatedAfterEstimated": 0,
@@ -6940,7 +6932,7 @@
       },
       "formationNodes": 266,
       "formationDepth": 5,
-      "equipmentEntries": 145,
+      "equipmentEntries": 137,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -7042,7 +7034,7 @@
       },
       "formationNodes": 207,
       "formationDepth": 4,
-      "equipmentEntries": 158,
+      "equipmentEntries": 96,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -7133,9 +7125,9 @@
         "milan": 24,
         "signal-truck": 12
       },
-      "formationNodes": 92,
+      "formationNodes": 75,
       "formationDepth": 4,
-      "equipmentEntries": 65,
+      "equipmentEntries": 46,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -7238,7 +7230,7 @@
       },
       "formationNodes": 208,
       "formationDepth": 3,
-      "equipmentEntries": 148,
+      "equipmentEntries": 124,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -7342,7 +7334,7 @@
       },
       "formationNodes": 204,
       "formationDepth": 3,
-      "equipmentEntries": 158,
+      "equipmentEntries": 125,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -7451,7 +7443,7 @@
       },
       "formationNodes": 204,
       "formationDepth": 3,
-      "equipmentEntries": 158,
+      "equipmentEntries": 125,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -7554,7 +7546,7 @@
       },
       "formationNodes": 204,
       "formationDepth": 3,
-      "equipmentEntries": 158,
+      "equipmentEntries": 125,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -7652,7 +7644,7 @@
       },
       "formationNodes": 106,
       "formationDepth": 4,
-      "equipmentEntries": 82,
+      "equipmentEntries": 72,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -7757,7 +7749,7 @@
       },
       "formationNodes": 337,
       "formationDepth": 4,
-      "equipmentEntries": 298,
+      "equipmentEntries": 178,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -7872,7 +7864,7 @@
       },
       "formationNodes": 349,
       "formationDepth": 4,
-      "equipmentEntries": 327,
+      "equipmentEntries": 184,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -7980,7 +7972,7 @@
       },
       "formationNodes": 337,
       "formationDepth": 4,
-      "equipmentEntries": 298,
+      "equipmentEntries": 178,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -8087,7 +8079,7 @@
       },
       "formationNodes": 332,
       "formationDepth": 4,
-      "equipmentEntries": 286,
+      "equipmentEntries": 175,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -8343,7 +8335,7 @@
       },
       "formationNodes": 119,
       "formationDepth": 4,
-      "equipmentEntries": 78,
+      "equipmentEntries": 60,
       "templates": [
         "anti-tank-company",
         "artillery-battalion",
@@ -8441,7 +8433,7 @@
       },
       "formationNodes": 327,
       "formationDepth": 4,
-      "equipmentEntries": 259,
+      "equipmentEntries": 168,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -8536,7 +8528,7 @@
       },
       "formationNodes": 212,
       "formationDepth": 4,
-      "equipmentEntries": 141,
+      "equipmentEntries": 111,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -8624,7 +8616,7 @@
       },
       "formationNodes": 95,
       "formationDepth": 3,
-      "equipmentEntries": 34,
+      "equipmentEntries": 25,
       "templates": [
         "artillery-battalion",
         "artillery-battery",
@@ -9131,7 +9123,7 @@
       },
       "formationNodes": 190,
       "formationDepth": 5,
-      "equipmentEntries": 122,
+      "equipmentEntries": 103,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -9233,7 +9225,7 @@
       },
       "formationNodes": 213,
       "formationDepth": 4,
-      "equipmentEntries": 179,
+      "equipmentEntries": 120,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -9318,9 +9310,9 @@
         "zil-131-engineer": 18,
         "zil-131-ural-375d": 264
       },
-      "formationNodes": 89,
+      "formationNodes": 88,
       "formationDepth": 4,
-      "equipmentEntries": 53,
+      "equipmentEntries": 44,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -9332,7 +9324,7 @@
         "generic-mechanized-company",
         "soviet-mr-battalion"
       ],
-      "personnelTotal": 3127,
+      "personnelTotal": 3102,
       "reconciliation": {
         "balanced": true,
         "unallocatedAfterEstimated": 0,
@@ -9438,14 +9430,13 @@
         "zil-131-ural-375d": 720,
         "zsu-23-4": 16
       },
-      "formationNodes": 519,
+      "formationNodes": 514,
       "formationDepth": 4,
-      "equipmentEntries": 536,
+      "equipmentEntries": 333,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
         "air-defence-regiment",
-        "air-squadron-flights",
         "anti-tank-company",
         "artillery-battalion",
         "artillery-battery",
@@ -9564,14 +9555,13 @@
         "zil-131-ural-375d": 720,
         "zsu-23-4": 16
       },
-      "formationNodes": 519,
+      "formationNodes": 514,
       "formationDepth": 4,
-      "equipmentEntries": 546,
+      "equipmentEntries": 333,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
         "air-defence-regiment",
-        "air-squadron-flights",
         "anti-tank-company",
         "artillery-battalion",
         "artillery-battery",
@@ -9688,14 +9678,13 @@
         "zil-131-ural-375d": 720,
         "zsu-23-4": 16
       },
-      "formationNodes": 519,
+      "formationNodes": 514,
       "formationDepth": 4,
-      "equipmentEntries": 508,
+      "equipmentEntries": 333,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
         "air-defence-regiment",
-        "air-squadron-flights",
         "anti-tank-company",
         "artillery-battalion",
         "artillery-battery",
@@ -9784,18 +9773,17 @@
         "zil-131-engineer": 18,
         "zil-131-ural-375d": 360
       },
-      "formationNodes": 284,
+      "formationNodes": 279,
       "formationDepth": 4,
-      "equipmentEntries": 313,
+      "equipmentEntries": 138,
       "templates": [
-        "air-squadron-flights",
         "artillery-battalion",
         "artillery-battery",
         "artillery-regiment",
         "generic-mechanized-company",
         "soviet-mr-battalion"
       ],
-      "personnelTotal": 5245,
+      "personnelTotal": 5130,
       "reconciliation": {
         "balanced": true,
         "unallocatedAfterEstimated": 0,
@@ -9961,7 +9949,7 @@
       },
       "formationNodes": 158,
       "formationDepth": 3,
-      "equipmentEntries": 160,
+      "equipmentEntries": 148,
       "templates": [
         "air-defence-battalion",
         "air-defence-battery",
@@ -10066,7 +10054,7 @@
       },
       "formationNodes": 89,
       "formationDepth": 3,
-      "equipmentEntries": 223,
+      "equipmentEntries": 207,
       "templates": [
         "artillery-battery",
         "generic-mechanized-company",
@@ -10252,7 +10240,7 @@
       },
       "formationNodes": 326,
       "formationDepth": 4,
-      "equipmentEntries": 373,
+      "equipmentEntries": 215,
       "templates": [
         "air-defence-battery",
         "anti-tank-company",
@@ -10369,7 +10357,7 @@
       },
       "formationNodes": 320,
       "formationDepth": 4,
-      "equipmentEntries": 403,
+      "equipmentEntries": 197,
       "templates": [
         "air-defence-battery",
         "artillery-battalion",
@@ -10480,7 +10468,7 @@
       },
       "formationNodes": 278,
       "formationDepth": 4,
-      "equipmentEntries": 353,
+      "equipmentEntries": 183,
       "templates": [
         "air-defence-battery",
         "anti-tank-company",
@@ -10577,7 +10565,7 @@
       },
       "formationNodes": 39,
       "formationDepth": 3,
-      "equipmentEntries": 63,
+      "equipmentEntries": 43,
       "templates": [
         "artillery-battalion",
         "artillery-battery"
@@ -10675,7 +10663,7 @@
       },
       "formationNodes": 318,
       "formationDepth": 4,
-      "equipmentEntries": 375,
+      "equipmentEntries": 201,
       "templates": [
         "air-defence-battery",
         "anti-tank-company",
@@ -10778,7 +10766,7 @@
       },
       "formationNodes": 319,
       "formationDepth": 4,
-      "equipmentEntries": 388,
+      "equipmentEntries": 201,
       "templates": [
         "air-defence-battery",
         "anti-tank-company",
@@ -10867,7 +10855,7 @@
       },
       "formationNodes": 70,
       "formationDepth": 3,
-      "equipmentEntries": 48,
+      "equipmentEntries": 60,
       "templates": [
         "artillery-battalion",
         "artillery-battery",
@@ -10951,7 +10939,7 @@
       },
       "formationNodes": 64,
       "formationDepth": 3,
-      "equipmentEntries": 31,
+      "equipmentEntries": 30,
       "templates": [
         "artillery-battalion",
         "artillery-battery",

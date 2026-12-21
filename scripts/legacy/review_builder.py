@@ -122,7 +122,11 @@ def build_review(facts: dict[str, Any], root: Any, alloc: dict[str, Any], meta: 
     lines.append("## 分配方法、模板与来源")
     lines.append("")
     lines.append(f"- 旧账明细分项：保留 `subunits`/`subunitEquip` 的番号与有数值分项，并以母账总数对账；合并条目按名称均分、逐项标注估算。")
-    lines.append(f"- 逐级拆分：按国籍/体制模板拆分到营/连/排或空/地勤小队；数量拆分均为 `estimated`，并保留旧账总数作为母账核对值。")
+    lines.append(f"- 逐级拆分：按国籍/体制模板生成营/连/排结构，并分配人员；战斗装备最终按兵种岗位重新分配，数量均为 `estimated`，保留旧账总数作为母账核对值。")
+    normalized = alloc.get("roleNormalization") or {}
+    if normalized.get("method") == "role-coherent-v1":
+        lines.append("- 装备归位：模板展开后再重分配自动估算的战斗装备。装甲车族按营统一；坦克、火炮、防空与反坦克系统按连统一；牵引车按后勤处理。显式 `known` 分项不移动，母账固定总量不改。")
+        lines.append("- 装备归位范围：" + "、".join(f"`{k}`" for k in normalized.get("managedKinds", [])) + "。仍为估算，不是历史点验；未识别或无同职单位的型号保留原估算并记录在 formation.metadata.equipmentAllocation.fallbackModels。")
     templates = Counter(n.metadata.get("expandedByTemplate") for n in root.iter_nodes() if n.metadata.get("expandedByTemplate"))
     if templates:
         lines.append("- 使用模板：" + "、".join(f"`{k}`×{v}" for k, v in sorted(templates.items())))

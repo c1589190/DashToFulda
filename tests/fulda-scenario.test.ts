@@ -37,7 +37,7 @@ test('富尔达 1980 开局、席位、场外预备队与单位总表共享战�
   assert.equal(additions.length,29);
   const followOnNodes = meta.files.southFollowOn!.flatMap(({file}) => JSON.parse(readFileSync(resolve('assets/scenario',file),'utf8')) as Array<{children:unknown[]}>)
     .reduce((n,c)=>n+1+c.children.length,0);
-  assert.equal(state.formations.nodes.length, 26792 + additions.reduce((n,c)=>n+1+c.children.length,0) + followOnNodes);
+  assert.equal(state.formations.nodes.length, 26542 + additions.reduce((n,c)=>n+1+c.children.length,0) + followOnNodes);
   for (const card of additions) assert.equal(state.formations.nodes.find(n=>n.id===card.id)?.country,card.country);
   for (const id of ['NATO-WG26AB','NATO-WG27AB']) assert.equal(state.commandAssignments[id],'blue:northag');
   assert.ok(commandableUnitsForSeat(state, 'blue:fulda').some(u => u.id === 'NATO-3AD'));

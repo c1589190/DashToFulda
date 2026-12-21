@@ -65,7 +65,9 @@
 ## 分配方法、模板与来源
 
 - 旧账明细分项：保留 `subunits`/`subunitEquip` 的番号与有数值分项，并以母账总数对账；合并条目按名称均分、逐项标注估算。
-- 逐级拆分：按国籍/体制模板拆分到营/连/排或空/地勤小队；数量拆分均为 `estimated`，并保留旧账总数作为母账核对值。
+- 逐级拆分：按国籍/体制模板生成营/连/排结构，并分配人员；战斗装备最终按兵种岗位重新分配，数量均为 `estimated`，保留旧账总数作为母账核对值。
+- 装备归位：模板展开后再重分配自动估算的战斗装备。装甲车族按营统一；坦克、火炮、防空与反坦克系统按连统一；牵引车按后勤处理。显式 `known` 分项不移动，母账固定总量不改。
+- 装备归位范围：`airDefense`、`antiTank`、`apc`、`artillery`、`ifv`、`infantryWeapons`、`missile`、`mortar`、`reconTank`、`rocket`、`tank`。仍为估算，不是历史点验；未识别或无同职单位的型号保留原估算并记录在 formation.metadata.equipmentAllocation.fallbackModels。
 - 使用模板：`air-defence-battery`×1、`anti-tank-company`×2、`artillery-battalion`×3、`artillery-battery`×9、`generic-combined-arms-brigade`×2、`generic-infantry-battalion`×7、`generic-mechanized-company`×21、`generic-tank-battalion`×4、`generic-tank-company`×12
 - 模板依据：Royal Netherlands Army 1978-80 organisation (ORBAT85 OTAS; Dutch 4th Division references)（https://www.orbat85.nl/reference/unit-organisation-and-equipment.html）
 - 模板说明：荷军1979-80装甲旅/装甲步兵旅与营连排模板；1983年后豹2/改编未倒填。

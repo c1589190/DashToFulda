@@ -52,7 +52,9 @@
 ## 分配方法、模板与来源
 
 - 旧账明细分项：保留 `subunits`/`subunitEquip` 的番号与有数值分项，并以母账总数对账；合并条目按名称均分、逐项标注估算。
-- 逐级拆分：按国籍/体制模板拆分到营/连/排或空/地勤小队；数量拆分均为 `estimated`，并保留旧账总数作为母账核对值。
+- 逐级拆分：按国籍/体制模板生成营/连/排结构，并分配人员；战斗装备最终按兵种岗位重新分配，数量均为 `estimated`，保留旧账总数作为母账核对值。
+- 装备归位：模板展开后再重分配自动估算的战斗装备。装甲车族按营统一；坦克、火炮、防空与反坦克系统按连统一；牵引车按后勤处理。显式 `known` 分项不移动，母账固定总量不改。
+- 装备归位范围：`airDefense`、`antiTank`、`apc`、`artillery`、`ifv`、`infantryWeapons`、`missile`、`mortar`、`reconTank`、`rocket`、`tank`。仍为估算，不是历史点验；未识别或无同职单位的型号保留原估算并记录在 formation.metadata.equipmentAllocation.fallbackModels。
 - 使用模板：`air-defence-battalion`×4、`air-defence-battery`×12、`air-defence-regiment`×1、`anti-tank-company`×4、`artillery-battalion`×8、`artillery-battery`×24、`artillery-regiment`×1、`generic-mechanized-company`×39、`generic-tank-company`×24、`soviet-mr-battalion`×13、`soviet-mr-regiment`×4、`soviet-tank-battalion`×8、`soviet-tank-regiment`×1
 - 模板依据：FM 100-2-3 The Soviet Army: Troops, Organization and Equipment; CIA DOC_0000969829; Fire and Fury Soviet TO&Es 1980-89（https://irp.fas.org/doddir/army/fm100-2-3.pdf）
 - 模板说明：1980年代苏军坦克师/摩步师团营连排结构与本文采用的分项权重；不是1980年8月逐师点验表。

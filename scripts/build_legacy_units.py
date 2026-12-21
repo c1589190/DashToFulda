@@ -39,6 +39,7 @@ from legacy.structure import (  # noqa: E402
     template_source,
 )
 from legacy.expansion import expand_tree  # noqa: E402
+from legacy.equipment_normalization import normalize_combat_equipment  # noqa: E402
 from legacy.tree import aggregate_from_nodes, flatten_nodes, q_value  # noqa: E402
 from legacy.io_helpers import digest_of, stats_for_formation, strip_internal, write_json  # noqa: E402
 
@@ -88,6 +89,9 @@ def main() -> None:
         )
         root, builder, alloc = build_base_structure(facts, unit_old, item_meta)
         expand_tree(root, facts, item_meta)
+        alloc["roleNormalization"] = normalize_combat_equipment(
+            root, collect_mother_totals(facts), item_meta,
+        )
         agg = aggregate_from_nodes(root)
         total_estimated_equipment += sum(v["estimated"] for v in agg["equipment"].values())
         total_known_equipment += sum(v["known"] for v in agg["equipment"].values())
@@ -124,6 +128,7 @@ def main() -> None:
             "legacyMotherTotals": {k: v for k, v in sorted(collect_mother_totals(facts).items())},
             "plannedTotals": facts.get("plannedTotals"),
             "personnelTarget": root.metadata.get("personnelTarget"),
+            "equipmentAllocation": alloc.get("roleNormalization"),
             "reconciliation": {
                 "equipmentBalanced": True,
                 "unallocatedAfterEstimated": 0,
@@ -150,14 +155,14 @@ def main() -> None:
         }
         (out_dir / "formation.json").write_text(
             json.dumps(formation_doc, ensure_ascii=False, separators=(",", ":")) + "\n",
-            encoding="utf-8",
+            encoding="utf-8", newline="\n",
         )
 
         deployments_doc = build_deployments(facts, root)
         write_json(out_dir / "deployments.json", deployments_doc)
 
         review = build_review(facts, root, alloc, item_meta)
-        (out_dir / "review.md").write_text(review, encoding="utf-8")
+        (out_dir / "review.md").write_text(review, encoding="utf-8", newline="\n")
 
         fstats = stats_for_formation(root, facts)
         manifest_units.append({
@@ -264,7 +269,7 @@ python3 scripts/build_legacy_units.py
 
 装备稳定 ID 与别名见 `assets/orbat/equipment-catalog.json`（已从旧账 417 个型号字符串扩展并保留既有 28 项）。
 """
-    (OUT_ROOT / "README.md").write_text(readme, encoding="utf-8")
+    (OUT_ROOT / "README.md").write_text(readme, encoding="utf-8", newline="\n")
     print(json.dumps({
         "units": len(manifest_units),
         "catalogItems": len(catalog["equip"]),

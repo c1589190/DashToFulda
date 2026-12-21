@@ -66,7 +66,7 @@ def load_fulda_data() -> dict[str, dict[str, Any]]:
         data = json.loads(read_text(path))
         uid = data.get("id")
         if uid:
-            data["_path"] = str(path.relative_to(OLD_FULDA))
+            data["_path"] = path.relative_to(OLD_FULDA).as_posix()
             result[uid] = data
     return result
 
@@ -79,7 +79,7 @@ def load_northag_data() -> dict[str, dict[str, Any]]:
         data = json.loads(read_text(path))
         uid = data.get("id")
         if uid:
-            data["_path"] = str(path.relative_to(OLD_FULDA))
+            data["_path"] = path.relative_to(OLD_FULDA).as_posix()
             data["_dirName"] = path.parent.name
             result[uid] = data
     return result

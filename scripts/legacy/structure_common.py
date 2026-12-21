@@ -156,14 +156,21 @@ def equipment_kind(eq_id: str, meta: dict[str, Any] | None) -> str:
         return "mortar"
     if any(k in id_text for k in ["bm-21", "bm-27", "lars", "rm-70", "mlrs"]) or "火箭炮" in groups:
         return "rocket"
-    if any(k in id_text for k in ["m109", "m110", "m107", "m114", "2s1", "2s3", "2s5", "d-30", "d-20", "m-46", "abbot", "fh70", "fh-105", "howitzer", "gun"]) or any(k in groups for k in ["炮兵", "自行火炮", "牵引火炮", "自行榴弹炮", "牵引榴弹炮", "师属炮", "师属重炮", "重型自行加农炮"]):
+    if (category != "logistics" and "tractor" not in id_text) and (any(k in id_text for k in ["m109", "m110", "m107", "m114", "2s1", "2s3", "2s5", "d-30", "d-20", "m-46", "abbot", "fh70", "fh-105", "howitzer", "gun"]) or any(k in groups for k in ["炮兵", "自行火炮", "牵引火炮", "自行榴弹炮", "牵引榴弹炮", "师属炮", "师属重炮", "重型自行加农炮"])):
         return "artillery"
     if any(k in id_text for k in ["scud", "ss-21", "9k52", "9k72", "mgm-52", "lance", "ssm"]) or "导弹" in groups or "核支援" in groups:
         if "防空" not in groups and "反坦克" not in groups:
             return "missile"
     if any(k in id_text for k in ["ah-1", "oh-58", "uh-1", "mi-8", "mi-24", "mi-2", "ch-53", "scout-ah", "gazelle", "alouette", "puma", "sea-king", "wessex", "pah-1"]) or "直升机" in groups:
         return "aviation"
-    if category == "air" or any(k in groups for k in ["作战飞机", "战斗轰炸机", "歼击机", "截击机", "歼轰机", "轰炸机", "侦察机", "运输机", "教练机", "电子战", "加油机", "攻击机"]) or any(k in id_text for k in ["f-104", "f-4", "f-15", "f-16", "f-111", "a-10", "mig", "su-", "tu-128", "b-52", "c-130", "c-160", "c-9a", "il-", "an-", "yak", "mirage", "jaguar", "harrier", "phantom", "tornado", "draken", "cf-104", "rf-4", "rf-104", "ec-130", "kc-135", "victor"]):
+    # Identifier prefixes are anchored: unanchored "il-" also matches Soviet
+    # ZIL trucks, and "an-" matches unrelated vehicle names. Those trucks were
+    # previously sent to air formations by the template allocator.
+    aircraft_id_prefixes = (
+        "f-", "rf-", "cf-", "nf-", "mig-", "su-", "tu-", "il-", "an-", "yak-",
+        "b-", "c-", "kc-", "ec-",
+    )
+    if category == "air" or any(k in groups for k in ["作战飞机", "战斗轰炸机", "歼击机", "截击机", "歼轰机", "轰炸机", "侦察机", "运输机", "教练机", "电子战", "加油机", "攻击机"]) or id_text.startswith(aircraft_id_prefixes) or any(k in id_text for k in ["mirage", "jaguar", "harrier", "phantom", "tornado", "draken", "victor", "buccaneer"]):
         return "aircraft"
     if any(k in id_text for k in ["m577", "armoured-cp", "btr-command", "fv432-cp", "amx-pc", "m113-command"]) or category == "command":
         return "command"

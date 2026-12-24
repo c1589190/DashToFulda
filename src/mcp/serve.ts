@@ -3,9 +3,8 @@ import { agentJobs } from "../runtime/agent-jobs.js";
 import { createOpenAiCompatibleModel, loadSeatAgentConfigs } from "../runtime/agent-config.js";
 import { createOpenAiCompatibleTranslationModel } from "../runtime/command-translation.js";
 import { createOpenAiCompatibleAssessmentModel } from "../runtime/command-assessment.js";
-import { join, resolve } from "node:path";
-import { Logger } from "../logging/logger.js";
-import { RotatingFileSink } from "../logging/file-sink.js";
+import { resolve } from "node:path";
+import { runtimeLogger } from '../logging/runtime.js';
 import { ensureDecisionRuntimeHost, openDecisionRuntime } from "../runtime/service.js";
 import { createDecisionMcpServer } from "./server.js";
 import { listenMcpHttpServer } from "./http.js";
@@ -53,15 +52,6 @@ function parseArgs(argv: string[]): ServeCliOptions & { help?: boolean } {
   return output as ServeCliOptions & { help?: boolean };
 }
 
-function makeLogger(saveDir: string, logDir?: string): Logger {
-  const dir = resolve(logDir ?? join(process.cwd(), ".runtime", "logs"));
-  const sink = new RotatingFileSink({ dir, baseName: "mcp" });
-  return new Logger({
-    sink,
-    level: process.env.DASHTOFULDA_LOG_DEBUG === "1" ? "debug" : "info",
-  });
-}
-
 function usage(): string {
   return [
     "用法：node dist/src/mcp/serve.js [--save <存档目录>] [--stdio] [--host 127.0.0.1] [--port 8765]",
@@ -78,7 +68,7 @@ export async function serveCli(argv: string[]): Promise<void> {
     return;
   }
   const saveDir = resolve(options.saveDir);
-  const logger = makeLogger(saveDir, options.logDir);
+  const logger = runtimeLogger(options.logDir ?? '.runtime/logs', 'mcp');
   const hostToken = options.hostToken?.trim();
   let service = openDecisionRuntime({ saveDir, logger });
   if (!service.store.exists()) {

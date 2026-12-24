@@ -1,82 +1,35 @@
-# DashToFulda 项目待办
+# DashToFulda 功能待办
 
-按编号查找，点击标题查看实际问题、功能缺陷、预期修复方式和效果。详情标记证据强度：**已确认**指观察到现象，**待验证**表示仍需复现或核实，**改进需求**来自使用反馈。六轮推演的数字描述当次交接样本。
+**一个 TODO 记录一项需要交付的功能。** 同一功能涉及的多个问题、待核实原因和验收案例写在一起。点击功能名查看实际问题、功能缺陷、预期修复方式与效果。维护规则见 [AGENTS.md](AGENTS.md)。
 
-优先级是排期建议：**P0** 正式结果与数据安全 · **P1** 推演流程与人工负担 · **P2** 体验、性能与诊断 · **P3** 长期治理。维护流程见 [AGENTS.md](AGENTS.md)。已立项条目在状态栏链接对应 OpenSpec 变更。
+优先级为排期建议。立项后在状态栏链接 OpenSpec 变更。已合并编号保留原链接，新增编号接续历史最大编号。
 
-## 正式结算与数据一致性
+## P0 · 正式结果与数据安全
 
-| 编号 | 优先级 | 详情 | 状态 |
+| 编号 | 功能 | 状态 | 归入的旧编号 |
 | --- | --- | --- | --- |
-| TODO-001 | P0 | [正式结算全链路一致性校验](docs/todo/integrity.md#todo-001) | 待处理 |
-| TODO-002 | P0 | [正式结算后的更正机制](docs/todo/integrity.md#todo-002) | 待处理 |
-| TODO-003 | P0 | [冻结命令与机动执行核对](docs/todo/integrity.md#todo-003) | 待处理 |
-| TODO-004 | P0 | [战损事件与账本双向校验](docs/todo/integrity.md#todo-004) | 待处理 |
-| TODO-005 | P0 | [重裁分支与正式版本切换](docs/todo/integrity.md#todo-005) | 待处理 |
-| TODO-006 | P0 | [重裁后的旧试算和回执有效性](docs/todo/integrity.md#todo-006) | 待处理 |
-| TODO-007 | P0 | [跨回合更正影响分析](docs/todo/integrity.md#todo-007) | 待处理 |
+| TODO-003 | [签署前核对命令与实际行动](docs/todo/integrity.md#todo-003) | 待处理 | — |
+| TODO-018 | [按席位生成、分发和更正战报](docs/todo/reporting.md#todo-018) | 待处理 | 019–021 |
 
-## 规则引擎与裁判
+**既有交接包需单独处理**：请获授权负责人及时核实凭据有效性和传播范围，必要时轮换。详见 [TODO-036](docs/todo/security.md#todo-036)。
 
-| 编号 | 优先级 | 详情 | 状态 |
+## P1 · 主持流程与战局恢复
+
+[自动战斗开发计划](docs/todo/combat-roadmap.md)：R1 独立修复与八项 R2 变更的依赖、并行范围和启用条件。
+
+| 编号 | 功能 | 状态 | 归入的旧编号 |
 | --- | --- | --- | --- |
-| TODO-008 | P1 | [明确人工裁判与 R1 规则路径](docs/todo/adjudication.md#todo-008) | 待处理 |
-| TODO-009 | P1 | [在人工裁判中复用途中接触判定](docs/todo/adjudication.md#todo-009) | 待处理 |
-| TODO-010 | P1 | [待裁接触逐项复核](docs/todo/adjudication.md#todo-010) | 待处理 |
-| TODO-011 | P1 | [移除接触复核中的剧本硬编码](docs/todo/adjudication.md#todo-011) | 待处理 |
-| TODO-012 | P1 | [侦察覆盖与分队接触复核](docs/todo/adjudication.md#todo-012) | 待处理 |
-| TODO-013 | P1 | [核实正式裁判输入的来源标识](docs/todo/adjudication.md#todo-013) | 待确认 |
+| TODO-008 | [选择裁判模式并标明结果来源](docs/todo/adjudication.md#todo-008) | [规则包基础已验证](openspec/changes/introduce-versioned-combat-rules/tasks.md)；主持入口仍待完善 | 013 |
+| TODO-009 | [自动发现途中接触并逐项复核](docs/todo/adjudication.md#todo-009) | [途中接敌部分已规划](openspec/changes/automate-movement-engagements/) | 010–012 |
+| TODO-014 | [在工作台分步主持完整回合](docs/todo/game-master.md#todo-014) | 待处理 | 015、017 |
+| TODO-048 | [跨轮记录和应用士气与包围效果](docs/todo/adjudication.md#todo-048) | [R1 修复](openspec/changes/fix-r1-corrected-morale-power/tasks.md)及 [R2 战备核心](openspec/changes/implement-operational-readiness/tasks.md)已验证；待接入 R2 正式结算 | — |
+| TODO-049 | [缩小接战触发范围，让部队能够穿插](docs/todo/adjudication.md#todo-049) | [已规划](openspec/changes/automate-movement-engagements/) | — |
+| TODO-050 | [按编制、训练与装备查看部队六维战力](docs/todo/platoon.md#todo-050) | [派生核心已验证](openspec/changes/derive-formation-combat-power/tasks.md)；待接入工作台 | — |
+| TODO-051 | [按动态战果表用一次 RD100 判定地面交战](docs/todo/combat-resolution.md#todo-051) | 已规划：[战果](openspec/changes/resolve-dynamic-ground-combat/) · [重推](openspec/changes/extend-combat-replay-adjudication/) | — |
+| TODO-052 | [用可复用战术卡表达师级战斗侧重](docs/todo/tactics.md#todo-052) | 已规划：[战术](openspec/changes/implement-tactical-doctrines/) · [工作台](openspec/changes/integrate-combat-workbench/) | — |
 
-## 主持工作台、战报与席位
+## 已完成与旧编号去向
 
-| 编号 | 优先级 | 详情 | 状态 |
-| --- | --- | --- | --- |
-| TODO-014 | P1 | [统一 GM 回合执行入口](docs/todo/game-master.md#todo-014) | 待处理 |
-| TODO-015 | P1 | [让人工裁判工作台覆盖常用操作](docs/todo/game-master.md#todo-015) | 待处理 |
-| TODO-016 | P1 | [独立沙盒与多方案比较](docs/todo/game-master.md#todo-016) | 待处理 |
-| TODO-017 | P1 | [核实命令评估与半自动审裁的使用障碍](docs/todo/game-master.md#todo-017) | 待确认 |
-| TODO-018 | P0 | [战报绑定正式版本](docs/todo/reporting.md#todo-018) | 待处理 |
-| TODO-019 | P1 | [人工裁判结果生成战报与执行回执](docs/todo/reporting.md#todo-019) | 待处理 |
-| TODO-020 | P1 | [战报送达与签收登记](docs/todo/reporting.md#todo-020) | 待处理 |
-| TODO-021 | P2 | [适合外部通信渠道的战报导出](docs/todo/reporting.md#todo-021) | 待处理 |
-| TODO-022 | P1 | [AI 任务生命周期与中断恢复](docs/todo/agents.md#todo-022) | 待处理 |
-| TODO-023 | P1 | [AI 调用统计与失败诊断](docs/todo/agents.md#todo-023) | 待处理 |
+工程阶段验收：[运行可靠性](openspec/changes/improve-runtime-reliability/tasks.md) · [存档与数据安全](openspec/changes/safeguard-campaign-storage/tasks.md) · [地图与启动](openspec/changes/improve-map-and-startup/tasks.md)。
 
-## 日志与诊断
-
-| 编号 | 优先级 | 详情 | 状态 |
-| --- | --- | --- | --- |
-| TODO-024 | P1 | [统一接入正式推演日志](docs/todo/observability.md#todo-024) | 待处理 |
-| TODO-025 | P1 | [人工裁定与更正审计](docs/todo/observability.md#todo-025) | 待处理 |
-| TODO-026 | P2 | [降低只读查询日志噪声](docs/todo/observability.md#todo-026) | 待处理 |
-| TODO-027 | P2 | [按战局和回合归档日志](docs/todo/observability.md#todo-027) | 待处理 |
-| TODO-028 | P2 | [统一启动入口的调试配置](docs/todo/observability.md#todo-028) | 待处理 |
-| TODO-029 | P2 | [核实前端异常的持久化诊断能力](docs/todo/observability.md#todo-029) | 待确认 |
-| TODO-030 | P2 | [日志检索与脱敏诊断报告](docs/todo/observability.md#todo-030) | 待处理 |
-
-## 存档与数据安全
-
-| 编号 | 优先级 | 详情 | 状态 |
-| --- | --- | --- | --- |
-| TODO-031 | P1 | [试算文件复用编制与大型资源](docs/todo/storage.md#todo-031) | 待处理 |
-| TODO-032 | P1 | [安全清理临时运行目录](docs/todo/storage.md#todo-032) | 待处理 |
-| TODO-033 | P2 | [建立长期存档增长基准](docs/todo/storage.md#todo-033) | 待处理 |
-| TODO-034 | P2 | [核实历史快照的孤立文件误报](docs/todo/storage.md#todo-034) | 待确认 |
-| TODO-035 | P1 | [提供只读存档健康检查工具](docs/todo/storage.md#todo-035) | 待处理 |
-| TODO-036 | P0 | [安全导出与战局交接](docs/todo/security.md#todo-036) | 待处理 |
-| TODO-037 | P0 | [核实并处置交接包凭据风险](docs/todo/security.md#todo-037) | 待处理 |
-| TODO-038 | P2 | [按用途隔离运行目录](docs/todo/security.md#todo-038) | 待处理 |
-
-## 地图、服务与工程治理
-
-| 编号 | 优先级 | 详情 | 状态 |
-| --- | --- | --- | --- |
-| TODO-039 | P2 | [确认双方兵牌聚合策略](docs/todo/interface.md#todo-039) | 待确认 |
-| TODO-040 | P2 | [席位配色、图例与可读性](docs/todo/interface.md#todo-040) | 待处理 |
-| TODO-041 | P2 | [服务启动与端口冲突提示](docs/todo/interface.md#todo-041) | 待处理 |
-| TODO-042 | P1 | [用合成案例回归实际主持流程](docs/todo/engineering.md#todo-042) | 待处理 |
-| TODO-043 | P2 | [补齐地图与接触复核专项测试](docs/todo/engineering.md#todo-043) | 待处理 |
-| TODO-044 | P3 | [建立项目待办机制](docs/todo/engineering.md#todo-044) | 已完成 |
-| TODO-045 | P3 | [重整门户与 Agent 开发指南](docs/todo/engineering.md#todo-045) | 已完成 |
-| TODO-046 | P3 | [完善 OpenSpec 项目配置](docs/todo/engineering.md#todo-046) | 待处理 |
-| TODO-047 | P3 | [将成熟的临时工具纳入版本管理](docs/todo/engineering.md#todo-047) | 待处理 |
+[旧编号去向](docs/todo/engineering.md#todo-042)：042、043 的回归案例及 047 的工具整理随对应功能实施；044、045 已完成。

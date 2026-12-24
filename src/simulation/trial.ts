@@ -3,8 +3,7 @@ import { enterReinforcements } from './reinforcement-entry.js';
 import { randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import type { Logger } from "../logging/logger.js";
-import type { LogSummary } from "../logging/types.js";
-import { cloneCampaignState, type CampaignState } from "../model/campaign.js";
+import type { CampaignState } from "../model/campaign.js";
 import { OrderError, verifyFrozenOrders, type FrozenOrders } from "../orders/index.js";
 import { digestOf } from "../storage/digest.js";
 import { runAirPhase } from "./air-phase.js";
@@ -14,6 +13,8 @@ import { runGroundPhase } from "./ground-phase.js";
 import { runStrikePhase } from "./strike-phase.js";
 import { resolveTrialRecon } from "./trial-recon.js";
 import { runR1Trial } from "./r1-trial.js";
+import { safeCombatLogBinding, selectCombatRules } from "./combat-selection.js";
+import { asTrialError, createPhaseRunner } from "./phase-runner.js";
 import { logCombatIntel, recordAirEvent, recordGroundEvents, recordStrikeEvents } from "./trial-events.js";
 import type {
   ReconPublication,
@@ -23,7 +24,6 @@ import type {
   AirPhaseOutcome,
   FrozenAirShare,
   GroundPhaseOutcome,
-  PhaseResult,
   RefereeInput,
   StrikePhaseOutcome,
   TimeWindow,
@@ -43,15 +43,9 @@ export interface RunTrialOptions {
   reconConstraints?: ReconTrialConstraints;
   /** 存档目录：R1 私有工作稿与规则摘要绑定使用。 */
   saveDir?: string;
+  /** 只读预演可解析规则资源，不建立原骰或裁判草稿。 */
+  resourceRoot?: string;
   draftStore?: import("./r1-draft-store.js").R1DraftStore;
-}
-
-function asTrialError(error: unknown, phase: TrialPhase | "summary"): TrialError {
-  if (error instanceof TrialError) return error;
-  if (error instanceof OrderError) {
-    return new TrialError("INVALID_ORDERS", phase, "冻结原令校验失败");
-  }
-  return new TrialError("INVALID_REFEREE_INPUT", phase, "试算输入无效");
 }
 
 function countSummary(
@@ -75,20 +69,27 @@ export function runTrial(
   referee: RefereeInput,
   options: RunTrialOptions = {},
 ): TrialResult {
-  if (
-    referee.rulesVersion !== undefined ||
-    (referee.r1 as { rulesVersion?: string } | undefined)?.rulesVersion !== undefined
-  ) {
+  const trialId = options.trialId ?? `trial-${openingState.hour}-${randomUUID().slice(0, 8)}`;
+  let selected;
+  try {
+    selected = selectCombatRules(openingState, referee, options.resourceRoot ?? options.saveDir);
+  } catch (error) {
+    const failure = asTrialError(error, "summary");
+    options.logger?.warn("trial.failed", {
+      operation: "trial", result: "failed", phase: "summary", trialId,
+      campaignId: openingState.campaignId, gameHour: openingState.hour,
+      errorCode: failure.code, counts: {
+        officialStateChanged: false,
+        ...safeCombatLogBinding(openingState),
+      },
+    });
+    throw failure;
+  }
+  if (selected.version === "R1") {
     return runR1Trial(openingState, frozenOrders, referee, {
-      ...(options.trialId ? { trialId: options.trialId } : {}),
-      ...(options.logger ? { logger: options.logger } : {}),
-      ...(options.reconPublication ? { reconPublication: options.reconPublication } : {}),
-      ...(options.reconConstraints ? { reconConstraints: options.reconConstraints } : {}),
-      ...(options.saveDir ? { saveDir: options.saveDir } : {}),
-      ...(options.draftStore ? { draftStore: options.draftStore } : {}),
+      ...options, trialId, ...(selected.audit ? { combatAdjudication: selected.audit } : {}),
     });
   }
-  const trialId = options.trialId ?? `trial-${openingState.hour}-${randomUUID().slice(0, 8)}`;
   const logger = options.logger;
   const campaignId = openingState.campaignId;
   const openingHour = openingState.hour;
@@ -132,62 +133,10 @@ export function runTrial(
     const reconciler = resolved.constraints;
     const events: TrialEvent[] = [];
 
-    const runPhase = <P extends TrialPhase>(
-      phase: P,
-      task: () => PhaseResult<P>["outcome"],
-    ): PhaseResult<P> => {
-      currentPhase = phase;
-      logger?.info("trial.phase.start", {
-        ...logBase,
-        operation: "trial",
-        result: "started",
-        phase,
-      });
-      const phaseStarted = performance.now();
-      try {
-        const outcome = task();
-        const durationMs = performance.now() - phaseStarted;
-        const counts: LogSummary =
-          phase === "3A"
-            ? { shares: (outcome as AirPhaseOutcome).shares.length }
-            : phase === "3B"
-              ? {
-                  movements: (outcome as GroundPhaseOutcome).movements.length,
-                  engagements: (outcome as GroundPhaseOutcome).engagements.length,
-                }
-              : {
-                  strikes: (outcome as StrikePhaseOutcome).strikes.length,
-                  facilityDamages: (outcome as StrikePhaseOutcome).facilityDamages.length,
-                };
-        logger?.info("trial.phase.complete", {
-          ...logBase,
-          operation: "trial",
-          result: "ok",
-          phase,
-          durationMs,
-          counts,
-        });
-        return {
-          phase,
-          window: { ...window },
-          durationMs,
-          outcome,
-        } as PhaseResult<P>;
-      } catch (error) {
-        const trialError = asTrialError(error, phase);
-        logger?.warn("trial.phase.failed", {
-          ...logBase,
-          operation: "trial",
-          result: "failed",
-          phase,
-          ...(trialError.conflictPhase ? { conflictPhase: trialError.conflictPhase } : {}),
-          durationMs: performance.now() - phaseStarted,
-          errorCode: trialError.code,
-          counts: { officialStateChanged: false },
-        });
-        throw trialError;
-      }
-    };
+    const runPhase = createPhaseRunner(window, logger, {
+      ...logBase,
+      ...(selected.audit ? { counts: { rulesVersion: selected.audit.version, rulesDigest: selected.audit.manifestDigest } } : {}),
+    }, phase => { currentPhase = phase; });
 
     logger?.info("trial.started", {
       ...logBase,
@@ -260,6 +209,7 @@ export function runTrial(
       ...(options.reconPublication ? { reconDigest: options.reconPublication.signature.digest } : {}),
       phases: [phase3A, phase3B, phase3C],
       candidateState: working,
+      ...(selected.audit ? { combatAdjudication: selected.audit } : {}),
       events,
     };
     const counts = countSummary(phase3A.outcome, phase3B.outcome, phase3C.outcome);

@@ -2,6 +2,7 @@ import type { Logger } from "../logging/logger.js";
 import { digestOf } from "../storage/digest.js";
 import { SigningError } from "../storage/errors.js";
 import type { CampaignState } from "../model/campaign.js";
+import { assertCombatPublishable } from "./combat-selection.js";
 import type {
   PhaseOutcomeByPhase,
   TimeWindow,
@@ -46,6 +47,7 @@ export interface DigestableTrial {
     outcome: PhaseOutcomeByPhase[TrialPhase];
   }>;
   candidateState: CampaignState;
+  combatAdjudication?: TrialResult["combatAdjudication"];
   events: TrialEvent[];
   rulesVersion?: string;
   rulesDigest?: string;
@@ -69,6 +71,7 @@ export function computeResultDigest(result: DigestableTrial): string {
     ...(result.reconDigest ? { reconDigest: result.reconDigest } : {}),
     phases,
     candidateState: result.candidateState,
+    ...(result.combatAdjudication ? { combatAdjudication: result.combatAdjudication } : {}),
     events: result.events,
     ...(result.rulesVersion ? { rulesVersion: result.rulesVersion } : {}),
     ...(result.rulesDigest ? { rulesDigest: result.rulesDigest } : {}),
@@ -95,6 +98,7 @@ export function signTrial(
     });
     throw error;
   }
+  assertCombatPublishable(result);
   const signature: GmSignature = {
     signerId: signer.id,
     role: "gm",

@@ -2,6 +2,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { digestOf, sha256Hex } from "../storage/digest.js";
 import { readJsonFile, writeJsonAtomic } from "../storage/io.js";
+import { resolveWorkspaceRoot } from "../storage/workspace.js";
 import { TrialError } from "./errors.js";
 import type { R1DiceRecord, DicePairInput } from "./r1-types.js";
 import { diceModifierFromSum, isDiceValue } from "./r1-time.js";
@@ -44,7 +45,7 @@ export class R1DraftStore {
   readonly rootDir: string;
 
   constructor(rootDir: string) {
-    this.rootDir = resolve(rootDir);
+    this.rootDir = resolveWorkspaceRoot(resolve(rootDir));
   }
 
   filePath(campaignId: string, openingHour: number): string {

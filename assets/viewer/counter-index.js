@@ -1,6 +1,7 @@
 // Published nodes are immutable. Project once per layer, then query in map pixels.
 const tile = 32;
-const groupSide = item => item.side === 'red' ? item.formation?.seat ?? 'red' : item.side;
+const groupSide = item => `${item.side}:${item.formation?.seat ?? '?'}`;
+export const farView = zoom => zoom < 2;
 const radiusFor = zoom => zoom < 3 ? 88 : zoom < 8 ? 60 : zoom < 16 ? 40 : 14;
 
 // Each bundle has the same side and category. Only use a bundle when its entire
@@ -21,11 +22,10 @@ export function counterIndex(items, project) {
   const rows = new Map();
   const byId = new Map();
   for (const item of items) {
-    byId.set(item.id, item);
-    if (!item.location) continue;
-    // Army anchors remain individually clickable even in the far view.
+    if (!item.location || item.hidden || item.visible === false || byId.has(item.id)) continue;
     const [x, y] = project(item.location);
     if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    byId.set(item.id, item);
     const i = Math.floor(x / tile), j = Math.floor(y / tile);
     if (!rows.has(j)) rows.set(j, new Map());
     const row = rows.get(j);
@@ -62,11 +62,11 @@ export function cluster(points, zoom, participants) {
   const radius = radiusFor(zoom);
   const groups = [], buckets = new Map();
   for (const { item, x, y, members } of points) {
-    if (item.status || participants.has(item) || (item.commandGroup && item.commandGroup.role !== 'member')) {
+    if (item.status || participants.has(item) || (!farView(zoom) && item.commandGroup && item.commandGroup.role !== 'member')) {
       groups.push({ x, y, items: [item] });
       continue;
     }
-    const kind = groupSide(item) + (zoom >= 3 && item.symbol?.arm === 'headquarters' ? '-hq' : '');
+    const kind = farView(zoom) ? item.side : groupSide(item) + (item.symbol?.arm === 'headquarters' ? '-hq' : '');
     const col = Math.floor(x / radius), row = Math.floor(y / radius);
     let match, distance = radius * radius;
     for (let j = row - 1; j <= row + 1; j++) {
@@ -91,7 +91,7 @@ export function cluster(points, zoom, participants) {
       buckets.get(match.key).delete(match);
       match.key = key;
     } else {
-      match = { x, y, items: members ? [...members] : [item], key: `${kind}:${col}:${row}` };
+      match = { x, y, countOnly: farView(zoom), items: members ? [...members] : [item], key: `${kind}:${col}:${row}` };
       groups.push(match);
     }
     if (!buckets.has(match.key)) buckets.set(match.key, new Set());

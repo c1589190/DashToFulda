@@ -1,7 +1,7 @@
 import type { CampaignState } from "../model/campaign.js";
 import type { Side } from "../model/types.js";
 import { TrialError } from "./errors.js";
-import { ensureR1UnitProfile, moraleModifier } from "./r1-units.js";
+import { ensureR1UnitProfile, refreshR1CombatPower } from "./r1-units.js";
 import type { R1AirSituation, R1Rules } from "./r1-types.js";
 import type { RefereeInput, TimeWindow } from "./types.js";
 
@@ -233,18 +233,7 @@ export function settleSupply(
       ...(profile.temporaryModifiers ?? {}),
       supply: -penalty,
     };
-    const base = profile.baseCombatPower ?? profile.initialCombatPower;
-    if (base !== undefined) {
-      profile.currentCombatPower = Math.max(
-        0,
-        base *
-          (1 + moraleModifier(rules, profile.morale ?? "high")) *
-          (1 - penalty),
-      );
-      (unit as unknown as Record<string, unknown>).currentCombatPower =
-        profile.currentCombatPower;
-    }
-    state.r1!.units![entry.unitId] = profile;
+    refreshR1CombatPower(unit, profile, rules);
     outcomes.push({
       unitId: entry.unitId,
       side: unit.side,

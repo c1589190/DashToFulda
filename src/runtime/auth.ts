@@ -190,6 +190,7 @@ export function buildAuthContext(
     if (permission === "trial.run") {
       return host || roles.has("gm");
     }
+    if (permission === "timeline.manage") return host;
     if (permission === "adjudication.assign") return host;
     if (permission === "round.control") return host;
     if (permission === "round.publish") return host;

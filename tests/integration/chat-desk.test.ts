@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { listenViewerServer } from '../../src/viewer/server.js';
 import { findChromium, launchChromium } from '../browser-helpers.js';
-import { setupRuntime, TOKENS, RECON_RULES } from '../runtime-helpers.js';
+import { setupRuntime, RECON_RULES } from '../runtime-helpers.js';
 
 test('主持人切换频道时清空旧消息并忽略迟到响应，关闭后清场', { skip: !findChromium() }, async t => {
   const { service, saveDir, host, principals } = setupRuntime('chat-browser');
@@ -21,8 +21,8 @@ test('主持人切换频道时清空旧消息并忽略迟到响应，关闭后�
   await waitFor(`document.querySelector('#loading')?.hidden`, 15000);
   await evaluate(`window.q=s=>document.querySelector(s); q('#review-desk-toggle').click()`);
   assert.equal(await evaluate(`q('#review-desk').open && q('#review').hidden`), true);
-  await evaluate(`q('#review-close').click(); q('#chat-toggle').click();
-    q('#chat-token').value=${JSON.stringify(TOKENS.host)}; q('#chat-login').requestSubmit()`);
+  await waitFor(`!q('#review-refresh').hidden`);
+  await evaluate(`q('#review-close').click(); q('#chat-toggle').click()`);
   await waitFor(`q('#chat-stream').textContent.includes('blue-only')`);
   assert.equal(await evaluate(`q('#chat-sidebar').getBoundingClientRect().right <= q('#chat-main').getBoundingClientRect().left &&
     q('#chat-main').getBoundingClientRect().right <= q('#chat-members-pane').getBoundingClientRect().left &&
@@ -45,6 +45,6 @@ test('主持人切换频道时清空旧消息并忽略迟到响应，关闭后�
   await browser.viewport(780, 780);
   await waitFor(`innerWidth === 780 && q('#chat-stream').clientWidth > 500 && q('#chat-stream').clientHeight > 0`);
   await evaluate(`q('#chat-close').click()`);
-  await waitFor(`q('#chat-app').hidden && !q('#chat-stream').textContent && !q('#chat-token').value`);
+  await waitFor(`q('#chat-app').hidden && !q('#chat-stream').textContent && !q('#chat-token')`);
   assert.deepEqual(browser.getExceptions(), []);
 });

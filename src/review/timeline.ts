@@ -1,6 +1,7 @@
 import type { AirbaseState, AirbaseStatus, CampaignState } from "../model/campaign.js";
 import type { GeoPoint, Side } from "../model/types.js";
-import { loadPublishedChain } from "../storage/campaign-store.js";
+import { loadPublishedChain, parseRoundHistory, readCurrentPointer } from "../storage/campaign-store.js";
+import { branchLineage, nodeStateForView, readTimelineView } from "../timeline/store.js";
 import { reinforcementOverview } from '../simulation/reinforcement-entry.js';
 import { publicReforgerSites } from '../reforger/projection.js';
 
@@ -82,8 +83,10 @@ export interface TimelineNode {
   trace?: ReturnType<typeof projectTrace>;
   hour: number;
   label: string;
-  kind: "opening" | "commit";
+  kind: "opening" | "commit" | "correction";
   digest?: string;
+  nodeId?: string;
+  parentId?: string | null;
   state: PublicState;
   changesFromPrevious: NodeChanges | null;
 }
@@ -248,6 +251,42 @@ function normalizeAirbase(airbase: AirbaseState): AirbaseState {
 }
 
 export function buildTimeline(saveDir: string): Timeline {
+  const pointer = readCurrentPointer(saveDir);
+  if (pointer.schemaVersion === 2) {
+    const view = readTimelineView(saveDir);
+    const nodes: TimelineNode[] = [];
+    for (const item of branchLineage(view, view.formalBranch)) {
+      const state = projectPublicState(nodeStateForView(saveDir, view, item));
+      const history = item.historyRef ? parseRoundHistory(saveDir, item.historyRef) : undefined;
+      nodes.push({
+        hour: state.hour,
+        label:
+          item.kind === "correction"
+            ? `${formatHour(item.hour)} 修正`
+            : item.label ?? formatHour(state.hour),
+        kind: item.kind === "opening" ? "opening" : item.kind === "correction" ? "correction" : "commit",
+        ...(history ? { trace: projectTrace(history) } : {}),
+        digest: history?.digest ?? item.stateDigest,
+        nodeId: item.nodeId,
+        parentId: item.parentId,
+        state,
+        changesFromPrevious: null,
+      });
+    }
+    for (let index = 1; index < nodes.length; index += 1) {
+      const previous = nodes[index - 1];
+      const current = nodes[index];
+      if (previous && current) {
+        current.changesFromPrevious = computeNodeChanges(previous.state, current.state);
+      }
+    }
+    return {
+      campaignId: pointer.campaignId,
+      currentHour: pointer.hour,
+      currentLabel: formatHour(pointer.hour),
+      nodes,
+    };
+  }
   const chain = loadPublishedChain(saveDir);
   const nodes: TimelineNode[] = [];
   const openingState = projectPublicState(chain.openingState);

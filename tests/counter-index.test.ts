@@ -4,12 +4,41 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const { counterIndex, cluster } = await import(pathToFileURL(resolve('assets/viewer/counter-index.js')).href);
+test('席位配置、浅色对比度与缺省阵营色', async () => {
+  const { seatStyle } = await import(pathToFileURL(resolve('assets/viewer/cartography.js')).href);
+  const custom = { 'blue:test': { color: '#fffacc', label: '试验席' } };
+  assert.deepEqual(seatStyle('blue:test', 'blue', custom), { color: '#fffacc', ink: '#09141c', label: '试验席' });
+  assert.equal(seatStyle('blue:none', 'blue').color, '#a1bdd1');
+  assert.equal(seatStyle('red:south', 'red').ink, '#ffffff');
+});
 const unit = (id: string, x: number, y: number, side = 'blue') => ({ id, side, location: [x, y] });
 const project = (location: number[]) => location;
+test('同地远景按可见部署单位计数，近景双方按席位还原', () => {
+  const units = ['blue', 'red'].flatMap((side) =>
+    Array.from({ length: 5 }, (_, i) => ({
+      ...unit(side + i, 70, 70, side),
+      formation: { seat: side + ':' + (i < (side === 'blue' ? 3 : 4) ? 'a' : 'b') },
+      ...(i >= (side === 'blue' ? 3 : 4) ? { symbol: { arm: 'headquarters' } } : {}),
+    })),
+  );
+  const ix = counterIndex([...units, units[0], { ...unit('hidden', 70, 70), hidden: true }, unit('off', 301, 70)], project);
+  for (const [zoom, expected] of [
+    [1, [5, 5]],
+    [2, [1, 2, 3, 4]],
+    [5, Array(10).fill(1)],
+  ] as const) {
+    const points: unknown[] = [];
+    ix.visible({ ...view, zoom, expanded: zoom >= 4 }, points);
+    const groups = zoom >= 4 ? points.map((p) => ({ items: [p] })) : cluster(points, zoom, new Set());
+    assert.deepEqual(groups.map((g: { items: unknown[] }) => g.items.length).sort(), expected);
+  }
+});
 const view = { left: 0, top: 0, w: 300, h: 250, zoom: 1, scale: 1 };
 
 test('远景分阵营聚合，放大拆分，机场与参战单位始终可单独选取', () => {
-  const a = unit('a', 50, 50), b = unit('b', 80, 50), red = unit('red', 55, 55, 'red');
+  const a = unit('a', 50, 50),
+    b = unit('b', 80, 50),
+    red = unit('red', 55, 55, 'red');
   const airport = { ...unit('base', 50, 50), status: 'normal' };
   const index = counterIndex([a, b, red, airport], project);
   const points: unknown[] = [];
@@ -22,16 +51,22 @@ test('远景分阵营聚合，放大拆分，机场与参战单位始终可单�
 });
 
 test('密集点缓存保留全部成员，平移后边界精确裁剪且不重复投影', () => {
-  const units = Array.from({ length: 1000 }, (_, i) => unit(`u${i}`, 64 + i % 32, 80));
+  const units = Array.from({ length: 1000 }, (_, i) => unit(`u${i}`, 64 + (i % 32), 80));
   let projected = 0;
-  const index = counterIndex(units, (p: number[]) => { projected++; return p; });
+  const index = counterIndex(units, (p: number[]) => {
+    projected++;
+    return p;
+  });
   for (const left of [0, -80, -96, 220, 0]) {
     const points: unknown[] = [];
     index.visible({ ...view, left }, points);
     if (!left) assert.equal(points.length, 1);
     const groups = cluster(points, 1, new Set());
     const actual = groups.flatMap((group: { items: unknown[] }) => group.items);
-    assert.deepEqual(actual, units.filter(u => u.location[0]! + left >= 0 && u.location[0]! + left <= view.w));
+    assert.deepEqual(
+      actual,
+      units.filter((u) => u.location[0]! + left >= 0 && u.location[0]! + left <= view.w),
+    );
   }
   const points: unknown[] = [];
   index.visible({ ...view, battle: true }, points);

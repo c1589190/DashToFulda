@@ -8,9 +8,10 @@ export function readWorkbenchToken() {
     url.searchParams.delete('token');
     history.replaceState(null, '', url.pathname + url.search + url.hash);
   }
+  // 本机默认使用服务端身份；显式角色链接只在本标签页内沿用。
   try {
     if (explicit !== null) sessionStorage.setItem('dashToFuldaToken', explicit || 'invalid');
-    return sessionStorage.getItem('dashToFuldaToken') ?? localStorage.getItem('dashToFuldaToken') ?? '';
+    return sessionStorage.getItem('dashToFuldaToken') ?? '';
   } catch { return explicit === null ? '' : explicit || 'invalid'; }
 }
 

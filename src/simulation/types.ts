@@ -120,6 +120,7 @@ export interface StrikeInput extends Partial<import("./r1-types.js").R1StrikeExt
 }
 
 export interface RefereeInput {
+  adjudicationSource?: import("../model/combat-rules.js").AdjudicationSource;
   turn: number;
   targetTurn: number;
   synthetic: boolean;
@@ -312,6 +313,7 @@ export interface TrialEvent {
 }
 
 export interface TrialResult {
+  combatAdjudication?: import("../model/combat-rules.js").CombatAdjudication;
   trialId: string;
   campaignId: string;
   openingHour: number;

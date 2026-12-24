@@ -101,6 +101,7 @@ export function createOpenAiCompatibleModel(
         seat,
         model: options.modelName ?? context.modelName,
         timeoutMs: options.timeoutMs,
+        signal: context.signal,
         messages: [
           {
             role: "system",

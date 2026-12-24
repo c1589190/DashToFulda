@@ -5,6 +5,7 @@ import { requireJudge, requireApproval, reviewedFile, submitForReview } from './
 import { checkReplay, checkReplayResult } from './review-replay.js';
 import { digestOf } from "../storage/digest.js";
 import { computeResultDigest, signTrial, verifySignature } from "../simulation/signing.js";
+import { verifyCombatCommit } from "../simulation/combat-selection.js";
 import { R1DraftStore } from "../simulation/r1-draft-store.js";
 import { runTrial } from "../simulation/trial.js";
 import type { RefereeInput, TrialResult } from "../simulation/types.js";
@@ -293,6 +294,11 @@ export function signRoundTrial(
   if (trialFile.frozenOrdersDigest !== round.frozenOrders?.digest) {
     throw new RuntimeError("TRIAL_DIGEST_MISMATCH", "试算绑定的冻结原令已改变");
   }
+  const opening = loadOfficialState(ctx.deps.saveDir);
+  if (digestOf(opening) !== trialFile.result.openingDigest || digestOf(trialFile.refereeInput) !== trialFile.result.refereeDigest) {
+    throw new RuntimeError("TRIAL_DIGEST_MISMATCH", "试算期初或裁判输入已改变，请重新试算");
+  }
+  verifyCombatCommit(ctx.deps.saveDir, opening, trialFile.refereeInput, trialFile.result);
   const now = ctx.deps.now();
   const signature = signTrial(
     trialFile.result,

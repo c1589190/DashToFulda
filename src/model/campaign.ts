@@ -8,6 +8,7 @@ import type { ReconCampaignState } from "../reconnaissance/types.js";
 import type { R1CampaignState } from "../simulation/r1-types.js";
 import type { MobilizationState } from "../mobilization/types.js";
 import type { ReforgerState } from "../reforger/types.js";
+import type { CombatRuleRef } from "./combat-rules.js";
 
 export interface UnitLosses {
   personnel: number;
@@ -64,6 +65,7 @@ export interface CampaignState {
   victory?: { hour: number; unitIds: string[]; winner: Side | "draw" };
   campaignId: string;
   scenarioVersion?: string;
+  combatRules?: CombatRuleRef;
   groundPowerBonusPct?: { blue: number; red: number };
   reinforcementPlan?: Record<string, {hour:number; lat:number; lon:number; basis:string}>;
   /** 正式游戏时钟，以 H+0 起算的小时数表示。 */

@@ -40,6 +40,7 @@ export interface DecisionRuntimeOptions {
   translationModel?: import("./command-translation.js").CommandTranslationModel;
   assessmentModel?: import("./command-assessment.js").CommandAssessmentModel;
   commandToolBudget?: Partial<CommandToolBudget>;
+  timelineFaultInjector?: import("../timeline/types.js").TimelineFaultInjector;
 }
 
 export interface BootstrapHostInput {
@@ -71,6 +72,7 @@ export class DecisionRuntimeServiceBase {
       ...(options.translationModel ? { translationModel: options.translationModel } : {}),
       ...(options.assessmentModel ? { assessmentModel: options.assessmentModel } : {}),
       ...(options.commandToolBudget ? { commandToolBudget: options.commandToolBudget } : {}),
+      ...(options.timelineFaultInjector ? { timelineFaultInjector: options.timelineFaultInjector } : {}),
     };
   }
 

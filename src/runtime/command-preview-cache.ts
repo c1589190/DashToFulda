@@ -11,6 +11,10 @@ export class CommandPreviewCache {
     return this.entries.size;
   }
 
+  clear(): void {
+    this.entries.clear();
+  }
+
   get(key: string): CommandPreviewResult | undefined {
     const existing = this.entries.get(key);
     if (!existing) return undefined;
@@ -52,6 +56,10 @@ export class CommandPreviewGroupCache {
     return this.entries.size;
   }
 
+  clear(): void {
+    this.entries.clear();
+  }
+
   get(key: string): CommandPreviewGroupResult | undefined {
     const existing = this.entries.get(key);
     if (!existing) return undefined;
@@ -80,4 +88,10 @@ export function groupPreviewCacheFor(deps: ServiceDeps): CommandPreviewGroupCach
     groupCaches.set(deps, cache);
   }
   return cache;
+}
+
+
+export function clearPreviewCachesFor(deps: ServiceDeps): void {
+  previewCacheFor(deps).clear();
+  groupPreviewCacheFor(deps).clear();
 }

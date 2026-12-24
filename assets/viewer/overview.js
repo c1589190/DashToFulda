@@ -218,23 +218,26 @@ export async function national(canvas, g, vectors, refresh, render = {}) {
       c.stroke();
       c.restore();
     }
-    const expanded = render.individual ?? true;
-    // Place all cards once in map coordinates at the current scale. Panning only changes the viewport.
+    const expanded = render.individual ?? (render.palette ? zoom >= 4 : true);
+    // Aggregate only visible members. Individual cards keep stable map coordinates while panning.
     const areaW = Math.max(w, W*scale), areaH = Math.max(h, H*scale);
-    const padX = (areaW-W*scale)/2, padY = (areaH-H*scale)/2;
-    const key = [n.state.units, n.state.airbases, layers.units, layers.airports, w, h, zoom, site, expanded];
+    const padX = expanded ? (areaW-W*scale)/2 : left, padY = expanded ? (areaH-H*scale)/2 : top;
+    const key = [n.state.units, n.state.airbases, layers.units, layers.airports, w, h, zoom, site, expanded, padX, padY];
     if (!cachedLayout || key.some((value,i) => value !== cachedLayout.key[i])) {
       const fixedBattle = battle && {...battle, point: battle.point.map((v,i) => v - (i ? top-padY : left-padX))};
-      const view = {left:padX, top:padY, scale, w:areaW, h:areaH, zoom, battle:fixedBattle, expanded};
+      const view = {left:padX, top:padY, scale, w:expanded ? areaW : w, h:expanded ? areaH : h, zoom, battle:fixedBattle, expanded};
       const points = [];
       if (layers.units) index(n.state.units).visible(view,points);
       if (layers.airports) index(n.state.airbases).visible(view,points);
-      cachedLayout = {key, groups:layoutCounters(points,render.detail ? 4 : zoom,areaW,areaH,fixedBattle,expanded)};
+      cachedLayout = {key, groups:layoutCounters(points,render.detail ? 4 : zoom,view.w,view.h,fixedBattle,expanded)};
     }
     hits = panCounters(cachedLayout.groups,left-padX,top-padY,w,h);
+    for (const hit of hits) hit.palette = render.palette;
     drawCounters(c,hits,hovered ?? selected,battle);
     const groups = n.state.units.some(u=>u.commandGroup);
-    if (groups) commandOverlay(c,canvas,hits,n.state.units,selected,render.snapshot);
+    canvas.dataset.detail = expanded ? 'unit' : zoom < 2 ? 'side' : 'seat';
+    canvas.dataset.units = hits.reduce((n,g) => n + (g.items[0].status ? 0 : g.items.length),0);
+    if (groups && expanded) commandOverlay(c,canvas,hits,n.state.units,selected,render.snapshot);
     else { canvas.dataset.command=''; canvas.dataset.commandCount='0'; }
     render.onCounters?.(hits);
     canvas.dataset.visibleObjects = hits.reduce((count, group) => count + group.items.length, 0);

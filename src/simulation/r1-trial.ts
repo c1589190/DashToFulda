@@ -7,6 +7,7 @@ import { OrderError, verifyFrozenOrders } from "../orders/index.js";
 import { digestOf } from "../storage/digest.js";
 import { runAirPhase, runR1AirPhase } from "./air-phase.js";
 import { TrialError } from "./errors.js";
+import { asTrialError, createPhaseRunner } from "./phase-runner.js";
 import { transitionFacilities, transitionFacilitiesR1 } from "./facilities.js";
 import { runGroundPhase, runR1GroundPhase } from "./ground-phase.js";
 import { runStrikePhase } from "./strike-phase.js";
@@ -46,7 +47,6 @@ import type {
   AirPhaseOutcome,
   FrozenAirShare,
   GroundPhaseOutcome,
-  PhaseResult,
   RefereeInput,
   StrikePhaseOutcome,
   TimeWindow,
@@ -62,14 +62,7 @@ export interface RunR1TrialOptions {
   reconConstraints?: import("../reconnaissance/index.js").ReconTrialConstraints;
   saveDir?: string;
   draftStore?: R1DraftStore;
-}
-
-function asTrialError(error: unknown, phase: TrialPhase | "summary"): TrialError {
-  if (error instanceof TrialError) return error;
-  if (error instanceof OrderError) {
-    return new TrialError("INVALID_ORDERS", phase, "冻结原令校验失败");
-  }
-  return new TrialError("INVALID_REFEREE_INPUT", phase, "试算输入无效");
+  combatAdjudication?: TrialResult["combatAdjudication"];
 }
 
 function resolveEventDice(
@@ -555,57 +548,10 @@ export function runR1Trial(
     const stateAfterReplay = replay.state;
 
     const events: TrialEvent[] = [];
-    const runPhase = <P extends TrialPhase>(
-      phase: P,
-      task: () => PhaseResult<P>["outcome"],
-    ): PhaseResult<P> => {
-      currentPhase = phase;
-      logger?.info("trial.phase.start", {
-        ...logBase,
-        operation: "trial",
-        result: "started",
-        phase,
-      });
-      const phaseStarted = performance.now();
-      try {
-        const outcome = task();
-        const durationMs = performance.now() - phaseStarted;
-        const counts: LogSummary =
-          phase === "3A"
-            ? { shares: (outcome as AirPhaseOutcome).shares.length }
-            : phase === "3B"
-              ? {
-                  movements: (outcome as GroundPhaseOutcome).movements.length,
-                  engagements: (outcome as GroundPhaseOutcome).engagements.length,
-                }
-              : {
-                  strikes: (outcome as StrikePhaseOutcome).strikes.length,
-                  facilityDamages: (outcome as StrikePhaseOutcome).facilityDamages.length,
-                };
-        logger?.info("trial.phase.complete", {
-          ...logBase,
-          operation: "trial",
-          result: "ok",
-          phase,
-          durationMs,
-          counts,
-        });
-        return { phase, window: { ...window }, durationMs, outcome } as PhaseResult<P>;
-      } catch (error) {
-        const trialError = asTrialError(error, phase);
-        logger?.warn("trial.phase.failed", {
-          ...logBase,
-          operation: "trial",
-          result: "failed",
-          phase,
-          ...(trialError.conflictPhase ? { conflictPhase: trialError.conflictPhase } : {}),
-          durationMs: performance.now() - phaseStarted,
-          errorCode: trialError.code,
-          counts: { officialStateChanged: false },
-        });
-        throw trialError;
-      }
-    };
+    const runPhase = createPhaseRunner(window, logger, {
+      ...logBase,
+      ...(options.combatAdjudication ? { counts: { rulesVersion: "R1", rulesDigest: options.combatAdjudication.manifestDigest } } : {}),
+    }, phase => { currentPhase = phase; });
 
     const airInput = domainReferee.air;
     const useR1Air =
@@ -1044,6 +990,7 @@ export function runR1Trial(
       ...(options.reconPublication ? { reconDigest: options.reconPublication.signature.digest } : {}),
       phases: [phase3A, phase3B, phase3C],
       candidateState: finalState,
+      ...(options.combatAdjudication ? { combatAdjudication: options.combatAdjudication } : {}),
       events,
       rulesVersion: rules.version,
       rulesDigest: rules.digest,

@@ -126,6 +126,13 @@ main {
   touch-action: none;
   box-shadow: 0 0 24px #0004;
 }
+#counter-key {
+  position:absolute; right:12px; top:12px; max-width:min(260px,75vw); max-height:55%; overflow:auto;
+  background:#11242eee; color:#eff7f8; border:1px solid #617786; border-radius:6px; padding:6px 10px; font-size:12px;
+}
+#counter-key summary {cursor:pointer}
+#counter-key small {display:block; margin:8px 0; font-size:12px; line-height:1.6}
+#counter-key span {display:inline-block; border:1px solid #ffffff60; padding:4px 8px; margin:2px; border-radius:3px; font-weight:bold}
 #map:active {
   cursor: grabbing;
 }

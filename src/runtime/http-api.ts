@@ -1,3 +1,6 @@
+import { agentJobs } from './agent-jobs.js';
+import { resolveAuth } from './core.js';
+import { diagnosticReport } from '../logging/diagnostics.js';
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { DecisionRuntimeService } from "./service.js";
 import { RuntimeError, toRuntimeError } from "./errors.js";
@@ -71,6 +74,18 @@ const METHOD_MAP: Record<string, keyof DecisionRuntimeService> = {
   command_preview_group: "previewCommandGroup",
   command_intent_assess: "assessCommandIntent",
   command_intent_adopt: "adoptCommandIntent",
+  timeline_upgrade: "upgradeTimeline",
+  timeline_list_nodes: "listTimelineNodes",
+  timeline_get_node: "getTimelineNode",
+  timeline_fork: "forkTimelineBranch",
+  timeline_preview_correction: "previewTimelineCorrection",
+  timeline_apply_correction: "applyTimelineCorrection",
+  timeline_start_replay: "startTimelineReplay",
+  timeline_get_replay: "getTimelineReplay",
+  timeline_resume_replay: "resumeTimelineReplay",
+  timeline_cancel_replay: "cancelTimelineReplay",
+  timeline_compare: "compareTimelineNodes",
+  timeline_activate: "activateTimelineBranch",
 };
 
 const MAX_BODY_BYTES = 1024 * 1024;
@@ -157,6 +172,9 @@ function statusFor(error: RuntimeError): number {
     error.code === "STALE_PREVIEW_VERSION" ||
     error.code === "PREVIEW_BASELINE_MISMATCH" ||
     error.code === "PREVIEW_RULES_MISMATCH" ||
+    error.code === "RULES_DIGEST_MISMATCH" ||
+    error.code === "RULES_NOT_READY" ||
+    error.code === "RULE_RESOURCE_MISSING" ||
     error.code === "STALE_ASSESSMENT" ||
     error.code === "STALE_PREVIEW_SELECTION" ||
     error.code === "PREVIEW_BASELINE_UNAVAILABLE" ||
@@ -169,7 +187,27 @@ function statusFor(error: RuntimeError): number {
     error.code === "DELIBERATION_ALREADY_COMPLETED" ||
     error.code === "DELIBERATION_TIMED_OUT" ||
     error.code === "CHAT_READ_ONLY" ||
-    error.code === "INVALID_LETTER_STATE"
+    error.code === "INVALID_LETTER_STATE" ||
+    error.code === "TIMELINE_NOT_UPGRADED" ||
+    error.code === "BRANCH_READ_ONLY" ||
+    error.code === "BRANCH_HEAD_CONFLICT" ||
+    error.code === "ALREADY_FORMAL_LINE" ||
+    error.code === "ACTIVE_CANDIDATES" ||
+    error.code === "TARGET_INCOMPLETE" ||
+    error.code === "STALE_APPROVAL" ||
+    error.code === "STALE_PREVIEW" ||
+    error.code === "CORRECTION_INVALID" ||
+    error.code === "CORRECTION_STALE_EXPECTED" ||
+    error.code === "REPLAY_PENDING" ||
+    error.code === "REPLAY_NOT_PENDING" ||
+    error.code === "REPLAY_ALREADY_COMPLETED" ||
+    error.code === "REPLAY_CANCELLED" ||
+    error.code === "REPLAY_BLOCKED" ||
+    error.code === "REPLAY_STATE_CONFLICT" ||
+    error.code === "ACTIVATION_CONFLICT" ||
+    error.code === "FORMAL_LINE_LOCKED" ||
+    error.code === "TIMELINE_SNAPSHOT_MISSING" ||
+    error.code === "TIMELINE_STORAGE_ERROR"
   ) {
     return 409;
   }
@@ -194,7 +232,7 @@ export async function handleRuntimeApi(
   req: IncomingMessage,
   res: ServerResponse,
   service: DecisionRuntimeService,
-  trustedViewerPrincipal?: () => Principal | undefined,
+  trustedViewerPrincipal?: (hostOnly?: boolean) => Principal | undefined,
 ): Promise<boolean> {
   const url = new URL(req.url ?? "/", "http://127.0.0.1");
   if (!url.pathname.startsWith("/api/runtime/")) return false;
@@ -206,10 +244,136 @@ export async function handleRuntimeApi(
       url.pathname === "/api/runtime/command-preview-group";
     const token = bearerToken(req);
     const explicit = req.headers.authorization !== undefined || req.headers['x-dash-to-fulda-token'] !== undefined;
+    const operations = url.pathname.startsWith('/api/runtime/operations/');
+    const workbenchPath = operations || url.pathname.startsWith('/api/runtime/timeline/') ||
+      (url.pathname === '/api/runtime/call' && method === 'POST');
     const principal = token ? service.authenticate(token)
-      : !explicit && method === 'GET' && reviewPath ? trustedViewerPrincipal?.() : undefined;
+      : !explicit && method === 'GET' && reviewPath ? trustedViewerPrincipal?.()
+      : !explicit && workbenchPath && req.headers['x-fulda-workbench'] === 'local' ? trustedViewerPrincipal?.(true) : undefined;
     if (!principal) throw new RuntimeError('AUTH_REQUIRED', '缺少有效 Bearer 连接凭据');
+    if (operations) {
+      const route = url.pathname.slice('/api/runtime/operations/'.length);
+      const authorize = () => {
+        const campaign = service.store.readCampaign();
+        if (!campaign || !resolveAuth(service.deps,campaign,principal).host)
+          throw new RuntimeError('PERMISSION_DENIED','仅主持人可查看运行诊断');
+        return campaign.campaignId;
+      };
+      const campaignId=authorize();
+      let result:unknown;
+      if (route==='jobs' && method==='GET') result=agentJobs(service).list(principal);
+      else if (route==='jobs' && method==='POST') {
+        const body=await readBody(req) as {operationId:string;version:number;action:'check'|'cancel'|'retry'};
+        if (!body || typeof body.operationId!=='string' || !Number.isSafeInteger(body.version))
+          throw new RuntimeError('INVALID_RUNTIME_INPUT','缺少任务编号或版本');
+        agentJobs(service).act(principal,body.operationId,body.version,body.action);
+        result=agentJobs(service).list(principal);
+      } else if ((method==='GET' && ['diagnostics','export'].includes(route)) || (method==='POST' && route==='archive')) {
+        result=await diagnosticReport(service.deps.logger?.directory,campaignId,url.searchParams,
+          route==='archive'?'archive':route==='export'?'export':'page');
+        if (authorize()!==campaignId) throw new RuntimeError('VERSION_CONFLICT','战局已变化');
+      } else throw new RuntimeError('INVALID_RUNTIME_INPUT','未知运行操作');
+      sendJson(res,200,{ok:true,result});
+      return true;
+    }
     if (method === "GET") {
+      if (url.pathname === "/api/runtime/timeline/nodes") {
+        const limit = queryNumber(url, "limit");
+        const kind = url.searchParams.get("kind") ?? undefined;
+        if (kind && !["opening", "round", "correction"].includes(kind)) {
+          throw new RuntimeError("INVALID_RUNTIME_INPUT", "节点类型无效");
+        }
+        const result = service.listTimelineNodes(principal, {
+          ...(url.searchParams.get("campaignId")
+            ? { campaignId: url.searchParams.get("campaignId")! }
+            : {}),
+          ...(url.searchParams.get("branchId")
+            ? { branchId: url.searchParams.get("branchId")! }
+            : {}),
+          ...(kind ? { kind: kind as "opening" | "round" | "correction" } : {}),
+          ...(url.searchParams.get("cursor")
+            ? { cursor: url.searchParams.get("cursor")! }
+            : {}),
+          ...(limit !== undefined ? { limit } : {}),
+        });
+        sendJson(res, 200, { ok: true, result });
+        return true;
+      }
+      if (url.pathname.startsWith("/api/runtime/timeline/nodes/")) {
+        const nodeId = decodeURIComponent(url.pathname.slice("/api/runtime/timeline/nodes/".length));
+        if (!nodeId || nodeId.includes("/")) {
+          throw new RuntimeError("INVALID_RUNTIME_INPUT", "节点编号无效");
+        }
+        const includeStateRaw = url.searchParams.get("includeState");
+        const result = service.getTimelineNode(principal, {
+          nodeId,
+          includeState: ['1', 'true', 'editor'].includes(includeStateRaw ?? ''),
+        });
+        if (includeStateRaw === 'editor' && result.state) {
+          // 编辑器只需可修改字段，省去庞大的编制树、私有目标关联和完整报告。
+          const { state, ...summary } = result;
+          const units = Object.entries(state.units).map(([unitId, unit]) => ({
+            unitId, name: unit.name, location: unit.location, personnel: unit.personnel,
+            equipment: unit.equipment, losses: unit.losses,
+            morale: (unit as { morale?: string }).morale ?? state.r1?.units?.[unitId]?.morale ?? 'high',
+          }));
+          const airbases = Object.entries(state.airbases).map(([airbaseId, base]) => ({
+            airbaseId, name: base.name, location: base.location, status: base.status, repairHoursRemaining: base.repairHoursRemaining,
+          }));
+          const reports = (state.intelligence?.reports ?? []).map(({ side, reportId, status, version }) => ({ side, reportId, status, version }));
+          sendJson(res, 200, { ok: true, result: { ...summary, units, airbases, reports } });
+          return true;
+        }
+        sendJson(res, 200, { ok: true, result });
+        return true;
+      }
+      if (url.pathname.startsWith("/api/runtime/timeline/replays/")) {
+        const replayId = decodeURIComponent(url.pathname.slice("/api/runtime/timeline/replays/".length));
+        if (!replayId || replayId.includes("/")) {
+          throw new RuntimeError("INVALID_RUNTIME_INPUT", "重推任务编号无效");
+        }
+        const result = service.getTimelineReplay(principal, { replayId });
+        sendJson(res, 200, { ok: true, result });
+        return true;
+      }
+      if (url.pathname === "/api/runtime/timeline/compare") {
+        const fromNodeId = url.searchParams.get("fromNodeId");
+        const toNodeId = url.searchParams.get("toNodeId");
+        if (!fromNodeId || !toNodeId) {
+          throw new RuntimeError("INVALID_RUNTIME_INPUT", "比较需要 fromNodeId 与 toNodeId");
+        }
+        const limit = queryNumber(url, "limit");
+        const category = url.searchParams.get("category") ?? undefined;
+        if (
+          category &&
+          !["unit", "ledger", "facility", "event", "report", "state"].includes(category)
+        ) {
+          throw new RuntimeError("INVALID_RUNTIME_INPUT", "比较类别无效");
+        }
+        const result = service.compareTimelineNodes(principal, {
+          fromNodeId,
+          toNodeId,
+          ...(url.searchParams.get("campaignId")
+            ? { campaignId: url.searchParams.get("campaignId")! }
+            : {}),
+          ...(category ? { category: category as never } : {}),
+          ...(url.searchParams.get("objectType")
+            ? { objectType: url.searchParams.get("objectType")! }
+            : {}),
+          ...(url.searchParams.get("objectId")
+            ? { objectId: url.searchParams.get("objectId")! }
+            : {}),
+          ...(url.searchParams.get("field")
+            ? { field: url.searchParams.get("field")! }
+            : {}),
+          ...(url.searchParams.get("cursor")
+            ? { cursor: url.searchParams.get("cursor")! }
+            : {}),
+          ...(limit !== undefined ? { limit } : {}),
+        });
+        sendJson(res, 200, { ok: true, result });
+        return true;
+      }
       if (url.pathname === "/api/runtime/context") {
         const openingHour = queryNumber(url, "openingHour");
         const result = service.getWorkContext(principal, {
@@ -455,10 +619,48 @@ export async function handleRuntimeApi(
       sendJson(res, 404, { ok: false, errorCode: "UNKNOWN_PATH", message: "未知工作台路径" });
       return true;
     }
+    if (method === "POST" && url.pathname.startsWith("/api/runtime/timeline/")) {
+      const rawBody = await readBody(req);
+      if (!rawBody || typeof rawBody !== "object" || Array.isArray(rawBody)) {
+        throw new RuntimeError("INVALID_RUNTIME_INPUT", "时间线请求体须为对象");
+      }
+      const input = rawBody as Record<string, unknown>;
+      const path = url.pathname;
+      const resumeMatch = /^\/api\/runtime\/timeline\/replays\/([^/]+)\/resume$/.exec(path);
+      const cancelMatch = /^\/api\/runtime\/timeline\/replays\/([^/]+)\/cancel$/.exec(path);
+      let result: unknown;
+      if (path === "/api/runtime/timeline/upgrade") {
+        result = service.upgradeTimeline(principal, input as never);
+      } else if (path === "/api/runtime/timeline/fork") {
+        result = service.forkTimelineBranch(principal, input as never);
+      } else if (path === "/api/runtime/timeline/corrections/preview") {
+        result = service.previewTimelineCorrection(principal, input as never);
+      } else if (path === "/api/runtime/timeline/corrections/apply") {
+        result = service.applyTimelineCorrection(principal, input as never);
+      } else if (path === "/api/runtime/timeline/replays/start") {
+        result = service.startTimelineReplay(principal, input as never);
+      } else if (resumeMatch) {
+        const replayId = decodeURIComponent(resumeMatch[1]!);
+        result = service.resumeTimelineReplay(principal, { ...input, replayId } as never);
+      } else if (cancelMatch) {
+        const replayId = decodeURIComponent(cancelMatch[1]!);
+        result = service.cancelTimelineReplay(principal, { ...input, replayId } as never);
+      } else if (path === "/api/runtime/timeline/activate") {
+        result = service.activateTimelineBranch(principal, input as never);
+      } else {
+        throw new RuntimeError("UNKNOWN_PATH", "未知时间线路径");
+      }
+      sendJson(res, 200, { ok: true, result });
+      return true;
+    }
     if (method === "POST" && url.pathname === "/api/runtime/call") {
       const body = (await readBody(req)) as { method?: unknown; input?: unknown };
       if (!body || typeof body.method !== "string" || !body.method.trim()) {
         throw new RuntimeError("INVALID_RUNTIME_INPUT", "缺少调用的方法名");
+      }
+      if (!explicit && !['chat_channels', 'chat_history', 'activity_status', 'review_get', 'round_status',
+        'review_act', 'participant_assign'].includes(body.method)) {
+        throw new RuntimeError('PERMISSION_DENIED', '该操作不属于本机工作台');
       }
       const key = Object.hasOwn(METHOD_MAP, body.method) ? METHOD_MAP[body.method] : undefined;
       if (!key) {

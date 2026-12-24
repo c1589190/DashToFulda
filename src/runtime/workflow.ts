@@ -179,6 +179,7 @@ export function publishReconRound(
     });
     status = published.status === "published" ? "published" : "recovered";
   }
+  round.reconRefereeInput = structuredClone(referee);
   round.reconPublication = {
     digest: publication.signature.digest,
     requestDigest: publication.requestDigest,

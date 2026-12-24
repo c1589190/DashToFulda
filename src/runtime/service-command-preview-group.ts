@@ -171,7 +171,8 @@ export class DecisionRuntimeCommandPreviewGroupService extends DecisionRuntimeCo
         ...(refereeInput ? { refereeInput } : {}),
       });
       const cache = groupPreviewCacheFor(this.deps);
-      const cached = cache.get(key);
+      const verifyResources = Boolean(baseline.state.combatRules && refereeInput);
+      const cached = verifyResources ? undefined : cache.get(key);
       if (cached) {
         this.deps.logger?.info("runtime.command_preview_group", {
           operation: "runtime",
@@ -189,6 +190,7 @@ export class DecisionRuntimeCommandPreviewGroupService extends DecisionRuntimeCo
         state: perspective.state,
         estimates: perspective.estimates,
         reconPublication,
+        resourceRoot: this.deps.saveDir,
         round,
         stage,
         scope,
@@ -200,7 +202,7 @@ export class DecisionRuntimeCommandPreviewGroupService extends DecisionRuntimeCo
         selectionDigest,
         ...(refereeInput ? { refereeInput } : {}),
       });
-      cache.set(key, result);
+      if (!verifyResources) cache.set(key, result);
       this.deps.logger?.info("runtime.command_preview_group", {
         operation: "runtime",
         result: "ok",

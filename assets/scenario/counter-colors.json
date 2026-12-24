@@ -1,0 +1,13 @@
+{
+  "campaignId": "fulda-1980",
+  "seats": {
+    "blue:hq": {"label":"北约总部","color":"#1765d8"},
+    "blue:northag": {"label":"北约北线","color":"#35e0e8"},
+    "blue:fulda": {"label":"北约富尔达","color":"#102b68"},
+    "blue:south": {"label":"北约南线","color":"#a7edaf"},
+    "red:hq": {"label":"华约总部","color":"#e21e26"},
+    "red:northag": {"label":"华约北线","color":"#790b28"},
+    "red:fulda": {"label":"华约富尔达","color":"#ff9827"},
+    "red:south": {"label":"华约南线","color":"#141414"}
+  }
+}

@@ -12,7 +12,7 @@ import { reviewAct, reviewGet, type ReviewInput } from "./review.js";
 import type { RoundWorkFile } from "./work-types.js";
 import type { OperationReceipt } from "./types.js";
 import type { SeatId as ModelSeatId } from "../model/types.js";
-import { DecisionRuntimeChatService } from "./service-chat.js";
+import { DecisionRuntimeTimelineService } from "./service-timeline.js";
 import {
   type DecisionRuntimeOptions,
   type BootstrapHostInput,
@@ -28,7 +28,7 @@ function validateReviewHour(hour: number | undefined) {
   }
 }
 
-export class DecisionRuntimeService extends DecisionRuntimeChatService {
+export class DecisionRuntimeService extends DecisionRuntimeTimelineService {
   reviewGet(principal: Principal, input: { openingHour?: number } = {}) {
     validateReviewHour(input.openingHour);
     const campaign = this.store.readCampaign();

@@ -1,7 +1,5 @@
 const get = (id) => document.getElementById(id);
 const dialog = get("chat-desk");
-const login = get("chat-login");
-const tokenInput = get("chat-token");
 const message = get("chat-message");
 const app = get("chat-app");
 const channelsBox = get("chat-channels");
@@ -51,8 +49,6 @@ function clearSession() {
   title.textContent = "席间通信";
   summary.textContent = "";
   app.hidden = true;
-  login.hidden = false;
-  login.reset();
   refreshButton.hidden = true;
   get("chat-session").textContent = "主持人只读旁观";
 }
@@ -65,7 +61,7 @@ async function call(method, input = {}) {
     cache: "no-store",
     redirect: "error",
     headers: {
-      Authorization: `Bearer ${session.token}`,
+      'X-Fulda-Workbench': 'local',
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ method, input }),
@@ -263,7 +259,7 @@ async function load() {
     if (session !== client || client.request !== request) return;
     if (error.unauthorized) {
       clearSession();
-      setMessage("连接失效，请重新输入主持人凭据。", true);
+      setMessage("本机工作台连接失效，请重新打开窗口。", true);
       return;
     }
     setMessage(error.code ? `${error.message} (${error.code})` : "刷新失败，请稍后重试。", true);
@@ -272,14 +268,10 @@ async function load() {
   }
 }
 
-login.onsubmit = (event) => {
-  event.preventDefault();
-  const token = tokenInput.value.trim();
-  if (!token) return;
+function connect() {
   clearSession();
-  session = { token, abort: new AbortController() };
+  session = { abort: new AbortController() };
   app.hidden = false;
-  login.hidden = true;
   refreshButton.hidden = false;
   setMessage("正在读取席间通信…");
   void sessionReady();
@@ -290,7 +282,7 @@ async function sessionReady() {
   try {
     const result = await call("chat_channels", {});
     if (session !== client) return;
-    if (result.role !== 'host') throw Object.assign(Error('请使用主持人凭据'), { code: 'PERMISSION_DENIED' });
+    if (result.role !== 'host') throw Object.assign(Error('本局缺少在任主持人'), { code: 'PERMISSION_DENIED' });
     current.channels = result.channels;
     selectedChannel = result.channels[0]?.channelId ?? selectedChannel;
     await load();
@@ -302,16 +294,14 @@ async function sessionReady() {
   } catch (error) {
     if (session !== client) return;
     clearSession();
-    setMessage(error.code ? `${error.message} (${error.code})` : "连接失败，请检查主持人凭据。", true);
+    setMessage(error.code ? `${error.message} (${error.code})` : "连接失败，请检查战局服务。", true);
   }
 }
 
 refreshButton.onclick = () => void load();
 get("chat-toggle").onclick = () => {
-  clearSession();
-  setMessage("");
   dialog.showModal();
-  tokenInput.focus();
+  connect();
 };
 get("chat-close").onclick = () => dialog.close();
 dialog.addEventListener("close", () => {

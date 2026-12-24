@@ -1,9 +1,14 @@
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z } from 'zod';
 import type { Logger } from '../logging/logger.js';
 import { loadScenario } from '../scenario/index.js';
 import { initializeStore, loadPublishedCampaign } from '../storage/campaign-store.js';
+import { combatManifestRef, combatSelectionSchema, makeCombatManifest } from '../model/combat-rules.js';
+import { writeCombatManifest } from '../storage/combat-resources.js';
+import { parseReadinessRules } from '../readiness/rules.js';
+import { initializeDeploymentReadiness } from '../readiness/formation.js';
+import { syncUnitProjection } from '../deployment/projection.js';
 
 const path = z.string().trim().min(1);
 const port = z.number().int().min(1).max(65535);
@@ -18,6 +23,7 @@ const schema = z.strictObject({
   mcp: endpoint,
   viewer: endpoint.extend({ saveDir: path }),
   groundPowerBonusPct: z.strictObject({ blue: pct, red: pct }),
+  combatRules: combatSelectionSchema.optional(),
 });
 export type Startup = z.infer<typeof schema>;
 
@@ -46,10 +52,24 @@ export function configuredScenario(config: Startup) {
 export function openGame(config: Startup, saveDir: string, logger?: Logger) {
   const { meta, openingState } = configuredScenario(config);
   if (!existsSync(saveDir)) {
-    mkdirSync(saveDir, { recursive: true });
-    initializeStore(saveDir, openingState, logger);
+    if (!config.combatRules) throw new Error('RULES_REQUIRED：新局须明确选择 combatRules');
+    if (config.combatRules.version === 'R2' && (!config.combatRules.synthetic || !meta.synthetic)) {
+      throw new Error('RULES_NOT_READY：R2 仅允许在独立合成剧本开局');
+    }
+    const readiness = config.combatRules.version === 'R2' && config.combatRules.rules.readiness !== undefined
+      ? parseReadinessRules(config.combatRules.rules.readiness) : undefined;
+    const opening = readiness ? syncUnitProjection(initializeDeploymentReadiness(openingState, readiness)) : openingState;
+    opening.combatRules = writeCombatManifest(saveDir, config.combatRules);
+    initializeStore(saveDir, opening, logger);
   }
   const { state } = loadPublishedCampaign(saveDir, { logger });
+  if (!state.combatRules && config.combatRules?.version === 'R2') {
+    throw new Error('RULES_DIGEST_MISMATCH：旧档保留原轮规则；R2 请另建独立合成存档');
+  }
+  if (state.combatRules && config.combatRules &&
+      combatManifestRef(makeCombatManifest(config.combatRules)).digest !== state.combatRules.digest) {
+    throw new Error('RULES_DIGEST_MISMATCH：存档已锁定规则配置，请使用对应配置或新建独立存档');
+  }
   const bonus = state.groundPowerBonusPct;
   // The existing H+0 campaign opted into the southern roster only. Preserve its original reinforcement ledger.
   const southOverlay = state.scenarioVersion === '0.2.0-south.1' && meta.version === '0.3.0' &&

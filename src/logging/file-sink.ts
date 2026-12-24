@@ -150,7 +150,6 @@ export class RotatingFileSink implements LogSink {
     if (!Number.isInteger(this.maxFileBytes) || this.maxFileBytes < this.maxRecordBytes) {
       throw new Error("maxFileBytes must be an integer >= maxRecordBytes");
     }
-    mkdirSync(this.dir, { recursive: true });
   }
 
   get currentPath(): string {

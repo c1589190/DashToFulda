@@ -85,6 +85,8 @@ export function publishRound(
       signature: signed.signature,
       frozenOrders,
       refereeInput: trialFile.refereeInput,
+      ...(round.frozenRecon ? { frozenRecon: round.frozenRecon } : {}),
+      ...(round.reconRefereeInput ? { reconRefereeInput: round.reconRefereeInput } : {}),
       ...(reconPublication ? { reconPublication: reconPublication.publication } : {}),
       ...(ctx.deps.logger ? { logger: ctx.deps.logger } : {}),
       now: ctx.deps.now,

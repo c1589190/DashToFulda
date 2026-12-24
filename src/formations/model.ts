@@ -1,4 +1,6 @@
 import type { Side } from "../model/types.js";
+import type { FormationTraining } from "./combat-definition.js";
+import type { MixedTraining } from "./combat-training.js";
 
 export type QuantityStatus = "known" | "estimated" | "unknown" | "ambiguous";
 
@@ -86,6 +88,8 @@ export interface FormationNode {
   type?: string;
   symbol?: FormationSymbol;
   direct: DirectQuantities;
+  training?: FormationTraining;
+  mixedTraining?: MixedTraining;
   template_id?: string;
   source?: FormationSource;
   metadata?: Record<string, unknown>;

@@ -2,6 +2,7 @@ import type { AggregateQuantity, FormationTree, Quantity } from "../formations/m
 import type { CommandRelations } from "../formations/command-links.js";
 import type { CommandAssignments } from "../formations/assignment.js";
 import type { Side, GeoPoint } from "../model/types.js";
+import type { OperationalReadiness } from "../readiness/model.js";
 
 export type DeploymentKind = "formation" | "detachment" | "headquarters";
 
@@ -24,6 +25,8 @@ export interface DeploymentEntity {
   location: GeoPoint;
   hq?: HeadquartersInfo;
   status?: "active" | "static" | "destroyed";
+  /** 仅 R2 独立部署持有；非独立下属引用此状态。 */
+  readiness?: OperationalReadiness;
   source?: "explicit" | "legacy-derived" | string;
   metadata?: Record<string, unknown>;
 }

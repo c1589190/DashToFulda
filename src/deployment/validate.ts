@@ -2,6 +2,7 @@ import type { Logger } from "../logging/logger.js";
 import { validateFormationTree } from "../formations/validate.js";
 import { FormationError, type FormationTree } from "../formations/model.js";
 import { isSide } from "../model/types.js";
+import { validateReadinessBalance } from "../readiness/rules.js";
 import {
   DeploymentError,
   type DeploymentDocument,
@@ -107,6 +108,13 @@ export function validateDeployments(
       const node = nodes.get(entity.formationNodeId)!;
       if (node.side && node.side !== entity.side) {
         throw new DeploymentError("CROSS_SIDE_DEPLOYMENT", `部署实体 ${entity.id} 与编制节点阵营不一致`, entity.id);
+      }
+      if (entity.readiness !== undefined) {
+        try {
+          validateReadinessBalance(entity.readiness);
+        } catch {
+          throw new DeploymentError("INVALID_DEPLOYMENT", "部署战备余额无效", entity.id);
+        }
       }
       if (!validLocation(entity.location)) {
         throw new DeploymentError("INVALID_LOCATION", `部署实体 ${entity.id} 坐标无效`, entity.id);

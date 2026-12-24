@@ -14,6 +14,7 @@ import {
   type ExecutorCounters,
   type SeatAgentResult,
 } from "./agent-executor-types.js";
+import { jobSeat } from './agent-job-fence.js';
 import { runAgentSeat } from "./agent-seat.js";
 
 export type {
@@ -98,7 +99,7 @@ export class DeliberationExecutor {
       await Promise.all(
         runSeats.map(async ({ config, chatWake }) => {
           if (chatWake) counters.chatWakes += 1;
-          const result = await runAgentSeat({
+          const result = await jobSeat.run(config.seat,runAgentSeat,{
             service: this.service,
             config,
             model: this.model,
@@ -203,7 +204,8 @@ export class DeliberationExecutor {
     };
     this.logger?.info("agent.stage.completed", {
       operation: "runtime",
-      result: "ok",
+      result: summary.counts.pending ? 'failed' : 'completed',
+      ...(summary.counts.pending ? {errorCode:'AGENT_STAGE_INCOMPLETE'} : {}),
       campaignId: this.service.store.readCampaign()?.campaignId,
       ...(input.openingHour !== undefined ? { gameHour: input.openingHour } : {}),
       phase: input.stage,

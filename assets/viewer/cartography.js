@@ -170,7 +170,14 @@ const commandColors = {
   'blue:south': '#a7edaf',
   'blue:fulda': '#102b68',
 };
-const lightSeats = new Set(['red:fulda', 'blue:northag', 'blue:south']);
+export function seatStyle(seat, side, config) {
+  const custom = config?.[seat];
+  const preset = Object.hasOwn(commandColors,seat) ? commandColors[seat] : undefined;
+  const color = /^#[0-9a-f]{6}$/i.test(custom?.color) ? custom.color : preset ?? colors[side] ?? '#cccccc';
+  const [r,g,b] = color.slice(1).match(/../g).map(hex => (parseInt(hex,16)/255)**2.2);
+  const ink = .2126*r+.7152*g+.0722*b > .19 ? '#09141c' : '#ffffff';
+  return {color, ink, label:custom?.label ?? seat ?? `${side} · 未分席`};
+}
 function paint(c, g, selected) {
   const { x, y, items } = g,
     height = g.baseHeight ?? g.height,
@@ -185,21 +192,31 @@ function paint(c, g, selected) {
   c.strokeStyle = "#132532";
   c.lineWidth = 1.45;
   const seat = !u.status ? u.formation?.seat : undefined;
-  const fill = commandColors[seat];
-  const ink = fill && !lightSeats.has(seat) ? '#ffffff' : '#132532';
+  const {color:fill,ink} = seatStyle(seat,u.side,g.palette);
+  if (g.countOnly) {
+    const active = items.some(i=>i.id===selected);
+    c.fillStyle = u.side==='blue' ? '#174f89' : '#912f35';
+    c.strokeStyle = active ? '#ffda64' : '#fff8de'; c.lineWidth = active ? 3 : 1.5;
+    c.beginPath(); c.roundRect(-16,-10,32,20,6); c.fill(); c.stroke();
+    c.fillStyle='#fff'; c.font='bold 14px sans-serif'; c.fillText(String(items.length),0,1,27);
+    c.restore(); return;
+  }
   c.fillStyle = fill ?? colors[u.side];
   if (g.compact) {
     const half = u.posterCode ? 32 : 19;
     c.scale(g.width / (2*half), g.height / 19);
     c.fillRect(.5-half,-9,2*half-1,18);
     c.strokeRect(.5-half,-9,2*half-1,18);
-    if (u.id === selected) {
+    if (items.some(i=>i.id===selected)) {
       c.strokeStyle = '#ffcf48'; c.lineWidth = 2;
       c.strokeRect(-20,-10.5,40,21);
     }
     c.strokeStyle = ink;
     c.fillStyle = ink;
     c.font = 'bold 10px sans-serif';
+    if (items.length>1) {
+      c.font='bold 12px sans-serif'; c.fillText((hq?'HQ ':'×')+items.length,0,1,33); c.restore(); return;
+    }
     const code = u.posterCode ?? u.id.replace(/^(NATO|WP)-/, '');
     const command = u.commandGroup;
     if (!u.posterCode && command && ['hq','proxy'].includes(command.role)) {

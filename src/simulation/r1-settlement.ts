@@ -7,7 +7,7 @@ import { enterReinforcements } from './reinforcement-entry.js';
 import { actionGateForUnit, assertReforgerActionGate } from '../reforger/guards.js';
 import { unitReforgerView } from '../reforger/projection.js';
 import { settleSupply } from "./r1-supply.js";
-import { ensureR1UnitProfile, moraleModifier } from "./r1-units.js";
+import { ensureR1UnitProfile, refreshR1CombatPower } from "./r1-units.js";
 import { TrialError } from "./errors.js";
 import type {
   R1BattleReport,
@@ -556,18 +556,7 @@ export function settleR1Round(input: SettleR1RoundInput): R1SettlementSummary {
   const supply = settleSupply(state, referee, rules, window, airSituation);
   const moraleChanges = settleMorale(state, referee, rules);
   for (const [unitId, profile] of Object.entries(state.r1.units ?? {})) {
-    const base = profile.baseCombatPower ?? profile.initialCombatPower;
-    if (base === undefined) continue;
-    const current = Math.max(
-      0,
-      base *
-        (1 + moraleModifier(rules, profile.morale ?? "high")) *
-        (1 + (profile.temporaryModifiers?.supply ?? 0)),
-    );
-    profile.currentCombatPower = current;
-    state.r1.units![unitId] = profile;
-    const unit = state.units[unitId];
-    if (unit) (unit as unknown as Record<string, unknown>).currentCombatPower = current;
+    refreshR1CombatPower(state.units[unitId], profile, rules);
   }
   const facilityEvents: Array<Record<string, unknown>> = [];
   for (const damage of input.strikeOutcome.facilityDamages) {

@@ -22,7 +22,10 @@ export class Logger {
   private readonly now: () => string;
   private readonly onFailure?: (failure: { errorCode: string; event: string }) => void;
 
+  readonly directory?: string;
+
   constructor(options: LoggerOptions) {
+    this.directory = options.directory;
     this.sink = options.sink;
     this.debugEnabled = options.debug ?? options.level === "debug";
     this.threshold = this.debugEnabled ? LEVEL_ORDER.debug : LEVEL_ORDER[options.level ?? "info"];

@@ -1,0 +1,25 @@
+import { z } from "zod";
+import type { FrozenSeatDecision } from "../orders/types.js";
+import { ReadinessError } from "../readiness/model.js";
+
+export const r2EngagementAuthorization = z.enum(["avoid", "self-defense", "screen", "active"]);
+export type R2EngagementAuthorization = z.infer<typeof r2EngagementAuthorization>;
+
+const movementOptions = z.object({
+  engagementAuthorization: r2EngagementAuthorization.default("self-defense"),
+  routeLaneIds: z.array(z.string().min(1)).min(1).optional(),
+});
+
+/** 只读冻结事项；战术卡不能更改授权或指定路线。 */
+export function readR2MovementOptions(decision: FrozenSeatDecision, actionId: string, unitId: string) {
+  const actions = decision.actions?.filter(action => action.actionId === actionId) ?? [];
+  const action = actions[0];
+  if (decision.kind !== "command" || actions.length !== 1 || !action || !decision.units.includes(unitId) ||
+      (action.targetUnit !== undefined && action.targetUnit !== unitId) ||
+      (action.targetUnitIds !== undefined && !action.targetUnitIds.includes(unitId))) {
+    throw new ReadinessError("NEEDS_RULING", "机动缺少本部署的冻结事项授权");
+  }
+  const parsed = movementOptions.safeParse(action.parameters ?? {});
+  if (!parsed.success) throw new ReadinessError("NEEDS_RULING", "冻结机动的路线或交战授权无效");
+  return parsed.data;
+}

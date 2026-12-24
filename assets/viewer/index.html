@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="/review-desk.css" />
     <link rel="stylesheet" href="/command-review.css" />
     <link rel="stylesheet" href="/chat-desk.css" />
+    <link rel="stylesheet" href="/timeline-desk.css" />
+    <link rel="stylesheet" href="/operations.css" />
   </head>
   <body>
     <header>
@@ -26,6 +28,7 @@
         <button id="command-toggle" aria-pressed="false">决策席位</button>
         <button id="review-toggle" aria-pressed="false">命令审阅</button>
         <button id="journal-toggle" aria-pressed="false">推演日志</button>
+        <button hidden id="ops-toggle" aria-haspopup="dialog" aria-controls="ops-desk">运行诊断</button>
       </nav>
     </header>
     <div id="context">
@@ -61,6 +64,7 @@
         <footer id="notices">真实地形样例 · 合成裁判数据 · 裁判全图视角<br />1980 核心路网 · HydroRIVERS 现代水系</footer>
       </aside>
     </main>
+    <button hidden id="branch-toggle" aria-expanded="false" aria-controls="branch-desk">⌃ 时间线</button>
     <div class="map-footer">
         <div id="legend" class="dock">
           <span>高程 / m</span>
@@ -74,6 +78,7 @@
         </div>
         <output id="terrain-query">点选地图查看高程与坡度 · 滚轮缩放 · 拖动平移</output>
     </div>
+    <dialog id="ops-desk" aria-labelledby="ops-title"></dialog>
     <dialog id="review-desk" aria-labelledby="review-title">
       <div class="rd-bar">
         <h2 id="review-title">指挥所</h2>
@@ -85,11 +90,6 @@
       <div id="review-columns">
         <section class="rd-side rd-red"><h3>华约指挥部</h3><div id="review-red"></div></section>
         <section class="rd-judge"><h3>裁判 · 回合管理</h3>
-          <form id="review-login" autocomplete="off">
-            <label>主持人或裁判凭据<input type="password" id="review-token" required autocomplete="off" spellcheck="false" /></label>
-            <button class="rd-primary">连接当前战局</button>
-            <p>使用本局授予的连接凭据。关闭指挥所后清除凭据和当前视图。</p>
-          </form>
           <div id="review-controls"></div>
         </section>
         <section class="rd-side rd-blue"><h3>北约指挥部</h3><div id="review-blue"></div></section>
@@ -100,14 +100,9 @@
         <h2 id="chat-title">席间通信</h2>
         <span id="chat-session">主持人只读旁观</span>
         <button id="chat-refresh" hidden>刷新</button>
-        <button id="chat-close" aria-label="关闭席间通信并清除凭据">关闭 ×</button>
+        <button id="chat-close" aria-label="关闭席间通信">关闭 ×</button>
       </div>
       <div id="chat-message" role="status" aria-live="polite"></div>
-      <form id="chat-login" autocomplete="off">
-        <label>主持人凭据<input type="password" id="chat-token" required autocomplete="off" spellcheck="false" /></label>
-        <button class="chat-primary">连接并旁观群聊</button>
-        <p>仅真人主持人可只读旁观双方阵营频道；独审员与裁判无权访问。关闭窗口后清除凭据与当前视图。</p>
-      </form>
       <div id="chat-app" hidden>
         <nav id="chat-sidebar" aria-label="频道和回合"><div id="chat-channels"></div><div id="chat-rounds"></div></nav>
         <section id="chat-main">
@@ -116,6 +111,13 @@
         </section>
         <section id="chat-members-pane"><div id="chat-members"></div></section>
       </div>
+    </dialog>
+    <dialog id="branch-desk" aria-labelledby="branch-title">
+      <div class="tl-bar"><h2 id="branch-title">战役时间线</h2><span id="tl-official"></span>
+        <button hidden id="tl-history" title="展开或折叠旧线与同刻修正前的节点"></button><button id="tl-refresh">刷新</button><button id="tl-close" aria-label="收起时间线">收起 ↓</button>
+      </div>
+      <div role="status" id="tl-message"></div>
+      <div id="tl-body" hidden></div>
     </dialog>
     <script type="module" src="/chat-desk.js"></script>
     <script type="module" src="/review-desk.js"></script>

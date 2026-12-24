@@ -4,7 +4,7 @@ import { battleUnits } from "./battles.js";
 import { workspace } from "./workspace.js";
 import { inspectTerrain } from './atlas.js';
 import { national } from "./overview.js";
-import { shortName } from "./cartography.js";
+import { shortName, seatStyle } from "./cartography.js";
 import { installCommandReview, readWorkbenchToken } from "./command-review.js";
 const el = (id) => document.getElementById(id);
 const canvas = el("map"),
@@ -180,10 +180,8 @@ function render(index) {
   el("latest").hidden = latest;
   el("mode").textContent = latest ? "当前战局" : `历史复盘 · ${node.label}`;
   el("round").textContent = node.trace
-    ? `第 ${index} 轮已发布 · H+${node.trace.from} → ${node.label}`
-    : index
-      ? "阶段记录不完整"
-      : "战役开局";
+    ? `第 ${projection.nodes.slice(0, index + 1).filter(n => n.kind === 'commit').length} 轮已发布 · H+${node.trace.from} → ${node.label}`
+    : node.kind === 'correction' ? '同刻更正 · 时钟未推进' : index ? '阶段记录不完整' : '战役开局';
   el("selected-time").textContent = node.label;
   [...el("timeline").children].forEach((button, i) => {
     button.classList.toggle("active", i === index);
@@ -207,7 +205,7 @@ function render(index) {
       row(list, u, equipment(u.equipment), `人员 ${u.personnel}`);
   }
   if (!changes) {
-    group(diff, "H+0 初始态");
+    group(diff, `H+${node.hour} 初始态`);
     diff.append(make("p", `${units.length} 支部队 · ${airbases.length} 座机场`));
     for (const a of airbases) row(diff, a, coords(a.location), airStatus(a));
   } else {
@@ -251,7 +249,7 @@ function showPanel(id) {
 function notifySelection() {
   const unit = node.state.units.find((u) => u.id === selected);
   window.dispatchEvent(
-    new CustomEvent("campaign:selection", { detail: { hour: node.hour, nodeId: unit?.formation.nodeId ?? null } }),
+    new CustomEvent("campaign:selection", { detail: { hour: node.hour, timelineNodeId: node.nodeId, nodeId: unit?.formation.nodeId ?? null } }),
   );
 }
 function controls() {
@@ -341,10 +339,12 @@ function controls() {
     el("layer-switch").setAttribute("aria-expanded", !el("toggles").hidden);
   };
   document.querySelector('.track').hidden = projection.nodes.length < 2;
+  let roundNumber = 0;
   projection.nodes.forEach((n, i) => {
-    const b = make("button", n.label);
+    const b = make('button', n.label);
     b.dataset.hour = n.hour;
-    b.append(make("small", i ? `第 ${i} 轮` : "开局"));
+    if (n.nodeId) b.dataset.timelineNode = n.nodeId;
+    b.append(make('small', n.kind === 'correction' ? `更正 · ${n.nodeId.slice(-5)}` : i ? `第 ${++roundNumber} 轮` : '开局'));
     b.onclick = () => render(i);
     el("timeline").append(b);
   });
@@ -405,7 +405,9 @@ function controls() {
       x = e.clientX - r.x,
       y = e.clientY - r.y;
     const items = map.hit(x, y);
-    if (items?.length > 1) {
+    if (items?.length && !items[0].status && canvas.dataset.detail==='side' && !battleSite) {
+      changeZoom(2.25/zoom, x-r.width/2, y-r.height/2);
+    } else if (items?.length > 1) {
       focusOn(null);
       windows.stack(items);
     } else focusOn(items?.[0]);
@@ -429,15 +431,38 @@ async function init() {
     )
   )
     throw Error("地图图层范围与地形不一致");
-  map = await national(canvas, data.terrain.grid, vectors, paintMap);
+  const palette=data.counterColors ?? {};
+  const legend=make('details'); legend.id='counter-key';
+  legend.append(make('summary','兵牌图例'), make('small','远景数字为各阵营可见单位数，含总部。点击数字展开。'));
+  const seen=new Set();
+  for(const n of data.nodes) for(const u of n.state.units){
+    const seat=u.formation?.seat, key=seat ?? u.side;
+    if(seen.has(key)||u.hidden||u.visible===false)continue;
+    seen.add(key);
+    const {color,ink,label}=seatStyle(seat,u.side,palette);
+    const chip=make('span',label); chip.style.backgroundColor=color;chip.style.color=ink;legend.append(chip);
+  }
+  stage.append(legend);
+  map = await national(canvas, data.terrain.grid, vectors, paintMap, {palette});
   if (!map.atlas) el('terrain-query').textContent = '未安装战区包 · 仅富尔达样例可点查';
   const south = data.nodes[0].state.units.some(u => u.id === 'blue-south-hq');
   installIntel(data.terrain.grid, vectors, () => node.hour, south);
   controls();
-  const token = readWorkbenchToken();
-  for (const id of ['review-toggle', 'review-desk-toggle', 'chat-toggle']) {
-    el(id).hidden = !data.commandReview;
+  if (data.timelineDesk) {
+    const { installOperations } = await import('/operations.js');
+    installOperations();
+    const { installTimeline } = await import('/timeline-desk.js');
+    installTimeline(data.campaignId, location => {
+      center({ location });
+      fit();
+    }, (id, hour) => {
+      const i = projection.nodes.findIndex(item => item.nodeId ? item.nodeId === id : item.hour === hour);
+      if (i >= 0) render(i);
+    });
   }
+  const token = readWorkbenchToken();
+  el('review-toggle').hidden = !data.commandReview;
+  for (const id of ['review-desk-toggle', 'chat-toggle']) el(id).hidden = !data.timelineDesk;
   if (reviewPanel && data.commandReview) {
     reviewController = installCommandReview({
       campaignId: data.campaignId,

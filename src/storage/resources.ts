@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, lstatSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import type { FormationDocument } from "../formations/model.js";
 import type { EquipmentCatalog } from "../formations/equipment.js";
@@ -76,7 +76,7 @@ export function isMobilizationPlansResourceRef(value: unknown): value is Mobiliz
   );
 }
 
-function safeResourcePath(saveDir: string, relativePath: string): string {
+export function safeResourcePath(saveDir: string, relativePath: string): string {
   if (relativePath.startsWith("/") || relativePath.includes("\\")) {
     throw new CommitError("STORAGE_READ_ERROR", "资源路径必须为相对路径");
   }
@@ -84,6 +84,12 @@ function safeResourcePath(saveDir: string, relativePath: string): string {
   const target = resolve(root, relativePath);
   if (target !== root && !target.startsWith(root + sep)) {
     throw new CommitError("STORAGE_READ_ERROR", "资源路径越界");
+  }
+  if (!/^resources\/[a-z-]+\/[a-f0-9]{64}\.json$/.test(relativePath)) throw new CommitError('STORAGE_READ_ERROR','资源标识无效');
+  let cursor=root;
+  for(const part of ['',...relativePath.split('/')]) {
+    cursor=join(cursor,part);
+    if(lstatSync(cursor,{throwIfNoEntry:false})?.isSymbolicLink()) throw new CommitError('STORAGE_READ_ERROR','资源路径不可使用链接');
   }
   return target;
 }
@@ -107,7 +113,7 @@ export function writeReforgerPlanResource(
 ): ReforgerPlanResourceRef {
   const digest = digestOf(plan);
   const relativePath = reforgerPlanRelativePath(digest);
-  const path = join(saveDir, relativePath);
+  const path = safeResourcePath(saveDir, relativePath);
   let reusable = false;
   if (existsSync(path)) {
     try {
@@ -160,7 +166,7 @@ export function writeMobilizationPlansResource(
 ): MobilizationPlansResourceRef {
   const digest = digestOf(plans);
   const relativePath = mobilizationRelativePath(digest);
-  const path = join(saveDir, relativePath);
+  const path = safeResourcePath(saveDir, relativePath);
   let reusable = false;
   if (existsSync(path)) {
     try {
@@ -210,7 +216,7 @@ export function readMobilizationPlansResource(saveDir: string, digest: string): 
 export function writeFormationResource(saveDir: string, document: FormationDocument): FormationResourceRef {
   const digest = digestOf(document);
   const relativePath = formationRelativePath(digest);
-  const path = join(saveDir, relativePath);
+  const path = safeResourcePath(saveDir, relativePath);
   let reusable = false;
   if (existsSync(path)) {
     try {
@@ -288,15 +294,20 @@ export function serializeStateForStorage(saveDir: string, state: CampaignState):
 export function hydrateState(saveDir: string, rawState: CampaignState): CampaignState {
   const clone = structuredClone(rawState) as unknown as Record<string, unknown>;
   const formations = clone.formations;
+  if (formations && typeof formations==='object' && '$resource' in formations && !isFormationResourceRef(formations)) throw new CommitError('STORAGE_READ_ERROR','编制引用损坏');
   if (isFormationResourceRef(formations)) {
-    clone.formations = readFormationResource(saveDir, formations.digest);
+    const doc=readFormationResource(saveDir, formations.digest);
+    if(formations.path!==formationRelativePath(formations.digest) || formations.schemaVersion!==(doc.schemaVersion??2) || formations.nodeCount!==doc.nodes.length) throw new CommitError('STORAGE_READ_ERROR','编制引用版本不一致');
+    clone.formations=doc;
   }
   const mobilization = clone.mobilization as Record<string, unknown> | undefined;
   if (mobilization && isMobilizationPlansResourceRef(mobilization.plans)) {
+    if(mobilization.plans.path!==mobilizationRelativePath(mobilization.plans.digest)||mobilization.plans.planVersion!==mobilization.planVersion) throw new CommitError('STORAGE_READ_ERROR','动员计划版本不一致');
     mobilization.plans = readMobilizationPlansResource(saveDir, mobilization.plans.digest);
   }
   const reforger = clone.reforger as Record<string, unknown> | undefined;
   if (reforger && isReforgerPlanResourceRef(reforger.plan)) {
+    if(reforger.plan.path!==reforgerPlanRelativePath(reforger.plan.digest)||reforger.plan.planVersion!==reforger.planVersion) throw new CommitError('STORAGE_READ_ERROR','返德者计划版本不一致');
     reforger.plan = readReforgerPlanResource(saveDir, reforger.plan.digest);
   }
   return clone as unknown as CampaignState;
@@ -316,7 +327,7 @@ export function writeStateResources(
   if (bundle.catalog) {
     const digest = digestOf(bundle.catalog);
     const relativePath = saveResourceRelativePath("catalog", digest);
-    const path = join(saveDir, relativePath);
+    const path = safeResourcePath(saveDir, relativePath);
     if (!existsSync(path)) {
       writeJsonAtomic(path, { schemaVersion: 1, kind: "equipment-catalog", digest, catalog: bundle.catalog });
     }
@@ -325,7 +336,7 @@ export function writeStateResources(
   if (bundle.templates) {
     const digest = digestOf(bundle.templates);
     const relativePath = saveResourceRelativePath("templates", digest);
-    const path = join(saveDir, relativePath);
+    const path = safeResourcePath(saveDir, relativePath);
     if (!existsSync(path)) {
       writeJsonAtomic(path, { schemaVersion: 1, kind: "template-library", digest, templates: bundle.templates });
     }

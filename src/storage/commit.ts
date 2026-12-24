@@ -9,7 +9,9 @@ import {
   type GmSignature,
 } from "../simulation/signing.js";
 import type { RefereeInput, TrialResult } from "../simulation/types.js";
-import type { ReconPublication } from "../reconnaissance/types.js";
+import { assertCombatPublishable, verifyCombatCommit } from "../simulation/combat-selection.js";
+import { TrialError } from "../simulation/errors.js";
+import type { ReconPublication, FrozenReconOrders, ReconRefereeInput } from "../reconnaissance/types.js";
 import { storedRecon } from './recon-store.js';
 import { verifyCommitReconBinding } from "./recon-binding.js";
 import { digestOf } from "./digest.js";
@@ -29,6 +31,10 @@ import type {
   StateSnapshotFile,
   StoredPhaseResult,
 } from "./types.js";
+import { acquireFileLock, releaseFileLock } from "./lock.js";
+import { FORMAL_LOCK } from "../timeline/paths.js";
+import { readTimelineView, writeBranchRecord, writeNodeRecord } from "../timeline/store.js";
+import type { TimelineNodeRecord } from "../timeline/types.js";
 
 export type CommitFaultStage =
   | "after-history"
@@ -41,6 +47,8 @@ export interface CommitOptions {
   signature: GmSignature;
   frozenOrders: FrozenOrders;
   refereeInput: RefereeInput;
+  frozenRecon?: FrozenReconOrders;
+  reconRefereeInput?: ReconRefereeInput;
   reconPublication?: ReconPublication;
   logger?: Logger;
   faultInjector?: (stage: CommitFaultStage) => void;
@@ -77,18 +85,35 @@ function logFailure(
     : [];
 }
 
+function commitNodeId(pointer: CurrentPointer, result: TrialResult, signature: GmSignature): string {
+  return `node-${digestOf({
+    campaignId: result.campaignId,
+    kind: "round",
+    parentId: pointer.formalNodeId,
+    hour: result.closingHour,
+    historyDigest: signature.digest,
+  }).slice(0, 16)}`;
+}
+
 export function commitTrial(options: CommitOptions): CommitOutcome {
   const started = performance.now();
   const { saveDir, result, signature, frozenOrders, refereeInput, logger } = options;
   const now = options.now ?? (() => new Date().toISOString());
   const base = {
     operation: "commit",
+    trialId: result.trialId,
     campaignId: result.campaignId,
     gameHour: result.closingHour,
   };
+  const timelineLock = acquireFileLock(join(saveDir, FORMAL_LOCK));
+  if (!timelineLock) {
+    logger?.warn('commit.rejected',{...base,phase:'lock',result:'rejected',errorCode:'FORMAL_LINE_LOCKED',durationMs:performance.now()-started});
+    throw new CommitError("FORMAL_LINE_LOCKED", "正式线正在切换或写入，请稍后重试");
+  }
 
   try {
     verifySignature(result, signature);
+    assertCombatPublishable(result);
 
     let pointer: CurrentPointer;
     let currentState: CampaignState;
@@ -158,8 +183,10 @@ export function commitTrial(options: CommitOptions): CommitOutcome {
     if (computeResultDigest(result) !== signature.digest) {
       throw new CommitError("INPUT_MISMATCH", "签署摘要与试算结果不一致");
     }
+    verifyCombatCommit(saveDir, currentState, refereeInput, result);
     verifyCommitReconBinding({ saveDir, result, frozenOrders, publication: options.reconPublication });
 
+    logger?.info('commit.validated',{...base,phase:'validation',formalState:'unchanged',durationMs:performance.now()-started});
     const committedAt = now();
     const commitTag = signature.digest.slice(0, 12);
     const historyPath = `${STORE_PATHS.HISTORY_DIR}/round-${padHour(result.openingHour)}-${padHour(result.closingHour)}-${commitTag}.json`;
@@ -184,12 +211,15 @@ export function commitTrial(options: CommitOptions): CommitOutcome {
       refereeDigest: result.refereeDigest,
       ...(result.reconDigest ? { reconDigest: result.reconDigest } : {}),
       ...(options.reconPublication ? { reconPublication: storedRecon(saveDir, options.reconPublication) } : {}),
+      ...(options.frozenRecon ? { frozenRecon: options.frozenRecon } : {}),
+      ...(options.reconRefereeInput ? { reconRefereeInput: structuredClone(options.reconRefereeInput) } : {}),
       frozenOrders,
       refereeInput,
       phases: storedPhases,
       events: result.events,
       stateAfter: storedState,
       committedAt,
+      ...(result.combatAdjudication ? { combatAdjudication: result.combatAdjudication } : {}),
       ...(result.rulesVersion ? { rulesVersion: result.rulesVersion } : {}),
       ...(result.rulesDigest ? { rulesDigest: result.rulesDigest } : {}),
       ...(result.r1 ? { r1: result.r1 } : {}),
@@ -214,7 +244,7 @@ export function commitTrial(options: CommitOptions): CommitOutcome {
       trialId: result.trialId,
       committedAt,
     };
-    const newPointer: CurrentPointer = {
+    let newPointer: CurrentPointer = {
       schemaVersion: 1,
       campaignId: result.campaignId,
       hour: result.closingHour,
@@ -222,6 +252,46 @@ export function commitTrial(options: CommitOptions): CommitOutcome {
       historyPaths: [...pointer.historyPaths, historyPath],
       lastCommit: receipt,
     };
+    if (pointer.schemaVersion === 2) {
+      const view = readTimelineView(saveDir);
+      const nodeId = commitNodeId(pointer, result, signature);
+      const node: TimelineNodeRecord = {
+        schemaVersion: 1,
+        campaignId: result.campaignId,
+        nodeId,
+        parentId: pointer.formalNodeId ?? null,
+        hour: result.closingHour,
+        kind: "round",
+        label: `H+${result.closingHour}`,
+        stateRef: statePath,
+        stateDigest: digestOf(result.candidateState),
+        historyRef: historyPath,
+        createdAt: committedAt,
+        createdBy: signature.signerId,
+      };
+      writeNodeRecord(saveDir, node);
+      const branch = view.formalBranch;
+      const nextBranch = {
+        ...branch,
+        headNodeId: nodeId,
+        revision: branch.revision + 1,
+        updatedAt: committedAt,
+      };
+      writeBranchRecord(saveDir, nextBranch);
+      newPointer = {
+        ...pointer,
+        schemaVersion: 2,
+        formatVersion: 1,
+        hour: result.closingHour,
+        statePath,
+        historyPaths: [...pointer.historyPaths, historyPath],
+        lastCommit: receipt,
+        formalBranchId: pointer.formalBranchId,
+        formalNodeId: nodeId,
+        formalRevision: nextBranch.revision,
+        activeWorkspace: pointer.activeWorkspace ?? "",
+      };
+    }
     options.faultInjector?.("before-pointer-swap");
     writeJsonAtomic(join(saveDir, STORE_PATHS.POINTER), newPointer);
 
@@ -256,7 +326,7 @@ export function commitTrial(options: CommitOptions): CommitOutcome {
       });
       throw error;
     }
-    if (error instanceof CommitError) {
+    if (error instanceof CommitError || error instanceof TrialError) {
       logger?.warn("commit.rejected", {
         ...base,
         result: "rejected",
@@ -275,5 +345,7 @@ export function commitTrial(options: CommitOptions): CommitOutcome {
       counts: { officialStateChanged: false },
     });
     throw interrupted;
+  } finally {
+    releaseFileLock(timelineLock);
   }
 }

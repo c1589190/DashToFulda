@@ -21,6 +21,23 @@ import {
   readLogLines,
 } from "./helpers.js";
 
+test('任务用量只记录有效数值，区分未知和零，拒绝任意状态文本', () => {
+  const sink = new MemorySink();
+  const logger = new Logger({sink, debug:true});
+  for (const level of ['debug','info','warn','error'] as const) {
+    logger.emit(level, 'agent.request', {usageTokens:0, usageKnown:false, attempt:-1, formalState:'PRIVATE_ORDER' as never});
+    const r = sink.records.at(-1)!;
+    assert.equal(r.usageKnown,false);
+    assert.equal(r.usageTokens,undefined);
+    assert.equal(r.attempt,undefined);
+    assert.ok(!JSON.stringify(r).includes('PRIVATE_ORDER'));
+  }
+  logger.info('agent.request',{usageTokens:0,usageKnown:true,attempt:1});
+  assert.equal(sink.records.at(-1)?.usageTokens,0);
+  logger.info('commit.committed'); logger.info('commit.duplicate'); logger.warn('commit.interrupted');
+  assert.deepEqual(sink.records.slice(-3).map(r=>r.formalState),['changed','unchanged','unknown']);
+});
+
 test("1.2 统一日志白名单保护各级别敏感数据与异常输出", () => {
   const sink = new MemorySink();
   const logger = new Logger({

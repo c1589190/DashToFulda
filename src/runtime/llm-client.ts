@@ -355,7 +355,9 @@ export function createLlmClient(llm: LlmEndpointConfig) {
           ) {
             throw new RuntimeError("AGENT_TOOLS_UNSUPPORTED", "模型端点不支持工具调用");
           }
-          throw new RuntimeError("AGENT_MODEL_FAILED", `模型服务返回 HTTP ${response.status}`);
+          throw new RuntimeError('AGENT_MODEL_FAILED', `模型服务返回 HTTP ${response.status}`, {
+            retryable: [408,429,500,502,503,504].includes(response.status),
+          });
         }
         const payload = await response.json() as Reply;
         const parsed = parseReply(payload, apiFormat as "chat_completions" | "responses");
@@ -376,7 +378,7 @@ export function createLlmClient(llm: LlmEndpointConfig) {
           }
           throw new RuntimeError("AGENT_MODEL_TIMEOUT", "模型请求超时");
         }
-        throw new RuntimeError("AGENT_MODEL_FAILED", "模型调用失败");
+        throw new RuntimeError('AGENT_MODEL_FAILED', '模型调用失败', {retryable:error instanceof TypeError});
       }
     };
     const pool = limits.get(model);

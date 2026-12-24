@@ -22,7 +22,8 @@ export type RuntimePermission =
   | "adjudication.assign"
   | "adjudication.write"
   | "trial.run"
-  | "trial.sign";
+  | "trial.sign"
+  | "timeline.manage";
 
 export const GA_DELEGABLE_PERMISSIONS: readonly RuntimePermission[] = [
   "context.read",

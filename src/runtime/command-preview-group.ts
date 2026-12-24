@@ -63,6 +63,7 @@ export function buildGroupPreview(input: {
   reconPublication?: import('../reconnaissance/index.js').ReconPublication;
   selectionDigest?: string;
   refereeInput?: RefereeInput;
+  resourceRoot?: string;
 }): CommandPreviewGroupResult {
   const { state, round, stage, scope } = input;
   const { members, excluded } = selectGroupMembers({
@@ -625,6 +626,7 @@ export function buildGroupPreview(input: {
         const virtual = buildVirtualFrozen(round, validMembers, state);
         const trialResult = runTrial(structuredClone(state), virtual, input.refereeInput, {
           reconPublication: input.reconPublication,
+          ...(input.resourceRoot ? { resourceRoot: input.resourceRoot } : {}),
           trialId: `preview-H${String(round.openingHour).padStart(3, "0")}`,
         });
         overlayTrialOutcome(result, trialResult);

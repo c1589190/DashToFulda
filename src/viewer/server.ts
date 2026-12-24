@@ -22,6 +22,9 @@ export interface ViewerServerOptions {
   port?: number;
   /** 可选：GM 工作台实时进度与操作接口，与 MCP 共用同一战役应用服务。 */
   runtime?: DecisionRuntimeService;
+  readOnly?: boolean;
+  instanceId?: string;
+  prepare?: (options: ViewerServerOptions) => void;
 }
 
 export interface RunningViewer {
@@ -53,6 +56,12 @@ const STATIC_FILES: Record<string, { file: string; contentType: string }> = {
   "/review-desk.js": { file: "review-desk.js", contentType: "text/javascript; charset=utf-8" },
   "/review-history.js": { file: "review-history.js", contentType: "text/javascript; charset=utf-8" },
   "/review-desk.css": { file: "review-desk.css", contentType: "text/css; charset=utf-8" },
+  ...Object.fromEntries(['timeline-desk', 'timeline-editor', 'timeline-operations', 'timeline-view'].map(name => [
+    `/${name}.js`, { file: `${name}.js`, contentType: 'text/javascript; charset=utf-8' },
+  ])),
+  '/timeline-desk.css': { file: 'timeline-desk.css', contentType: 'text/css; charset=utf-8' },
+  '/operations.js': {file:'operations.js',contentType:'text/javascript; charset=utf-8'},
+  '/operations.css': {file:'operations.css',contentType:'text/css; charset=utf-8'},
   "/chat-desk.js": { file: "chat-desk.js", contentType: "text/javascript; charset=utf-8" },
   "/chat-desk.css": { file: "chat-desk.css", contentType: "text/css; charset=utf-8" },
   "/atlas.js": { file: "atlas.js", contentType: "text/javascript; charset=utf-8" },
@@ -95,12 +104,20 @@ function queryNumber(url: URL, key: string): number | undefined {
   return Number.isFinite(value) ? value : Number.NaN;
 }
 
-export function createViewerServer(options: ViewerServerOptions): Server {
+export function createViewerServer(options: ViewerServerOptions, server = createServer()): Server {
   const saveDir = resolve(options.saveDir);
   const terrainDir = resolve(options.terrainDir ?? resolve(process.cwd(), "assets", "terrain"));
   const scenarioDir = resolve(options.scenarioDir ?? resolve(process.cwd(), "assets", "scenario"));
   const viewerAssetsDir = resolve(options.viewerAssetsDir ?? resolve(process.cwd(), "assets", "viewer"));
   const attachGroups = commandGroups(scenarioDir);
+  const paletteFile = resolve(scenarioDir, 'counter-colors.json');
+  const palette = existsSync(paletteFile) ? JSON.parse(readFileSync(paletteFile, 'utf8')) : null;
+  const seats = Object.fromEntries(Object.entries(palette?.seats ?? {}).flatMap(([id, entry]) => {
+    const style = entry as {label?: string; color?: string} | null;
+    if (!/^(blue|red):[\w-]+$/.test(id) || typeof style?.label !== 'string' ||
+      typeof style.color !== 'string' || !/^#[\da-f]{6}$/i.test(style.color)) return [];
+    return [[id, {color:style.color, label:style.label.slice(0,32)}]];
+  }));
   const atlasDir = resolve(options.atlasDir ?? (
     existsSync(resolve('.runtime/atlas/manifest.json')) ? '.runtime/atlas' : 'assets/atlas'
   ));
@@ -109,12 +126,16 @@ export function createViewerServer(options: ViewerServerOptions): Server {
     const ip = address.replace(/^::ffff:/, '');
     return ip === '::1' || (isIPv4(ip) && ip.startsWith('127.'));
   };
-  function localReviewer(req: IncomingMessage): Principal | undefined {
+  function localReviewer(req: IncomingMessage, hostOnly = false): Principal | undefined {
     if (!(viewerHost === 'localhost' || local(viewerHost)) || !local(req.socket.localAddress) ||
         !local(req.socket.remoteAddress) || !/^(localhost|127(?:\.\d+){3}|\[::1\])(:\d+)?$/i.test(req.headers.host ?? '') ||
         (req.headers['sec-fetch-site'] && !['same-origin', 'none'].includes(String(req.headers['sec-fetch-site'])))) return;
-    const appointment = options.runtime?.store.readCampaign()?.appointments.find(item =>
-      item.status === 'active' && (item.role === 'host' || item.role === 'gm'));
+    if (hostOnly && (options.readOnly || req.headers['x-fulda-workbench'] !== 'local' ||
+        req.headers['sec-fetch-site'] !== 'same-origin' ||
+        (req.method === 'POST' && req.headers.origin !== `http://${req.headers.host}`))) return;
+    const appointments = options.runtime?.store.readCampaign()?.appointments ?? [];
+    const appointment = appointments.find(item => item.status === 'active' && item.role === 'host') ??
+      (!hostOnly ? appointments.find(item => item.status === 'active' && item.role === 'gm') : undefined);
     if (appointment) return { participantId: appointment.participantId };
   }
   const atlas = existsSync(resolve(atlasDir, 'manifest.json')) ? new TheaterAtlas(atlasDir) : undefined;
@@ -131,12 +152,21 @@ export function createViewerServer(options: ViewerServerOptions): Server {
     });
   }
 
-  return createServer((req: IncomingMessage, res: ServerResponse) => {
+  return server.on('request', (req: IncomingMessage, res: ServerResponse) => {
+    if (options.instanceId && req.method === 'GET' && req.url === '/api/instance') {
+      res.writeHead(204, {'Cache-Control':'no-store', 'X-Fulda-Instance':options.instanceId});
+      res.end();
+      return;
+    }
     const method = req.method ?? "GET";
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     const pathname = url.pathname;
     if (options.runtime && pathname.startsWith("/api/runtime/")) {
-      void handleRuntimeApi(req, res, options.runtime, () => localReviewer(req));
+      if (options.readOnly && (method !== 'GET' || pathname.startsWith('/api/runtime/timeline/') || pathname.startsWith('/api/runtime/operations/'))) {
+        sendJson(res, method === 'GET' ? 403 : 405, { errorCode: 'READ_ONLY', message: '请在正式主持工作台管理时间线' });
+        return;
+      }
+      void handleRuntimeApi(req, res, options.runtime, hostOnly => localReviewer(req, hostOnly));
       return;
     }
     if (method !== "GET") {
@@ -200,7 +230,7 @@ export function createViewerServer(options: ViewerServerOptions): Server {
       try {
         const hour = queryNumber(url, 'hour');
         const root = url.searchParams.get('root');
-        const data = hour === undefined || !root ? null : publishedOrbat(saveDir, hour, root);
+        const data = hour === undefined || !root ? null : publishedOrbat(saveDir, hour, root, url.searchParams.get('node') ?? undefined);
         if (data) sendJson(res, 200, data);
         else sendJson(res, 404, { errorCode: 'UNKNOWN_NODE' });
       } catch {
@@ -216,7 +246,8 @@ export function createViewerServer(options: ViewerServerOptions): Server {
           scenarioDir,
         });
         for (const node of projection.nodes) attachGroups(projection.campaignId, node.state.units);
-        sendJson(res, 200, { ...projection, commandReview: Boolean(options.runtime?.store.readCampaign()) });
+        const commandReview = Boolean(options.runtime?.store.readCampaign());
+        sendJson(res, 200, { ...projection, counterColors: palette?.campaignId === projection.campaignId ? seats : {}, commandReview, timelineDesk: commandReview && !options.readOnly && Boolean(localReviewer(req)) });
       } catch {
         sendJson(res, 503, {
           errorCode: "SAVE_NOT_READY",
@@ -280,16 +311,20 @@ export function createViewerServer(options: ViewerServerOptions): Server {
 
 export function listenViewerServer(options: ViewerServerOptions): Promise<RunningViewer> {
   const host = options.host ?? "127.0.0.1";
-  const server = createViewerServer(options);
+  const server = createServer();
   return new Promise((resolvePromise, reject) => {
     server.once("error", reject);
     server.listen(options.port ?? 4173, host, () => {
+      try {
+        options.prepare?.(options);
+        createViewerServer(options, server);
+      } catch(e) { server.close(); reject(e); return; }
       const address = server.address();
       const port = typeof address === "object" && address ? address.port : (options.port ?? 4173);
       resolvePromise({
         server,
         port,
-        url: `http://${host}:${port}/`,
+        url: `http://${host==='::1'?'[::1]':host}:${port}/`,
         close: () =>
           new Promise<void>((done, fail) => {
             server.close((error) => (error ? fail(error) : done()));

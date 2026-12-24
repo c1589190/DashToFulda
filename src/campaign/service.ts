@@ -41,6 +41,7 @@ import {
   signReconResult,
   type FrozenReconOrders,
   type ReconPublication,
+  type ReconRefereeInput,
   type ReconRules,
 } from "../reconnaissance/index.js";
 
@@ -78,6 +79,8 @@ export interface PublishReconRoundOptions {
 
 export interface PublishReconRoundOutcome {
   reconPublication: ReconPublication;
+  frozenRecon?: FrozenReconOrders;
+  reconRefereeInput?: ReconRefereeInput;
   status: "published" | "duplicate" | "recovered";
 }
 
@@ -161,7 +164,12 @@ function ensureReconPublication(
         officialStateChanged: false,
       },
     });
-    return { reconPublication: existing.publication, status: "recovered" };
+    return {
+      reconPublication: existing.publication,
+      frozenRecon,
+      reconRefereeInput: structuredClone(round.recon.referee),
+      status: "recovered",
+    };
   }
   const result = runReconnaissance(state, frozenRecon, round.recon.referee, {
     ...(rules ? { rules } : {}),
@@ -180,6 +188,8 @@ function ensureReconPublication(
   });
   return {
     reconPublication: published.publication,
+    frozenRecon,
+    reconRefereeInput: structuredClone(round.recon.referee),
     status: published.status === "published" ? "published" : "recovered",
   };
 }
@@ -212,9 +222,11 @@ export function executeScenarioRound(
       `轮次输入时钟 ${round.turn} 与正式期初 ${state.hour} 不一致`,
     );
   }
-  const reconPublication = round.recon
-    ? ensureReconPublication(state, saveDir, round, options, logger).reconPublication
-    : loadPublishedRecon(saveDir, state.hour)?.publication;
+  const reconOutcome = round.recon
+    ? ensureReconPublication(state, saveDir, round, options, logger)
+    : undefined;
+  const reconPublication = reconOutcome?.reconPublication ??
+    (round.recon ? undefined : loadPublishedRecon(saveDir, state.hour)?.publication);
   const { candidates, confirmations } = materializeScenarioOrders(round, logger);
   const frozenOrders = freezeOrders(
     {
@@ -256,6 +268,8 @@ export function executeScenarioRound(
     signature,
     frozenOrders,
     refereeInput,
+    ...(reconOutcome?.frozenRecon ? { frozenRecon: reconOutcome.frozenRecon } : {}),
+    ...(reconOutcome?.reconRefereeInput ? { reconRefereeInput: reconOutcome.reconRefereeInput } : {}),
     ...(reconPublication ? { reconPublication } : {}),
     logger,
     ...(options.faultInjector ? { faultInjector: options.faultInjector } : {}),

@@ -1,5 +1,6 @@
 import type { CommandToolBudget } from "./agent-tool-executor.js";
 import { performance } from "node:perf_hooks";
+import { fencedWrite } from './agent-job-fence.js';
 import type { Logger } from "../logging/logger.js";
 import { activeSeats, isSeatId, type SeatId } from "../model/types.js";
 import type { CampaignState } from "../model/campaign.js";
@@ -24,6 +25,7 @@ export interface ServiceDeps {
   translationModel?: import("./command-translation.js").CommandTranslationModel;
   assessmentModel?: import("./command-assessment.js").CommandAssessmentModel;
   commandToolBudget?: Partial<CommandToolBudget>;
+  timelineFaultInjector?: import("../timeline/types.js").TimelineFaultInjector;
 }
 
 export function loadOfficialState(saveDir: string): CampaignState {
@@ -354,7 +356,7 @@ function runLockedRoundOp<T>(
         round.openingHour,
       ),
     };
-    deps.store.writeRound(updatedRound);
+    fencedWrite(operationId,requestDigest,false,()=>deps.store.writeRound(updatedRound));
     const counts = safeCounts(result);
     deps.logger?.info(`runtime.${method}`, {
       operation: "runtime",

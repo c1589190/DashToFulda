@@ -2,8 +2,9 @@
   "name": "dash-to-fulda",
   "version": "0.1.0",
   "private": true,
+  "license": "GPL-3.0-or-later",
   "type": "module",
-  "description": "DashToFulda 独立战役核心：六席确认、编制汇总、分阶段试算、签署提交与离线复盘",
+  "description": "DashToFulda 战役级兵棋推演平台，支持真人与 AI 分席指挥、主持裁判和战役复盘",
   "engines": {
     "node": ">=20"
   },

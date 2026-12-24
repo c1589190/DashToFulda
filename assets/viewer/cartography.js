@@ -111,14 +111,14 @@ function spread(troops, w, h, point) {
 }
 // Generic Cold-War NATO branch pictograms. Geometry is deliberately simple so
 // the frame, size marker and unit code remain legible at both map scales.
-function drawBranch(c, arm, hw, hh) {
+function drawBranch(c, arm, hw, hh, ink) {
   const line = (a, b, d, e) => { c.beginPath(); c.moveTo(a * hw, b * hh); c.lineTo(d * hw, e * hh); c.stroke(); };
   const circle = (x, y, rx, ry = rx) => { c.beginPath(); c.ellipse(x * hw, y * hh, rx * hw, ry * hh, 0, 0, 2 * Math.PI); c.stroke(); };
   const cross = () => { line(-.72, -.7, .72, .7); line(-.72, .7, .72, -.7); };
   c.save();
   c.lineWidth = hw > 10 ? 1.6 : 1.15;
-  c.strokeStyle = '#132532';
-  c.fillStyle = '#132532';
+  c.strokeStyle = ink;
+  c.fillStyle = ink;
   c.lineJoin = 'round';
   if (['armor', 'mechanized', 'cavalry'].includes(arm)) circle(0, 0, .61, .55);
   if (['mechanized', 'infantry'].includes(arm)) cross();
@@ -160,6 +160,17 @@ function drawBranch(c, arm, hw, hh) {
   }
   c.restore();
 }
+const commandColors = {
+  'red:south': '#141414',
+  'red:fulda': '#ff9827',
+  'red:hq': '#e21e26',
+  'red:northag': '#790b28',
+  'blue:northag': '#35e0e8',
+  'blue:hq': '#1765d8',
+  'blue:south': '#a7edaf',
+  'blue:fulda': '#102b68',
+};
+const lightSeats = new Set(['red:fulda', 'blue:northag', 'blue:south']);
 function paint(c, g, selected) {
   const { x, y, items } = g,
     height = g.baseHeight ?? g.height,
@@ -173,7 +184,10 @@ function paint(c, g, selected) {
   c.textBaseline = "middle";
   c.strokeStyle = "#132532";
   c.lineWidth = 1.45;
-  c.fillStyle = colors[u.side];
+  const seat = !u.status ? u.formation?.seat : undefined;
+  const fill = commandColors[seat];
+  const ink = fill && !lightSeats.has(seat) ? '#ffffff' : '#132532';
+  c.fillStyle = fill ?? colors[u.side];
   if (g.compact) {
     const half = u.posterCode ? 32 : 19;
     c.scale(g.width / (2*half), g.height / 19);
@@ -182,16 +196,16 @@ function paint(c, g, selected) {
     if (u.id === selected) {
       c.strokeStyle = '#ffcf48'; c.lineWidth = 2;
       c.strokeRect(-20,-10.5,40,21);
-      c.strokeStyle = '#132532';
     }
-    c.fillStyle = '#132532';
+    c.strokeStyle = ink;
+    c.fillStyle = ink;
     c.font = 'bold 10px sans-serif';
     const code = u.posterCode ?? u.id.replace(/^(NATO|WP)-/, '');
     const command = u.commandGroup;
     if (!u.posterCode && command && ['hq','proxy'].includes(command.role)) {
       c.fillStyle = '#ffdb73';
       c.fillRect(-18,-8,36,4);
-      c.fillStyle = '#132532';
+      c.fillStyle = ink;
       c.fillText(command.code,0,2,34);
     }
     else if (hq) c.fillText(u.posterCode ?? (sym.label?.length <= 7 ? sym.label : code),0,0,2*half-4);
@@ -200,7 +214,7 @@ function paint(c, g, selected) {
       c.translate(19-half,0);
       c.lineWidth = 1.2;
       c.strokeRect(-16,-5,14,10);
-      c.save(); c.translate(-9,0); drawBranch(c,sym.arm,7,5); c.restore();
+      c.save(); c.translate(-9,0); drawBranch(c,sym.arm,7,5,ink); c.restore();
       c.font = 'bold 11px sans-serif';
       if (u.posterCode) c.fillText(code,21,0,43);
       else c.fillText(code.match(/\d+/)?.[0] ?? code,8.5,0,16);
@@ -270,7 +284,7 @@ function paint(c, g, selected) {
       c.fillRect(-14 + d, -10 - d, 28, 20);
       c.strokeRect(-14 + d, -10 - d, 28, 20);
     }
-    c.fillStyle = "#142634";
+    c.fillStyle = fill ? ink : '#142634';
     c.font = "bold 15px sans-serif";
     c.fillText(items.length, -4, 5);
   } else {
@@ -281,15 +295,15 @@ function paint(c, g, selected) {
     c.strokeRect(-17, -10, 34, 20);
     if (hq) {
       line(-17, -10, -17, 17);
-      c.fillStyle = "#142634";
+      c.fillStyle = fill ? ink : '#142634';
       c.font = "bold 10px sans-serif";
       c.fillText(u.commandGroup?.code ?? 'HQ', 0, 1, 30);
     } else if (!sym.arm) {
-      c.fillStyle = '#142634';
+      c.fillStyle = fill ? ink : '#142634';
       c.font = 'bold 10px sans-serif';
       c.fillText(u.commandGroup?.code ?? u.id.replace(/^(NATO|WP)-(AIR-)?/,''),0,1,30);
     }
-    if (!hq && sym.arm) drawBranch(c,sym.arm,17,10);
+    if (!hq && sym.arm) drawBranch(c,sym.arm,17,10,ink);
     function caption(t, dy) {
       c.font = "bold 11px sans-serif";
       c.lineWidth = 3;

@@ -1,5 +1,6 @@
 // Published nodes are immutable. Project once per layer, then query in map pixels.
 const tile = 32;
+const groupSide = item => item.side === 'red' ? item.formation?.seat ?? 'red' : item.side;
 const radiusFor = zoom => zoom < 3 ? 88 : zoom < 8 ? 60 : zoom < 16 ? 40 : 14;
 
 // Each bundle has the same side and category. Only use a bundle when its entire
@@ -7,7 +8,7 @@ const radiusFor = zoom => zoom < 3 ? 88 : zoom < 8 ? 60 : zoom < 16 ? 40 : 14;
 function bundles(points) {
   const groups = new Map();
   for (const { item, x, y } of points) {
-    const key = item.side + (item.symbol?.arm === 'headquarters' ? '-hq' : '');
+    const key = groupSide(item) + (item.symbol?.arm === 'headquarters' ? '-hq' : '');
     if (!groups.has(key)) groups.set(key, { item, x: 0, y: 0, members: [] });
     const group = groups.get(key);
     const n = group.members.push(item);
@@ -65,7 +66,7 @@ export function cluster(points, zoom, participants) {
       groups.push({ x, y, items: [item] });
       continue;
     }
-    const kind = item.side + (zoom >= 3 && item.symbol?.arm === 'headquarters' ? '-hq' : '');
+    const kind = groupSide(item) + (zoom >= 3 && item.symbol?.arm === 'headquarters' ? '-hq' : '');
     const col = Math.floor(x / radius), row = Math.floor(y / radius);
     let match, distance = radius * radius;
     for (let j = row - 1; j <= row + 1; j++) {

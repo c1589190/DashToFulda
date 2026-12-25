@@ -144,6 +144,7 @@ export interface R1DiceRecord {
   sum: number;
   modifier: number;
   source: "input" | "worksheet" | "deterministic";
+  replaySource?: { nodeId: string; historyDigest: string; ordersDigest: string; diceKey: string };
   sequence?: number;
 }
 

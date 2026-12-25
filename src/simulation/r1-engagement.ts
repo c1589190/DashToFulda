@@ -6,6 +6,7 @@ import { assessEngagementIntelligence } from "../intelligence/assessment.js";
 import { IntelligenceError, type EngagementIntelligenceOutcome, type ReportDraft } from "../intelligence/types.js";
 import { applyLoss, validGeoPoint } from "./ground-loss.js";
 import { TrialError } from "./errors.js";
+import { r1DiceEffect } from "./r1-dice-effect.js";
 import { lossFactor, validateIntensity } from './r1-intensity.js';
 import {
   assertDecisionTime,
@@ -247,15 +248,14 @@ function diceMultiplierFor(
   dice: { modifier: number; appliedTo: string } | undefined,
 ): number {
   if (!dice) return 1;
-  const target = dice.appliedTo.toLowerCase();
-  if (target === "advance" || target === "speed" || target === "推进") return 1;
-  if (target === "attacker-loss" || target === "attacker") {
+  const target = r1DiceEffect(dice.appliedTo);
+  if (target === "advance") return 1;
+  if (target === "attacker") {
     return side === "red" ? 1 + dice.modifier : 1;
   }
-  if (target === "defender-loss" || target === "defender") {
+  if (target === "defender") {
     return side === "blue" ? 1 + dice.modifier : 1;
   }
-  if (target === "loss" || target === "both" || target === "") return 1 + dice.modifier;
   return 1 + dice.modifier;
 }
 

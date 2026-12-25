@@ -8,6 +8,8 @@ import { doubleLine } from './care-fixture.js';
 import { advanceFormalRound, setupTimelineRuntime, TIMELINE_R1_RULES, upgradeEnv } from './timeline-helpers.js';
 import type { CombatSelection } from '../src/model/combat-rules.js';
 import { loadCombatManifest } from '../src/storage/combat-resources.js';
+import { parseTacticRules } from '../src/tactics/rules.js';
+import { readTacticResource, writeTacticResource } from '../src/tactics/resources.js';
 import { restoreLegacyBackup } from '../src/timeline/upgrade.js';
 import { inventory, sizes } from '../src/care/files.js';
 import { inspect } from '../src/care/inspect.js';
@@ -162,6 +164,10 @@ test('规则资源跨双线迁移和主持恢复；席位和公开包不带私�
   const env = doubleLine(lockedRules);
   const root = env.saveDir;
   const hostToken = env.tokens.host!;
+  const tactics = parseTacticRules(JSON.parse(readFileSync('tests/fixtures/tactics-r2.json', 'utf8')));
+  const access = { campaignId: env.openingState.campaignId, seat: 'blue:fulda' as const };
+  const privateRef = writeTacticResource(root, { campaignId: access.campaignId, ownerSeat: access.seat, rules: tactics,
+    source: { id: 'PRIVATE_CARE_CARD_FILE' } });
   const before = inspect(root);
   assert.equal(before.blocked, false);
   const ref = env.openingState.combatRules!;
@@ -182,6 +188,8 @@ test('规则资源跨双线迁移和主持恢复；席位和公开包不带私�
   assert.equal(inspect(restored).stateDigest, before.stateDigest);
   assert.equal(readTimelineView(restored, true).branches.size, 2);
   assert.deepEqual(loadCombatManifest(restored, ref), manifest);
+  assert.equal(readTacticResource(restored, privateRef, tactics, access).instructions.id, 'PRIVATE_CARE_CARD_FILE');
+  assert.throws(() => readTacticResource(restored, privateRef, tactics, { ...access, seat: 'red:fulda' }), { code: 'NEEDS_RULING' });
   advanceFormalRound({ ...env, saveDir: restored }, { rulePath: 'R1' });
   assert.equal(readCurrentPointer(restored).hour, 28);
   const last = loadPublishedChain(copy).rounds.at(-1)!.history;

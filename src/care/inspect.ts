@@ -13,6 +13,7 @@ import type { RoundWorkFile, TrialResultFile } from '../runtime/work-types.js';
 import { file, inventory, requireSafe } from './files.js';
 import { hydrateState } from '../storage/resources.js';
 import { CombatResourceError, isCombatResourcePath, loadCombatManifest, readCombatResource } from '../storage/combat-resources.js';
+import { parseR2DiceDraft, r2DiceDraftName } from '../simulation/r2-draft-store.js';
 import { combatManifestRef, type CombatRuleRef } from '../model/combat-rules.js';
 
 export function visit(value: unknown, fn: (k: string, v: unknown) => void) {
@@ -84,6 +85,10 @@ export function inspect(root: string, beforeRecheck?: () => void) {
           }
           if (v.includes('scratch-') && !name.startsWith('temporary/')) references.add(v);
         });
+        if (/(?:^|\/)drafts\/r2-[a-f0-9]{64}\.json$/.test(name)) {
+          const draft = parseR2DiceDraft(raw);
+          requireSafe(name.endsWith('/' + r2DiceDraftName(draft.contest)));
+        }
         if (isCombatResourcePath(name)) {
           const resource = readCombatResource(root, name);
           if ('components' in resource) loadCombatManifest(root, combatManifestRef(resource));

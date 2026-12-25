@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { COMBAT_DIMENSIONS } from "../formations/combat-definition.js";
 import { digestOf } from "../storage/digest.js";
+import { MATERIALS } from "../readiness/model.js";
 import { compileTactic, TacticCompileError, type CompiledTactic, type TacticCompilerRules } from "./compiler.js";
 
 export const TACTIC_PRESET_IDS = ["balanced", "armor-first", "infantry-first", "fire-cover", "anti-armor-ambush",
@@ -14,7 +15,8 @@ const tacticalRules = z.object({
   sourceCap: z.number().positive().max(0.3), targetCap: z.number().positive().max(0.3),
   focuses: z.record(id, z.object({ basis, weights: z.record(id, z.number().positive().finite()) }).strict()),
   enhancements: z.record(id, z.object({ basis, cost: priceKind, target: z.enum(COMBAT_DIMENSIONS).exclude(["airDefense"]),
-    pointsPerUnit: z.number().positive().finite() }).strict()),
+    pointsPerUnit: z.number().positive().finite(), material: z.enum(MATERIALS).optional() }).strict()
+    .refine(price => price.material === undefined || price.cost === "supply")),
   presets: z.array(z.unknown()).length(TACTIC_PRESET_IDS.length),
 }).strict();
 

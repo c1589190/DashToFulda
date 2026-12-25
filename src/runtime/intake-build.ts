@@ -24,6 +24,7 @@ import {
 import type { RunContext } from "./core.js";
 import { loadOfficialState, requireSeatId } from "./core.js";
 import { RuntimeError } from "./errors.js";
+import { prepareOrderTactics } from "./order-tactics.js";
 import type {
   ActorSnapshot,
   IntakeHistoryEntry,
@@ -174,8 +175,10 @@ export function buildOrderCandidate(
   if (preparedInput.kind !== "command" && preparedInput.kind !== "request" && preparedInput.kind !== "hold" && preparedInput.kind !== "transfer") {
     throw new RuntimeError("INVALID_RUNTIME_INPUT", "命令类型无效");
   }
-  validateSingleOrder({ ...preparedInput, preparedBy: actor }, loadOfficialState(ctx.deps.saveDir));
-  return prepareCandidate(preparedInput, actor, ctx.deps.logger);
+  const state = loadOfficialState(ctx.deps.saveDir);
+  const candidate = { ...preparedInput, preparedBy: actor };
+  validateSingleOrder(candidate, state);
+  return prepareCandidate(prepareOrderTactics(ctx, state, candidate), actor, ctx.deps.logger);
 }
 
 export function buildReconCandidate(

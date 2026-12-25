@@ -138,6 +138,8 @@ export interface RefereeInput {
   rulings?: import("./r1-types.js").R1RulingInput[];
   events?: import("./r1-types.js").R1EventInput[];
   dice?: Record<string, import("./r1-types.js").DicePairInput>;
+  /** 仅分支重推使用：首次需骰事件的主持来源判定。 */
+  replayDice?: { newEvents: Array<{ eventId: string; purpose: string; basis: string }> };
 }
 
 export interface FrozenAirShare extends AirShare {

@@ -9,8 +9,8 @@ import { readTacticResource, tacticContentRef, type TacticContentRef } from "./r
 import type { TacticRules } from "./rules.js";
 
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
-const selection = z.union([z.object({ preset: z.string().min(1) }).strict(), z.object({ card: tacticContentRef }).strict()]);
-type Selection = z.infer<typeof selection>;
+export const tacticSelection = z.union([z.object({ preset: z.string().min(1).max(64) }).strict(), z.object({ card: tacticContentRef }).strict()]);
+export type TacticSelection = z.infer<typeof tacticSelection>;
 const binding = z.object({
   source: z.enum(["mandatory", "explicit", "superior", "formation", "balanced"]),
   authorityId: z.string().min(1), id: z.string(), version: z.number().int().positive(),
@@ -20,17 +20,17 @@ const binding = z.object({
 }).strict().refine(row => (row.card === undefined) !== (row.preset === undefined));
 export type TacticBinding = z.infer<typeof binding>;
 
-interface AuthorizedChoice { authorityId: string; selection: Selection }
+export interface AuthorizedTacticChoice { authorityId: string; selection: TacticSelection }
 export interface TacticChoiceContext {
-  mandatory?: AuthorizedChoice;
+  mandatory?: AuthorizedTacticChoice;
   allowExplicit: boolean;
-  superior?: AuthorizedChoice;
-  formation?: AuthorizedChoice;
+  superior?: AuthorizedTacticChoice;
+  formation?: AuthorizedTacticChoice;
 }
 
 function unavailable(): never { throw new ReadinessError("NEEDS_RULING", "战术选择未授权、未锁定或不可用"); }
 
-function resolve(saveDir: string, rules: TacticRules, access: { campaignId: string; seat: SeatId }, chosen: Selection): CompiledTactic {
+function resolve(saveDir: string, rules: TacticRules, access: { campaignId: string; seat: SeatId }, chosen: TacticSelection): CompiledTactic {
   if ("card" in chosen) return readTacticResource(saveDir, chosen.card, rules, access);
   return rules.presets.get(chosen.preset) ?? unavailable();
 }
@@ -45,15 +45,14 @@ export function bindTacticBeforeConfirmation(input: {
   const action = matched?.[0];
   if (state.combatRules?.version !== "R2" || !action || matched?.length !== 1 || candidate.campaignId !== state.campaignId ||
       candidate.turn !== state.hour || candidate.kind !== "command") return unavailable();
-  const targets = action.targetUnit ? [action.targetUnit, ...(action.targetUnitIds ?? [])] : action.targetUnitIds ?? candidate.units;
+  const targets = tacticTargetNodes(state, candidate, action);
   if (!targets.length || targets.some(id => !candidate.units.includes(id) ||
-      !canCommand(state.formations, state.commandAssignments, candidate.seat,
-        state.deployments?.entities.find(entity => entity.id === id)?.formationNodeId ?? id))) return unavailable();
-  let chosen: AuthorizedChoice;
+      !canCommand(state.formations, state.commandAssignments, candidate.seat, id))) return unavailable();
+  let chosen: AuthorizedTacticChoice;
   let source: TacticBinding["source"];
   if (choices.mandatory) { chosen = choices.mandatory; source = "mandatory"; }
   else if (input.explicit !== undefined) {
-    const explicit = selection.safeParse(input.explicit);
+    const explicit = tacticSelection.safeParse(input.explicit);
     if (!choices.allowExplicit || !explicit.success) return unavailable();
     chosen = { authorityId: candidate.seat, selection: explicit.data }; source = "explicit";
   } else if (choices.superior) { chosen = choices.superior; source = "superior"; }
@@ -65,6 +64,12 @@ export function bindTacticBeforeConfirmation(input: {
     ...(compiled.instructions.fallback ? { approvedFallback: compiled.instructions.fallback } : {}) });
   return { ...candidate, actions: candidate.actions!.map(row => row === action ?
     { ...row, parameters: { ...row.parameters, tacticBinding: frozen } } : row) };
+}
+
+export function tacticTargetNodes(state: CampaignState, candidate: OrderCandidate, action: NonNullable<OrderCandidate["actions"]>[number]) {
+  const units = [...(action.targetUnit ? [action.targetUnit] : []), ...(action.targetUnitIds ?? [])];
+  return [...new Set((units.length ? units : candidate.units).map(id =>
+    state.deployments?.entities.find(entity => entity.id === id)?.formationNodeId ?? id))];
 }
 
 /** 恢复时使用原令所锁版本而非重新继承；材料缺失则停裁。旧令无卡时仍返回 undefined。 */

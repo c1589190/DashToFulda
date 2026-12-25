@@ -18,6 +18,7 @@ const rules: Array<[RegExp, string]> = [
   [/^recon\/nodes\/H[\w-]+$/, 'kind publication'],
   [/^recon\/H\d+$/, 'openingHour digest nodePath publishedAt'],
   [/^drafts\/H[\w-]+$/, 'openingHour rulesBindings dice rulings decisions changes updatedAt'],
+  [/^drafts\/r2-[a-f0-9]{64}$/, 'contest table roll digest origin'],
   [
     /^replay-inputs\/replay-[\w-]+$/,
     'replayId stepIndex sourceNodeId refereeInput sourceOrders frozenRecon reconRefereeInput updatedAt',
@@ -36,7 +37,7 @@ const rules: Array<[RegExp, string]> = [
     'replayId targetBranchId sourceBranchId targetNodeId sourceHeadNodeId startNodeId status version createdAt updatedAt createdBy steps pendingItems sourceCorrections manualResolutions completedAt cancelledAt errorCode',
   ],
   [/^timeline\/receipts\/[\w.-]+$/, 'operationId method actorParticipantId requestDigest createdAt result'],
-  [/^work\/campaign$/, 'version createdAt updatedAt participants appointments delegations memories nextSequence receipts'],
+  [/^work\/campaign$/, 'version createdAt updatedAt participants appointments delegations memories commandTactics nextSequence receipts'],
   [/^work\/chat\/H\d+$/, 'openingHour channels cursors receipts updatedAt'],
   [
     /^work\/agent-runs\/[a-f0-9]{64}$/,

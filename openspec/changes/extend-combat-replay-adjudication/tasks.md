@@ -2,9 +2,11 @@
 
 ## 1. 来源与保留选择
 
-- [ ] 1.1 对照 `add-campaign-branch-replay` 的完整条款和三项原场景，验证本变更保留原令、侦察重绑及独立审签；将前置规范同步顺序记入 `docs/timeline-branch-replay.md`。
-- [ ] 1.2 为 `src/timeline/replay.ts` 接入来源匹配及原骰索引；测试同场跨节点、骰 36 改判、增删交战、拆并歧义、旧骰制和缺骰暂停。
+- [x] 1.1 对照 `add-campaign-branch-replay` 的完整条款和三项原场景，验证本变更保留原令、侦察重绑及独立审签；将前置规范同步顺序记入 `docs/timeline-branch-replay.md`。
+- [x] 1.2 为 `src/timeline/replay.ts` 接入来源匹配及原骰索引；测试同场跨节点、骰 36 改判、增删交战、拆并歧义、旧骰制和缺骰暂停。
 - [ ] 1.3 支持全量、按事件及按效果保留；验证原行动摘要不变、旧表与新表分开、保留理由可查、选择改变令旧批准失效，补 `docs/round-review.md`。
+
+- [x] Debug A：`tests/timeline-replay.test.ts` 主持补裁改名、`LOSS`／`both` 加 6+6 暂停；恢复后沿用 3+4，双方各扣 3，原线摘要不变。`tests/timeline-correction-r1.test.ts` 覆盖首战 100→85 及重复签署；`tests/r2-isolated-round.test.ts` 覆盖换序、相接拆段、独立再遇及重试取骰次数。
 
 ## 2. 依赖、审签与恢复
 

@@ -26,9 +26,12 @@ export function clock() {
   return () => new Date(base + tick++ * 1000).toISOString();
 }
 
+type ScenarioRoundOpening = ReturnType<typeof loadFixture>["openingState"];
+
 export function setupRuntime(
   prefix: string,
-  options: { seats?: boolean; withIntel?: boolean } = {},
+  options: { seats?: boolean; withIntel?: boolean;
+    configureOpening?: (saveDir: string, state: ScenarioRoundOpening) => void } = {},
 ) {
   const scenario = loadFixture();
   const saveDir = makeTempDir(prefix);
@@ -39,6 +42,7 @@ export function setupRuntime(
     ) as IntelSeed;
     openingState = seedIntelligence(openingState, seed);
   }
+  options.configureOpening?.(saveDir, openingState);
   initializeStore(saveDir, openingState);
   const sink = new MemorySink();
   const logger = new Logger({ sink, level: "info" });

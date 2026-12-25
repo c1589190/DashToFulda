@@ -1,5 +1,6 @@
 import type { SeatId } from "../model/types.js";
 import type { Actor } from "../orders/types.js";
+import type { CommandTacticPreference } from "./order-tactics.js";
 
 export type RuntimeRole = "host" | "gm" | "ga" | "dm";
 
@@ -138,6 +139,8 @@ export interface CampaignWorkFile {
   delegations: Delegation[];
   /** 个人工作记忆：仅保存可见事实、决定、承诺和未办事项，不保存完整模型对话。 */
   memories?: DecisionMemoryRecord[];
+  /** 当前在任指挥员的战术选择；已确认原令不引用此可变表。 */
+  commandTactics?: Record<string, CommandTacticPreference>;
   nextSequence: number;
   receipts: Record<string, OperationReceipt>;
 }

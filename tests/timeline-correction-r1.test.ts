@@ -3,12 +3,14 @@ import test from "node:test";
 import { runR1GroundPhase } from "../src/simulation/ground-phase.js";
 import { currentUnitCombatPower } from "../src/simulation/r1-units.js";
 import { runTrial } from "../src/simulation/trial.js";
+import { R1DraftStore, resolveR1Dice } from "../src/simulation/r1-draft-store.js";
+import { indexReplayR1Dice } from "../src/timeline/replay-r1-dice.js";
 import { loadPublishedChain, parseRoundHistory } from "../src/storage/campaign-store.js";
 import { digestOf } from "../src/storage/digest.js";
 import { writeTimelineStateSnapshot } from "../src/timeline/state.js";
 import { branchLineage, nodeStateForView, readTimelineView } from "../src/timeline/store.js";
 import { setupTimelineRuntime, upgradeEnv } from "./timeline-helpers.js";
-import { hashFiles } from "./helpers.js";
+import { hashFiles, makeTempDir } from "./helpers.js";
 
 const attacker = "red-1st-armor";
 const window = { startHour: 20, endHour: 24 };
@@ -143,10 +145,43 @@ test("R1 更正线重启重推，沿用原令和骰点，重复签署不重复�
   assert.equal(first.attackerPower, 100);
   assert.equal(second.attackerPower, 85);
   assert.deepEqual(second.dice?.dice, first.dice?.dice);
+  assert.notEqual(second.dice?.openingDigest, first.dice?.openingDigest);
+  assert.equal(second.dice?.replaySource?.diceKey, first.dice?.key);
+  assert.equal(second.dice?.replaySource?.nodeId, target.nodeId);
+  assert.equal(second.dice?.replaySource?.ordersDigest, history.ordersDigest);
   assert.equal(correctedHistory.ordersDigest, history.ordersDigest);
   assert.notEqual(correctedHistory.signature.digest, history.signature.digest);
   assert.equal(loadPublishedChain(env.saveDir).rounds[1]!.history.digest, history.digest);
   assert.deepEqual(service.listTimelineNodes(env.host, {}).formal, formal);
+});
+
+test("R1 同场缺骰和疑似拆并暂停；确认为新事件才按原骰制持久化", () => {
+  const { history } = positionAtH20();
+  const row = history.r1!.dice.find(dice => dice.purpose === "engagement-loss")!;
+  const referee = structuredClone(history.refereeInput);
+  const source = referee.ground.engagements.find(item => item.id === row.eventId)!;
+  const params = { campaignId: row.campaignId, openingHour: row.openingHour, openingDigest: "b".repeat(64),
+    rulesDigest: "c".repeat(64), rulesContentDigest: "d".repeat(64), eventId: row.eventId, purpose: row.purpose };
+  const missing = { ...history, r1: { ...history.r1!, dice: [] } };
+  assert.throws(() => indexReplayR1Dice("source", missing, referee)(params), { code: "NEEDS_RULING" });
+  const fresh = { ...params, eventId: "confirmed-new" };
+  referee.ground.engagements = [{ ...source, id: fresh.eventId }];
+  referee.replayDice = { newEvents: [{ eventId: fresh.eventId, purpose: fresh.purpose, basis: "合成新增证明" }] };
+  assert.throws(() => indexReplayR1Dice("source", history, referee)(fresh), { code: "NEEDS_RULING" });
+  for (const diceTarget of ["LOSS", "both", ""]) {
+    referee.ground.engagements = [{ ...source, id: fresh.eventId, diceTarget }];
+    assert.throws(() => indexReplayR1Dice("source", history, referee)(fresh), { code: "NEEDS_RULING" });
+    referee.ground.engagements = [{ ...source, diceTarget }];
+    assert.equal(indexReplayR1Dice("source", history, referee)(params)?.record.key, row.key);
+  }
+  referee.ground.engagements = [source, { ...source, id: fresh.eventId, actionId: "other-action" }];
+  const root = makeTempDir("confirmed-new-2d6");
+  const store = () => new R1DraftStore(root, indexReplayR1Dice("source", history, referee));
+  const record = resolveR1Dice(store(), fresh);
+  assert.equal(record.dice.length, 2);
+  assert.ok(record.dice.every(die => die >= 1 && die <= 6));
+  assert.deepEqual(resolveR1Dice(store(), fresh), record);
+  assert.throws(() => resolveR1Dice(store(), { ...params, dice: [1, 1] }), { code: "ORIGINAL_DICE_MISMATCH" });
 });
 
 test("传统路径不读取 R1 士气派生值", () => {

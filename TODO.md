@@ -15,17 +15,17 @@
 
 ## P1 · 主持流程与战局恢复
 
-[自动战斗开发计划](docs/todo/combat-roadmap.md)：R1 独立修复与八项 R2 变更的依赖、并行范围和启用条件。
+[自动战斗开发计划](docs/todo/combat-roadmap.md) · [Debug 计划与复现条件](docs/todo/combat-debug.md)：R1 同场重推误换骰已修复；R2 仍在隔离验收。
 
 | 编号 | 功能 | 状态 | 归入的旧编号 |
 | --- | --- | --- | --- |
-| TODO-008 | [选择裁判模式并标明结果来源](docs/todo/adjudication.md#todo-008) | [规则包基础已验证](openspec/changes/introduce-versioned-combat-rules/tasks.md)；主持入口仍待完善 | 013 |
+| TODO-008 | [选择裁判模式并标明结果来源](docs/todo/adjudication.md#todo-008) | [规则包基础已验证](openspec/changes/introduce-versioned-combat-rules/tasks.md)；[GM 五种裁判方式](docs/todo/adjudication.md#gm-modes)待实施 | 013 |
 | TODO-009 | [自动发现途中接触并逐项复核](docs/todo/adjudication.md#todo-009) | [途中接敌部分已规划](openspec/changes/automate-movement-engagements/) | 010–012 |
 | TODO-014 | [在工作台分步主持完整回合](docs/todo/game-master.md#todo-014) | 待处理 | 015、017 |
 | TODO-048 | [跨轮记录和应用士气与包围效果](docs/todo/adjudication.md#todo-048) | [R1 修复](openspec/changes/fix-r1-corrected-morale-power/tasks.md)及 [R2 战备核心](openspec/changes/implement-operational-readiness/tasks.md)已验证；待接入 R2 正式结算 | — |
 | TODO-049 | [缩小接战触发范围，让部队能够穿插](docs/todo/adjudication.md#todo-049) | [已规划](openspec/changes/automate-movement-engagements/) | — |
-| TODO-050 | [按编制、训练与装备查看部队六维战力](docs/todo/platoon.md#todo-050) | [派生核心已验证](openspec/changes/derive-formation-combat-power/tasks.md)；待接入工作台 | — |
-| TODO-051 | [按动态战果表用一次 RD100 判定地面交战](docs/todo/combat-resolution.md#todo-051) | 已规划：[战果](openspec/changes/resolve-dynamic-ground-combat/) · [重推](openspec/changes/extend-combat-replay-adjudication/) | — |
+| TODO-050 | [按编制、训练与装备查看部队六维战力](docs/todo/platoon.md#todo-050) | [派生核心已验证](openspec/changes/derive-formation-combat-power/tasks.md)；[节点特殊裁定](docs/todo/platoon.md#gm-power)及自动来源核验待实施 | — |
+| TODO-051 | [按动态战果表用一次 RD100 判定地面交战](docs/todo/combat-resolution.md#todo-051) | [战果](openspec/changes/resolve-dynamic-ground-combat/)与[重推](openspec/changes/extend-combat-replay-adjudication/)待修复；[保留与改判](docs/todo/combat-resolution.md#replay)待实施 | — |
 | TODO-052 | [用可复用战术卡表达师级战斗侧重](docs/todo/tactics.md#todo-052) | 已规划：[战术](openspec/changes/implement-tactical-doctrines/) · [工作台](openspec/changes/integrate-combat-workbench/) | — |
 
 ## 已完成与旧编号去向

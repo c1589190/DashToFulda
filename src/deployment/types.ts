@@ -52,9 +52,24 @@ export interface LossRecord {
   note?: string;
 }
 
+export interface R2LossRemainder {
+  poolId: string;
+  item: string;
+  remainderUnits: number;
+  /** 已耗尽来源的归档余量；仅供审计，不参与补充或换装后的核销。 */
+  retiredUnits?: number;
+  sequence: number;
+  latest: { eventId: string; digest: string; whole: number };
+}
+
 export interface LossLedger {
   schemaVersion: 1;
   records: LossRecord[];
+  /** 随统一账保留的 R2 小数余量；不保存人员或装备的另一份余额。 */
+  r2Remainders?: Record<string, R2LossRemainder>;
+  r2LastBatch?: { eventId: string; atSecond: number; digest: string };
+  /** 隔离 R2：保留事件与批次摘要，不在快照重复保存整份回执。 */
+  r2BatchDigests?: Record<string, string>;
 }
 
 export interface UnitSymbolLike {

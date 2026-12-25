@@ -84,12 +84,15 @@ export function assertReadinessRules(state: OperationalReadiness, rules: Readine
 export function initializeReadiness(rules: ReadinessRules, atSecond: number,
   input: { organization?: number; supply?: SupplyStock } = {},
 ): OperationalReadiness {
+  const supply = supplyStockSchema.safeParse(input.supply ?? {
+    mode: "simplified", reserve: { capacity: rules.supply.capacity, balance: rules.supply.capacity },
+  });
+  if (!supply.success) throw new ReadinessError("INVALID_READINESS", "部署开局库存不合法");
   const state: OperationalReadiness = {
     schemaVersion: 1, rulesDigest: digestOf(rules), settledSecond: atSecond,
     organization: input.organization ?? rules.openingOrganization,
-    supply: input.supply ? structuredClone(input.supply) : {
-      mode: "simplified", reserve: { capacity: rules.supply.capacity, balance: rules.supply.capacity },
-    },
+    // 分别解析各库存项，避免调用方复用同一对象时把扣费扩散到其他账目。
+    supply: supply.data,
   };
   assertReadinessRules(state, rules);
   return state;

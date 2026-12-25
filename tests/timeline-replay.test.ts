@@ -353,6 +353,19 @@ test("时间线 3.4：缺少裁定与条件变化暂停，人工处理后继续�
     ...resolvedInput.ground.engagements[0]!,
     intensity: { level: "normal", reason: "主持人裁定为一般交战" },
   };
+  for (const diceTarget of ["LOSS", "both"]) {
+    const renamed = structuredClone(resolvedInput);
+    const event = renamed.ground.engagements[0]!;
+    event.id = `renamed-${diceTarget}`;
+    event.diceTarget = diceTarget;
+    event.dice = [6, 6];
+    renamed.replayDice = { newEvents: [{ eventId: event.id, purpose: "engagement-loss", basis: "合成改名" }] };
+    replay = service.resumeTimelineReplay(env.host, {
+      operationId: `reject-renamed-${diceTarget}`, replayId: replay.replayId, expectedVersion: replay.version,
+      resolution: { action: "provide_referee_input", refereeInput: renamed, note: "核对同场用途" },
+    });
+    assert.equal(replay.pendingItems[0]?.kind, "needs_ruling");
+  }
   replay = service.resumeTimelineReplay(env.host, {
     operationId: "provide-intensity",
     replayId: replay.replayId,
@@ -365,14 +378,20 @@ test("时间线 3.4：缺少裁定与条件变化暂停，人工处理后继续�
   });
   assert.equal(replay.status, "paused");
   assert.equal(replay.pendingItems[0]?.kind, "signature_required");
-  assert.equal(replay.manualResolutions[0]?.code, "NEEDS_RULING");
-  assert.equal(replay.manualResolutions[0]?.note, "人工裁定烈度 normal");
+  assert.equal(replay.manualResolutions.at(-1)?.code, "NEEDS_RULING");
+  assert.equal(replay.manualResolutions.at(-1)?.note, "人工裁定烈度 normal");
+  env.restart();
   replay = signReplaySteps(env, replay, "needs-ruling-sign");
   assert.equal(replay.status, "completed");
   const histories = branchHistories(env.saveDir, branch.branchId);
   assert.equal(histories[0]!.history.stateAfter.units["red-1st-armor"]?.morale, "low");
   assert.notEqual(histories[0]!.history.signature.digest, sourceHistory.signature.digest);
   assert.equal(histories[0]!.history.refereeInput.ground.engagements[0]?.intensity?.level, "normal");
+  const inherited = histories[0]!.history.r1!.dice.find(row => row.purpose === "engagement-loss")!;
+  assert.deepEqual(inherited.dice, [3, 4]);
+  assert.equal(inherited.replaySource?.diceKey, sourceHistory.r1!.dice.find(row => row.purpose === inherited.purpose)!.key);
+  for (const id of ["red-1st-armor", "blue-11acr"]) assert.equal(histories[0]!.history.stateAfter.units[id]!.personnel, 27);
+  assert.equal(parseRoundHistory(env.saveDir, sourceHistoryRelativePath(env.saveDir, 20)).digest, sourceHistory.digest);
   assert.deepEqual(
     histories[0]!.history.frozenOrders.decisions,
     sourceHistory.frozenOrders.decisions,

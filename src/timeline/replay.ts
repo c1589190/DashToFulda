@@ -12,6 +12,8 @@ import { readJsonFile, writeJsonAtomic } from "../storage/io.js";
 import { loadPublishedRecon, publishReconResult } from "../storage/recon-store.js";
 import { WorkStore } from "../runtime/store.js";
 import { R1DraftStore } from "../simulation/r1-draft-store.js";
+import { indexReplayR1Dice } from "./replay-r1-dice.js";
+export { replayR2IsolatedRound } from "./replay-r2-dice.js";
 import { TrialError } from "../simulation/errors.js";
 import { checkTrialIntensity } from "../simulation/r1-intensity.js";
 import { computeResultDigest, signTrial, verifySignature } from "../simulation/signing.js";
@@ -308,8 +310,11 @@ function loadStepInputs(
     throw new RuntimeError('REPLAY_BLOCKED', '原轮历史或冻结命令已改变，请重新核对来源');
   }
   const stored = readStoredInputs(deps.saveDir, branch, replay.replayId, step.stepIndex);
+  const refereeInput = structuredClone(stored?.refereeInput ?? sourceHistory.refereeInput);
+  // 历史线上曾获准新增的事件，在本次重推中已经是有原骰的来源事件。
+  if (!stored) delete refereeInput.replayDice;
   return {
-    refereeInput: structuredClone(stored?.refereeInput ?? sourceHistory.refereeInput),
+    refereeInput,
     ...(stored?.frozenRecon ?? sourceHistory.frozenRecon
       ? { frozenRecon: structuredClone(stored?.frozenRecon ?? sourceHistory.frozenRecon!) }
       : {}),
@@ -975,7 +980,8 @@ function advanceReplay(
         ...(deps.logger ? { logger: deps.logger } : {}),
         ...(publication ? { reconPublication: publication } : {}),
         saveDir: deps.saveDir,
-        draftStore: new R1DraftStore(branchWorkspaceAbs(deps.saveDir, branch)),
+        draftStore: new R1DraftStore(branchWorkspaceAbs(deps.saveDir, branch), step.rulePath === "R1"
+          ? indexReplayR1Dice(step.sourceNodeId, inputs.sourceHistory, inputs.refereeInput) : undefined),
       });
       const resultDigest = computeResultDigest(result);
       writeBranchPendingTrial(deps.saveDir, branch, {

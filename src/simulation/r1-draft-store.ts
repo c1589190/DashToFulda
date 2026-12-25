@@ -44,7 +44,8 @@ export function normalizeDicePair(input: DicePairInput | undefined, phase: "summ
 export class R1DraftStore {
   readonly rootDir: string;
 
-  constructor(rootDir: string) {
+  constructor(rootDir: string, readonly resolveOriginal?: (params: ResolveDiceParams) =>
+    { record: R1DiceRecord; source: NonNullable<R1DiceRecord["replaySource"]> } | undefined) {
     this.rootDir = resolveWorkspaceRoot(resolve(rootDir));
   }
 
@@ -169,6 +170,7 @@ export function resolveR1Dice(
   store: R1DraftStore | undefined,
   params: ResolveDiceParams,
 ): R1DiceRecord {
+  const original = store?.resolveOriginal?.(params);
   const file = store?.ensureRulesBinding(
     params.campaignId,
     params.openingHour,
@@ -177,6 +179,20 @@ export function resolveR1Dice(
   );
   const key = diceKey(params);
   const existing = file?.dice[key];
+  if (original) {
+    const dice = normalizeDicePair(original.record.dice);
+    if ((params.dice !== undefined && normalizeDicePair(params.dice).some((value, index) => value !== dice[index])) ||
+        (existing && (existing.dice.some((value, index) => value !== dice[index]) ||
+          (existing.replaySource && digestOf(existing.replaySource) !== digestOf(original.source))))) {
+      throw new TrialError("ORIGINAL_DICE_MISMATCH", "summary", "已确认同场原骰与分支输入不一致");
+    }
+    const record = { ...recordDice({ ...params, key, dice, source: original.record.source }), replaySource: original.source };
+    if (store && file && (!existing || digestOf(existing) !== digestOf(record))) {
+      file.dice[key] = record;
+      store.write(file);
+    }
+    return record;
+  }
   if (existing) {
     if (params.dice !== undefined) {
       const input = normalizeDicePair(params.dice);

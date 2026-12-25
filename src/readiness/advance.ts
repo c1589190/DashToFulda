@@ -90,7 +90,8 @@ export function advanceReadiness(opening: OperationalReadiness, rules: Readiness
   let reason: string | undefined;
   while (state.settledSecond < segment.toSecond) {
     const from = state.settledSecond;
-    const gate = readinessActionGate(state, rules, segment.action);
+    // 组织度只在开始新行动时审查；内部切片仍按当前通路重算许可和供给。
+    const gate = readinessActionGate({ ...state, organization: opening.organization }, rules, segment.action);
     if (!gate.allowed) { reason = gate.reason; break; }
     const access = effectiveReadinessAccess(state, rules);
     const until = Math.min(segment.toSecond, currentReadinessOverride(state)?.untilSecond ?? Infinity);
@@ -120,7 +121,8 @@ export function advanceReadiness(opening: OperationalReadiness, rules: Readiness
 }
 
 export type ReadinessEffect = { id: string; atSecond: number } & (
-  { kind: "organization-loss"; points: number } | { kind: "expense"; stock: Partial<Record<SupplyItem, number>> }
+  { kind: "organization-loss"; points: number } | { kind: "expense"; stock: Partial<Record<SupplyItem, number>> } |
+  { kind: "tactic-receipt"; receiptDigest: string }
 );
 export function applyReadinessEffect(opening: OperationalReadiness, rules: ReadinessRules, effect: ReadinessEffect) {
   assertReadinessRules(opening, rules);
@@ -149,7 +151,9 @@ export function applyReadinessEffect(opening: OperationalReadiness, rules: Readi
       if (amount > stock.balance) throw new ReadinessError("SUPPLY_SHORTAGE", "一次性费用超过实际可用库存");
       stock.balance -= amount;
     }
-  } else throw new ReadinessError("INVALID_READINESS", "战备效果类型无效");
+  } else if (effect.kind !== "tactic-receipt" || !/^[a-f0-9]{64}$/.test(effect.receiptDigest)) {
+    throw new ReadinessError("INVALID_READINESS", "战备效果类型或回执摘要无效");
+  }
   state.effects = { ...state.effects, [effect.id]: digest };
   return { state, duplicate: false };
 }

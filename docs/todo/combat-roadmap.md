@@ -2,7 +2,7 @@
 
 [待办索引](../../TODO.md) · [裁判与接敌](adjudication.md) · [六维战力](platoon.md) · [战术卡](tactics.md) · [战果与重推](combat-resolution.md)
 
-**设计已确认。第 0–4 项已通过回归，R2 正式发布仍关闭。** A–N 是机制选择，数字为首轮可调试推值。各变更的 `proposal.md` 说明范围，`design.md` 记录计算和兼容方案，`specs/` 是验收约束，以下链接直达实施清单。任务状态以各自 `tasks.md` 为准，不能把规划完整度当作功能进度。
+**第 0–6 项通过了原有回归，独立验收仍有阻断项，R2 正式发布关闭。** [Debug 复验](combat-debug.md)已覆盖默认重推、已到场双方的直接交火和隔离核账；第 7、8 项仍待完整验收。下表记录原有样例覆盖范围。 A–N 是机制选择，数字为首轮可调试推值。各变更的 `proposal.md` 说明范围，`design.md` 记录计算和兼容方案，`specs/` 是验收约束，以下链接直达实施清单。任务状态以各自 `tasks.md` 为准，不能把规划完整度当作功能进度。
 
 ## 交付顺序
 
@@ -12,11 +12,17 @@
 | 1 | [规则包与资源](../../openspec/changes/introduce-versioned-combat-rules/tasks.md) | A；与 0 协调公共入口 | 已验证：传统及 R1 兼容、规则资源锁定、R2 未就绪拒绝签署和发布 |
 | 2 | [六维与配员](../../openspec/changes/derive-formation-combat-power/tasks.md) | B–D；1 | 已验证：机步排、混合训练、独立旅与金盾；待接入 R2 结算和工作台 |
 | 3 | [战备与通路](../../openspec/changes/implement-operational-readiness/tasks.md) | E–G；1 | 已验证：组织度、跨轮库存、包围解除和席位隔离；待接入机动时序 |
-| 4 | [机动与接战](../../openspec/changes/automate-movement-engagements/tasks.md) | H–I；2、3 | 已验证：穿插、中途拦截、接续、预备队和余程；战果暂用确定性模拟 |
-| 5 | [战术卡](../../openspec/changes/implement-tactical-doctrines/tasks.md) | L–M；1 后可做编译，绑定需 2、3，执行需 4 | 编译和八张预设已验证；待真实收单、执行收费与两轮联调 |
-| 6 | [动态战果与核销](../../openspec/changes/resolve-dynamic-ground-combat/tasks.md) | J–K；4、5 | 100 格无重叠，损失余量跨轮可追溯，战果不创造额外时间 |
-| 7 | [原骰和部分重推](../../openspec/changes/extend-combat-replay-adjudication/tasks.md) | N；6、已有分支服务 | 同场沿骰、保留效果重核、无负库存，独立审签 |
+| 4 | [机动与接战](../../openspec/changes/automate-movement-engagements/tasks.md) | H–I；2、3 | 已验证：穿插、中途拦截、接续、预备队和余程；隔离交火已接单路段推进，多段仍用模拟 |
+| 5 | [战术卡](../../openspec/changes/implement-tactical-doctrines/tasks.md) | L–M；1 后可做编译，绑定需 2、3，执行需 4 | 已验证：收单冻结、实际投入兑换、原子费用和批准回退；已接隔离整轮，侧重方向待确认 |
+| 6 | [动态战果与核销](../../openspec/changes/resolve-dynamic-ground-combat/tasks.md) | J–K；4、5 | 已验证：共同战果、分遣归建余量、行动回执及隔离两轮审查；不改正式头 |
+| 7 | [原骰和部分重推](../../openspec/changes/extend-combat-replay-adjudication/tasks.md) | N；6、已有分支服务 | 默认重推同场误配已修复；待接入 GM 改判、部分保留、依赖预览和两轮切线 |
 | 8 | [工作台与全流程](../../openspec/changes/integrate-combat-workbench/tasks.md) | 1–7，旧版回归含 0 | 五个入口、两席与主持、两轮恢复、无模型常规结算 |
+
+## 追加决策：GM 主持推演
+
+- **战力来源（2、5、6、8）**：常规值由原始编制与当前状态派生。GM 可改源数据，也可登记[随节点保存的特殊裁定](platoon.md#gm-power)，覆盖部分六维或单场最终权重，库存继续独立核账。
+- **裁判方式（6–8，修订 N）**：[五种决定方式](adjudication.md#gm-modes)与[保留范围](combat-resolution.md#replay)分别选择。忠实重推默认沿骰；GM 可明确独立重推、指定骰点或直接指定战果。重试不等于新推演。
+- **规范衔接**：第 7 项现有 [combat-result-replay](../../openspec/changes/extend-combat-replay-adjudication/specs/combat-result-replay/spec.md) 与 [campaign-continuity](../../openspec/changes/extend-combat-replay-adjudication/specs/campaign-continuity/spec.md) 把沿骰写成无条件要求。实施新增方式前需修订这两处和相关设计、任务，并对齐第 2、6、8 项的来源、核销和 GM 操作场景。本次只追加待办设计和调试计划，未同步主规范或变更正式规则。
 
 ## 联调约定
 
@@ -30,4 +36,4 @@
 
 - 实施前按当前工作区复核依赖、并行修改与相应规范。每项使用隔离的合成局、独立运行输出来验证，记录实际运行和跳过项；检查新增文件体积、最长源码、文档链接与日志脱敏。总验收运行 `npm test` 和 `openspec validate --all --strict`。
 - 地形细表、正面容量、接续速率、烈度触发阈值、各类别损失系数和资源强化价格属于剧本调参。先交付带来源的可运行合成配置与边界测试；缺少实际剧本依据时明确提示，不能将试推值冒充历史定值。
-- TODO-003、008、009、014、018 只衔接战斗相关范围，完成 R2 不等于自动关闭这些待办。当前仅立项，不同步主规范、不改正式规则或存档。
+- TODO-003、008、009、014、018 只衔接战斗相关范围，完成 R2 不等于自动关闭这些待办。保留既有验收记录，修复后的结论须附独立复验依据。

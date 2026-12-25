@@ -48,6 +48,18 @@ test("六档组织度上下界和唯一 R2 倍率；运动越界后首战按当�
   assert.throws(() => advanceReadiness(moved.state, rules, { ...rest, action: "move" }), { code: "INVALID_READINESS" });
 });
 
+test("同值通路到期不重审机动起步资格", () => {
+  const state = checkpoint(initializeReadiness(rules, 0, { organization: 36 }), "normal");
+  const split = correctReadiness(state, { override: { allow: [], untilSecond: 2 * hour, status: "normal" } }, "同值");
+  const move = { id: "move", activity: "move" as const, fromSecond: 0, toSecond: 4 * hour };
+  const expected = advanceReadiness(state, rules, move).state;
+  const actual = advanceReadiness(split, rules, move).state;
+  assert.equal(actual.settledSecond, expected.settledSecond);
+  assert.equal(actual.organization, 32);
+  assert.deepEqual(actual.supply, expected.supply);
+  assert.equal(readinessActionGate(actual, rules, "move").allowed, false);
+});
+
 test("崩溃只准脱离和溃退；按时分摊强行军及驻守，上下限截断，交战仅扣一次结果", () => {
   const collapse = checkpoint(initializeReadiness(rules, 0, { organization: 10 }), "normal");
   for (const action of ["attack", "withdraw", "rest", "move"] as const) assert.equal(readinessActionGate(collapse, rules, action).allowed, false);

@@ -84,9 +84,14 @@ node dist/src/mcp/serve.js --save .runtime/timeline-sample --port 8765
 - 同刻编制走查：合成单位在 H+16 补记人员损失 4 人，切换前公开编制接口拒绝沙盒节点，切换后原 H+16 与修正 H+16 分别返回 30 人、26 人。
 - 验收使用项目合成局，`npm test` 371 项通过，无失败或跳过；`openspec validate --all --strict` 26 项通过。
 
+## 规范同步顺序
+
+原骰和部分保留扩展以 [`add-campaign-branch-replay` 的完整连续性条款](../openspec/changes/add-campaign-branch-replay/specs/campaign-continuity/spec.md)为基线。同步或归档扩展前，先由获授权维护者同步此前置变更，并核对主规范含“继承原令的连续重推”及三项原场景：H+16→20→24 沿用原令、输入不足时暂停、提交后中断可恢复。再同步 `extend-combat-replay-adjudication` 的增量与新增保留场景。重算与保留都要在新分支核验侦察关联、余额和审签；不复用旧审批。当前主规范尚未完成前置同步。
+
 ## 已知限制与待确认
 
-- 当前实现可暂停、展示证据、记录人工输入并继续或取消。原令失效、决策情报变化或旧人工裁定冲突仍需主持人核对。行动不变、同场沿用原骰、主持人选择全量重推或部分保留的设计见[节点介入待办](todo/combat-resolution.md#replay)，尚未完整实现。
+- 当前实现可暂停、展示证据、记录人工输入并继续或取消。R1 分支按来源节点、稳定交战编号和用途继承 2D6；缺骰或拆并存疑则暂停。主持确认新增事件时，可在分支裁判输入的 `replayDice.newEvents` 记录事件编号、用途和依据，由此分支固定首次骰点。
+- R2 隔离重推需明确逐场谱系：同场引用原节点和原骰，用新表查档；明确新增才取新骰。原线消失的交战不会自动扣账。按事件或效果保留和正式切线仍待完成，见[节点介入待办](todo/combat-resolution.md#replay)。
 - 首版 `unit.losses` 更正仅支持补记增加；减少已记损失会整项拒绝。
 - 更正 `intel.report.status` 仅通过现有情报更正流程改变报告状态，不直接改写其他情报私有字段。
 - 目标分支须至少完成一轮可审签重推（`TARGET_INCOMPLETE`），仅建立分支或更正节点尚不能切换正式线。

@@ -16,6 +16,7 @@ import {
 } from "./core.js";
 import type { RunContext, ServiceDeps } from "./core.js";
 import { WorkStore } from "./store.js";
+import { setOrderTactic, type SetOrderTacticInput } from "./order-tactics.js";
 import type { CampaignWorkFile, OperationReceipt, Principal } from "./types.js";
 import {
   participantAssign,
@@ -247,6 +248,10 @@ export class DecisionRuntimeServiceBase {
       if (method !== 'review_act') this.requireOrdinaryAccess(principal, ctx.round);
       return handler(ctx);
     });
+  }
+
+  setCommandTactic(principal: Principal, input: SetOrderTacticInput) {
+    return this.campaignOp(principal, "command_tactic_set", input, ctx => setOrderTactic(ctx, input));
   }
 
   assignParticipant(principal: Principal, input: AssignParticipantInput) {

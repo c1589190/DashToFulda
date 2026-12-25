@@ -353,6 +353,27 @@ test("时间线 3.4：缺少裁定与条件变化暂停，人工处理后继续�
     ...resolvedInput.ground.engagements[0]!,
     intensity: { level: "normal", reason: "主持人裁定为一般交战" },
   };
+  for (const [name, gap] of [["unknown-action", 0], ["sub-second", 0.1], ["one-second", 1]] as const) {
+    const split = structuredClone(resolvedInput);
+    const first = split.ground.engagements[0]!;
+    const second = structuredClone(first);
+    first.endHour = first.startHour + 0.5;
+    second.id = `split-${name}`;
+    second.startHour = first.endHour + gap / 3600;
+    if (!gap) second.actionId = "not-a-frozen-action";
+    second.dice = [6, 6];
+    for (const exposure of [second.attackerExposure!, second.defenderExposure!]) {
+      exposure.personnel = 27;
+      exposure.equipment = { tank: 9 };
+    }
+    split.ground.engagements.push(second);
+    split.replayDice = { newEvents: [{ eventId: second.id, purpose: "engagement-loss", basis: "拆段" }] };
+    replay = service.resumeTimelineReplay(env.host, {
+      operationId: `reject-${name}`, replayId: replay.replayId, expectedVersion: replay.version,
+      resolution: { action: "provide_referee_input", refereeInput: split, note: "同场分段" },
+    });
+    assert.equal(replay.pendingItems[0]?.kind, "needs_ruling", name);
+  }
   for (const diceTarget of ["LOSS", "both"]) {
     const renamed = structuredClone(resolvedInput);
     const event = renamed.ground.engagements[0]!;

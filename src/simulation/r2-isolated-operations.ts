@@ -10,13 +10,14 @@ import { runAirPhase } from "./air-phase.js";
 import type { R2AftermathSide } from "./r2-aftermath.js";
 import { reviewR2Contact } from "./r2-contact-review.js";
 import type { R2ContactWindow } from "./r2-contacts.js";
+import type { R2IsolatedEncounter } from "./r2-isolated-round.js";
 import { readR2MovementOptions } from "./r2-movement-orders.js";
 import { scheduleR2Movement } from "./r2-movement-schedule.js";
+import { isolatedLane, lanePath } from "./r2-isolated-routes.js";
 
-const point = z.strictObject({ lon: z.number().min(-180).max(180), lat: z.number().min(-90).max(90) });
 const status = z.enum(["red", "blue", "contested"]);
 const operations = z.strictObject({
-  lanes: z.array(z.strictObject({ id: z.string().min(1), from: point, to: point, passable: z.boolean(), durationSeconds: z.int().positive() })).default([]),
+  lanes: z.array(isolatedLane).default([]),
   air: z.strictObject({ superiority: z.strictObject({ fulda: status, northag: status, south: status.optional() }),
     availableSorties: z.strictObject({ red: z.int().nonnegative(), blue: z.int().nonnegative() }),
     pointsPerEffectiveSortie: z.number().positive() }).optional(),
@@ -28,13 +29,14 @@ export function isolatedOperations(input: unknown, opening: CampaignState, froze
   const parsed = operations.safeParse(input ?? {});
   if (!parsed.success) return invalid("请核对合成路线、通行秒数与航空裁判依据");
   const { lanes, air } = parsed.data;
+  if (new Set(lanes.map(row => row.id)).size !== lanes.length) return invalid("路段编号重复");
   const shares = approvedShares(frozen);
   if (shares.length && !air) return invalid("航空任务缺少本轮可用架次与支援折算依据");
   const resolved = air && shares.length ? runAirPhase({ turn: opening.hour, targetTurn: closingHour, synthetic: true,
     ground: { movements: [], engagements: [] }, strikes: [], air: { adjudication: air, shares } }, opening,
     { startHour: opening.hour, endHour: closingHour }) : undefined;
   const used = new Set<string>();
-  return (seat: SeatId, entity: DeploymentEntity, actionId: string, contact: R2ContactWindow) => {
+  const execute = (seat: SeatId, entity: DeploymentEntity, actionId: string, contact: R2ContactWindow) => {
     const decision = frozen.decisions[seat];
     const options = readR2MovementOptions(decision, actionId, entity.formationNodeId);
     const action = decision.actions!.find(row => row.actionId === actionId)!;
@@ -49,21 +51,54 @@ export function isolatedOperations(input: unknown, opening: CampaignState, froze
       return { id, points: share.effectiveSorties * air.pointsPerEffectiveSortie };
     });
     const command: R2AftermathSide = { deploymentId: entity.id, actionId, authorized: [] };
+    const withdrawal = lanes.filter(row => row.withdrawalFor === entity.side && row.passable &&
+      row.from.lon === entity.location.lon && row.from.lat === entity.location.lat);
+    if (withdrawal.length === 1) {
+      const lane = withdrawal[0]!;
+      command.withdrawalRoute = { mode: "withdraw", proofRef: lane.id, path: lanePath(lane, contact.toSecond) };
+    }
     if (action.type === "advance" && options.engagementAuthorization === "active") {
       const matches = lanes.filter(lane => lane.id === options.routeLaneIds?.[0]);
       const lane = matches[0];
       if (options.routeLaneIds?.length !== 1 || matches.length !== 1 || !lane?.passable ||
           lane.from.lon !== entity.location.lon || lane.from.lat !== entity.location.lat) return invalid("原令推进路线未核实或起点不符");
       command.authorized = ["advance"];
-      command.route = { mode: "advance", proofRef: lane.id, path: { from: lane.from, to: lane.to,
-        fromSecond: contact.toSecond, toSecond: contact.toSecond + lane.durationSeconds } };
+      command.route = { mode: "advance", proofRef: lane.id, path: lanePath(lane, contact.toSecond) };
       if (readinessSecond(end) < Math.min(command.route.path.toSecond, readinessSecond(closingHour))) return invalid("推进超出原令时限");
     }
     return { command, support, seat, entity, authorization: options.engagementAuthorization };
   };
+  return { lanes, execute };
 }
 
-type Participant = ReturnType<ReturnType<typeof isolatedOperations>> & { atContact: OperationalReadiness };
+/** 已确认交火的合成入口没有两窗之间的轨迹。再遇须由裁判另证脱离，时间空隙本身不算证据。 */
+export function verifyContactSequence(input: readonly R2IsolatedEncounter[], start: number, end: number) {
+  const events = [...input].sort((a, b) => a.contact.fromSecond - b.contact.fromSecond || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const ids = new Set<string>(), refs = new Set<string>(), last = new Map<string, number>();
+  function use(ref: string) {
+    if (typeof ref !== "string" || !ref.trim() || refs.has(ref.trim())) return invalid("交火与脱离凭据不能为空或重复使用");
+    refs.add(ref.trim());
+  }
+  for (const { id, contact, a, b, fire } of events) {
+    if (!id || ids.has(id) || !Number.isSafeInteger(contact.fromSecond) || !Number.isSafeInteger(contact.toSecond) ||
+        contact.fromSecond < start || contact.toSecond > end || contact.fromSecond >= contact.toSecond ||
+        a.deploymentId === b.deploymentId || !Number.isSafeInteger(fire?.knownSecond) || fire.knownSecond < 0 ||
+        fire.knownSecond > contact.fromSecond) return invalid("合成交战编号、目标确认时刻或事件窗口不一致");
+    ids.add(id);
+    use(fire.basisRef);
+    const pair = JSON.stringify([a.deploymentId, b.deploymentId].sort());
+    const previous = last.get(pair), separation = fire.separation;
+    if (separation) use(separation.basisRef);
+    if ((previous !== undefined && !separation) || (separation && (!Number.isSafeInteger(separation.atSecond) ||
+        separation.atSecond <= (previous ?? start - 1) || separation.atSecond >= fire.knownSecond))) {
+      return invalid("同一双方接战未分离或缺少再次接敌的独立依据");
+    }
+    last.set(pair, contact.toSecond);
+  }
+  return events;
+}
+
+type Participant = ReturnType<ReturnType<typeof isolatedOperations>["execute"]> & { atContact: OperationalReadiness };
 /** 仅接纳双方已到达的直接交火裁判事实；不把接近本身解释为已发现敌军。 */
 export function reviewIsolatedContact(contact: R2ContactWindow, a: Participant, b: Participant, rules: ReadinessRules,
   fire: { basisRef: string; knownSecond: number }) {

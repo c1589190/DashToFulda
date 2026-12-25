@@ -3,7 +3,9 @@ import { ensureDeploymentDocument, findDeploymentEntity } from "../deployment/de
 import { applyR2SharedLossBatch } from "../deployment/r2-shared-loss.js";
 import { COMBAT_DIMENSIONS, loadFormationCombatDefinitions } from "../formations/combat-definition.js";
 import { commitmentPlanner } from "./r2-commitment.js";
-import { isolatedOperations, reviewIsolatedContact } from "./r2-isolated-operations.js";
+import { isolatedOperations, reviewIsolatedContact, verifyContactSequence } from "./r2-isolated-operations.js";
+import { ROUND_HOURS } from "./trial.js";
+import { reassessLane, resumeWithdrawals } from "./r2-isolated-routes.js";
 import type { CampaignState } from "../model/campaign.js";
 import type { SeatId } from "../model/types.js";
 import { verifyFrozenOrders } from "../orders/freeze.js";
@@ -31,7 +33,7 @@ type SideInput = Pick<R2AftermathSide, "deploymentId" | "actionId"> & { seat: Se
 export interface R2IsolatedEncounter {
   id: string;
   contact: R2AftermathInput["contact"];
-  fire: { basisRef: string; knownSecond: number };
+  fire: { basisRef: string; knownSecond: number; separation?: { basisRef: string; atSecond: number } };
   scene: Parameters<typeof evaluateR2Contest>[2]["scene"];
   intensity: Pick<R2IntensityFacts, "intent">;
   a: SideInput;
@@ -60,7 +62,7 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
   if (!manifest.synthetic) return invalid("此入口只接受锁定 R2 的独立合成局");
   const [start, end] = [readinessSecond(opening.hour), readinessSecond(closingHour)];
   verifyFrozenOrders(frozen);
-  if (start >= end || frozen.turn !== opening.hour || frozen.campaignId !== opening.campaignId) return invalid("冻结原令与合成期初不一致");
+  if (closingHour !== opening.hour + ROUND_HOURS || start >= end || frozen.turn !== opening.hour || frozen.campaignId !== opening.campaignId) return invalid("冻结原令与合成期初不一致");
   const parsed = dynamic.safeParse(manifest.rules.dynamicGround);
   if (!parsed.success) return invalid("请核对动态战果规则版本、五档损率和组织度镜像");
   const effectRules = "effects" in parsed.data ? parsed.data.effects : undefined;
@@ -68,22 +70,12 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
   const ready = parseReadinessRules(manifest.rules.readiness);
   const tacticRules = parseTacticRules(manifest.rules.tactics);
   const openingDigest = digestOf(opening);
-  let working = structuredClone(opening);
   const receipts = [];
-  const ids = new Set<string>();
-  const contacts = new Map<string, { end: number; basisRef: string }>();
   const operations = isolatedOperations(manifest.rules.isolatedOperations, opening, frozen, closingHour);
-  for (const event of [...encounters].sort((a, b) => a.contact.fromSecond - b.contact.fromSecond || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
+  const resumed = resumeWithdrawals(structuredClone(opening), frozen, ready, operations.lanes, end);
+  let working = resumed.state;
+  for (const event of verifyContactSequence(encounters, start, end)) {
     const contact = { fromSecond: event.contact.fromSecond, toSecond: event.contact.toSecond };
-    if (!event.id || ids.has(event.id) || contact.fromSecond < start || contact.toSecond > end || contact.fromSecond >= contact.toSecond ||
-        event.a.deploymentId === event.b.deploymentId) return invalid("合成交战编号或事件窗口不一致");
-    ids.add(event.id);
-    // 只用于检测重复占用；A/B 的读表角色始终保持原序。
-    const pairKey = digestOf([event.a.deploymentId, event.b.deploymentId].sort());
-    const prior = contacts.get(pairKey);
-    if (prior && (prior.end >= contact.fromSecond || prior.basisRef === event.fire?.basisRef || prior.end >= event.fire?.knownSecond)) {
-      return invalid("同一双方接战未分离或缺少再次接敌的独立依据");
-    }
     const facts = { intent: event.intensity.intent, reinforcements: 0, exposedFraction: 1 };
     const level = () => selectR2Intensity(parsed.data.intensity, { ...facts, durationSeconds: contact.toSecond - contact.fromSecond }).level;
     const document = ensureDeploymentDocument(working);
@@ -98,7 +90,7 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
         return invalid("战力、装甲及损失须由编制派生，外部支援缺少任务核销凭据");
       }
       if ("authorized" in side || "route" in side) return invalid("缺少已核验的原令后续机动及可达路线");
-      const execution = operations(side.seat, entity, action.actionId, contact);
+      const execution = operations.execute(side.seat, entity, action.actionId, contact);
       const scope = { deploymentId: entity.id, engagementId: event.id, fromSecond: contact.fromSecond, toSecond: contact.toSecond };
       const key = digestOf([event.id, side.actionId]);
       const atContact = advance(entity.readiness, ready, contact.fromSecond, `hold:${key}`);
@@ -109,8 +101,12 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
       const alternatives = { balanced: plan(tacticRules.presets.get("balanced")!), preserve: plan(tacticRules.presets.get("preserve")!) };
       const coefficients = parsed.data.scene.scenes[event.scene][actionKind === "attack" ? "attack" : "defense"];
       const inactive = COMBAT_DIMENSIONS.filter((dim, index) => !coefficients[index] || (dim === "fireSupport" && !side.evidence.observedFireFraction));
-      return (intensity: ReadinessIntensity) => {
-        const tactic = settleTacticWindow(atContact, ready, tacticRules, card, { scope, actionId: side.actionId, inactive,
+      return (intensity: ReadinessIntensity, targetArmor: number) => {
+        // 首轮预览暂不排除反装甲；后续以对方实际暴露的最低护甲和己方原方案穿甲能力检查。
+        const antiArmor = targetArmor < Infinity && (parsed.data.scene.blockedFraction < 1 ||
+          chosen.penetration.some(group => group.power > 0 && group.penetration >= targetArmor));
+        const tactic = settleTacticWindow(atContact, ready, tacticRules, card, { scope, actionId: side.actionId,
+          inactive: antiArmor ? inactive : [...inactive, "antiArmor"],
           pools: chosen.actualPools, chosen, alternatives, intensity });
         const effective = tactic.receipt.fallback ? alternatives[tactic.receipt.fallback.preset] : chosen;
         if (!tactic.receipt.exposedShares) return invalid("实际投入为零，不能进入交战核损");
@@ -122,20 +118,27 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
       };
     };
     const attack = prepare(event.a, "attack"), defend = prepare(event.b, "defend");
-    const preview = (intensity: ReadinessIntensity) => {
-      const a = attack(intensity), b = defend(intensity);
-      facts.exposedFraction = (a.window.receipts[0]!.exposedShares + b.window.receipts[0]!.exposedShares) /
-        (a.effective.capacity + b.effective.capacity);
-      return { a, b, intensity };
+    // 回退可能改变实际装甲目标和烈度。先求双方一致的投入方案，工作副本不核销。
+    const preview = () => {
+      let armorA = 0, armorB = 0;
+      const seen = new Set<string>();
+      for (;;) {
+        const intensity = level(), key = `${intensity}:${armorA}:${armorB}`;
+        if (seen.has(key)) return invalid("装甲对位、投入与烈度回退冲突，请复核战术条件");
+        seen.add(key);
+        const a = attack(intensity, armorB), b = defend(intensity, armorA);
+        facts.exposedFraction = (a.window.receipts[0]!.exposedShares + b.window.receipts[0]!.exposedShares) /
+          (a.effective.capacity + b.effective.capacity);
+        const minimum = (party: typeof a) => party.effective.armor.reduce((min, group) =>
+          group.armor > 0 && group.quantity > 0 ? Math.min(min, group.armor) : min, Infinity);
+        const nextA = minimum(a), nextB = minimum(b);
+        if (intensity === level() && armorA === nextA && armorB === nextB) return { a, b };
+        armorA = nextA; armorB = nextB;
+      }
     };
-    // 费用条件可能触发回退：按实际投入重新判档，只有稳定方案才核销。
-    let pair = preview(level());
-    if (pair.intensity !== level()) pair = preview(level());
-    if (pair.intensity !== level()) return invalid("投入与烈度回退冲突，请复核战术条件");
-    const { a, b } = pair;
+    const { a, b } = preview();
     assertR2ExposureExclusive([...a.effective.exposure, ...b.effective.exposure]);
     const episode = reviewIsolatedContact(contact, a, b, ready, event.fire);
-    contacts.set(pairKey, { end: contact.toSecond, basisRef: event.fire.basisRef });
     a.commit(); b.commit();
     const evaluated = evaluateR2Contest(saveDir, parsed.data, { ...contact, scene: event.scene,
       anchor: { campaignId: opening.campaignId, openingSecond: start, openingDigest, rulesDigest: binding.digest, engagementId: event.id },
@@ -165,6 +168,9 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
       a: a.command, b: b.command, objectives: event.objectives, delay: event.delay });
     const { state, ...effectsReceipt } = result;
     working = state;
+    for (const motion of Object.values(effectsReceipt.motion)) {
+      if (motion.ended > contact.toSecond) reassessLane(working, operations.lanes, motion.deploymentId, motion.proofRef, motion.status === "finished");
+    }
     receipts.push({ contest: event.id, contact, episode, fire: event.fire, support: [...a.support, ...b.support],
       commitments: [a.window.receipts[0]!, b.window.receipts[0]!], dice: evaluated.dice.record,
       intensity: evaluated.intensity, losses: loss.receipts, effects: effectsReceipt });
@@ -173,7 +179,8 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
   for (const entity of document.entities) if (entity.readiness) entity.readiness = advance(entity.readiness, ready, end, `end:${digestOf([openingDigest, entity.id])}`);
   return { kind: "r2-isolated" as const, campaignId: opening.campaignId, openingDigest, openingHour: opening.hour, ordersDigest: frozen.digest,
     decisionsDigest: digestOf(frozen.decisions), rulesDigest: binding.digest, closingHour,
-    candidateState: { ...working, deployments: document, hour: closingHour }, receipts };
+    candidateState: { ...working, deployments: document, hour: closingHour }, receipts,
+    ...(resumed.receipts.length ? { withdrawals: resumed.receipts } : {}) };
 }
 
 export type R2IsolatedRound = ReturnType<typeof computeRound> & {

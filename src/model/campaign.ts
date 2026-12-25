@@ -66,6 +66,9 @@ export interface CampaignState {
   campaignId: string;
   scenarioVersion?: string;
   combatRules?: CombatRuleRef;
+  /** 隔离 R2 的强制脱离任务。仅保存未完成项；路线从原规则包核验。 */
+  r2PendingWithdrawals?: Array<{ deploymentId: string; actionId: string; diceDigest: string; atSecond: number;
+    laneId?: string; elapsed: number }>;
   groundPowerBonusPct?: { blue: number; red: number };
   reinforcementPlan?: Record<string, {hour:number; lat:number; lon:number; basis:string}>;
   /** 正式游戏时钟，以 H+0 起算的小时数表示。 */

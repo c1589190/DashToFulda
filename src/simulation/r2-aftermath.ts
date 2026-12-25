@@ -19,6 +19,8 @@ export interface R2AftermathSide {
   /** 冻结原令或独立裁定中已有的行动授权。 */
   authorized: readonly R2FollowUpMode[];
   route?: { mode: R2FollowUpMode; path: R2TrajectorySegment; proofRef: string };
+  /** 由剧本预先指定的败退路线，不能借用主动推进路线。 */
+  withdrawalRoute?: { mode: "withdraw"; path: R2TrajectorySegment; proofRef: string };
 }
 export interface R2AftermathInput {
   dice: R2DiceDraft;
@@ -47,7 +49,8 @@ function settleSide(opening: CampaignState, rules: ReadinessRules, input: R2Afte
   const command = input[side];
   const document = ensureDeploymentDocument(opening);
   const entity = findDeploymentEntity(document, command.deploymentId);
-  if (!entity?.readiness || entity.id !== command.deploymentId || !command.actionId) return invalid();
+  if (!entity?.readiness || entity.id !== command.deploymentId || !command.actionId ||
+      opening.r2PendingWithdrawals?.some(row => row.deploymentId === entity.id)) return invalid();
   const start = input.contact.toSecond;
   const effectId = `post:${digestOf([input.dice.digest, entity.id])}`;
   const points = r2EffectBudget(outcome, input.effects)[side].organization;
@@ -58,18 +61,26 @@ function settleSide(opening: CampaignState, rules: ReadinessRules, input: R2Afte
   let state: CampaignState = { ...opening, deployments: document };
   const eligible = permits[outcome][side].filter(mode => mode === "withdraw" || command.authorized.includes(mode));
   const required = permits[outcome].required === side;
+  const route = required ? command.withdrawalRoute ?? (command.route?.mode === "withdraw" ? command.route : undefined) : command.route;
+  const defer = (elapsed: number) => {
+    state.r2PendingWithdrawals = [...(state.r2PendingWithdrawals ?? []), { deploymentId: entity.id, actionId: command.actionId,
+      diceDigest: input.dice.digest, atSecond: start, elapsed, ...(route ? { laneId: route.proofRef } : {}) }];
+  };
   const common = { deploymentId: entity.id, actionId: command.actionId, eligible,
     organization: { effectId, before, after: organization.state.organization, points } };
   const receipt = (status: "paused" | "pending" | "needs-ruling" | "finished" | "partial", reason: string, ended = start) => ({
-    ...common, status, reason, ended, ...(command.route ? { mode: command.route.mode, proofRef: command.route.proofRef } : {}),
+    ...common, status, reason, ended, ...(route ? { mode: route.mode, proofRef: route.proofRef } : {}),
     position: state.deployments!.entities.find(row => row.id === entity.id)!.location,
   });
-  if (start === input.roundEndSecond) return { state, receipt: receipt("pending", "round-window-ended") };
-  const route = command.route;
+  if (start === input.roundEndSecond) {
+    if (required) defer(0);
+    return { state, receipt: receipt("pending", "round-window-ended") };
+  }
   if (!route || !eligible.includes(route.mode)) {
     return { state, receipt: receipt(required ? "needs-ruling" : "paused", required ? "withdrawal-route-required" : "no-authorized-follow-up") };
   }
-  if (!route.proofRef || route.path.fromSecond !== start || !at(route.path.from, entity.location)) return invalid();
+  if (!route.proofRef || route.path.fromSecond !== start || !at(route.path.from, entity.location) ||
+      (required && at(route.path.from, route.path.to))) return invalid();
   validateR2Trajectories([{ deploymentId: entity.id, side: entity.side, actionId: command.actionId, segments: [route.path] }]);
   const action = route.mode === "withdraw" ? "withdraw" : route.mode === "counter" ? "attack" : "move";
   let gate: ReturnType<typeof readinessActionGate>;
@@ -85,6 +96,7 @@ function settleSide(opening: CampaignState, rules: ReadinessRules, input: R2Afte
   if (end > start) state = moveDeployment(state, entity.id,
     end === route.path.toSecond ? route.path.to : r2PointAt(route.path, end), { readinessAtSecond: end });
   const complete = end === route.path.toSecond;
+  if (required && !complete) defer(end - start);
   return { state, receipt: receipt(complete ? "finished" : required && result.status === "blocked" ? "needs-ruling" : "partial",
     complete ? "verified-route-completed" : result.reason ?? "remaining-route", end) };
 }

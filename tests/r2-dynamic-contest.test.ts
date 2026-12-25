@@ -78,6 +78,16 @@ test("RD100 默认表 90000 对整数与精确商余数一致，半格两侧不�
   }
 });
 
+test("决定性比例按十进制向下取整，镜像与真边界两侧不吸附", () => {
+  for (const [decisiveShare, expected] of [[0.29, 29], [0.2899999999999999, 28], [0.2900000000000001, 29]] as const) {
+    const rules = { ...probability, decisiveShare };
+    const table = buildR2ProbabilityTable(79, 1, rules);
+    assert.equal(table.cells[0], expected);
+    assert.equal(buildR2ProbabilityTable(1, 79, rules).cells[4], expected);
+    assert.equal(outcomeForR2Roll(table, 29), expected === 29 ? "a-decisive" : "a-limited");
+  }
+});
+
 test("动态表覆盖全部 100 点，等势镜像、10:1 僵持 4 格、极端权重与零格", () => {
   const table = buildR2ProbabilityTable(345.344, 372, probability);
   assert.deepEqual(table.cells, [9, 28, 19, 33, 11]);

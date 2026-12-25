@@ -49,6 +49,7 @@ function executePlan(state: OperationalReadiness, ready: ReadinessRules, rules: 
   }
   const exchange = settleTacticExchange(base, card, rules);
   const priced = priceTacticEnhancement(card, rules, state, base, exchange, input.scope.toSecond - input.scope.fromSecond);
+  if (priced.enhancements.some(row => input.inactive?.includes(row.target))) throw new TacticUnavailable("capacity");
   return { base, exposedShares, result: priced.result, exchange: exchange.receipts, enhancements: priced.enhancements,
     stock: priced.stock, organization: priced.organization, reservedSeconds: priced.reservedSeconds,
     lossBudget: allocateTacticLossBudget(plan.lossBudget, card, rules) };

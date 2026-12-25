@@ -4,6 +4,7 @@ import type { FrozenOrders } from "../orders/types.js";
 import { ReadinessError, readinessSecond } from "../readiness/model.js";
 import { parseR2DiceDraft, type R2OriginalDice } from "../simulation/r2-draft-store.js";
 import { runR2IsolatedRound, verifyR2IsolatedSeal, type R2IsolatedRound, type R2IsolatedEncounter } from "../simulation/r2-isolated-round.js";
+import { verifyContactSequence } from "../simulation/r2-isolated-operations.js";
 import { digestOf } from "../storage/digest.js";
 
 export type R2ReplayLineage = { targetId: string; purpose: "ground-result" } & (
@@ -20,6 +21,7 @@ const identity = (a: { deploymentId: string; actionId: string }, b: { deployment
 export function resolveReplayR2Dice(source: ReplaySource, planned: readonly R2IsolatedEncounter[], lineages: readonly R2ReplayLineage[]) {
   verifyR2IsolatedSeal(source.round, source.seal);
   if (!source.nodeId?.trim() || source.nodeId !== source.seal.nodeId || planned.length !== lineages.length) return unresolved();
+  verifyContactSequence(planned, readinessSecond(source.round.openingHour), readinessSecond(source.round.closingHour));
   const targets = new Map(planned.map(row => [row.id, row]));
   const sources = new Map(source.round.receipts.map(row => [row.contest, row]));
   if (targets.size !== planned.length || sources.size !== source.round.receipts.length) return unresolved();
@@ -33,13 +35,19 @@ export function resolveReplayR2Dice(source: ReplaySource, planned: readonly R2Is
       if (typeof line.basis !== "string" || !line.basis.trim() || line.basis.length > 1000 || sources.has(line.targetId) ||
           source.round.receipts.some(row => {
             const { a, b } = row.effects.motion;
-            if (target.fire.basisRef === row.fire.basisRef) return true;
-            if (identity(a, b) !== match && identity(b, a) !== match) return false;
+            if (target.fire.basisRef.trim() === row.fire.basisRef.trim() || target.fire.basisRef.trim() === row.fire.separation?.basisRef.trim()) return true;
+            const samePair = (a.deploymentId === target.a.deploymentId && b.deploymentId === target.b.deploymentId) ||
+              (a.deploymentId === target.b.deploymentId && b.deploymentId === target.a.deploymentId);
+            if (!samePair) return false;
+            if (target.contact.fromSecond <= row.contact.toSecond && target.contact.toSecond >= row.contact.fromSecond) return true;
             const same = lineages.find(other => other.relation === "same" && other.sourceId === row.contest);
             const retained = same && targets.get(same.targetId);
             if (!retained || retained.fire.basisRef === target.fire.basisRef) return true;
-            const [earlier, later] = retained.contact.fromSecond < target.contact.fromSecond ? [retained, target] : [target, retained];
-            return earlier.contact.toSecond >= later.contact.fromSecond || later.fire.knownSecond <= earlier.contact.toSecond;
+            // 保留段自身缩短、移位也不能让脱离凭据落回原交战内部。
+            if (target.contact.fromSecond > row.contact.toSecond) {
+              return !target.fire.separation || target.fire.separation.atSecond <= row.contact.toSecond;
+            }
+            return !retained.fire.separation || retained.fire.separation.atSecond >= row.contact.fromSecond;
           })) return unresolved();
       result.set(line.targetId, undefined);
       continue;

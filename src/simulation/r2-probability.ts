@@ -52,7 +52,8 @@ export function buildR2ProbabilityTable(a: number, b: number, input: R2Probabili
   const k = Number.isInteger(sensitivity) && sensitivity <= 16 ? BigInt(sensitivity) : undefined;
   const aWins = k === undefined ? roundEven((100 - draw) * aShare) : nearest(BigInt(100 - draw) * x ** k, x ** k + y ** k);
   const bWins = 100 - draw - aWins;
-  const aBig = Math.floor(aWins * decisiveShare), bBig = Math.floor(bWins * decisiveShare);
+  const [qn, qd] = fraction(decisiveShare);
+  const aBig = Number(BigInt(aWins) * qn / qd), bBig = Number(BigInt(bWins) * qn / qd);
   return { weights: [a, b], rules: rules.data, cells: [aBig, aWins - aBig, draw, bWins - bBig, bBig] };
 }
 

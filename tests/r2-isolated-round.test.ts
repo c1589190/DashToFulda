@@ -1,17 +1,12 @@
 import assert from "node:assert/strict";
-import { cpSync, readFileSync, readdirSync, renameSync } from "node:fs";
+import { cpSync, readdirSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { ensureDeploymentDocument, findDeploymentEntity } from "../src/deployment/deployments.js";
-import { bindTacticBeforeConfirmation } from "../src/tactics/binding.js";
-import { parseTacticRules } from "../src/tactics/rules.js";
-import { activeSeats } from "../src/model/types.js";
-import type { CampaignState } from "../src/model/campaign.js";
-import { freezeOrders } from "../src/orders/freeze.js";
-import type { OrderCandidate } from "../src/orders/types.js";
+import { fixture, freeze, components, contact, lane, a, b } from "./r2-isolated-helpers.js";
 import { initializeReadiness, parseReadinessRules } from "../src/readiness/rules.js";
 import { runR2IsolatedRound, sealR2IsolatedRound, verifyR2IsolatedSeal,
-  type R2IsolatedEncounter, type R2IsolatedRound } from "../src/simulation/r2-isolated-round.js";
+  type R2IsolatedRound } from "../src/simulation/r2-isolated-round.js";
 import { initializeStore, readCurrentPointer } from "../src/storage/campaign-store.js";
 import { writeCombatManifest } from "../src/storage/combat-resources.js";
 import { readJsonFile, writeJsonAtomic } from "../src/storage/io.js";
@@ -19,50 +14,6 @@ import { replayR2IsolatedRound } from "../src/timeline/replay.js";
 import { resolveReplayR2Dice } from "../src/timeline/replay-r2-dice.js";
 import { makeTempDir } from "./helpers.js";
 import { buildTimelineRounds } from "./timeline-helpers.js";
-
-const fixture = (name: string) => JSON.parse(readFileSync(`tests/fixtures/${name}.json`, "utf8"));
-const a = "blue-11acr", b = "red-1st-armor";
-const commands = { "blue:fulda": a, "red:fulda": b } as Record<string, string>;
-
-function freeze(state: CampaignState, options: { advance?: boolean; air?: boolean; preset?: string; hold?: boolean } = {}) {
-  const candidates: OrderCandidate[] = activeSeats(state.formations).map(seat => {
-    const id = commands[seat];
-    const active = id === a && !options.hold;
-    const air = seat === "blue:hq" && options.air;
-    const candidate: OrderCandidate = { id: `${seat}-${state.hour}`, preparedBy: { id: seat, role: "dm", seat }, campaignId: state.campaignId, turn: state.hour, seat,
-      kind: id ? "command" : "hold", units: id ? [id] : [],
-      ...(air ? { airOrders: [{ shareId: "cas", mission: "close-support", theater: "fulda", baseId: "blue-fulda-ab", sorties: 5 }] } : {}),
-      ...(id ? { actions: [{ actionId: id, type: active ? options.advance ? "advance" : "attack" : "hold", targetUnit: id,
-        ...(active && options.air ? { shareIds: ["cas"] } : {}), parameters: active ? { engagementAuthorization: "active",
-          ...(options.advance ? { routeLaneIds: ["east"] } : {}) } : {} }] } : {}) };
-    return active && options.preset ? bindTacticBeforeConfirmation({ candidate, saveDir: "", state, actionId: a,
-      rules: parseTacticRules(fixture("tactics-r2")), choices: { allowExplicit: true }, explicit: { preset: options.preset } }) : candidate;
-  });
-  return freezeOrders({ campaignId: state.campaignId, turn: state.hour, tree: state.formations, assignments: state.commandAssignments,
-    candidates, confirmations: candidates.map(row => ({ candidateId: row.id, confirmedBy: row.preparedBy, decision: "confirm" })), state });
-}
-
-function components(state: CampaignState) {
-  const data = fixture("combat-power").components;
-  const equipment = data[0].value;
-  equipment.models.tank = { ...equipment.models["demo-ifv"], crew: 1 };
-  equipment.templates.vehicle.vector = { antiArmor: 0, infantry: 2, airDefense: 0, defense: 1, breakthrough: 1, fireSupport: 0.8 };
-  const personnel = data[1].value;
-  personnel.defaultTraining = { level: 1, progress: 0 };
-  personnel.templates.mechanizedInfantry.vector = { antiArmor: 0, infantry: 0, airDefense: 0, defense: 0, breakthrough: 0, fireSupport: 0 };
-  for (const node of state.formations.nodes) if ([a, b].includes(node.id)) node.type = "mechanizedInfantry";
-  return data;
-}
-
-function contact(state: CampaignState): R2IsolatedEncounter {
-  const id = `synthetic-${state.hour}`;
-  const fromSecond = state.hour * 3600, toSecond = fromSecond + 120;
-  const party = (deploymentId: string, side: "blue" | "red"): R2IsolatedEncounter["a"] => ({
-    deploymentId, actionId: deploymentId, seat: `${side}:fulda`, evidence: { observedFireFraction: 1 },
-  });
-  return { id, contact: { fromSecond, toSecond }, fire: { basisRef: id, knownSecond: fromSecond }, scene: "plain", intensity: { intent: "probe" },
-    a: party(a, "blue"), b: party(b, "red"), delay: { actionId: b, secondsRequired: 120 } };
-}
 
 test("两轮隔离冻结、试算、审查和读档；无模型、原骰重试、核销只一次、正式指针不动", t => {
   const noNetwork = t.mock.method(globalThis, "fetch", () => { throw new Error("隔离结算不应调用模型或网络"); });
@@ -89,6 +40,7 @@ test("两轮隔离冻结、试算、审查和读档；无模型、原骰重试�
     Object.assign(event.a, injection);
     assert.throws(() => runR2IsolatedRound(root, opening, orders, opening.hour + 4, [event], failedDraw), { code: "NEEDS_RULING" });
   }
+  assert.throws(() => runR2IsolatedRound(root, opening, orders, 110, [contact(opening)], failedDraw), { code: "NEEDS_RULING" });
   const first = runR2IsolatedRound(root, opening, orders, opening.hour + 4, [contact(opening)], () => 25);
   assert.deepEqual(runR2IsolatedRound(root, opening, orders, opening.hour + 4, [contact(opening)], failedDraw), first);
   for (const mutate of [
@@ -143,7 +95,7 @@ test("隔离整轮：冻结预备、战力、航空核销、推进余程和版�
   findDeploymentEntity(opening.deployments, b)!.location = { lon: 9.65, lat: 50.56 };
   const operations = { air: { availableSorties: { red: 0, blue: 5 }, pointsPerEffectiveSortie: 5,
     superiority: { fulda: "contested", northag: "contested", south: "contested" } },
-    lanes: [{ id: "east", from: { lon: 9.64, lat: 50.56 }, to: { lon: 9.66, lat: 50.56 }, passable: true, durationSeconds: 1200 }] };
+    lanes: [lane()] };
   const run = (options: Parameters<typeof freeze>[1], events = [contact(opening)], dynamicGround = fixture("dynamic-r2"), roll = 25) => {
     const root = makeTempDir("r2-auto");
     opening.combatRules = writeCombatManifest(root, { version: "R2", synthetic: true, schemaVersion: 1, components: components(opening),
@@ -168,6 +120,14 @@ test("隔离整轮：冻结预备、战力、航空核销、推进余程和版�
   later.contact = { fromSecond: start + 240, toSecond: start + 360 };
   later.fire = { basisRef: "second", knownSecond: start + 240 };
   assert.throws(() => run({ air: true }, [contact(opening), later]), { code: "NEEDS_RULING" });
+  assert.throws(() => run({}, [contact(opening), later]), { code: "NEEDS_RULING" });
+  later.fire.separation = { basisRef: "disengaged", atSecond: start + 180 };
+  const third = contact(opening);
+  third.id = "third";
+  third.contact = { fromSecond: start + 480, toSecond: start + 600 };
+  third.fire.knownSecond += 480;
+  third.fire.separation = { basisRef: "disengaged-again", atSecond: start + 400 };
+  assert.throws(() => run({}, [contact(opening), later, third]), { code: "NEEDS_RULING" });
   const two = run({}, [contact(opening), later]);
   assert.equal(two.receipts[1]!.commitments[1]!.base.infantry, 18 * 0.95);
   const late = contact(opening);
@@ -239,7 +199,8 @@ test("更正分支同一用途沿用骰 36，原表小胜、新表僵持，拆�
   assert.throws(() => resolveReplayR2Dice(source, [updated, split], [...derive, { ...derive[0], targetId: split.id }]), { code: "NEEDS_RULING" });
   assert.throws(() => resolveReplayR2Dice(source, [updated], [{ ...derive[0], sourceId: "missing-original" }]), { code: "NEEDS_RULING" });
   const newCase = { ...updated, id: "new-event", fire: { ...updated.fire, basisRef: "new-contact" }, a: { ...updated.a, actionId: "different-action" } };
-  assert.equal(resolveReplayR2Dice(source, [newCase], [{ relation: "new", targetId: newCase.id, purpose: "ground-result", basis: "合成新事件依据" }]).get(newCase.id), undefined);
+  assert.throws(() => resolveReplayR2Dice(source, [newCase], [{ relation: "new", targetId: newCase.id,
+    purpose: "ground-result", basis: "仅改同一部署的行动号" }]), { code: "NEEDS_RULING" });
   assert.throws(() => resolveReplayR2Dice(source, [split], [{ relation: "new", targetId: split.id, purpose: "ground-result", basis: "无法证明是新交战" }]), { code: "NEEDS_RULING" });
   const swapped = { ...split, fire: { ...split.fire, basisRef: "renamed" }, a: split.b, b: split.a };
   assert.throws(() => resolveReplayR2Dice(source, [swapped], [{ relation: "new", targetId: split.id,
@@ -249,6 +210,17 @@ test("更正分支同一用途沿用骰 36，原表小胜、新表僵持，拆�
   added.contact = { fromSecond: updated.contact.toSecond + 60, toSecond: updated.contact.toSecond + 180 };
   added.fire = { basisRef: added.id, knownSecond: added.contact.fromSecond };
   const paths = [...derive, { relation: "new", targetId: added.id, purpose: "ground-result", basis: "另一个合成接战窗口" }] as const;
+  const cut = structuredClone(updated);
+  cut.contact.toSecond -= 60;
+  const tail = structuredClone(added);
+  tail.contact = { fromSecond: cut.contact.toSecond + 1, toSecond: updated.contact.toSecond };
+  tail.fire.knownSecond = tail.contact.fromSecond;
+  assert.throws(() => replayR2IsolatedRound(branch, corrected, orders, source, [cut, tail], paths, noDraw), { code: "NEEDS_RULING" });
+  tail.contact.fromSecond += 20;
+  tail.fire.knownSecond += 20;
+  tail.fire.separation = { basisRef: "inside-original", atSecond: cut.contact.toSecond + 10 };
+  assert.throws(() => resolveReplayR2Dice(source, [cut, tail], paths), { code: "NEEDS_RULING" });
+  added.fire.separation = { basisRef: "break", atSecond: updated.contact.toSecond + 30 };
   const adjacent = { ...added, contact: { ...added.contact, fromSecond: updated.contact.toSecond } };
   assert.throws(() => resolveReplayR2Dice(source, [updated, adjacent], paths), { code: "NEEDS_RULING" });
   let calls = 0;

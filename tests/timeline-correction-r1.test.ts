@@ -175,6 +175,14 @@ test("R1 同场缺骰和疑似拆并暂停；确认为新事件才按原骰制�
     assert.equal(indexReplayR1Dice("source", history, referee)(params)?.record.key, row.key);
   }
   referee.ground.engagements = [source, { ...source, id: fresh.eventId, actionId: "other-action" }];
+  assert.throws(() => indexReplayR1Dice("source", history, referee)(fresh), { code: "NEEDS_RULING" });
+  const later = { ...source, id: fresh.eventId, startHour: source.endHour + 0.5, endHour: source.endHour + 1 };
+  referee.ground.engagements = [source, later];
+  assert.throws(() => indexReplayR1Dice("source", history, referee)(fresh), { code: "NEEDS_RULING" });
+  referee.replayDice.newEvents[0]!.separation = { basisRef: "break-1", atSecond: source.endHour * 3600 + 30 };
+  referee.ground.engagements = [source, { ...later, actionId: "unknown-action" }];
+  assert.throws(() => indexReplayR1Dice("source", history, referee)(fresh), { code: "NEEDS_RULING" });
+  referee.ground.engagements = [source, later];
   const root = makeTempDir("confirmed-new-2d6");
   const store = () => new R1DraftStore(root, indexReplayR1Dice("source", history, referee));
   const record = resolveR1Dice(store(), fresh);

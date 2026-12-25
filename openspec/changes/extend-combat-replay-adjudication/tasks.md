@@ -8,6 +8,8 @@
 
 - [x] Debug A：`tests/timeline-replay.test.ts` 主持补裁改名、`LOSS`／`both` 加 6+6 暂停；恢复后沿用 3+4，双方各扣 3，原线摘要不变。`tests/timeline-correction-r1.test.ts` 覆盖首战 100→85 及重复签署；`tests/r2-isolated-round.test.ts` 覆盖换序、相接拆段、独立再遇及重试取骰次数。
 
+  - 复验：主持服务拆段伪造行动、偏移 0.1 秒和 1 秒均暂停；同一双方再遇须有独立脱离依据。R2 还核对原场完整时窗、全轮凭据去重与真实再遇重试取骰次数。
+
 ## 2. 依赖、审签与恢复
 
 - [ ] 2.1 在主持服务和 MCP 提供依赖预览与冲突处置；验证库存 4 保留损失 1 后不能投入 4、无权访问拒绝、硬错误禁止签署，更新 `docs/decision-runtime-notes.md`。

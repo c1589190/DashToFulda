@@ -8,7 +8,7 @@
 
 ## 2. 绑定与执行
 
-- [x] Debug D：`tests/r2-isolated-round.test.ts` 冻结保存实力后投入 12/20，平原进攻闲置防御不能兑换。`tests/tactic-settlement.test.ts` 保留有效兑换增 6 扣 7.5、费用幂等与条件回退。`focus` 方向待确认，未改变原语义。
+- [x] Debug D：`tests/r2-isolated-round.test.ts` 冻结保存实力后投入 12/20，平原进攻闲置防御不能兑换。`tests/tactic-settlement.test.ts` 保留有效兑换增 6 扣 7.5、费用幂等与条件回退。`tests/r2-continuation.test.ts` 覆盖实际无装甲目标及完全阻挡时禁止兑换、禁止无效强化、批准回退与有目标的正常兑换。`focus` 方向待确认，未改变原语义。
 
 - [x] 2.1 接入六维与投入窗口，验证 80% 效率、双限 30%、目标只增 6 来源只扣 7.5、并行多源与重复支付拒绝、闲置能力无法套利。
 - [x] 2.2 实现剧本定价、损失侧重预算和条件回退；测试失去炮兵、资源不足、时限、无批准回退及恢复后只扣一次，核对 `docs/combat/rules.md` 的代价说明。

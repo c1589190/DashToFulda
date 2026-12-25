@@ -7,6 +7,7 @@ import { initializeStore, loadPublishedCampaign } from '../storage/campaign-stor
 import { combatManifestRef, combatSelectionSchema, makeCombatManifest } from '../model/combat-rules.js';
 import { writeCombatManifest } from '../storage/combat-resources.js';
 import { parseReadinessRules } from '../readiness/rules.js';
+import { applyR2OpeningRoutes, r2CampaignRules } from '../simulation/r2-campaign-rules.js';
 import { initializeDeploymentReadiness } from '../readiness/formation.js';
 import { syncUnitProjection } from '../deployment/projection.js';
 
@@ -59,6 +60,11 @@ export function openGame(config: Startup, saveDir: string, logger?: Logger) {
     const readiness = config.combatRules.version === 'R2' && config.combatRules.rules.readiness !== undefined
       ? parseReadinessRules(config.combatRules.rules.readiness) : undefined;
     const opening = readiness ? syncUnitProjection(initializeDeploymentReadiness(openingState, readiness)) : openingState;
+    if (config.combatRules.version === 'R2' && config.combatRules.rules.r2Campaign !== undefined) {
+      const settings = r2CampaignRules.safeParse(config.combatRules.rules.r2Campaign);
+      if (!settings.success || !readiness) throw new Error('RULES_NOT_READY：R2 合成战役配置不完整');
+      applyR2OpeningRoutes(opening, settings.data);
+    }
     opening.combatRules = writeCombatManifest(saveDir, config.combatRules);
     initializeStore(saveDir, opening, logger);
   }

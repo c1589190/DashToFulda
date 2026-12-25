@@ -52,13 +52,13 @@ function orderDigestOf(decision: FrozenSeatDecision): string {
   });
 }
 
-export function rulePathOf(history: RoundHistoryFile): "traditional" | "R1" {
-  return history.rulesVersion !== undefined ? "R1" : "traditional";
+export function rulePathOf(history: RoundHistoryFile): import("./types.js").RulePath {
+  return history.rulesVersion === "R2" ? "R2" : history.rulesVersion !== undefined ? "R1" : "traditional";
 }
 
 export function validateRefereeForRulePath(
   refereeInput: RefereeInput,
-  rulePath: "traditional" | "R1",
+  rulePath: import("./types.js").RulePath,
   expected: { rulesVersion?: string; rulesDigest?: string },
 ): ReplayPlanGap[] {
   const gaps: ReplayPlanGap[] = [];
@@ -85,7 +85,11 @@ export function validateRefereeForRulePath(
       blocking: true,
     });
   }
-  if (rulePath === "R1") {
+  if (rulePath === "R2") {
+    if (refereeInput.rulesVersion !== "R2" || !refereeInput.rules || refereeInput.rulesDigest !== expected.rulesDigest || digestOf(refereeInput.rules) !== expected.rulesDigest) {
+      gaps.push({ code: "RULES_DIGEST_MISMATCH", message: "R2 重推必须沿用原轮锁定规则清单", blocking: true });
+    }
+  } else if (rulePath === "R1") {
     if (
       refereeInput.rulesVersion === undefined ||
       refereeInput.rulesDigest === undefined ||

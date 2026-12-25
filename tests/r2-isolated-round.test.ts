@@ -95,7 +95,7 @@ test("隔离整轮：冻结预备、战力、航空核销、推进余程和版�
   findDeploymentEntity(opening.deployments, b)!.location = { lon: 9.65, lat: 50.56 };
   const operations = { air: { availableSorties: { red: 0, blue: 5 }, pointsPerEffectiveSortie: 5,
     superiority: { fulda: "contested", northag: "contested", south: "contested" } },
-    lanes: [lane()] };
+    lanes: [lane(), { ...lane(), id: "east-2", from: lane().to, to: { lon: 9.67, lat: 50.56 }, durationSeconds: 600 }] };
   const run = (options: Parameters<typeof freeze>[1], events = [contact(opening)], dynamicGround = fixture("dynamic-r2"), roll = 25) => {
     const root = makeTempDir("r2-auto");
     opening.combatRules = writeCombatManifest(root, { version: "R2", synthetic: true, schemaVersion: 1, components: components(opening),
@@ -139,6 +139,18 @@ test("隔离整轮：冻结预备、战力、航空核销、推进余程和版�
   const motion = run({ advance: true }, [late]).receipts[0]!.effects.motion.a;
   assert.equal(motion.status, "partial");
   assert.ok(motion.position.lon > 9.64 && motion.position.lon < 9.641);
+  const route = { advance: true, routeLaneIds: ["east", "east-2"] };
+  const advanced = run(route).receipts[0]!.effects.motion.a;
+  assert.equal(advanced.status, "finished");
+  assert.deepEqual(advanced.position, { lon: 9.67, lat: 50.56 });
+  assert.deepEqual(advanced.legs?.map(row => [row.proofRef, row.toSecond - row.fromSecond]), [["east", 1200], ["east-2", 600]]);
+  assert.throws(() => run({ ...route, routeLaneIds: [...route.routeLaneIds].reverse() }), { code: "NEEDS_RULING" });
+  const wholeLeg = contact(opening);
+  wholeLeg.contact = { fromSecond: start + 13080, toSecond: start + 13200 };
+  const checkpoint = run(route, [wholeLeg]).receipts[0]!.effects.motion.a;
+  assert.equal(checkpoint.status, "partial");
+  assert.deepEqual(checkpoint.position, lane().to);
+  assert.deepEqual(checkpoint.legs?.map(row => row.arrived), [true]);
   const changed = fixture("dynamic-r2");
   changed.effects["a-limited"] = [0.1, 0.2, 6, 12];
   assert.throws(() => run({}, undefined, changed), { code: "NEEDS_RULING" });
@@ -192,6 +204,44 @@ test("更正分支同一用途沿用骰 36，原表小胜、新表僵持，拆�
   assert.equal(replay.receipts[0]!.dice.table.cells[2], 20);
   assert.equal(round.receipts[0]!.dice.table.cells[0]! + round.receipts[0]!.dice.table.cells[1]!, 37);
   assert.deepEqual(replayR2IsolatedRound(branch, corrected, orders, source, [updated], derive, noDraw), replay);
+  const meta = { refereeId: "host", decidedAt: "2026-01-01T00:00:00.000Z", basis: "合成裁定" };
+  const choices = [
+    { ...meta, operationId: "new-trial", mode: "independent" },
+    { ...meta, operationId: "gm-roll", mode: "specified", roll: 85, source: "gm" },
+    { ...meta, operationId: "gm-outcome", mode: "outcome", outcome: "draw" },
+  ] as const;
+  for (const ruling of choices) {
+    let draws = 0;
+    const encounter = { ...updated, ruling };
+    const candidate = replayR2IsolatedRound(branch, corrected, orders, source, [encounter], derive, () => { draws++; return 51; });
+    assert.equal(draws, ruling.mode === "independent" ? 1 : 0);
+    assert.equal(candidate.receipts[0]!.dice.roll, ruling.mode === "independent" ? 51 : ruling.mode === "specified" ? 85 : undefined);
+    assert.equal(candidate.ordersDigest, replay.ordersDigest);
+    assert.deepEqual(candidate.receipts[0]!.dice.ruling, ruling);
+    const sealed = sealR2IsolatedRound(candidate, "reviewer");
+    verifyR2IsolatedSeal(candidate, sealed);
+    assert.throws(() => verifyR2IsolatedSeal(replay, sealed), { code: "NEEDS_RULING" });
+    assert.deepEqual(replayR2IsolatedRound(branch, corrected, orders, source, [encounter], derive, noDraw), candidate);
+  }
+  const retainedLoss = [{ targetId: updated.id, operationId: "retained-loss", reason: "保留原损失凭据", effects: ["b.losses"] }] as const;
+  const lossChoice = retainedLoss.map(row => ({ ...row, effects: [...row.effects] }));
+  const retained = replayR2IsolatedRound(branch, corrected, orders, source, [updated], derive, noDraw, lossChoice);
+  assert.equal(retained.receipts[0]!.effects.outcome, "draw");
+  assert.equal(retained.receipts[0]!.dice.roll, 36);
+  assert.equal(retained.receipts[0]!.losses.find(row => row.nodeId === b && row.equipmentId === "tank")?.whole, 1);
+  assert.equal(replay.receipts[0]!.losses.find(row => row.nodeId === b && row.equipmentId === "tank")?.whole, 0);
+  assert.equal(retained.ordersDigest, replay.ordersDigest);
+  const retainedSeal = sealR2IsolatedRound(retained, "reviewer");
+  assert.throws(() => verifyR2IsolatedSeal(replay, retainedSeal), { code: "NEEDS_RULING" });
+  assert.deepEqual(replayR2IsolatedRound(branch, corrected, orders, source, [updated], derive, noDraw, lossChoice), retained);
+  const outcomeChoice = [{ ...lossChoice[0]!, operationId: "retained-result", effects: ["outcome" as const] }];
+  const retainedResult = replayR2IsolatedRound(branch, corrected, orders, source, [updated], derive, noDraw, outcomeChoice);
+  assert.equal(retainedResult.receipts[0]!.effects.outcome, "a-limited");
+  assert.equal(retainedResult.receipts[0]!.dice.roll, undefined);
+  assert.equal(retainedResult.receipts[0]!.dice.origin?.diceDigest, source.round.receipts[0]!.dice.digest);
+  assert.deepEqual(retainedResult.receipts[0]!.dice.table, replay.receipts[0]!.dice.table);
+  assert.throws(() => replayR2IsolatedRound(branch, corrected, orders, source,
+    [{ ...updated, ruling: choices[1] }], derive, noDraw, outcomeChoice), { code: "NEEDS_RULING" });
   const absent = replayR2IsolatedRound(branch, corrected, orders, source, [], [], noDraw);
   assert.equal(absent.receipts.length, 0);
   assert.deepEqual(absent.candidateState.lossLedger, corrected.lossLedger);

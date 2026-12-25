@@ -16,6 +16,7 @@ export type ReadinessCorrectionTarget =
 
 export type CorrectionTarget =
   | ReadinessCorrectionTarget
+  | { kind: "deployment.combatPower"; deploymentId: string }
   | { kind: "unit.morale"; unitId: string }
   | { kind: "unit.position"; unitId: string }
   | { kind: "unit.personnel"; unitId: string }
@@ -192,6 +193,7 @@ export interface ListNodesResult {
 export interface GetNodeInput {
   nodeId: string;
   includeState?: boolean;
+  includeR2Review?: boolean;
 }
 
 export interface GetNodeResult {
@@ -209,6 +211,7 @@ export interface GetNodeResult {
     rulesDigest?: string;
     eventCount: number;
     reportIds: string[];
+    r2Review?: import("../simulation/r2-ground-phase.js").R2TrialSummary;
   };
   counts: {
     branches: number;
@@ -376,7 +379,7 @@ export interface CompareResult {
   counts: CompareSummary;
 }
 
-export type RulePath = "traditional" | "R1";
+export type RulePath = "traditional" | "R1" | "R2";
 
 export interface ReplayPlanGap {
   code: string;
@@ -421,6 +424,8 @@ export interface ReplayStepPlan {
 
 export interface ReplayStepRecord extends ReplayStepPlan {
   status: "pending" | "awaiting_signature" | "committed" | "blocked";
+  r2Selection?: import("../simulation/r2-campaign-replay.js").R2ReplaySelection;
+  r2DecisionStamps?: import("../simulation/r2-campaign-replay.js").R2SelectionStamp[];
   boundOrdersDigest?: string;
   branchReconDigest?: string;
   trialId?: string;
@@ -501,6 +506,7 @@ export interface StartReplayInput {
   targetNodeId: string;
   expectedVersion?: number;
   expectedHeadNodeId?: string;
+  r2Selections?: Array<{ openingHour: number; selection: import("../simulation/r2-campaign-replay.js").R2ReplaySelection }>;
 }
 
 export interface GetReplayInput {
@@ -512,7 +518,8 @@ export interface ResumeReplayInput {
   replayId: string;
   expectedVersion?: number;
   resolution?: {
-    action?: "resolve" | "sign" | "provide_ruling" | "provide_referee_input" | "provide_recon" | "retry";
+    action?: "resolve" | "sign" | "provide_ruling" | "provide_referee_input" | "provide_recon" | "retry" | "reselect";
+    r2Selection?: import("../simulation/r2-campaign-replay.js").R2ReplaySelection;
     stepIndex?: number;
     trialId?: string;
     resultDigest?: string;
@@ -551,7 +558,8 @@ export interface ReplayResult {
     blocked: number;
   };
   currentStep?: ReplayStepRecord;
-  review?: { events: number; movements: number; engagements: number; units: Array<{
+  review?: { events: number; movements: number; engagements: number;
+    r2Engagements?: import("../simulation/r2-ground-phase.js").R2TrialSummary["engagements"]; units: Array<{
     unitId: string; personnelDelta: number; equipmentDelta: number;
     morale?: string; location?: { lon: number; lat: number };
   }> };

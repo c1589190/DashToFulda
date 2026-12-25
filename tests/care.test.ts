@@ -93,13 +93,12 @@ test('双线侦察旧试算副本迁移、显式清理、主持恢复与续推',
   assert.throws(() => restore(target, join(base, 'bad'), receipt));
   assert.ok(!existsSync(join(base, 'bad')));
 });
-test('两席只读投影、公开批准与诊断独立授权', async () => {
+test('两席只读投影、侧限战报拒绝公开与诊断独立授权', async () => {
   const history = parseRoundHistory(root, readCurrentPointer(root).historyPaths.at(-1)!);
   const reportId = history.r1!.reports![0]!.reportId;
   for (const scope of [
     { kind: 'seat', recipient: 'dm-red-fulda', seat: 'red:fulda' },
     { kind: 'seat', recipient: 'dm-blue-fulda', seat: 'blue:fulda' },
-    { kind: 'public', recipient: 'public', reportId },
     { kind: 'diagnostic', recipient: 'host-1' },
   ] as Scope[]) {
     const target = join(base, scope.recipient);
@@ -113,6 +112,7 @@ test('两席只读投影、公开批准与诊断独立授权', async () => {
       assert.ok(!text.includes(red ? 'blue-11acr' : 'red-1st-armor'));
     }
   }
+  await assert.rejects(handoff(root, token, { kind: 'public', recipient: 'public', reportId }), /NO_REPORT/);
   await assert.rejects(handoff(root, token, { kind: 'seat', recipient: 'dm-red-fulda', seat: 'blue:fulda' }));
   await assert.rejects(handoff(root, 'bad', backup));
 });
@@ -193,16 +193,13 @@ test('规则资源跨双线迁移和主持恢复；席位和公开包不带私�
   advanceFormalRound({ ...env, saveDir: restored }, { rulePath: 'R1' });
   assert.equal(readCurrentPointer(restored).hour, 28);
   const last = loadPublishedChain(copy).rounds.at(-1)!.history;
-  for (const scope of [
-    { kind: 'public', recipient: 'public', reportId: last.r1!.reports![0]!.reportId },
-    { kind: 'seat', recipient: 'dm-blue-fulda', seat: 'blue:fulda' },
-  ] satisfies Scope[]) {
-    const target = join(base, `rules-${scope.kind}`);
-    const { approval } = await handoff(copy, hostToken, scope);
-    await handoff(copy, hostToken, scope, undefined, { approval: approval!, target });
-    assert.deepEqual(readdirSync(join(target, 'data')), [scope.kind + '.json']);
-    assert.doesNotMatch(readFileSync(join(target, 'data', scope.kind + '.json'), 'utf8'), /PRIVATE_CARE_CARD|combatRules|combat-components/);
-  }
+  await assert.rejects(handoff(copy, hostToken, { kind: 'public', recipient: 'public', reportId: last.r1!.reports![0]!.reportId }), /NO_REPORT/);
+  const seatScope = { kind: 'seat', recipient: 'dm-blue-fulda', seat: 'blue:fulda' } satisfies Scope;
+  const seatTarget = join(base, 'rules-seat');
+  const { approval: seatApproval } = await handoff(copy, hostToken, seatScope);
+  await handoff(copy, hostToken, seatScope, undefined, { approval: seatApproval!, target: seatTarget });
+  assert.deepEqual(readdirSync(join(seatTarget, 'data')), ['seat.json']);
+  assert.doesNotMatch(readFileSync(join(seatTarget, 'data', 'seat.json'), 'utf8'), /PRIVATE_CARE_CARD|combatRules|combat-components/);
   await assert.rejects(handoff(copy, env.tokens['blue:fulda']!, backup), /HOST_REQUIRED/);
   assert.equal(inventory(root).version, before.version);
   const copyPointer = readCurrentPointer(copy);

@@ -11,7 +11,7 @@ export function registerWorkflowTools(server: McpServer, run: ToolRunner, servic
     "action_record",
     {
       description:
-        "代录或修订侦察/正式命令草稿。新建后进入等待本人确认，修改须提供 expectedVersion；旧确认随版本失效。",
+        "代录或修订侦察/正式命令草稿，随后由本席确认。R2 机动可用 seat_briefing 的 destination 或指定 routeLaneIds，授权在 actions[].parameters.engagementAuthorization。修改须提供 expectedVersion；旧确认随版本失效。",
       inputSchema: {
         operationId: z.string(),
         openingHour: z.number().optional(),

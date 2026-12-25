@@ -110,6 +110,22 @@ test("一份强化预算可按剧本价格分别使用物资、组织度和既�
   assert.deepEqual(opening.supply, { mode: "detailed", materials: { fuel: stock, ammunition: stock, general: stock } });
 });
 
+test("保留战术物资按目标余额实际扣账，不能少付重算成本或透支", () => {
+  const card = rules.compile({ id: "retained-cost", cost: { supply: 2 } });
+  const stock = { balance: 5, capacity: 20 };
+  const opening = initializeReadiness(ready, 240, { supply: { mode: "detailed", materials: {
+    fuel: stock, ammunition: stock, general: stock,
+  } } });
+  const request = input(card, 240, 360);
+  const adopted = settleTacticWindow(opening, ready, rules, card, { ...request, retainedStock: { ammunition: 4 } });
+  assert.deepEqual(adopted.receipt.ruleStock, { ammunition: 2 });
+  assert.deepEqual(adopted.receipt.stock, { ammunition: 4 });
+  assert.deepEqual(adopted.state.supply, { mode: "detailed", materials: { fuel: stock, ammunition: { balance: 1, capacity: 20 }, general: stock } });
+  assert.throws(() => settleTacticWindow(opening, ready, rules, card, { ...request, retainedStock: { ammunition: 1 } }), /R2_REPLAY_SUPPLY_COST_CONFLICT/);
+  assert.throws(() => settleTacticWindow(opening, ready, rules, card, { ...request, retainedStock: { ammunition: 6 } }));
+  assert.deepEqual(opening.supply, { mode: "detailed", materials: { fuel: stock, ammunition: stock, general: stock } });
+});
+
 test("失效未批准则不扣费；规则限时及资源不足走批准回退，条件首个命中", () => {
   const opening = initializeReadiness(ready, 240, { supply: { mode: "simplified", reserve: { balance: 1, capacity: 72 } } });
   const costly = rules.compile({ id: "costly", cost: { supply: 10 } });

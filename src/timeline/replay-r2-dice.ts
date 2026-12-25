@@ -5,6 +5,7 @@ import { ReadinessError, readinessSecond } from "../readiness/model.js";
 import { parseR2DiceDraft, type R2OriginalDice } from "../simulation/r2-draft-store.js";
 import { runR2IsolatedRound, verifyR2IsolatedSeal, type R2IsolatedRound, type R2IsolatedEncounter } from "../simulation/r2-isolated-round.js";
 import { verifyContactSequence } from "../simulation/r2-isolated-operations.js";
+import { retainedR2Evidence, r2RetentionChoice, type R2RetainedEffects, type R2RetentionChoice } from "../simulation/r2-retention.js";
 import { digestOf } from "../storage/digest.js";
 
 export type R2ReplayLineage = { targetId: string; purpose: "ground-result" } & (
@@ -68,12 +69,50 @@ export function resolveReplayR2Dice(source: ReplaySource, planned: readonly R2Is
 
 /** R2 分支适配器仅用于隔离工作区，不进入正式切线。 */
 export function replayR2IsolatedRound(saveDir: string, opening: CampaignState, frozen: FrozenOrders, source: ReplaySource,
-  encounters: readonly R2IsolatedEncounter[], lineages: readonly R2ReplayLineage[], draw?: () => number) {
+  encounters: readonly R2IsolatedEncounter[], lineages: readonly R2ReplayLineage[], draw?: () => number,
+  selected: readonly R2RetentionChoice[] = []) {
   verifyFrozenOrders(frozen);
   if (opening.campaignId !== source.round.campaignId || opening.hour !== source.round.openingHour ||
       opening.combatRules?.digest !== source.round.rulesDigest || digestOf(frozen.decisions) !== source.round.decisionsDigest) return unresolved();
   const index = resolveReplayR2Dice(source, encounters, lineages);
-  const ordered = [...lineages].sort((a, b) => a.targetId < b.targetId ? -1 : a.targetId > b.targetId ? 1 : 0);
+  const byTarget = <T extends { targetId: string }>(a: T, b: T) => a.targetId < b.targetId ? -1 : a.targetId > b.targetId ? 1 : 0;
+  const ordered = [...lineages].sort(byTarget);
+  const retentions = resolveR2Retentions(source, encounters, lineages, selected);
+  for (const [id, row] of retentions) {
+    if (row.choice.effects.includes("outcome")) {
+      const original = index.get(id);
+      if (!original) return unresolved();
+      index.set(id, { ...original, preservedOutcome: { operationId: row.choice.operationId, reason: row.choice.reason } });
+    }
+  }
+  const choices = [...retentions.values()].map(row => row.choice).sort(byTarget);
   return runR2IsolatedRound(saveDir, opening, frozen, source.round.closingHour, encounters, draw, event => index.get(event.id),
-    { sourceNodeId: source.nodeId, sourceRoundDigest: source.seal.digest, lineageDigest: digestOf(ordered) });
+    { sourceNodeId: source.nodeId, sourceRoundDigest: source.seal.digest, lineageDigest: digestOf(ordered),
+      ...(choices.length ? { retentionDigest: digestOf(choices) } : {}) }, retentions);
+}
+
+function resolveR2Retentions(source: ReplaySource, encounters: readonly R2IsolatedEncounter[], lineages: readonly R2ReplayLineage[],
+  selected: readonly R2RetentionChoice[]) {
+  const output = new Map<string, R2RetainedEffects>();
+  if (!Array.isArray(selected) || selected.length > encounters.length) return unresolved();
+  for (const input of selected) {
+    const parsed = r2RetentionChoice.safeParse(input);
+    if (!parsed.success) return unresolved();
+    const choice = { ...parsed.data, effects: [...parsed.data.effects].sort() };
+    const line = lineages.find(row => row.targetId === choice.targetId);
+    const target = encounters.find(row => row.id === choice.targetId);
+    const original = line?.relation === "same" && source.round.receipts.find(row => row.contest === line.sourceId);
+    if (!target || !original || output.has(choice.targetId) || (target.ruling && choice.effects.includes("outcome"))) return unresolved();
+    const lossSides = (["a", "b"] as const).filter(side => choice.effects.includes(`${side}.losses`)).flatMap(side => {
+      if (!original.lossInputs) throw new ReadinessError("NEEDS_RULING", "来源候选缺少完整损失预算，不能从期末余额反推");
+      const participants = [original.effects.motion[side], ...(original.effects.reinforcementMotion ?? []).filter(row => row.side === side)];
+      return participants.map(({ deploymentId }) => {
+        const pools = original.lossInputs.filter(row => row.deploymentId === deploymentId);
+        return { deploymentId, pools, debits: original.losses.filter(row =>
+          pools.some(pool => pool.equipmentId === row.equipmentId && pool.sourceNodeIds.includes(row.nodeId))) };
+      });
+    });
+    output.set(choice.targetId, { sourceId: original.contest, sourceRoundDigest: source.seal.digest, choice, lossSides, ...retainedR2Evidence(choice, original, source.seal.digest) });
+  }
+  return output;
 }

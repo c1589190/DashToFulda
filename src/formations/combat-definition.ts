@@ -2,7 +2,8 @@ import { z } from "zod";
 import type { CombatRuleRef } from "../model/combat-rules.js";
 import { loadCombatManifest, readCombatResource } from "../storage/combat-resources.js";
 import { canonicalEquipmentKey, type EquipmentCatalog } from "./equipment.js";
-import type { FormationTree } from "./model.js";
+import type { FormationDocument, FormationTree } from "./model.js";
+import { readStateResource } from "../storage/resources.js";
 
 export const COMBAT_DIMENSIONS = ["antiArmor", "infantry", "fireSupport", "airDefense", "breakthrough", "defense"] as const;
 export type CombatDimension = typeof COMBAT_DIMENSIONS[number];
@@ -110,6 +111,11 @@ export function loadFormationCombatDefinitions(saveDir: string, binding: CombatR
     return payload.value;
   }
   return defineFormationCombat(definition("equipment"), definition("personnel"));
+}
+
+export function readFormationEquipmentCatalog(saveDir: string, tree: FormationDocument): EquipmentCatalog | undefined {
+  const reference = tree.equipmentCatalogRef;
+  return reference && readStateResource<EquipmentCatalog>(saveDir, "catalog", reference.digest);
 }
 
 export function equipmentCombatCoverage(

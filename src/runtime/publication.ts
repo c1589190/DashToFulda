@@ -3,6 +3,7 @@ import { computeResultDigest, verifySignature } from "../simulation/signing.js";
 import { commitTrial, type CommitOutcome } from "../storage/commit.js";
 import { loadPublishedRecon } from "../storage/recon-store.js";
 import { loadPublishedChain } from "../storage/campaign-store.js";
+import { projectR2Receipts } from "../review/r2-projection.js";
 import { projectR1ForSeat } from "../review/r1-projection.js";
 import { requireFrozenOrders, requireRoundVersion } from "./workflow.js";
 import type { RunContext } from "./core.js";
@@ -90,6 +91,7 @@ export function publishRound(
       ...(reconPublication ? { reconPublication: reconPublication.publication } : {}),
       ...(ctx.deps.logger ? { logger: ctx.deps.logger } : {}),
       now: ctx.deps.now,
+      faultInjector: ctx.deps.commitFaultInjector,
     });
   } catch (error) {
     const runtime = error as { code?: string; message?: string };
@@ -222,7 +224,7 @@ export function deliverReport(
 
 export function seatReport(
   ctx: Pick<RunContext, "auth" | "deps">,
-  input: { openingHour?: number; seat: SeatId },
+  input: { openingHour?: number; seat: SeatId; expectedDigest?: string },
 ) {
   const seat = requireSeatId(input.seat);
   ctx.auth.require("context.read", { seat });
@@ -233,6 +235,9 @@ export function seatReport(
       : chain.rounds[chain.rounds.length - 1];
   if (!history) {
     throw new RuntimeError("ROUND_NOT_PUBLISHED", "找不到已发布的回合记录");
+  }
+  if (input.expectedDigest !== undefined && input.expectedDigest !== history.history.digest) {
+    throw new RuntimeError("VERSION_CONFLICT", "战报已过期，请按当前正式线重新生成");
   }
   const round = ctx.deps.store.readRound(history.history.openingHour);
   const projection = projectR1ForSeat(
@@ -248,15 +253,18 @@ export function seatReport(
         : {}),
     },
   );
+  const r2Actions = history.history.r2 ? projectR2Receipts(history.history.r2, seat) : undefined;
   return {
     ...projection,
+    publishedDigest: history.history.digest,
+    ...(r2Actions ? { r2Actions } : {}),
     deliveries: (round?.reportDeliveries ?? [])
       .filter((item) => item.seat === seat)
       .map((item) => structuredClone(item)),
     counts: {
       ownUnits: projection.ownUnits.length,
       reports: projection.reports.length,
-      receipts: projection.receipts.length,
+      receipts: projection.receipts.length + (r2Actions?.length ?? 0),
     },
   };
 }

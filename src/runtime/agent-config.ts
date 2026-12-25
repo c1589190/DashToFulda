@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { isSeatId, type SeatId } from "../model/types.js";
+import { isSeatId, seatRegion, type SeatId } from "../model/types.js";
 import type { SeatModel, SeatModelContext, SeatModelReply } from "./agent-model.js";
 import { createLlmClient } from "./llm-client.js";
 import {
@@ -118,8 +118,10 @@ export function createOpenAiCompatibleModel(
               "可直接交结构化 candidate（无需 originalText），也可只交玩家口吻的 originalText 由服务端翻译，或两者同时提交。" +
               "originalText 只写玩家/席位明确表达的原话，不得复制 memo、候选说明、text 字段或占位符；没有原话时省略 originalText。" +
               "纯文本翻译出的候选须由本席核对摘要后确认；如 briefing.currentAction.status 为 awaiting_confirmation，核对其 candidate，同意时只返回 confirmDigest 为其 contentDigest，不传 candidate。" +
-              "command 和 request 必须提供有指挥权的非空 units。总部地面待命可用 hold 和空 units，同时用 airOrders 数组决定航空任务，空数组表示不出动。" +
-              "每项为 {shareId,baseId,theater:'fulda'或'northag'或已启用的'south',mission:'cap'或'close-support'或'independent-strike',sorties:正整数}，使用本方机场。" +
+              "command 和 request 必须提供有指挥权的非空 units，列出本次全部受令单位。若 briefing.movementOptions 存在，机动选本席可用路线，使用 candidate.actions 中的 {actionId,type:'move'或'advance',targetUnit,parameters:{routeLaneIds:[路段编号],engagementAuthorization:'avoid'或'self-defense'或'active'}}；静态任务可用 type:'defend'。编号自行起且唯一，不得编造路线；可以放弃机动。" +
+              (seatRegion(seat) === "hq" ?
+                "总部地面待命可用 hold 和空 units，同时用 airOrders 数组决定航空任务，空数组表示不出动。每项为 {shareId,baseId,theater:'fulda'或'northag'或已启用的'south',mission:'cap'或'close-support'或'independent-strike',sorties:正整数}，使用本方机场。" :
+                "本席无权下达航空任务，必须省略 airOrders 字段，即使空数组也会被拒绝。") +
               "不得把完整对话或私令正文写入 memory；群聊与私信均仅限同阵营。",
           },
           { role: "user", content: JSON.stringify(visible) },

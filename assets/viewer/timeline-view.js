@@ -10,6 +10,7 @@ export const option = (id, text, selected = false) => `<option value="${esc(id)}
 export const morale = { 'very-high': '极高', high: '高', medium: '中', low: '低', 'very-low': '极低', collapse: '崩溃' };
 const fields = { morale: '士气', location: '位置', personnel: '人员', equipment: '装备', losses: '损失', status: '状态',
   'unit.morale': '士气', 'unit.position': '位置', 'unit.personnel': '人员', 'unit.equipment': '装备',
+  'deployment.combatPower': '六维战力裁定', 'combatPower.selection': '规则战力与采用值',
   'unit.losses': '累计损失', 'airbase.status': '机场状态', 'intel.report.status': '情报状态' };
 export const field = key => Object.hasOwn(fields, key) ? fields[key] : key;
 export function value(v) {
@@ -22,7 +23,7 @@ export function value(v) {
 }
 export const row = (title, before, after) => `<div class="tl-row"><b>${esc(title)}</b><span>${esc(value(before))}</span><span>${esc(value(after))}</span></div>`;
 export const rowsHead = `<div class="tl-row tl-muted"><span>对象 / 字段</span><span>原值</span><span>新值</span></div>`;
-export const changes = list => rowsHead + list.map(c => row(`${c.target.unitId || c.target.airbaseId || c.target.reportId} · ${field(c.target.kind)} ${c.target.model || ''}`, c.before ?? c.expectedValue, c.after ?? c.newValue)).join('');
+export const changes = list => rowsHead + list.map(c => row(`${c.target.unitId || c.target.deploymentId || c.target.airbaseId || c.target.reportId} · ${field(c.target.kind)} ${c.target.model || ''}`, c.before ?? c.expectedValue, c.after ?? c.newValue)).join('');
 export const bind = b => ({ branchId: b.branchId, expectedVersion: b.revision, expectedHeadNodeId: b.headNodeId });
 
 export function lineage(data, branch) {

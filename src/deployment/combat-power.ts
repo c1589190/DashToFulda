@@ -2,7 +2,7 @@ import {
   addCombatVector, directCombatContribution, zeroCombatVector,
   type ArmorGroup, type CombatGap, type DirectCombatContribution, type PenetrationGroup,
 } from "../formations/combat-contribution.js";
-import { loadFormationCombatDefinitions, type CombatVector, type FormationCombatDefinitions } from "../formations/combat-definition.js";
+import { loadFormationCombatDefinitions, readFormationEquipmentCatalog, type CombatVector, type FormationCombatDefinitions } from "../formations/combat-definition.js";
 import { resolveFormationTraining } from "../formations/combat-training.js";
 import type { EquipmentCatalog } from "../formations/equipment.js";
 import type { CombatRuleRef } from "../model/combat-rules.js";
@@ -10,6 +10,7 @@ import { collectSubtreeNodes } from "../formations/subtree.js";
 import type { FormationDocument, FormationTree } from "../formations/model.js";
 import { withFormationIndex } from "../formations/validate.js";
 import { attributeCombatLosses } from "./combat-loss-attribution.js";
+import { currentCombatPowerRuling, selectCombatPower, type CombatPowerRulingState } from "./combat-power-ruling.js";
 import { ensureDeploymentDocument, findDeploymentEntity, includedNodeIdsForSubtree } from "./deployments.js";
 import { DeploymentError, type DeploymentStateView } from "./types.js";
 import { validateDeployments } from "./validate.js";
@@ -21,6 +22,7 @@ export interface FormationCombatView {
   contributions: DirectCombatContribution[];
   basePower?: CombatVector;
   trainedPower?: CombatVector;
+  powerSelection?: ReturnType<typeof selectCombatPower>;
   armorGroups: Array<ArmorGroup & { nodeId: string }>;
   penetrationGroups: Array<PenetrationGroup & { nodeId: string }>;
   gaps: CombatGap[];
@@ -89,9 +91,14 @@ function project(tree: FormationTree, state: DeploymentStateView, id: string,
 }
 
 export function readFormationCombatView(saveDir: string,
-  state: DeploymentStateView & { formations: FormationDocument; combatRules?: CombatRuleRef },
+  state: DeploymentStateView & { formations: FormationDocument; combatRules?: CombatRuleRef } & Partial<CombatPowerRulingState>,
   id: string, options: CombatViewOptions,
 ): FormationCombatView {
   if (!state.combatRules || state.combatRules.version !== "R2") throw new Error("RULES_REQUIRED：六维视图需要已锁定的 R2 规则清单");
-  return formationCombatView(state, id, loadFormationCombatDefinitions(saveDir, state.combatRules), options);
+  const catalog = options.catalog ?? readFormationEquipmentCatalog(saveDir, state.formations);
+  const view = formationCombatView(state, id, loadFormationCombatDefinitions(saveDir, state.combatRules), { ...options, catalog });
+  // 只有完整部署视图能展示全量主持裁定，不能套用到已裁剪的小计。
+  if (options.scope !== "deployed" || options.visibleNodeIds || !view.trainedPower || !view.deploymentId || state.hour === undefined) return view;
+  const ruling = currentCombatPowerRuling({ ...state, hour: state.hour }, view.deploymentId);
+  return { ...view, powerSelection: selectCombatPower(view.trainedPower, ruling?.engagementId ? undefined : ruling) };
 }

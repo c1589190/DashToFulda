@@ -52,6 +52,7 @@ export interface DigestableTrial {
   rulesVersion?: string;
   rulesDigest?: string;
   r1?: import("./r1-types.js").R1TrialSummary;
+  r2?: TrialResult["r2"];
 }
 
 export function computeResultDigest(result: DigestableTrial): string {
@@ -76,7 +77,13 @@ export function computeResultDigest(result: DigestableTrial): string {
     ...(result.rulesVersion ? { rulesVersion: result.rulesVersion } : {}),
     ...(result.rulesDigest ? { rulesDigest: result.rulesDigest } : {}),
     ...(result.r1 ? { r1: result.r1 } : {}),
+    ...(result.r2 ? { r2: result.r2 } : {}),
   });
+}
+
+const verifiedR2 = new WeakMap<TrialResult, string>();
+export function markVerifiedR2Trial(result: TrialResult): void {
+  verifiedR2.set(result, computeResultDigest(result));
 }
 
 export function signTrial(
@@ -85,7 +92,7 @@ export function signTrial(
   now: () => string = () => new Date().toISOString(),
   logger?: Logger,
 ): GmSignature {
-  if (signer.role !== "gm" || !signer.id) {
+  if (signer.role !== "gm" || !signer.id || (result.rulesVersion === "R2" && signer.id === "gm-synthetic")) {
     const error = new SigningError("ONLY_GM_CAN_SIGN", "只有 GM 可以签署试算版本");
     logger?.warn("trial.sign_rejected", {
       operation: "sign",
@@ -99,6 +106,9 @@ export function signTrial(
     throw error;
   }
   assertCombatPublishable(result);
+  if (result.rulesVersion === "R2" && verifiedR2.get(result) !== computeResultDigest(result)) {
+    throw new SigningError("SIGNATURE_DIGEST_MISMATCH", "R2 候选未以独立期初及已锁定骰稿复核");
+  }
   const signature: GmSignature = {
     signerId: signer.id,
     role: "gm",

@@ -2,6 +2,7 @@ import { adjudicationSource, combatRuleRefSchema, type CombatAdjudication, type 
 import type { CampaignState } from "../model/campaign.js";
 import { CombatResourceError, loadCombatManifest } from "../storage/combat-resources.js";
 import { digestOf } from "../storage/digest.js";
+import { campaignDynamicGround, r2CampaignRules, type R2CampaignRules } from "./r2-campaign-rules.js";
 import { TrialError } from "./errors.js";
 import type { RefereeInput, TrialResult } from "./types.js";
 
@@ -13,6 +14,7 @@ export function safeCombatLogBinding(state: CampaignState): { rulesVersion?: str
 interface ResolvedSelection {
   version: CombatRuleVersion;
   audit?: CombatAdjudication;
+  r2?: R2CampaignRules;
 }
 
 export function selectCombatRules(state: CampaignState, referee: RefereeInput, saveDir?: string): ResolvedSelection {
@@ -47,19 +49,32 @@ export function selectCombatRules(state: CampaignState, referee: RefereeInput, s
   }
   const source = adjudicationSource.safeParse(referee.adjudicationSource ?? (version === "traditional" ? "manual" : "rules"));
   if (!source.success) throw new TrialError("INVALID_REFEREE_INPUT", "summary", "裁判来源无效");
+  let r2: R2CampaignRules | undefined;
   if (version === "R2") {
-    throw new TrialError("RULES_NOT_READY", "summary", "R2 地面、战备及核销阶段尚未接齐；不产生候选结果");
+    const settings = r2CampaignRules.safeParse(manifest.rules.r2Campaign);
+    if (!manifest.synthetic || referee.synthetic !== true || !settings.success || !campaignDynamicGround.safeParse(manifest.rules.dynamicGround).success ||
+        !manifest.rules.readiness || !manifest.rules.tactics || !["equipment", "personnel"].every(kind => manifest.components.some(ref => ref.kind === kind))) {
+      throw new TrialError("RULES_NOT_READY", "summary", "锁定的 R2 合成规则包未显式就绪");
+    }
+    if (referee.r1 || referee.events?.length || referee.rulings?.length || referee.dice || referee.replayDice ||
+        referee.ground.movements.length || referee.ground.engagements.length) {
+      throw new TrialError("INVALID_REFEREE_INPUT", "summary", "R2 地面交战必须从冻结原令自动编排");
+    }
+    r2 = settings.data;
   }
-  return { version, audit: { version, manifestDigest: binding.digest, source: source.data, synthetic: manifest.synthetic || referee.synthetic === true } };
+  return { version, ...(r2 ? { r2 } : {}), audit: { version, manifestDigest: binding.digest, source: source.data, synthetic: manifest.synthetic || referee.synthetic === true } };
 }
 
 /** 写入端再验就绪和候选规则元数据，不依赖工作台或试算入口。 */
 export function assertCombatPublishable(result: TrialResult): void {
   const binding = result.candidateState.combatRules;
-  if (binding?.version === "R2" || result.rulesVersion === "R2" || result.combatAdjudication?.version === "R2") {
-    throw new TrialError("RULES_NOT_READY", "summary", "R2 正式审签和发布尚未启用");
+  if ((binding?.version === "R2" || result.rulesVersion === "R2" || result.combatAdjudication?.version === "R2") &&
+      (binding?.version !== "R2" || result.rulesVersion !== "R2" || result.combatAdjudication?.synthetic !== true ||
+       result.r2?.schemaVersion !== 1 || !Array.isArray(result.r2.engagements) ||
+       result.r2.engagements.some(row => row?.effects?.reviewable !== true))) {
+    throw new TrialError("RULES_NOT_READY", "summary", "R2 候选没有来自合成战役的可审签执行记录");
   }
-  if (result.rulesVersion !== undefined && result.rulesVersion !== "R1" && result.rulesVersion !== "traditional") {
+  if (result.rulesVersion !== undefined && result.rulesVersion !== "R1" && result.rulesVersion !== "R2" && result.rulesVersion !== "traditional") {
     throw new TrialError("UNSUPPORTED_RULES_VERSION", "summary", "不能签署未知规则的试算");
   }
   const audit = result.combatAdjudication;
@@ -83,7 +98,7 @@ export function verifyCombatCommit(saveDir: string, opening: CampaignState, refe
       digestOf(result.combatAdjudication ?? null) !== digestOf(selected.audit ?? null)) {
     throw new TrialError("RULES_DIGEST_MISMATCH", "summary", "签署未绑定本轮裁判来源和规则摘要");
   }
-  if (selected.version === "R1" && result.rulesDigest !== referee.rulesDigest) {
-    throw new TrialError("RULES_DIGEST_MISMATCH", "summary", "签署未绑定本轮 R1 规则摘要");
+  if ((selected.version === "R1" || selected.version === "R2") && result.rulesDigest !== referee.rulesDigest) {
+    throw new TrialError("RULES_DIGEST_MISMATCH", "summary", "签署未绑定本轮规则摘要");
   }
 }

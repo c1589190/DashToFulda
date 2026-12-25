@@ -1,4 +1,7 @@
 import { esc, option, morale, field, value, bind, changes } from './timeline-view.js';
+import { bindPowerInputs, powerInputs, readPowerInputs, showPowerValues } from './timeline-power.js';
+
+const power = 'deployment.combatPower';
 
 const types = ['unit.morale', 'unit.position', 'unit.personnel', 'unit.equipment', 'unit.losses', 'airbase.status', 'intel.report.status'];
 const select = (key, options, current) => `<select name="${key}">${Object.entries(options).map(([k,v]) => option(k,v,k === current)).join('')}</select>`;
@@ -6,6 +9,7 @@ const number = (key, v, min = 0, step = 1) => `<input name="${key}" type="number
 
 function inputs(type, old, object) {
   switch (type) {
+    case power: return powerInputs(old);
     case 'unit.morale': return select('next', morale, old);
     case 'unit.position': return `<label>经度${number('lon', old.lon, -180, 'any')}</label><label>纬度${number('lat', old.lat, -90, 'any')}</label>`;
     case 'airbase.status': return `<label>状态${select('next', { normal:'正常', damaged:'受损', destroyed:'摧毁' }, old.status)}</label>
@@ -21,6 +25,7 @@ function inputs(type, old, object) {
 }
 function read(type, data) {
   switch (type) {
+    case power: return readPowerInputs(data);
     case 'unit.morale': case 'intel.report.status': return data.get('next');
     case 'airbase.status': return { status:data.get('next'), repairHoursRemaining:Number(data.get('repair')) };
     case 'unit.position': return { lon:Number(data.get('lon')), lat:Number(data.get('lat')) };
@@ -34,31 +39,33 @@ function read(type, data) {
 
 export async function showEditor(ctx) {
   const { panel, n, b, run, post } = ctx;
-  const { units, airbases, reports } = await ctx.editor(n.nodeId);
+  const { units, airbases, reports, deployments = [] } = await ctx.editor(n.nodeId);
+  const fields = deployments.length ? [...types, power] : types;
+  const id = o => o.unitId || o.deploymentId || o.airbaseId || o.reportId;
   const latest = new Map();
   for (const r of reports) {
     const k = `${r.side}:${r.reportId}`;
     if ((latest.get(k)?.version ?? -1) < r.version) latest.set(k, r);
   }
   panel.innerHTML = `<h3>同刻更正 · H+${n.hour}</h3>
-    <form id="tl-edit"><div class="tl-grid"><label>字段<select id="tl-field">${types.map(t => option(t, field(t))).join('')}</select></label>
+    <form id="tl-edit"><div class="tl-grid"><label>字段<select id="tl-field">${fields.map(t => option(t, field(t))).join('')}</select></label>
       <label>搜索对象<input type="search" placeholder="名称或编号" id="tl-search"></label></div>
       <label>对象<select id="tl-object" required></select></label><div id="tl-model"></div>
-      <div id="tl-before"></div><div class="tl-grid" id="tl-after"></div>
+      <div id="tl-before"></div><div id="tl-power-values"></div><div class="tl-grid" id="tl-after"></div>
       <button id="tl-add">加入更正单</button></form>
     <div id="tl-cart"></div><label>更正原因<input required id="tl-reason" maxlength="2000" placeholder="说明依据与影响范围"></label>
     <button class="tl-primary" id="tl-preview">预览更正</button><div id="tl-result"></div>`;
   const $ = id => panel.querySelector('#tl-' + id);
   const cart = new Map();
-  let records, original, target;
+  let records, original, target, powerRequest = 0;
   const invalidate = () => $('result').replaceChildren();
   panel.oninput = invalidate;
   panel.onchange = invalidate;
   function fill() {
     const type = $('field').value, query = $('search').value.toLowerCase();
-    records = (type.startsWith('unit.') ? units : type === 'airbase.status' ? airbases : [...latest.values()])
-      .filter(o => `${o.name || ''} ${o.unitId || o.airbaseId || o.reportId}`.toLowerCase().includes(query));
-    $('object').innerHTML = records.map((o,i) => option(i, `${o.name || o.side || ''} · ${o.unitId || o.airbaseId || o.reportId}`)).join('');
+    records = (type === power ? deployments : type.startsWith('unit.') ? units : type === 'airbase.status' ? airbases : [...latest.values()])
+      .filter(o => `${o.name || ''} ${id(o)}`.toLowerCase().includes(query));
+    $('object').innerHTML = records.map((o,i) => option(i, `${o.name || o.side || ''} · ${id(o)}`)).join('');
     choose();
   }
   function choose() {
@@ -66,17 +73,28 @@ export async function showEditor(ctx) {
     $('model').innerHTML = o && type === 'unit.equipment' ? `<label>型号<select required>${Object.keys(o.equipment).map(m => option(m,m)).join('')}</select></label>` : '';
     const model = $('model').querySelector('select');
     function update() {
+      const request = ++powerRequest;
+      $('power-values').replaceChildren();
       $('add').disabled = !o || (model && !model.value);
       if ($('add').disabled) {
         $('before').textContent = '没有符合条件的对象或装备'; $('after').replaceChildren(); return;
       }
-      target = { kind:type, ...(o.unitId ? {unitId:o.unitId} : o.airbaseId ? {airbaseId:o.airbaseId} : {reportId:o.reportId, side:o.side}),
+      target = { kind:type, ...(o.deploymentId ? {deploymentId:o.deploymentId} : o.unitId ? {unitId:o.unitId} : o.airbaseId ? {airbaseId:o.airbaseId} : {reportId:o.reportId, side:o.side}),
         ...(model ? {model:model.value} : {}) };
       original = type === 'airbase.status' ? {status:o.status, repairHoursRemaining:o.repairHoursRemaining} :
         type === 'unit.position' ? o.location : model ? o.equipment[model.value] : o[type.split('.').at(-1)];
       if (type === 'unit.losses') original = {personnel:original?.personnel ?? 0,equipment:original?.equipment ?? {}};
       $('before').textContent = `原值：${value(original)} → 拟改为`;
       $('after').innerHTML = inputs(type, original, o);
+      if (type === power) {
+        bindPowerInputs($('after'));
+        const output = $('power-values');
+        ctx.powerView(n.nodeId, o.deploymentId).then(view => {
+          if (request === powerRequest && output.isConnected) output.innerHTML = showPowerValues(view);
+        }).catch(() => {
+          if (request === powerRequest && output.isConnected) output.textContent = '无法读取战力，请重新打开节点。';
+        });
+      }
     }
     if (model) model.onchange = update;
     update();
@@ -102,7 +120,9 @@ export async function showEditor(ctx) {
     if (!$('reason').reportValidity()) return;
     const input = {...bind(b), sourceNodeId:n.nodeId, reason:$('reason').value.trim(), changes:[...cart.values()]};
     const result = await post('corrections/preview', input);
+    const weights = result.diff.items.filter(item => item.field === 'combatPower.selection');
     $('result').innerHTML = `<h3>预览 · ${result.counts.changedItems} 项差异</h3>${changes(result.changes)}
+      ${weights.map(item => `<div><h4>${esc(item.objectId)} · 拟采用</h4>${showPowerValues(item.after)}</div>`).join('')}
       ${result.issues.map(issue => `<p class="tl-warn">${esc(issue.message)}</p>`).join('')}
       ${result.valid ? '<button class="tl-primary" id="tl-apply">确认写入分支</button>' : ''}`;
     if (result.valid) $('apply').onclick = () => run(async () => {

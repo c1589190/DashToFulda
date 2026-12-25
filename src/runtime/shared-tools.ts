@@ -50,7 +50,7 @@ export const SHARED_TOOL_DEFINITIONS: readonly SharedToolDefinition[] = [
     access: "read",
     roles: ["host", "gm", "ga", "dm"],
     description:
-      "获取按当前任职过滤的席位简报：职责、可指挥单位、可见位置与情报、上轮回执、待办、席间待办与个人记忆；H+0 开局独立可用。",
+      "获取按当前任职过滤的席位简报：职责、可指挥单位、可见位置与情报、回执和待办。R2 正式收单含本席可用起步路段与可达目的地；H+0 独立可用。",
     input: {
       seat: seatSchema.optional(),
       openingHour: z.number().optional(),

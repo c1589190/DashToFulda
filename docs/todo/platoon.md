@@ -1,7 +1,7 @@
 <a id="todo-050"></a>
 # TODO-050 按编制、训练与装备查看部队六维战力
 
-**[R2 六维战力核心已通过合成回归](../../openspec/changes/derive-formation-combat-power/tasks.md)，尚未接入正式 R2 结算和工作台。** 下文保留原字段草图与试推算例；当前组件字段以[合成规则资源](../../tests/fixtures/combat-power.json)和[编制样例](../formation-sample.md#r2-合成战力定义)为准。装备按用途模板、型号权重、独立覆盖配置；训练默认新兵、正规、精锐、王牌四档，补员按人数加权，战斗与换装不自动升级。参数可由剧本调整。
+**[R2 六维战力核心已通过合成回归](../../openspec/changes/derive-formation-combat-power/tasks.md)，已接入合成战役结算、[部署查询](../operations.md#查地图和编制)和[主持裁定](../timeline-branch-replay.md#r2-节点六维战力裁定)，正式剧本装备数值仍待核实。** 下文保留原字段草图与试推算例；当前组件字段以[合成规则资源](../../tests/fixtures/combat-power.json)和[编制样例](../formation-sample.md#r2-合成战力定义)为准。装备按用途模板、型号权重、独立覆盖配置；训练默认新兵、正规、精锐、王牌四档，补员按人数加权，战斗与换装不自动升级。参数可由剧本调整。
 
 [待办索引](../../TODO.md) · [现行 R1 判定表](../combat/rules.md) · [持续状态](adjudication.md#todo-048) · [机动接敌](adjudication.md#todo-049) · [动态战果表](combat-resolution.md#todo-051)
 

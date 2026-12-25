@@ -139,6 +139,16 @@ test("隔离试算从双方的实际战术事件回执锁表，未交火不写�
   if (result.status !== "contest") throw new Error("未结算共同战果");
   assert.deepEqual(result.dice.record.table.cells, [9, 28, 19, 33, 11]);
   assert.equal(result.intensity.level, "low");
+  const weighted = evaluateR2Contest(save, settings, { ...facts, anchor: { ...anchor, engagementId: "contact" },
+    weightRuling: { a: 450, b: 300, basis: "合成裁定", refereeId: "host", decidedAt: "2026-01-01T00:00:00Z" },
+    ruling: { mode: "specified", source: "gm", roll: 36, operationId: "450-300", basis: "合成裁定",
+      refereeId: "host", decidedAt: "2026-01-01T00:00:00Z" },
+  }, () => assert.fail("指定骰不得随机取骰"));
+  assert.equal(weighted.status, "contest");
+  if (weighted.status !== "contest") throw new Error("未结算共同战果");
+  assert.deepEqual(weighted.dice.record.table.weights, [450, 300]);
+  assert.deepEqual(weighted.weightSelection.rules, result.weightSelection.rules);
+  assert.deepEqual(weighted.weightSelection.adopted, { a: 450, b: 300 });
 });
 
 test("首次锁表才取骰；同场分段重启复用，改表、改锚点和损坏都不能静默重抽", () => {
@@ -156,4 +166,46 @@ test("首次锁表才取骰；同场分段重启复用，改表、改锚点和�
   const path = join(save, "drafts", readdirSync(join(save, "drafts"))[0]!);
   writeFileSync(path, JSON.stringify({ ...original.record, roll: 57 }));
   assert.throws(() => lockR2ContestDice(save, contest, table, unexpected), { code: "NEEDS_RULING" });
+});
+
+test("R2 忠实、独立、指定骰和指定战果分别锁定来源，重启复用", () => {
+  const sourceDir = makeTempDir("r2-ruling-source");
+  const targetDir = makeTempDir("r2-ruling-target");
+  const anchor = { campaignId: "synthetic", openingSecond: 0, openingDigest: "a".repeat(64), rulesDigest: "b".repeat(64), engagementId: "event" };
+  const table = buildR2ProbabilityTable(345.344, 372, probability);
+  const first = lockR2ContestDice(sourceDir, anchor, table, () => 36);
+  const inherited = { nodeId: "source", roundDigest: "c".repeat(64), ordersDigest: "d".repeat(64), record: first.record };
+  let draws = 0;
+  const draw = () => { draws++; return 51; };
+  const meta = { refereeId: "host", decidedAt: "2026-01-01T00:00:00.000Z", basis: "合成对照" };
+  const modes = [
+    [undefined, 36, 0],
+    [{ ...meta, operationId: "independent", mode: "independent" }, 51, 1],
+    [{ ...meta, operationId: "specified", mode: "specified", source: "gm", roll: 85 }, 85, 0],
+    [{ ...meta, operationId: "outcome", mode: "outcome", outcome: "a-decisive" }, undefined, 0],
+    [{ ...meta, operationId: "external", mode: "specified", source: "external", roll: 85 }, 85, 0],
+  ] as const;
+  for (const [choice, roll, expectedDraws] of modes) {
+    draws = 0;
+    const result = lockR2ContestDice(targetDir, anchor, table, draw, inherited, false, choice);
+    assert.equal(result.record.roll, roll);
+    assert.equal(draws, expectedDraws);
+    assert.equal(result.record.origin?.diceDigest, inherited.record.digest);
+    assert.deepEqual(result.record.ruling, choice);
+    if (choice?.mode === "outcome") assert.equal(result.outcome, choice.outcome);
+    const restarted = lockR2ContestDice(targetDir, anchor, table, () => assert.fail("重启不得重抽"), inherited, true, choice);
+    assert.equal(restarted.reused, true);
+    assert.deepEqual(restarted.record, result.record);
+  }
+  const [, , [specified]] = modes;
+  assert.throws(() => lockR2ContestDice(targetDir, anchor, table, draw, inherited, false, { ...specified, roll: 84 }), { code: "NEEDS_RULING" });
+  assert.throws(() => lockR2ContestDice(targetDir, anchor, table, draw, inherited, false, { ...specified, operationId: "invalid", roll: 101 }), { code: "NEEDS_RULING" });
+  const [, [independent]] = modes;
+  assert.throws(() => lockR2ContestDice(targetDir, anchor, table, draw, undefined, false, independent), { code: "NEEDS_RULING" });
+  const [, , , [manual]] = modes;
+  const noDice = lockR2ContestDice(targetDir, anchor, table, draw, inherited, true, manual).record;
+  const faithfullyReplayed = lockR2ContestDice(makeTempDir("r2-ruling-inherit-no-dice"), anchor, table,
+    () => assert.fail("不得给无骰来源补骰"), { ...inherited, record: noDice });
+  assert.equal(faithfullyReplayed.outcome, "a-decisive");
+  assert.equal(Object.hasOwn(faithfullyReplayed.record, "roll"), false);
 });

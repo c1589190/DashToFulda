@@ -25,6 +25,7 @@ export interface TacticSettlementInput {
   pools: readonly (TacticPoolPower & { lossGroups?: readonly string[] })[];
   chosen: TacticWindowPlan;
   alternatives?: Partial<Record<"balanced" | "preserve", TacticWindowPlan>>;
+  retainedStock?: TacticWindowReceipt["stock"];
 }
 
 function executePlan(state: OperationalReadiness, ready: ReadinessRules, rules: TacticRules,
@@ -62,6 +63,7 @@ export type TacticWindowReceipt = ReturnType<typeof executePlan> & {
   originalDigest: string;
   effectiveDigest: string;
   fallback?: { preset: "balanced" | "preserve"; reason: TacticFallbackReason };
+  ruleStock?: ReturnType<typeof executePlan>["stock"];
 };
 
 /** 一个实际事件窗原子结算；不推进时钟，不给任何一方新增时间。 */
@@ -111,11 +113,16 @@ export function settleTacticWindow(opening: OperationalReadiness, ready: Readine
       plan = applyFallback(card.instructions.fallback, error.reason);
     }
   }
-  const receipt: TacticWindowReceipt = { ...plan, key, requestDigest, scope: { ...input.scope },
+  const retained = input.retainedStock;
+  if (retained && (Object.values(retained).some(value => !Number.isFinite(value) || value < 0) ||
+      Object.entries(plan.stock).some(([item, cost]) => (retained[item as keyof typeof retained] ?? 0) < cost))) {
+    throw new ReadinessError("NEEDS_RULING", "R2_REPLAY_SUPPLY_COST_CONFLICT");
+  }
+  const receipt: TacticWindowReceipt = { ...plan, ...(retained ? { ruleStock: plan.stock, stock: retained } : {}), key, requestDigest, scope: { ...input.scope },
     originalDigest: card.digest, effectiveDigest: effective.digest, ...(fallback ? { fallback } : {}) };
   let state = opening;
-  if (Object.keys(plan.stock).length) state = applyReadinessEffect(state, ready, {
-    id: `${key}:stock`, atSecond: fromSecond, kind: "expense", stock: plan.stock,
+  if (Object.keys(receipt.stock).length) state = applyReadinessEffect(state, ready, {
+    id: `${key}:stock`, atSecond: fromSecond, kind: "expense", stock: receipt.stock,
   }).state;
   if (plan.organization > 0) state = applyReadinessEffect(state, ready, {
     id: `${key}:org`, atSecond: fromSecond, kind: "organization-loss", points: plan.organization,

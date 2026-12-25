@@ -1,11 +1,18 @@
 import { z } from "zod";
 import { ensureDeploymentDocument, findDeploymentEntity } from "../deployment/deployments.js";
 import { applyR2SharedLossBatch } from "../deployment/r2-shared-loss.js";
-import { COMBAT_DIMENSIONS, loadFormationCombatDefinitions } from "../formations/combat-definition.js";
+import { COMBAT_DIMENSIONS, loadFormationCombatDefinitions, readFormationEquipmentCatalog } from "../formations/combat-definition.js";
+import { createR2CampaignMovement } from "./r2-campaign-movement.js";
+import type { campaignAdjudications } from "./r2-campaign-adjudication.js";
+import type { campaignReplayDecisions } from "./r2-campaign-replay.js";
+import type { R2CampaignRules } from "./r2-campaign-rules.js";
+import type { ReconTrialConstraints } from "../reconnaissance/integration.js";
+import type { FrozenAirShare } from "./types.js";
 import { commitmentPlanner } from "./r2-commitment.js";
 import { isolatedOperations, reviewIsolatedContact, verifyContactSequence } from "./r2-isolated-operations.js";
 import { ROUND_HOURS } from "./trial.js";
-import { reassessLane, resumeWithdrawals } from "./r2-isolated-routes.js";
+import { bindR2MotionDirective, reassessLane, resumeWithdrawals } from "./r2-isolated-routes.js";
+import { rewindTravel, type ScheduledTravelLeg } from "./r2-scheduled-travel.js";
 import type { CampaignState } from "../model/campaign.js";
 import type { SeatId } from "../model/types.js";
 import { verifyFrozenOrders } from "../orders/freeze.js";
@@ -19,25 +26,40 @@ import { resolveFrozenTactic } from "../tactics/binding.js";
 import { parseTacticRules } from "../tactics/rules.js";
 import { settleTacticWindow } from "../tactics/settlement.js";
 import { applyR2Aftermath, type R2AftermathInput, type R2AftermathSide } from "./r2-aftermath.js";
-import { evaluateR2Contest } from "./r2-contest.js";
-import type { R2OriginalDice } from "./r2-draft-store.js";
+import { evaluateR2Contest, type R2WeightRuling } from "./r2-contest.js";
+import type { R2ContestRuling, R2OriginalDice, R2ParameterRevision } from "./r2-draft-store.js";
+import { allocateBattleLine, battleMembers, type R2BattleMember } from "./r2-battle-line.js";
 import { assertR2ExposureExclusive } from "./r2-frontage.js";
-import { r2IntensityRules, selectR2Intensity, type R2IntensityFacts } from "./r2-intensity.js";
+import { r2IntensityRules, selectR2Intensity, type R2IntensityFacts, type R2IntensityOverride } from "./r2-intensity.js";
 import { rawR2LossBudget, r2EffectBudget, r2EffectRules } from "./r2-loss-budget.js";
 import { r2ProbabilityRules } from "./r2-probability.js";
+import { assertRetainedR2Debits, recordR2LossInputs, retainedR2Losses, type R2RetainedEffects } from "./r2-retention.js";
+import { verifyR2RetainedExecution } from "./r2-retention-effects.js";
+import { applyR2LossChoices, type R2ControlDirective, type R2EffectAuthority, type R2LossChoice, type R2MotionDirective } from "./r2-effect-rulings.js";
 import { r2SceneRules } from "./r2-scene.js";
 
 const legacy = z.strictObject({ scene: r2SceneRules, probability: r2ProbabilityRules, intensity: r2IntensityRules });
 const dynamic = z.union([legacy.extend({ schemaVersion: z.literal(2), effects: r2EffectRules }), legacy]);
-type SideInput = Pick<R2AftermathSide, "deploymentId" | "actionId"> & { seat: SeatId; evidence: { observedFireFraction: number } };
+export type R2EncounterParty = Pick<R2AftermathSide, "deploymentId" | "actionId"> & { seat: SeatId; evidence: { observedFireFraction: number } };
+type SideInput = R2EncounterParty;
 export interface R2IsolatedEncounter {
   id: string;
   contact: R2AftermathInput["contact"];
-  fire: { basisRef: string; knownSecond: number; separation?: { basisRef: string; atSecond: number } };
+  fire: { basisRef: string; knownSecond: number; reportRef?: string; separation?: { basisRef: string; atSecond: number } };
   scene: Parameters<typeof evaluateR2Contest>[2]["scene"];
   intensity: Pick<R2IntensityFacts, "intent">;
+  ruling?: R2ContestRuling;
+  weightRuling?: R2WeightRuling;
+  intensityOverride?: R2IntensityOverride;
+  organizationRuling?: R2AftermathInput["organizationRuling"];
+  terrainRuling?: { rules: R2IsolatedEncounter["scene"]; adopted: R2IsolatedEncounter["scene"]; authority: R2EffectAuthority };
+  parameterRevision?: R2ParameterRevision;
+  lossRuling?: { chosen: R2LossChoice; authority: R2EffectAuthority };
+  motionRulings?: R2MotionDirective[];
+  controlRulings?: R2ControlDirective[];
   a: SideInput;
   b: SideInput;
+  participants?: Array<R2EncounterParty & { side: "a" | "b"; fromSecond: number; toSecond: number; priority: number; observedSecond: number; basisRef: string }>;
   objectives?: R2AftermathInput["objectives"];
   delay?: R2AftermathInput["delay"];
 }
@@ -55,7 +77,9 @@ function advance(state: OperationalReadiness, rules: ReadinessRules, end: number
 
 /** 合成验收编排；复用冻结原令与工作副本。只写隔离工作区骰稿，绝不写正式指针。 */
 function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrders, closingHour: number,
-  encounters: readonly R2IsolatedEncounter[], draw: (() => number) | undefined, originals: ReadonlyMap<string, R2OriginalDice | undefined>, reviewOnly: boolean) {
+  encounters: readonly R2IsolatedEncounter[], draw: (() => number) | undefined, originals: ReadonlyMap<string, R2OriginalDice | undefined>, reviewOnly: boolean, retentions: ReadonlyMap<string, R2RetainedEffects>,
+  formal?: { config: R2CampaignRules; shares: ReadonlyMap<string, FrozenAirShare>; recon?: ReconTrialConstraints; workspace?: string;
+    replay?: ReturnType<typeof campaignReplayDecisions>; adjudications?: ReturnType<typeof campaignAdjudications> }) {
   const binding = opening.combatRules;
   if (binding?.version !== "R2") return invalid("此入口只接受锁定 R2 的独立合成局");
   const manifest = loadCombatManifest(saveDir, binding);
@@ -67,19 +91,34 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
   if (!parsed.success) return invalid("请核对动态战果规则版本、五档损率和组织度镜像");
   const effectRules = "effects" in parsed.data ? parsed.data.effects : undefined;
   const definitions = loadFormationCombatDefinitions(saveDir, binding);
+  const catalog = readFormationEquipmentCatalog(saveDir, opening.formations);
   const ready = parseReadinessRules(manifest.rules.readiness);
   const tacticRules = parseTacticRules(manifest.rules.tactics);
   const openingDigest = digestOf(opening);
   const receipts = [];
-  const operations = isolatedOperations(manifest.rules.isolatedOperations, opening, frozen, closingHour);
-  const resumed = resumeWithdrawals(structuredClone(opening), frozen, ready, operations.lanes, end);
-  let working = resumed.state;
-  for (const event of verifyContactSequence(encounters, start, end)) {
+  const operations = isolatedOperations(formal ? undefined : manifest.rules.isolatedOperations, opening, frozen, closingHour, formal);
+  const carryOver: ScheduledTravelLeg[] = [];
+  const resumed = resumeWithdrawals(structuredClone(opening), frozen, ready, operations.lanes, end, formal ? row => carryOver.push(row) : undefined);
+  let working = formal ? rewindTravel(resumed.state, carryOver) : resumed.state;
+  const movement = formal && createR2CampaignMovement(working, frozen, formal.config, ready, end, formal.recon,
+    new Map(resumed.receipts.map(row => [row.deploymentId, row])));
+  if (movement) movement.queueTravel(working, carryOver);
+  const scheduled = verifyContactSequence(encounters, start, end)[Symbol.iterator]();
+  for (;;) {
+    const step = movement?.next(working);
+    if (step) working = step.state;
+    const planned = movement ? step?.encounter : scheduled.next().value;
+    if (!planned) break;
+    const event = formal?.adjudications?.apply(planned) ?? planned;
     const contact = { fromSecond: event.contact.fromSecond, toSecond: event.contact.toSecond };
+    const source = formal?.replay?.lookup(event);
+    const retention = source?.retention ?? retentions.get(event.id);
+    const members = battleMembers(event);
     const facts = { intent: event.intensity.intent, reinforcements: 0, exposedFraction: 1 };
-    const level = () => selectR2Intensity(parsed.data.intensity, { ...facts, durationSeconds: contact.toSecond - contact.fromSecond }).level;
+    const level = () => selectR2Intensity(parsed.data.intensity, { ...facts, durationSeconds: contact.toSecond - contact.fromSecond }, event.intensityOverride).level;
     const document = ensureDeploymentDocument(working);
-    const prepare = (side: SideInput, actionKind: "attack" | "defend") => {
+    const prepare = (side: R2BattleMember, frontage: number | undefined, intensity: ReadinessIntensity, targetArmor: number) => {
+      const actionKind = side.side === "a" ? "attack" : "defend";
       const entity = findDeploymentEntity(document, side.deploymentId);
       const decision = frozen.decisions[side.seat];
       const action = decision?.actions?.find(row => row.actionId === side.actionId);
@@ -90,68 +129,93 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
         return invalid("战力、装甲及损失须由编制派生，外部支援缺少任务核销凭据");
       }
       if ("authorized" in side || "route" in side) return invalid("缺少已核验的原令后续机动及可达路线");
-      const execution = operations.execute(side.seat, entity, action.actionId, contact);
-      const scope = { deploymentId: entity.id, engagementId: event.id, fromSecond: contact.fromSecond, toSecond: contact.toSecond };
-      const key = digestOf([event.id, side.actionId]);
-      const atContact = advance(entity.readiness, ready, contact.fromSecond, `hold:${key}`);
+      const scope = { deploymentId: entity.id, engagementId: event.id, fromSecond: side.fromSecond, toSecond: side.toSecond };
+      const execution = operations.execute(side.seat, entity, action.actionId, scope);
+      if (execution.command.withdrawalRoute && scope.toSecond !== contact.toSecond) {
+        const route = execution.command.withdrawalRoute;
+        execution.command.withdrawalRoute = { ...route, path: { ...route.path, fromSecond: contact.toSecond,
+          toSecond: contact.toSecond + route.path.toSecond - route.path.fromSecond } };
+      }
+      const key = digestOf([event.id, side.actionId, entity.id]);
+      const atContact = advance(entity.readiness, ready, scope.fromSecond, `hold:${key}`);
       const card = resolveFrozenTactic(saveDir, action.parameters?.tacticBinding, tacticRules, { campaignId: opening.campaignId, seat: side.seat })?.card ??
         tacticRules.presets.get("balanced")!;
-      const plan = commitmentPlanner({ ...working, deployments: document }, definitions, entity.side, scope);
+      const plan = commitmentPlanner({ ...working, deployments: document }, definitions, entity.side, scope, frontage, catalog);
       const chosen = plan(card);
       const alternatives = { balanced: plan(tacticRules.presets.get("balanced")!), preserve: plan(tacticRules.presets.get("preserve")!) };
       const coefficients = parsed.data.scene.scenes[event.scene][actionKind === "attack" ? "attack" : "defense"];
       const inactive = COMBAT_DIMENSIONS.filter((dim, index) => !coefficients[index] || (dim === "fireSupport" && !side.evidence.observedFireFraction));
-      return (intensity: ReadinessIntensity, targetArmor: number) => {
-        // 首轮预览暂不排除反装甲；后续以对方实际暴露的最低护甲和己方原方案穿甲能力检查。
+      if (!chosen.exposure.length) return undefined;
+      {
+        // 首轮预览暂不排除反装甲；后续以实际暴露的对手检查。
         const antiArmor = targetArmor < Infinity && (parsed.data.scene.blockedFraction < 1 ||
           chosen.penetration.some(group => group.power > 0 && group.penetration >= targetArmor));
         const tactic = settleTacticWindow(atContact, ready, tacticRules, card, { scope, actionId: side.actionId,
           inactive: antiArmor ? inactive : [...inactive, "antiArmor"],
-          pools: chosen.actualPools, chosen, alternatives, intensity });
+          pools: chosen.actualPools, chosen, alternatives, intensity, retainedStock: retention?.execution?.supply?.stock.get(side.deploymentId) });
         const effective = tactic.receipt.fallback ? alternatives[tactic.receipt.fallback.preset] : chosen;
-        if (!tactic.receipt.exposedShares) return invalid("实际投入为零，不能进入交战核损");
+        if (!tactic.receipt.exposedShares) return undefined;
         const commit = () => {
-          entity.readiness = advance(tactic.state, ready, contact.toSecond, `engage:${key}`, { intensity, action: actionKind });
+          execution.paySupport();
+          const result = advanceReadiness(tactic.state, ready, { id: `engage:${key}`, fromSecond: tactic.state.settledSecond,
+            toSecond: scope.toSecond, activity: "engage", intensity, action: actionKind });
+          if (result.status !== "completed") return invalid("战备只能支撑较短交战窗口");
+          entity.readiness = advance(result.state, ready, contact.toSecond, `post-hold:${key}`);
+          return result.supply;
         };
         return { ...execution, atContact, effective, commit, window: { ...scope, support: execution.support,
           observedFireFraction: side.evidence.observedFireFraction, penetration: effective.penetration, receipts: [tactic.receipt] } };
-      };
-    };
-    const attack = prepare(event.a, "attack"), defend = prepare(event.b, "defend");
-    // 回退可能改变实际装甲目标和烈度。先求双方一致的投入方案，工作副本不核销。
-    const preview = () => {
-      let armorA = 0, armorB = 0;
-      const seen = new Set<string>();
-      for (;;) {
-        const intensity = level(), key = `${intensity}:${armorA}:${armorB}`;
-        if (seen.has(key)) return invalid("装甲对位、投入与烈度回退冲突，请复核战术条件");
-        seen.add(key);
-        const a = attack(intensity, armorB), b = defend(intensity, armorA);
-        facts.exposedFraction = (a.window.receipts[0]!.exposedShares + b.window.receipts[0]!.exposedShares) /
-          (a.effective.capacity + b.effective.capacity);
-        const minimum = (party: typeof a) => party.effective.armor.reduce((min, group) =>
-          group.armor > 0 && group.quantity > 0 ? Math.min(min, group.armor) : min, Infinity);
-        const nextA = minimum(a), nextB = minimum(b);
-        if (intensity === level() && armorA === nextA && armorB === nextB) return { a, b };
-        armorA = nextA; armorB = nextB;
       }
     };
-    const { a, b } = preview();
-    assertR2ExposureExclusive([...a.effective.exposure, ...b.effective.exposure]);
-    const episode = reviewIsolatedContact(contact, a, b, ready, event.fire);
-    a.commit(); b.commit();
-    const evaluated = evaluateR2Contest(saveDir, parsed.data, { ...contact, scene: event.scene,
+    // 回退可能改变实际装甲目标和烈度。先求双方一致的投入方案，工作副本不核销。
+    const preview = () => {
+      type Prepared = NonNullable<ReturnType<typeof prepare>>;
+      type Booked = { row: R2BattleMember; shares: number; value: Prepared };
+      let previous: Booked[] | undefined;
+      const seen = new Set<string>();
+      for (;;) {
+        const intensity = level();
+        const booked = (["a", "b"] as const).flatMap(side => allocateBattleLine(members.filter(row => row.side === side), formal?.config.frontage,
+          (row, available) => {
+            const target = (previous ?? []).filter(other => other.row.side !== row.side && other.row.fromSecond < row.toSecond && row.fromSecond < other.row.toSecond)
+              .flatMap(other => other.value.effective.armor).filter(group => group.armor > 0 && group.quantity > 0);
+            const value = prepare(row, available, intensity, previous ? Math.min(...target.map(row => row.armor)) : 0);
+            return value && { shares: value.window.receipts[0]!.exposedShares, value };
+          }));
+        const shape = (rows: Booked[]) => digestOf(rows.map(row => [row.row, row.shares, row.value.effective.armor, row.value.window.receipts]));
+        const key = `${intensity}:${shape(booked)}`;
+        const exposures = booked.reduce((sum, item) => sum + item.shares * (item.row.toSecond - item.row.fromSecond), 0);
+        const total = booked.reduce((sum, item) => sum + item.value.effective.capacity * (item.row.toSecond - item.row.fromSecond), 0);
+        facts.exposedFraction = total ? exposures / total : 0;
+        facts.reinforcements = Math.max(0, booked.length - 2);
+        if (previous && intensity === level() && shape(previous) === shape(booked)) return booked;
+        if (seen.has(key)) return invalid("装甲对位、投入与烈度回退冲突，请复核战术条件");
+        seen.add(key);
+        previous = booked;
+      }
+    };
+    const booked = preview();
+    const a = booked.find(item => item.row.deploymentId === event.a.deploymentId)?.value;
+    const b = booked.find(item => item.row.deploymentId === event.b.deploymentId)?.value;
+    if (!a || !b) return invalid("R2_FRONTAGE_LEAD_NOT_EXPOSED");
+    assertR2ExposureExclusive(booked.flatMap(row => row.value.effective.exposure));
+    const episode = reviewIsolatedContact({ fromSecond: contact.fromSecond, toSecond: Math.min(a.window.toSecond, b.window.toSecond) }, a, b, ready, event.fire);
+    const paidSupply = new Map(booked.map(item => [item.row.deploymentId, item.value.commit()]));
+    const windows = (side: "a" | "b") => booked.filter(item => item.row.side === side).map(({ value }) => ({ ...value.window,
+      facing: side === "a" ? b.effective.armor : a.effective.armor, exposedArmor: value.effective.armor }));
+    const evaluated = evaluateR2Contest(formal?.workspace ?? saveDir, parsed.data, { ...contact, scene: event.scene,
       anchor: { campaignId: opening.campaignId, openingSecond: start, openingDigest, rulesDigest: binding.digest, engagementId: event.id },
-      exchangedFire: true, defending: true, a: { posture: "attack", windows: [{ ...a.window, facing: b.effective.armor }] },
-      b: { posture: "defense", windows: [{ ...b.window, facing: a.effective.armor }] }, intensity: facts }, draw, originals.get(event.id), reviewOnly);
+      exchangedFire: true, defending: true, a: { posture: "attack", windows: windows("a") }, b: { posture: "defense", windows: windows("b") },
+      grouped: booked.length > 2 || booked.some(({ row }) => row.fromSecond !== contact.fromSecond || row.toSecond !== contact.toSecond),
+      intensity: facts, override: event.intensityOverride, ruling: event.ruling ?? source?.ruling, weightRuling: event.weightRuling,
+      parameterRevision: event.parameterRevision }, draw, source?.inherited ?? originals.get(event.id), reviewOnly);
     if (evaluated.status !== "contest") return invalid("没有成立的共同战果，请重新核对合成事件输入");
     const effects = r2EffectBudget(evaluated.dice.outcome, effectRules);
-    const pools = (["a", "b"] as const).flatMap(side => {
-      const from = event[side];
-      const { effective: plan, window } = side === "a" ? a : b;
+    const pools = booked.flatMap(({ row, value }) => {
+      const { effective: plan, window } = value;
       const paid = window.receipts[0]!;
       const duration = contact.toSecond - contact.fromSecond;
-      const seconds = duration - paid.reservedSeconds;
+      const seconds = row.toSecond - row.fromSecond - paid.reservedSeconds;
       const raw = rawR2LossBudget(plan.losses.map((pool, index) => {
         const group = pool.focusGroup;
         const original = plan.lossBudget[group];
@@ -159,42 +223,95 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
         const focusWeight = paid.lossBudget[group]! / original;
         return { id: String(index), categoryFactor: 1, focusWeight,
           exposure: pool.sources.reduce((sum, row) => sum + row.exposedCount, 0) * seconds / duration };
-      }), effects[side].lossRate, evaluated.intensity.multiplier);
-      return plan.losses.map((pool, index) => ({ deploymentId: from.deploymentId, equipmentId: pool.equipmentId,
+      }), effects[row.side].lossRate, evaluated.intensity.multiplier);
+      return plan.losses.map((pool, index) => ({ deploymentId: row.deploymentId, equipmentId: pool.equipmentId,
         sources: pool.sources.map(row => ({ ...row, exposedShareSeconds: row.exposedCount * seconds })), amount: raw[String(index)]! }));
     });
-    const loss = applyR2SharedLossBatch({ ...working, deployments: document }, { eventId: evaluated.dice.record.digest, atSecond: contact.toSecond, pools });
+    const parties = new Map(booked.map(item => [item.row.deploymentId, item.row.side]));
+    const adoptedPools = applyR2LossChoices(retainedR2Losses(retention, pools, parties), parties, event.lossRuling?.chosen);
+    const loss = applyR2SharedLossBatch({ ...working, deployments: document }, { eventId: evaluated.dice.record.digest, atSecond: contact.toSecond, pools: adoptedPools }, catalog);
+    assertRetainedR2Debits(retention, loss.receipts);
+    const motion = [...(event.motionRulings ?? []), ...(retention?.execution?.motion ?? [])];
+    const motionRulings = new Map(motion.map(row => {
+      const unit = findDeploymentEntity(document, row.deploymentId);
+      if (!unit || !parties.has(row.deploymentId)) return invalid("R2_EFFECT_MOTION_SOURCE_CONFLICT");
+      return [row.deploymentId, bindR2MotionDirective(row, operations.lanes, unit, contact.toSecond)];
+    }));
+    if (motion.length !== motionRulings.size) return invalid("R2_EFFECT_MOTION_SOURCE_CONFLICT");
+    const controlRulings = [...(event.controlRulings ?? []), ...(retention?.execution?.control ?? [])];
+    const objectives = [...event.objectives ?? []];
+    for (const choice of controlRulings) if (!objectives.some(row => row.id === choice.objectiveId)) {
+      const target = formal?.config.objectives.find(row => row.id === choice.objectiveId);
+      if (!target) return invalid("R2_EFFECT_CONTROL_TARGET_UNKNOWN");
+      objectives.push({ ...target, claimants: [] });
+    }
+    const trail: ScheduledTravelLeg[] = [];
     const result = applyR2Aftermath(loss.state, ready, { dice: evaluated.dice.record, effects: effectRules, contact, roundEndSecond: end,
-      a: a.command, b: b.command, objectives: event.objectives, delay: event.delay });
+      a: a.command, b: b.command, reinforcements: booked.filter(item => item.value !== a && item.value !== b)
+        .map(({ row, value }) => ({ ...value.command, side: row.side })),
+      objectives, delay: event.delay, organizationRuling: event.organizationRuling, motionRulings, controlRulings,
+      retainedOrganization: retention?.organization },
+      (state, deploymentId, proofRef) => { reassessLane(state, operations.lanes, deploymentId, proofRef, true); },
+      movement ? leg => trail.push(leg) : undefined);
     const { state, ...effectsReceipt } = result;
     working = state;
-    for (const motion of Object.values(effectsReceipt.motion)) {
-      if (motion.ended > contact.toSecond) reassessLane(working, operations.lanes, motion.deploymentId, motion.proofRef, motion.status === "finished");
+    movement?.settle(event, working, result.outcome, new Set(booked.map(item => item.row.deploymentId)));
+    const motions = [...Object.values(effectsReceipt.motion), ...(effectsReceipt.reinforcementMotion ?? [])];
+    for (const motion of motions) {
+      if (motion.ended <= contact.toSecond) continue;
+      const lastLeg = motion.legs?.filter(leg => leg.toSecond > leg.fromSecond).at(-1);
+      reassessLane(working, operations.lanes, motion.deploymentId, motion.proofRef, lastLeg?.arrived ?? (motion.status === "finished"));
     }
-    receipts.push({ contest: event.id, contact, episode, fire: event.fire, support: [...a.support, ...b.support],
-      commitments: [a.window.receipts[0]!, b.window.receipts[0]!], dice: evaluated.dice.record,
-      intensity: evaluated.intensity, losses: loss.receipts, effects: effectsReceipt });
+    if (movement && trail.length) {
+      working = rewindTravel(working, trail);
+      movement.queueTravel(working, trail);
+    }
+    const ordered = [a, b, ...booked.map(item => item.value).filter(row => row !== a && row !== b)];
+    const commitments = ordered.map(row => row.window.receipts[0]!);
+    const supply = { stock: commitments.map(row => row.stock), engagement: commitments.map(row => paidSupply.get(row.scope.deploymentId)!),
+      movement: motions.map(row => row.supply ?? []) };
+    verifyR2RetainedExecution(retention?.execution, { contact, effects: effectsReceipt, supply, commitments });
+    receipts.push({ contest: event.id, contact, episode, fire: event.fire, support: ordered.flatMap(row => row.support),
+      ...(event.participants ? { participants: members.map(member => ({ ...member, exposure: booked.find(item => item.row.deploymentId === member.deploymentId)?.row &&
+        booked.filter(item => item.row.deploymentId === member.deploymentId).map(item => ({ fromSecond: item.row.fromSecond, toSecond: item.row.toSecond, shares: item.shares }))[0] })) } : {}),
+      commitments, supply, dice: evaluated.dice.record,
+      intensity: evaluated.intensity, ...(event.terrainRuling ? { terrainRuling: event.terrainRuling } : {}),
+      ...(event.lossRuling ? { lossRuling: event.lossRuling } : {}), ...(event.weightRuling ? { weightSelection: evaluated.weightSelection } : {}),
+      ...(a.effective.selection.ruling || b.effective.selection.ruling ? { powerSelections: [a.effective.selection, b.effective.selection] } : {}),
+      lossInputs: recordR2LossInputs(adoptedPools), ...(retention ? { retention: { ...retention.choice, sourceId: retention.sourceId,
+        sourceRoundDigest: retention.sourceRoundDigest } } : {}),
+      ...(retention || event.lossRuling ? { ruleLossInputs: recordR2LossInputs(pools) } : {}), losses: loss.receipts, effects: effectsReceipt });
   }
+  formal?.replay?.finish();
+  formal?.adjudications?.finish();
   const document = ensureDeploymentDocument(working);
   for (const entity of document.entities) if (entity.readiness) entity.readiness = advance(entity.readiness, ready, end, `end:${digestOf([openingDigest, entity.id])}`);
   return { kind: "r2-isolated" as const, campaignId: opening.campaignId, openingDigest, openingHour: opening.hour, ordersDigest: frozen.digest,
     decisionsDigest: digestOf(frozen.decisions), rulesDigest: binding.digest, closingHour,
     candidateState: { ...working, deployments: document, hour: closingHour }, receipts,
-    ...(resumed.receipts.length ? { withdrawals: resumed.receipts } : {}) };
+    ...(resumed.receipts.length ? { withdrawals: resumed.receipts } : {}),
+    ...(movement ? { execution: { movements: movement.movements, actions: movement.receipts(working) } } : {}) };
+}
+
+export function runR2CampaignGround(saveDir: string, opening: CampaignState, frozen: FrozenOrders, closingHour: number,
+  config: R2CampaignRules, shares: ReadonlyMap<string, FrozenAirShare>, recon: ReconTrialConstraints | undefined, reviewOnly: boolean,
+  workspace?: string, replay?: ReturnType<typeof campaignReplayDecisions>, adjudications?: ReturnType<typeof campaignAdjudications>) {
+  return computeRound(saveDir, opening, frozen, closingHour, [], undefined, new Map(), reviewOnly, new Map(), { config, shares, recon, workspace, replay, adjudications });
 }
 
 export type R2IsolatedRound = ReturnType<typeof computeRound> & {
-  replayEvidence?: { sourceNodeId: string; sourceRoundDigest: string; lineageDigest: string };
+  replayEvidence?: { sourceNodeId: string; sourceRoundDigest: string; lineageDigest: string; retentionDigest?: string };
 };
 // 复核依据与待审对象分离，不向候选序列化期初、私令或本机路径。
 const reviews = new WeakMap<R2IsolatedRound, () => R2IsolatedRound>();
 export function runR2IsolatedRound(saveDir: string, opening: CampaignState, frozen: FrozenOrders, closingHour: number,
   encounters: readonly R2IsolatedEncounter[], draw?: () => number, original?: (event: R2IsolatedEncounter) => R2OriginalDice | undefined,
-  replayEvidence?: R2IsolatedRound["replayEvidence"]): R2IsolatedRound {
+  replayEvidence?: R2IsolatedRound["replayEvidence"], retention: ReadonlyMap<string, R2RetainedEffects> = new Map()): R2IsolatedRound {
   const source = structuredClone({ opening, frozen, encounters, replayEvidence });
   const originals = new Map(encounters.map(event => [event.id, structuredClone(original?.(event))]));
+  const retained = structuredClone(new Map(retention));
   const calculate = (reviewOnly: boolean) => ({
-    ...computeRound(saveDir, source.opening, source.frozen, closingHour, source.encounters, reviewOnly ? undefined : draw, originals, reviewOnly),
+    ...computeRound(saveDir, source.opening, source.frozen, closingHour, source.encounters, reviewOnly ? undefined : draw, originals, reviewOnly, retained),
     ...(source.replayEvidence ? { replayEvidence: source.replayEvidence } : {}),
   });
   const result = structuredClone(calculate(false));

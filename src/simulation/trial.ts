@@ -12,6 +12,11 @@ import { transitionFacilities } from "./facilities.js";
 import { runGroundPhase } from "./ground-phase.js";
 import { runStrikePhase } from "./strike-phase.js";
 import { resolveTrialRecon } from "./trial-recon.js";
+import { approvedShares } from "../orders/air-orders.js";
+import { campaignAdjudications } from "./r2-campaign-adjudication.js";
+import { campaignReplayDecisions, type R2CampaignReplaySource } from "./r2-campaign-replay.js";
+import { groundR2, type R2TrialSummary } from "./r2-ground-phase.js";
+import { computeResultDigest, markVerifiedR2Trial } from "./signing.js";
 import { runR1Trial } from "./r1-trial.js";
 import { safeCombatLogBinding, selectCombatRules } from "./combat-selection.js";
 import { asTrialError, createPhaseRunner } from "./phase-runner.js";
@@ -46,6 +51,9 @@ export interface RunTrialOptions {
   /** 只读预演可解析规则资源，不建立原骰或裁判草稿。 */
   resourceRoot?: string;
   draftStore?: import("./r1-draft-store.js").R1DraftStore;
+  /** 独立审签重算或只读预演不得补造骰稿。 */
+  r2ReviewOnly?: boolean;
+  r2ReplaySource?: R2CampaignReplaySource;
 }
 
 function countSummary(
@@ -129,7 +137,8 @@ export function runTrial(
       options.reconPublication,
       options.reconConstraints,
     );
-    const working = resolved.working;
+    let working = resolved.working;
+    if (selected.r2 && !options.reconPublication) throw new TrialError("RECON_VERSION_MISMATCH", "summary", "R2 试算必须绑定已发布前置侦察节点");
     const reconciler = resolved.constraints;
     const events: TrialEvent[] = [];
 
@@ -145,7 +154,8 @@ export function runTrial(
     });
 
     const phase3A = runPhase("3A", () => {
-      const outcome = runAirPhase(referee, working, window, {
+      const airReferee = selected.r2 ? { ...referee, air: { ...referee.air, shares: approvedShares(frozenOrders) } } : referee;
+      const outcome = runAirPhase(airReferee, working, window, {
         ...(reconciler
           ? {
               reconConsumedEffectiveSorties: reconciler.reconConsumedEffectiveSorties,
@@ -159,7 +169,18 @@ export function runTrial(
     const shareIndex = new Map<string, FrozenAirShare>();
     for (const share of phase3A.outcome.shares) shareIndex.set(share.shareId, share);
 
+    let r2: R2TrialSummary | undefined;
     const phase3B = runPhase("3B", () => {
+      if (selected.r2) {
+        if (referee.r2Replay && !options.r2ReplaySource) throw new TrialError("INVALID_REFEREE_INPUT", "3B", "重推选择必须绑定已核对的来源节点");
+        const replay = options.r2ReplaySource && campaignReplayDecisions(options.r2ReplaySource, referee.r2Replay, frozenOrders);
+        const settled = groundR2((options.saveDir ?? options.resourceRoot)!, working, frozenOrders, window, selected.r2, shareIndex,
+          reconciler, options.r2ReviewOnly === true || !options.saveDir, options.r2ReplaySource?.draftWorkspace, replay, campaignAdjudications(referee.r2Adjudications));
+        working = settled.state;
+        r2 = settled.summary;
+        recordGroundEvents(events, settled.outcome);
+        return settled.outcome;
+      }
       const outcome = runGroundPhase(working, referee, window, shareIndex, {
         ...(reconciler?.decisionEffectiveHour !== undefined
           ? { decisionEffectiveHour: reconciler.decisionEffectiveHour }
@@ -210,6 +231,7 @@ export function runTrial(
       phases: [phase3A, phase3B, phase3C],
       candidateState: working,
       ...(selected.audit ? { combatAdjudication: selected.audit } : {}),
+      ...(r2 ? { r2, rulesVersion: "R2", rulesDigest: referee.rulesDigest } : {}),
       events,
     };
     const counts = countSummary(phase3A.outcome, phase3B.outcome, phase3C.outcome);
@@ -237,4 +259,15 @@ export function runTrial(
     });
     throw trialError;
   }
+}
+
+/** 首次签署和正式写入各自从期初、原令和已发布侦察重算，不生成新骰稿。 */
+export function verifyR2Trial(saveDir: string, opening: CampaignState, frozen: FrozenOrders, referee: RefereeInput,
+  candidate: TrialResult, publication?: ReconPublication, r2ReplaySource?: R2CampaignReplaySource) {
+  if (candidate.rulesVersion !== "R2") return;
+  const expected = runTrial(opening, frozen, referee, { saveDir, r2ReviewOnly: true, reconPublication: publication, trialId: candidate.trialId, r2ReplaySource });
+  if (computeResultDigest(expected) !== computeResultDigest(candidate)) {
+    throw new TrialError("RULES_DIGEST_MISMATCH", "summary", "R2 审签复算与候选执行记录不符");
+  }
+  markVerifiedR2Trial(candidate);
 }

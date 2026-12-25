@@ -1,0 +1,16 @@
+:root { color-scheme:dark; font:16px/1.5 system-ui,sans-serif; background:#12232d; color:#ecf2f3 }
+body { max-width:70rem; margin:auto; padding:1rem }
+a { color:#83e6e5 }
+form { border:1px solid #54717a; border-radius:.45rem; padding:1rem; margin:1rem 0 }
+label { display:block; margin:.5rem 0 }
+button,input,select,textarea { font:inherit; max-width:100%; box-sizing:border-box }
+button { margin:.25rem; padding:.35rem .7rem }
+input:not([type=checkbox]),textarea,select { display:block; width:min(100%,40rem); border:1px solid #54717a; padding:.35rem; border-radius:.25rem }
+#nodes { max-height:16rem; overflow:auto; padding:.5rem; border:1px solid #54717a }
+#nodes label { border-bottom:1px solid #54717a }
+fieldset { min-width:0 }
+#status,#affected { overflow-wrap:anywhere }
+#dimensions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr)); gap:.5rem }
+pre { white-space:pre-wrap; overflow-wrap:anywhere }
+[hidden] { display:none !important }
+@media (max-width:480px) { body { padding:.55rem } form { padding:.65rem } }

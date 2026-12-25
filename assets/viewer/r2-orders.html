@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DashToFulda · R2 席位原令</title><link rel="stylesheet" href="/tactics.css">
+</head><body>
+<header><a href="/">返回工作台</a><h1>R2 席位原令</h1></header>
+<form id="connect">
+  <label>席位<input id="seat" placeholder="blue:fulda" required></label>
+  <label>本席凭据<input id="token" type="password" autocomplete="off" required></label>
+  <button>读取本席</button><button id="disconnect" type="button">断开</button>
+</form>
+<p id="status" role="status" aria-live="polite"></p>
+<form id="orders" hidden>
+  <h2>登记一项原令</h2><p>先登记版本，再确认入队。确认后，由主持人统一冻结。</p>
+  <label>部署<select id="unit" required></select></label>
+  <label>事项<select id="kind"><option value="move">机动</option><option value="defend">驻守</option><option value="screen">牵制</option></select></label>
+  <label id="route-field">路线或目的地<select id="route"></select></label>
+  <label>本次战术<select id="tactic"></select></label>
+  <label>接战授权<select id="authorization"><option value="self-defense">自卫</option><option value="avoid">避战</option><option value="screen">牵制</option><option value="active">积极接战</option></select></label>
+  <label id="fire-field" hidden><input id="fire" type="checkbox">申请规则包允许的有限牵制</label>
+  <button id="record">登记候选</button><button id="confirm" type="button" disabled>确认当前候选</button>
+  <p id="receipt" aria-live="polite"></p>
+</form>
+<form id="export" hidden>
+  <label>战报期初 H+<input id="hour" type="number" min="0" step="1" required></label>
+  <button>核对正式回执</button><button id="download" type="button" disabled>导出经核对的回执</button>
+  <pre id="report" aria-live="polite"></pre>
+</form>
+<script type="module" src="/r2-orders.js"></script>
+</body></html>

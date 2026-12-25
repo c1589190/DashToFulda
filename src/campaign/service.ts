@@ -23,7 +23,7 @@ import {
   type ScenarioRound,
 } from "../scenario/index.js";
 import {
-  runTrial,
+  runTrial, verifyR2Trial,
 } from "../simulation/trial.js";
 import {
   signTrial,
@@ -222,6 +222,9 @@ export function executeScenarioRound(
       `轮次输入时钟 ${round.turn} 与正式期初 ${state.hour} 不一致`,
     );
   }
+  if (state.combatRules?.version === "R2" && (!options.gmSigner?.id || options.gmSigner.id === "gm-synthetic")) {
+    throw new Error("RULES_NOT_READY：R2 发布必须使用主持人授权的正式战役服务");
+  }
   const reconOutcome = round.recon
     ? ensureReconPublication(state, saveDir, round, options, logger)
     : undefined;
@@ -261,6 +264,7 @@ export function executeScenarioRound(
     saveDir,
   });
   const signer: GmSigner = options.gmSigner ?? { id: "gm-synthetic", role: "gm" };
+  verifyR2Trial(saveDir, state, frozenOrders, refereeInput, result, reconPublication);
   const signature = signTrial(result, signer, options.now, logger);
   const commit = commitTrial({
     saveDir,

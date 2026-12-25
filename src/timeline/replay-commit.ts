@@ -3,6 +3,8 @@ import type { CampaignState } from "../model/campaign.js";
 import { verifyFrozenOrders, type FrozenOrders } from "../orders/index.js";
 import { verifyReconPublication, type ReconPublication, type FrozenReconOrders, type ReconRefereeInput } from "../reconnaissance/index.js";
 import { verifySignature, type GmSignature } from "../simulation/signing.js";
+import { verifyR2Trial } from "../simulation/trial.js";
+import type { R2CampaignReplaySource } from "../simulation/r2-campaign-replay.js";
 import { verifyCombatCommit } from "../simulation/combat-selection.js";
 import type { RefereeInput, TrialResult } from "../simulation/types.js";
 import type { StoredPhaseResult, RoundHistoryFile } from "../storage/types.js";
@@ -30,6 +32,7 @@ export interface ReplayRoundCommitInput {
   signature: GmSignature;
   trialId: string;
   reconPublication?: ReconPublication;
+  r2ReplaySource?: R2CampaignReplaySource;
   frozenRecon?: FrozenReconOrders;
   reconRefereeInput?: ReconRefereeInput;
   now: string;
@@ -166,6 +169,7 @@ export function commitReplayRound(
   } else if (boundFrozenOrders.reconDigest || input.reconPublication) {
     throw new RuntimeError("INPUT_MISMATCH", "分支试算无侦察绑定却提供侦察记录");
   }
+  verifyR2Trial(deps.saveDir, openingState, boundFrozenOrders, refereeInput, result, input.reconPublication, input.r2ReplaySource);
   const expectedParent = replay.steps
     .filter((item) => item.stepIndex < step.stepIndex && item.status === "committed")
     .sort((a, b) => b.stepIndex - a.stepIndex)[0]?.nodeId ?? replay.startNodeId;
@@ -215,6 +219,7 @@ export function commitReplayRound(
     ...(result.rulesVersion ? { rulesVersion: result.rulesVersion } : {}),
     ...(result.rulesDigest ? { rulesDigest: result.rulesDigest } : {}),
     ...(result.r1 ? { r1: result.r1 } : {}),
+    ...(result.r2 ? { r2: result.r2 } : {}),
   };
   const nodeId = `node-${digestOf({
     campaignId: result.campaignId,

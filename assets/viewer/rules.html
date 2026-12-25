@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DashToFulda · 战役规则配置</title><link rel="stylesheet" href="/tactics.css">
+</head>
+<body>
+  <header><a href="/">返回工作台</a><h1>战役规则配置</h1></header>
+  <p id="status" role="status">读取当前战局的锁定版本…</p>
+  <form id="draft" hidden>
+    <label>新局配置草案<textarea id="selection" rows="20" spellcheck="false"></textarea></label>
+    <p>编辑可复制的规则包、装备和人员定义；预览不会更改当前规则或存档。</p>
+    <button>验证草案</button><button type="button" id="export" disabled>导出已验证配置</button>
+    <pre id="result" aria-live="polite"></pre>
+    <fieldset id="template-editor" hidden>
+      <legend>批量调整六维模板</legend>
+      <label>模板<select id="template"></select></label>
+      <p id="affected"></p>
+      <div id="dimensions"></div>
+      <button type="button" id="write-template">写入新局草案</button>
+      <button type="button" id="reset-template">放弃未写入调整</button>
+    </fieldset>
+    <button type="button" id="reload-template">从草案载入模板</button>
+  </form>
+  <script type="module" src="/rules.js"></script>
+</body>
+</html>

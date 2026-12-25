@@ -90,7 +90,8 @@ export function chooseR2Route(input: {
   const atHour = input.decisionSecond / 3600;
   const threats = weight === 0 ? [] : queryIntelligence(input.state, {
     side: seatSide(input.seat), seat: input.seat, atHour,
-  }).reports.filter(report => report.status === "active" && !report.expired && report.identification !== "false");
+  }).reports.filter(report => report.status === "active" && !report.expired && report.identification !== "false" &&
+    report.deliveredAtHour !== null && report.deliveredAtHour <= atHour && report.observedAtHour <= atHour);
   const risk = (lane: R2RouteLane): number => {
     const point = lane.exposurePoint;
     if (!point) return 0;

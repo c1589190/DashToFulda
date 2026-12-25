@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DashToFulda · 战术工坊</title><link rel="stylesheet" href="/tactics.css">
+</head>
+<body>
+  <header><a href="/">返回工作台</a><h1>战术工坊</h1></header>
+  <form id="connect">
+    <label>席位<input id="seat" type="text" placeholder="blue:fulda" required></label>
+    <label>席位凭据<input id="token" type="password" autocomplete="off" required></label>
+    <button>读取所辖战术</button><button id="disconnect" type="button">断开</button>
+  </form>
+  <p id="status" role="status"></p>
+  <form id="workshop" hidden>
+    <h2>辖区部队与继承</h2><p>勾选一支或多支部队。必用战术优先；单项命令仍按剧本授权选择。</p>
+    <div id="nodes"></div>
+    <button id="power" type="button">查询已选部署六维</button><pre id="power-summary" aria-live="polite"></pre>
+    <h2>变更预览</h2>
+    <label>应用方式<select id="mode"><option value="preset">选择预设</option><option value="custom">自定义卡片</option><option value="inherit">恢复自动继承</option></select></label>
+    <label id="preset-label">预设<select id="preset"></select></label>
+    <div id="custom" hidden>
+      <button id="copy" type="button">复制已选部队的自定义卡片</button>
+      <label>友席授权的版本<select id="shared"></select></label><button id="copy-shared" type="button">复制为本席草案</button>
+      <fieldset><legend>将本次版本分享给友席（可选）</legend><div id="peers"></div></fieldset>
+      <label>声明式卡片 JSON<textarea id="source" rows="8" spellcheck="false" placeholder='{"id":"exercise-card","reserve":20}'></textarea></label>
+    </div>
+    <button id="preview">核对参数及费用</button><button id="apply" type="button" disabled>确认应用</button>
+    <pre id="result" aria-live="polite"></pre>
+  </form>
+  <script type="module" src="/tactics.js"></script>
+</body>
+</html>

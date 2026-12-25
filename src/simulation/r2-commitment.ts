@@ -1,6 +1,8 @@
+import { combatPowerForCommitment, pendingOrActivePowerRuling, selectCombatPower } from "../deployment/combat-power-ruling.js";
 import { formationCombatView } from "../deployment/combat-power.js";
 import type { R2SharedLossPool } from "../deployment/r2-shared-loss.js";
 import { directCombatContribution, type ArmorGroup, type PenetrationGroup } from "../formations/combat-contribution.js";
+import type { EquipmentCatalog } from "../formations/equipment.js";
 import type { FormationCombatDefinitions } from "../formations/combat-definition.js";
 import type { CampaignState } from "../model/campaign.js";
 import type { Side } from "../model/types.js";
@@ -14,9 +16,9 @@ function invalid(): never { throw new ReadinessError("NEEDS_RULING", "缺少可�
 
 /** 隔离算例以一人为一份；仅接纳整窗在场的部署。按实际人数重算完整车组，不能按比例制造半辆车。 */
 export function commitmentPlanner(state: CampaignState, definitions: FormationCombatDefinitions, side: Side,
-  scope: TacticSettlementInput["scope"]) {
+  scope: TacticSettlementInput["scope"], frontage?: number, catalog?: EquipmentCatalog) {
   const { engagementId, deploymentId, fromSecond, toSecond } = scope;
-  const view = formationCombatView(state, deploymentId, definitions, { scope: "deployed" });
+  const view = formationCombatView(state, deploymentId, definitions, { scope: "deployed", catalog });
   if (!view.trainedPower || view.gaps.length || view.deploymentId !== deploymentId) return invalid();
   const nodes = new Map(state.formations.nodes.map(node => [node.id, node]));
   const accounts = new Map(view.contributions.map(row => [row.nodeId, row]));
@@ -25,9 +27,15 @@ export function commitmentPlanner(state: CampaignState, definitions: FormationCo
     group: row.armorGroups.length ? "armor" : "infantry", arrivedSecond: fromSecond, deployedSecond: fromSecond, releaseSecond: toSecond,
   }));
   const capacity = pools.reduce((sum, row) => sum + row.shares, 0);
+  const ruling = pendingOrActivePowerRuling(state, deploymentId, fromSecond / 3600);
+  const active = ruling && ruling.fromHour * 3600 < toSecond &&
+    (ruling.engagementId === undefined || ruling.engagementId === engagementId) ? ruling : undefined;
+  if (active && (active.fromHour * 3600 > fromSecond || (active.untilHour !== undefined && active.untilHour * 3600 < toSecond))) return invalid();
+  const selection = selectCombatPower(view.trainedPower, active);
   return (card: CompiledTactic) => {
+    const allowed = Math.min(capacity, frontage ?? capacity);
     const { exposure } = allocateR2Frontage({ engagementId, window: scope, pools: bindTacticFrontage(pools, card),
-      steps: (["red", "blue"] as const).map(color => ({ side: color, atSecond: fromSecond, frontage: capacity, admit: capacity })) });
+      steps: (["red", "blue"] as const).map(color => ({ side: color, atSecond: fromSecond, frontage: allowed, admit: capacity })) });
     if (!capacity) return invalid();
     const lossBudget: Record<string, number> = {};
     const losses = new Map<string, { equipmentId?: string; focusGroup: string; sources: Array<R2SharedLossPool["sources"][number]> }>();
@@ -37,7 +45,7 @@ export function commitmentPlanner(state: CampaignState, definitions: FormationCo
       const equipment = Object.fromEntries(account.equipment.map(row => [row.equipmentId,
         { status: "known" as const, value: Math.floor(row.operable * shares / account.personnel!) }]));
       const actual = directCombatContribution({ ...node, direct: { personnel: { status: "known", value: shares }, equipment } },
-        definitions, { training: account.training });
+        definitions, { training: account.training, catalog });
       if (!actual.trainedPower || actual.gaps.length) return invalid();
       armor.push(...actual.armorGroups);
       penetration.push(...actual.penetrationGroups);
@@ -54,8 +62,9 @@ export function commitmentPlanner(state: CampaignState, definitions: FormationCo
       expose(shares, "infantry");
       for (const item of actual.equipment) expose(item.operable,
         actual.armorGroups.some(row => row.equipmentId === item.equipmentId) ? "armor" : "equipment", item.equipmentId);
-      return { poolId, deploymentId, shares, power: actual.trainedPower, lossGroups: [...lossGroups] };
+      const power = active ? combatPowerForCommitment(selection.rules, selection.adopted, actual.trainedPower, shares / capacity) : actual.trainedPower;
+      return { poolId, deploymentId, shares, power, lossGroups: [...lossGroups] };
     });
-    return { capacity, exposure, actualPools, armor, penetration, losses: [...losses.values()], lossBudget };
+    return { capacity, exposure, actualPools, armor, penetration, losses: [...losses.values()], lossBudget, selection };
   };
 }

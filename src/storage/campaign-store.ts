@@ -304,6 +304,10 @@ export function parseRoundHistory(
       throw new CommitError("STORAGE_READ_ERROR", "轮次历史侦察裁定时窗不一致");
     }
   }
+  if ((history.rulesVersion === "R2" || history.r2) &&
+      (!history.refereeInput || digestOf(history.refereeInput) !== history.refereeDigest)) {
+    throw new CommitError("STORAGE_READ_ERROR", "R2 轮次裁判输入与已签署依据不一致");
+  }
   history.stateAfter = hydrateState(saveDir, history.stateAfter);
   if (history.reconPublication?.result) {
     const { result } = history.reconPublication;
@@ -326,6 +330,7 @@ export function parseRoundHistory(
     ...(history.rulesVersion ? { rulesVersion: history.rulesVersion } : {}),
     ...(history.rulesDigest ? { rulesDigest: history.rulesDigest } : {}),
     ...(history.r1 ? { r1: history.r1 } : {}),
+    ...(history.r2 ? { r2: history.r2 } : {}),
   });
   if (expected !== history.digest) {
     throw new CommitError("STORAGE_READ_ERROR", "轮次历史摘要不一致");

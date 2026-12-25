@@ -1,3 +1,4 @@
+import { r2ReplaySelection } from "../simulation/r2-campaign-replay.js";
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { DecisionRuntimeService } from "../runtime/service.js";
@@ -48,6 +49,7 @@ export function registerTimelineTools(
       inputSchema: {
         nodeId: id,
         includeState: z.boolean().optional(),
+        includeR2Review: z.boolean().optional(),
       },
     },
     async (args) => run((principal) => service.getTimelineNode(principal, args)),
@@ -119,6 +121,9 @@ export function registerTimelineTools(
       ),
   );
 
+  server.registerTool("timeline_preview_r2_retention", { description: "主持人只读检查 R2 原战果、保留范围与目标期初余额依赖。",
+    inputSchema: { branchId: id, sourceNodeId: id, selection: r2ReplaySelection } },
+    async args => run(principal => service.previewTimelineR2Retention(principal, args)));
   server.registerTool(
     "timeline_start_replay",
     {
@@ -130,6 +135,7 @@ export function registerTimelineTools(
         branchId: z.string().optional(),
         sourceBranchId: z.string().optional(),
         targetNodeId: id,
+        r2Selections: z.array(z.strictObject({ openingHour: z.number().nonnegative(), selection: r2ReplaySelection })).max(200).optional(),
         expectedVersion: z.number().int().optional(),
         expectedHeadNodeId: z.string().optional(),
       },

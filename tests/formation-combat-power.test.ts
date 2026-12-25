@@ -4,8 +4,11 @@ import { join } from "node:path";
 import test from "node:test";
 import { directCombatContribution } from "../src/formations/combat-contribution.js";
 import { defineFormationCombat } from "../src/formations/combat-definition.js";
+import { normalizeEquipmentCatalog } from "../src/formations/equipment.js";
+import { writeStateResources } from "../src/storage/resources.js";
 import { addTrainedPersonnel, resolveFormationTraining } from "../src/formations/combat-training.js";
 import type { FormationDocument, FormationNode, FormationTree } from "../src/formations/model.js";
+import { changeCombatPowerRuling } from "../src/deployment/combat-power-ruling.js";
 import { formationCombatView, readFormationCombatView } from "../src/deployment/combat-power.js";
 import { applyLoss } from "../src/deployment/ledger.js";
 import { reattachFormation } from "../src/deployment/state-ops.js";
@@ -115,6 +118,24 @@ test("实际部署按直属来源去重，独立旅 18+9，归建及已知战损
   assert.equal(Number(formationCombatView(joined, "d", definitions, { scope: "ideal" }).trainedPower!.antiArmor.toFixed(2)), 2790.72);
 });
 
+test("锁定剧本目录将装备别名解析为同一直属余额与战力；缺失资源不静默猜测", () => {
+  const saveDir = makeTempDir("locked-r2-equipment-catalog");
+  const state = { ...division(), combatRules: writeCombatManifest(saveDir, selection) };
+  const power = (id: string) => readFormationCombatView(saveDir, state, id, { scope: "deployed" });
+  const expected = power("detached").trainedPower;
+  const stock = state.formations.nodes.find(row => row.id === "b1")!.direct.equipment!;
+  stock["Demo vehicle"] = stock["demo-ifv"]!;
+  delete stock["demo-ifv"];
+  assert.equal(power("detached").trainedPower, undefined);
+  const catalog = normalizeEquipmentCatalog({ equip: { "demo-ifv": { name: "Demo vehicle" } } });
+  const digest = writeStateResources(saveDir, { catalog }).catalogDigest!;
+  state.formations.equipmentCatalogRef = { id: "synthetic-catalog", version: 1, digest };
+  assert.deepEqual(power("detached").trainedPower, expected);
+  assert.equal(stock["Demo vehicle"]?.value, 4);
+  unlinkSync(join(saveDir, "resources", "catalog", `${digest}.json`));
+  assert.throws(() => power("detached"));
+});
+
 test("部署级混合训练损失保持未分配；只读查询既不猜损失归属也不改变原账", () => {
   const state = division();
   state.formations.nodes.find(node => node.id === "b1")!.training = { level: 1, progress: 35 };
@@ -144,6 +165,42 @@ test("在完整编制解析后按授权裁剪；缺资源不改账、不猜默�
   unlinkSync(join(dir, ref.path));
   assert.throws(() => readFormationCombatView(dir, state, "main", { scope: "deployed" }), { code: "RULE_RESOURCE_MISSING" });
   assert.equal(digestOf(state), before);
+});
+
+test("限期特殊裁定从实际余额复算，规则 85→72，采用 110→72，分支解除互不影响", () => {
+  const dir = makeTempDir("r2-power-ruling");
+  const selected = structuredClone(selection);
+  const personnel = selected.components[1]!.value as { defaultTraining: { level: number; progress: number }; templates: Record<string, { personnelPerUnit: number; vector: Record<string, number> }> };
+  personnel.defaultTraining = { level: 1, progress: 0 };
+  personnel.templates.mechanizedInfantry!.personnelPerUnit = 1;
+  personnel.templates.mechanizedInfantry!.vector.infantry = 1;
+  const unit = platoon("u", null, 85, 0, 0);
+  const state = { ...division(), hour: 20, combatRules: writeCombatManifest(dir, selected),
+    formations: { root_id: "u", nodes: [unit] }, deployments: { schemaVersion: 1 as const, entities: [
+      { id: "main", formationNodeId: "u", kind: "formation" as const, side: "blue" as const, name: "合成部署", location: { lat: 0, lon: 0 } },
+    ] } };
+  const view = (opening: typeof state, clipped = false) => readFormationCombatView(dir, opening, "main", { scope: "deployed",
+    ...(clipped ? { visibleNodeIds: new Set(["u"]) } : {}) });
+  const stock = digestOf(state.formations);
+  changeCombatPowerRuling(state, "main", { untilHour: 28, dimensions: { infantry: { mode: "set", value: 110 } } });
+  assert.equal(digestOf(state.formations), stock);
+  assert.equal(view(state).powerSelection?.rules.infantry, 85);
+  assert.equal(view(state).powerSelection?.adopted.infantry, 110);
+  assert.equal(view(state, true).powerSelection, undefined);
+  const branch = structuredClone(state);
+  changeCombatPowerRuling(branch, "main", null);
+  assert.equal(view(branch).powerSelection?.adopted.infantry, 85);
+  assert.equal(view(state).powerSelection?.adopted.infantry, 110);
+  const damaged = applyLoss({ ...state, hour: 24 }, { formationNodeId: "u", personnel: 13 }).state;
+  assert.equal(view(damaged).powerSelection?.rules.infantry, 72);
+  assert.equal(view(damaged).powerSelection?.adopted.infantry, 110);
+  assert.equal(view({ ...damaged, hour: 28 }).powerSelection?.adopted.infantry, 72);
+  const adjusted = structuredClone(damaged);
+  changeCombatPowerRuling(adjusted, "main", { dimensions: { infantry: { mode: "add", value: 25 }, defense: { mode: "multiply", value: 2 } } });
+  const multi = view(adjusted).powerSelection!;
+  assert.equal(multi.adopted.infantry, 97);
+  assert.equal(multi.adopted.defense, multi.rules.defense * 2);
+  assert.equal(multi.adopted.antiArmor, multi.rules.antiArmor);
 });
 
 test("金盾：分组按比例计算 42% / 79%，相等可穿，无装甲不转为步战", () => {

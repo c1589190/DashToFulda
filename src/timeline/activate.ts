@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { loadPublishedCampaign, readCurrentPointer } from "../storage/campaign-store.js";
+import { r2CampaignRules } from "../simulation/r2-campaign-rules.js";
 import { loadCombatManifest } from "../storage/combat-resources.js";
 import { verifyFrozenOrders } from "../orders/index.js";
 import { parseRoundHistory } from "../storage/campaign-store.js";
@@ -82,6 +83,7 @@ export function verifyHistorySignature(history: RoundHistoryFile): void {
     ...(history.rulesVersion ? { rulesVersion: history.rulesVersion } : {}),
     ...(history.rulesDigest ? { rulesDigest: history.rulesDigest } : {}),
     ...(history.r1 ? { r1: history.r1 } : {}),
+    ...(history.r2 ? { r2: history.r2 } : {}),
   } as unknown as TrialResult;
   try {
     verifySignature(result, history.signature);
@@ -109,8 +111,12 @@ function verifyTargetChain(
     });
   }
   const combatRules = loadPublishedCampaign(deps.saveDir, { log: false }).state.combatRules;
-  if (combatRules?.version === "R2") throw new RuntimeError("RULES_NOT_READY", "R2 正式切线尚未启用");
-  if (combatRules) loadCombatManifest(deps.saveDir, combatRules);
+  if (combatRules) {
+    const manifest = loadCombatManifest(deps.saveDir, combatRules);
+    if (combatRules.version === "R2" && (!manifest.synthetic || !r2CampaignRules.safeParse(manifest.rules.r2Campaign).success)) {
+      throw new RuntimeError("RULES_NOT_READY", "仅允许显式就绪的 R2 合成战局切线");
+    }
+  }
   const rulesBinding = digestOf(combatRules ?? null);
   const historyPaths: string[] = [];
   const reportIds = new Set<string>();

@@ -48,7 +48,7 @@ function indexEvents(source: RefereeInput | TrialResult): Event[] {
   return events;
 }
 
-export function reviewEvents(input: RefereeInput): Array<{id:string;label:string}> {
+export function reviewEvents(input: RefereeInput | TrialResult): Array<{id:string;label:string}> {
   return indexEvents(input).map(({id,label}) => ({id,label}));
 }
 
@@ -76,6 +76,13 @@ export function checkReplay(previous: RefereeInput, next: RefereeInput, scope: S
     reject('重裁时窗和规则必须与原候选一致');
   }
   const selected = new Set(eventIds);
+  if (previous.rulesVersion === 'R2' && scope === 'local') {
+    if (!selected.size || selected.size !== eventIds.length) reject('局部重裁须明确选择唯一事件');
+    const outside = (input: RefereeInput) => ({ ...input,
+      r2Adjudications: (input.r2Adjudications ?? []).filter(row => !selected.has(row.eventId)) });
+    if (!same(outside(previous), outside(next))) reject('局部重裁修改了未选事件或全局输入');
+    return;
+  }
   const oldEvents = new Map(indexEvents(previous).map(e=>[e.id,e]));
   const newEvents = new Map(indexEvents(next).map(e=>[e.id,e]));
   // A different dicePurpose would produce a different persistent key even if

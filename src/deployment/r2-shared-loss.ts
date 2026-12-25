@@ -14,6 +14,7 @@ export interface R2SharedLossPool {
   deploymentId: string;
   equipmentId?: string;
   amount: number;
+  fixed?: { source: "gm" | "retained"; whole: Readonly<Record<string, number>>; reconcileBudget?: true };
   /** 人员或同型号装备在本窗的真实暴露，未投入来源不带入余量。 */
   sources: readonly { nodeId: string; exposedCount: number; exposedShareSeconds: number }[];
 }
@@ -47,7 +48,7 @@ export function applyR2SharedLossBatch(opening: CampaignState, input: {
   const document = ensureDeploymentDocument(opening);
   const remainders = { ...opening.lossLedger?.r2Remainders };
   const seen = new Set<string>(), poolIds = new Set<string>();
-  const receipts: { nodeId: string; equipmentId?: string; key: string; whole: number; checkpoint: R2LossRemainder }[] = [];
+  const receipts: { nodeId: string; equipmentId?: string; key: string; whole: number; checkpoint: R2LossRemainder; source?: "gm" | "retained" }[] = [];
   for (const pool of pools) {
     const { equipmentId } = pool;
     if (equipmentId !== undefined && (!equipmentId || ["__proto__", "constructor", "prototype"].includes(equipmentId))) return invalid();
@@ -77,10 +78,18 @@ export function applyR2SharedLossBatch(opening: CampaignState, input: {
       return { ...row, id: row.nodeId, key, previous, balance, available: row.exposedCount };
     });
     if (!validCount(total) || !validCount(exposedCount) || pool.amount > exposedCount) return invalid();
-    const whole = distributeR2IntegerLoss(Math.floor(total / R2_LOSS_PRECISION), sources);
+    const fixed = pool.fixed;
+    const reconcile = fixed?.reconcileBudget === true;
+    if (fixed && (!(fixed.source === "gm" || fixed.source === "retained") || (reconcile && fixed.source !== "retained") ||
+        Object.keys(fixed.whole).length !== sources.length || sources.some(row => !Object.hasOwn(fixed.whole, row.id) ||
+          !validCount(fixed.whole[row.id]!) || fixed.whole[row.id]! > row.available) ||
+        sources.reduce((sum, row) => sum + fixed.whole[row.id]!, 0) !== (reconcile ? Math.floor(total / R2_LOSS_PRECISION) : pool.amount))) return invalid();
+    const whole = fixed?.whole ?? distributeR2IntegerLoss(Math.floor(total / R2_LOSS_PRECISION), sources);
     const survivors = sources.filter(row => row.balance > whole[row.id]!);
-    const fraction = distributeR2IntegerLoss(total % R2_LOSS_PRECISION,
-      (survivors.length ? survivors : sources).map(row => ({ ...row, available: R2_LOSS_PRECISION })));
+    // 人工指定的整数保留原余量；选留规则损失时用原场预算加新线余量，不能复制旧线期末余额。
+    const fraction = fixed && !reconcile ? Object.fromEntries(sources.map(row => [row.id, row.previous?.remainderUnits ?? 0])) :
+      distributeR2IntegerLoss(total % R2_LOSS_PRECISION,
+        (survivors.length ? survivors : sources).map(row => ({ ...row, available: R2_LOSS_PRECISION })));
     for (const source of sources) {
       const count = whole[source.id]!;
       const exhausted = count === source.balance;
@@ -91,15 +100,15 @@ export function applyR2SharedLossBatch(opening: CampaignState, input: {
       const checkpoint: R2LossRemainder = { poolId: source.nodeId, item, sequence, remainderUnits: exhausted ? 0 : remainder,
         ...(retiredUnits ? { retiredUnits } : {}), latest: { eventId: input.eventId, digest, whole: count } };
       remainders[source.key] = checkpoint;
-      receipts.push({ nodeId: source.nodeId, equipmentId, key: source.key, whole: count, checkpoint });
+      receipts.push({ nodeId: source.nodeId, equipmentId, key: source.key, whole: count, checkpoint, ...(fixed ? { source: fixed.source } : {}) });
     }
   }
   let state = opening;
-  for (const { whole, nodeId, equipmentId, key } of receipts) {
+  for (const { whole, nodeId, equipmentId, key, source } of receipts) {
     if (whole === 0) continue;
     state = applyLoss(state, { id: `r2-pool-${digestOf(input.eventId)}-${key}`, formationNodeId: nodeId,
       ...(equipmentId === undefined ? { personnel: whole } : { equipment: { [equipmentId]: whole } }),
-      hour: input.atSecond / 3600, source: "r2-rules" }, { catalog }).state;
+      hour: input.atSecond / 3600, source: source === "gm" ? "r2-gm" : source === "retained" ? "r2-retained" : "r2-rules" }, { catalog }).state;
   }
   const ledger = state.lossLedger ?? { schemaVersion: 1 as const, records: [] };
   return { state: { ...state, lossLedger: { ...ledger, r2Remainders: remainders,

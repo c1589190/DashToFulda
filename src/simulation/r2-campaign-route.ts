@@ -1,0 +1,53 @@
+import { z } from "zod";
+import type { CampaignState } from "../model/campaign.js";
+import type { GeoPoint, SeatId, Side } from "../model/types.js";
+import { ReadinessError } from "../readiness/model.js";
+import type { R2CampaignRules } from "./r2-campaign-rules.js";
+import type { R2EngagementAuthorization } from "./r2-movement-orders.js";
+import { chooseR2Route } from "./r2-route.js";
+
+export type CampaignLane = R2CampaignRules["lanes"][number];
+export const r2Destination = z.object({ lon: z.number().min(-180).max(180), lat: z.number().min(-90).max(90) });
+const node = (point: GeoPoint) => `${point.lon},${point.lat}`;
+
+export function campaignLanes(config: R2CampaignRules, side: Side, withdraw = false) {
+  return config.lanes.filter(lane => lane.passable && lane.access?.side === side &&
+    (!lane.withdrawalFor || withdraw && lane.withdrawalFor === side));
+}
+
+export function bindCampaignRoute(input: { state: CampaignState; config: R2CampaignRules; side: Side; seat: SeatId;
+  from: GeoPoint; second: number; authorization: R2EngagementAuthorization; withdraw: boolean;
+  destination?: GeoPoint; routeLaneIds?: readonly string[] }) {
+  const lanes = campaignLanes(input.config, input.side, input.withdraw);
+  const byId = new Map(lanes.map(lane => [lane.id, lane]));
+  const ids = input.routeLaneIds;
+  if (ids && (ids.length > 50 || new Set(ids).size !== ids.length || ids.some(id => !byId.has(id)))) {
+    throw new ReadinessError("NEEDS_RULING", "R2_ACTION_ROUTE_UNVERIFIED");
+  }
+  const to = input.destination ?? (ids?.length ? byId.get(ids.at(-1)!)?.to : undefined);
+  if (!to || !ids && node(input.from) === node(to)) throw new ReadinessError("NEEDS_RULING", "R2_ACTION_DESTINATION_REQUIRED");
+  const route = chooseR2Route({ state: input.state, seat: input.seat, decisionSecond: input.second,
+    from: node(input.from), to: node(to), authorization: input.authorization, routeLaneIds: ids,
+    policy: { knownThreatSeconds: input.config.knownThreatSeconds },
+    lanes: lanes.map(lane => ({ ...lane, from: node(lane.from), to: node(lane.to) })) });
+  if (!route.routeLaneIds.length || route.routeLaneIds.length > 50) throw new ReadinessError("NEEDS_RULING", "R2_ACTION_ROUTE_UNVERIFIED");
+  return { lanes: route.routeLaneIds.map(id => byId.get(id)!), source: route.source, plannedSeconds: route.durationSeconds };
+}
+
+/** Seat/UI projection exposes only reachable, passable route endpoints on the caller's own side. */
+export function reachableCampaignDestinations(lanes: readonly CampaignLane[], from: GeoPoint) {
+  const edges = new Map<string, CampaignLane[]>();
+  for (const lane of lanes) {
+    const key = node(lane.from);
+    if (!edges.has(key)) edges.set(key, []);
+    edges.get(key)!.push(lane);
+  }
+  const seen = new Set([node(from)]), queue = [from], destinations: GeoPoint[] = [];
+  for (const point of queue) for (const lane of edges.get(node(point)) ?? []) {
+    if (seen.has(node(lane.to))) continue;
+    seen.add(node(lane.to));
+    destinations.push(lane.to);
+    queue.push(lane.to);
+  }
+  return destinations;
+}

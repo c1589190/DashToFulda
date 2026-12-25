@@ -302,6 +302,7 @@ export function getNode(
       ...(parsed.rulesVersion ? { rulesVersion: parsed.rulesVersion } : {}),
       ...(parsed.rulesDigest ? { rulesDigest: parsed.rulesDigest } : {}),
       eventCount: parsed.events.length,
+      ...(input.includeR2Review && parsed.r2 ? { r2Review: parsed.r2 } : {}),
       reportIds: (parsed.r1?.reports ?? []).map((report) => report.reportId),
     };
   }

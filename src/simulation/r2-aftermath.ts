@@ -8,27 +8,37 @@ import { assertReadinessSecond, readinessSecond, ReadinessError } from "../readi
 import type { ReadinessRules } from "../readiness/rules.js";
 import { digestOf } from "../storage/digest.js";
 import { r2PointAt, validateR2Trajectories, type R2ContactWindow, type R2TrajectorySegment } from "./r2-contacts.js";
-import { parseR2DiceDraft, type R2DiceDraft } from "./r2-draft-store.js";
+import { parseR2DiceDraft, r2DraftOutcome, type R2DiceDraft } from "./r2-draft-store.js";
 import { r2EffectBudget, type R2EffectRules } from "./r2-loss-budget.js";
-import { outcomeForR2Roll, type R2Outcome } from "./r2-probability.js";
+import type { R2ControlDirective, R2EffectAuthority } from "./r2-effect-rulings.js";
+import type { ScheduledTravelLeg } from "./r2-scheduled-travel.js";
+import type { R2Outcome } from "./r2-probability.js";
 
 export type R2FollowUpMode = "advance" | "pursue" | "counter" | "withdraw";
+type RouteLeg = { path: R2TrajectorySegment; proofRef: string };
+type RouteRefresh = (state: CampaignState, deploymentId: string, proofRef: string) => void;
 export interface R2AftermathSide {
   deploymentId: string;
   actionId: string;
   /** 冻结原令或独立裁定中已有的行动授权。 */
   authorized: readonly R2FollowUpMode[];
-  route?: { mode: R2FollowUpMode; path: R2TrajectorySegment; proofRef: string };
+  route?: RouteLeg & { mode: R2FollowUpMode; remaining?: readonly RouteLeg[] };
   /** 由剧本预先指定的败退路线，不能借用主动推进路线。 */
   withdrawalRoute?: { mode: "withdraw"; path: R2TrajectorySegment; proofRef: string };
 }
+export type R2BoundMotion = { authority: R2EffectAuthority; position?: GeoPoint; route?: R2AftermathSide["route"] };
 export interface R2AftermathInput {
   dice: R2DiceDraft;
   effects?: R2EffectRules;
+  organizationRuling?: { a?: number; b?: number; basis: string; refereeId: string; decidedAt: string };
+  retainedOrganization?: ReadonlyMap<string, number>;
+  motionRulings?: ReadonlyMap<string, R2BoundMotion>;
+  controlRulings?: readonly R2ControlDirective[];
   contact: R2ContactWindow;
   roundEndSecond: number;
   a: R2AftermathSide;
   b: R2AftermathSide;
+  reinforcements?: readonly (R2AftermathSide & { side: "a" | "b" })[];
   /** 来自剧本的目标坐标，以及本窗各方有原令依据的申请。 */
   objectives?: readonly { id: string; point: GeoPoint; claimants: readonly ("a" | "b")[] }[];
   delay?: { actionId: string; secondsRequired: number };
@@ -45,7 +55,8 @@ const at = (a: GeoPoint, b: GeoPoint) => a.lon === b.lon && a.lat === b.lat;
 const validPoint = (p: GeoPoint) => Number.isFinite(p.lon) && Math.abs(p.lon) <= 180 && Number.isFinite(p.lat) && Math.abs(p.lat) <= 90;
 function invalid(): never { throw new ReadinessError("NEEDS_RULING", "战果回写缺少同场原骰、行动、时点或可核对的目标依据"); }
 
-function settleSide(opening: CampaignState, rules: ReadinessRules, input: R2AftermathInput, side: "a" | "b", outcome: R2Outcome) {
+function settleSide(opening: CampaignState, rules: ReadinessRules, input: R2AftermathInput, side: "a" | "b", outcome: R2Outcome,
+  refresh?: RouteRefresh, capture?: (leg: ScheduledTravelLeg) => void) {
   const command = input[side];
   const document = ensureDeploymentDocument(opening);
   const entity = findDeploymentEntity(document, command.deploymentId);
@@ -53,25 +64,44 @@ function settleSide(opening: CampaignState, rules: ReadinessRules, input: R2Afte
       opening.r2PendingWithdrawals?.some(row => row.deploymentId === entity.id)) return invalid();
   const start = input.contact.toSecond;
   const effectId = `post:${digestOf([input.dice.digest, entity.id])}`;
-  const points = r2EffectBudget(outcome, input.effects)[side].organization;
+  const rulePoints = r2EffectBudget(outcome, input.effects)[side].organization;
+  const overridden = input.organizationRuling?.[side];
+  const retained = input.retainedOrganization?.get(entity.id);
+  if (retained !== undefined && (overridden !== undefined || !Number.isFinite(retained) || retained < 0 || retained > 100)) return invalid();
+  const points = retained ?? overridden ?? rulePoints;
+  if (overridden !== undefined && (!Number.isFinite(overridden) || overridden < 0 || overridden > 100 ||
+      !input.organizationRuling?.basis.trim() || !input.organizationRuling.refereeId.trim() || !Number.isFinite(Date.parse(input.organizationRuling.decidedAt)))) return invalid();
   const before = entity.readiness.organization;
   const organization = applyReadinessEffect(entity.readiness, rules, { id: effectId, kind: "organization-loss", atSecond: start, points });
   if (organization.duplicate) return invalid();
   entity.readiness = organization.state;
   let state: CampaignState = { ...opening, deployments: document };
-  const eligible = permits[outcome][side].filter(mode => mode === "withdraw" || command.authorized.includes(mode));
+  const directive = input.motionRulings?.get(entity.id);
+  const eligible = permits[outcome][side].filter(mode => mode === "withdraw" || command.authorized.includes(mode) || directive?.route?.mode === mode);
   const required = permits[outcome].required === side;
-  const route = required ? command.withdrawalRoute ?? (command.route?.mode === "withdraw" ? command.route : undefined) : command.route;
+  const ruleRoute = required ? command.withdrawalRoute ?? (command.route?.mode === "withdraw" ? command.route : undefined) : command.route;
+  const route = directive ? directive.route : ruleRoute;
+  if (directive && (required && route?.mode !== "withdraw" || route && !eligible.includes(route.mode))) {
+    throw new ReadinessError("NEEDS_RULING", "R2_EFFECT_MOTION_CONFLICT");
+  }
   const defer = (elapsed: number) => {
     state.r2PendingWithdrawals = [...(state.r2PendingWithdrawals ?? []), { deploymentId: entity.id, actionId: command.actionId,
       diceDigest: input.dice.digest, atSecond: start, elapsed, ...(route ? { laneId: route.proofRef } : {}) }];
   };
   const common = { deploymentId: entity.id, actionId: command.actionId, eligible,
-    organization: { effectId, before, after: organization.state.organization, points } };
-  const receipt = (status: "paused" | "pending" | "needs-ruling" | "finished" | "partial", reason: string, ended = start) => ({
-    ...common, status, reason, ended, ...(route ? { mode: route.mode, proofRef: route.proofRef } : {}),
-    position: state.deployments!.entities.find(row => row.id === entity.id)!.location,
-  });
+    organization: { effectId, before, after: organization.state.organization, points,
+      ...(overridden !== undefined ? { rulePoints, ruling: input.organizationRuling } : {}), ...(retained !== undefined ? { rulePoints, retained: true } : {}) } };
+  let proofRef = route?.proofRef;
+  const legs: Array<{ proofRef: string; fromSecond: number; toSecond: number; arrived: boolean }> = [];
+  const supply: ReturnType<typeof advanceReadiness>["supply"] = [];
+  const receipt = (status: "paused" | "pending" | "needs-ruling" | "finished" | "partial", reason: string, ended = start) => {
+    const position = state.deployments!.entities.find(row => row.id === entity.id)!.location;
+    if (directive && (status === "needs-ruling" || (directive.position && !at(directive.position, position)))) {
+      throw new ReadinessError("NEEDS_RULING", "R2_EFFECT_POSITION_UNREACHED");
+    }
+    return { ...common, status, reason, ended, ...(route ? { mode: route.mode, proofRef } : {}), ...(legs.length ? { legs } : {}), position,
+      ...(supply.length ? { supply } : {}), ...(directive ? { ruling: directive.authority, ruleMotion: ruleRoute ? { mode: ruleRoute.mode, proofRef: ruleRoute.proofRef } : null } : {}) };
+  };
   if (start === input.roundEndSecond) {
     if (required) defer(0);
     return { state, receipt: receipt("pending", "round-window-ended") };
@@ -81,7 +111,11 @@ function settleSide(opening: CampaignState, rules: ReadinessRules, input: R2Afte
   }
   if (!route.proofRef || route.path.fromSecond !== start || !at(route.path.from, entity.location) ||
       (required && at(route.path.from, route.path.to))) return invalid();
-  validateR2Trajectories([{ deploymentId: entity.id, side: entity.side, actionId: command.actionId, segments: [route.path] }]);
+  const remaining = "remaining" in route ? route.remaining ?? [] : [];
+  const chain = [route, ...remaining];
+  if (remaining.length && (route.mode === "withdraw" || !refresh || new Set(chain.map(row => row.proofRef)).size !== chain.length ||
+      chain.some((leg, index) => !leg.proofRef || (index > 0 && chain[index - 1]!.path.toSecond !== leg.path.fromSecond)))) return invalid();
+  validateR2Trajectories([{ deploymentId: entity.id, side: entity.side, actionId: command.actionId, segments: chain.map(leg => leg.path) }]);
   const action = route.mode === "withdraw" ? "withdraw" : route.mode === "counter" ? "attack" : "move";
   let gate: ReturnType<typeof readinessActionGate>;
   try { gate = readinessActionGate(entity.readiness, rules, action); } catch (error) {
@@ -89,20 +123,39 @@ function settleSide(opening: CampaignState, rules: ReadinessRules, input: R2Afte
     return { state, receipt: receipt("needs-ruling", "missing-route-evidence") };
   }
   if (!gate.allowed) return { state, receipt: receipt(required ? "needs-ruling" : "paused", gate.reason) };
-  const result = advanceReadiness(entity.readiness, rules, { id: `move:${digestOf([input.dice.digest, command.actionId])}`,
-    fromSecond: start, toSecond: Math.min(route.path.toSecond, input.roundEndSecond), activity: "move", action: action === "attack" ? "move" : action });
-  entity.readiness = result.state;
-  const end = result.state.settledSecond;
-  if (end > start) state = moveDeployment(state, entity.id,
-    end === route.path.toSecond ? route.path.to : r2PointAt(route.path, end), { readinessAtSecond: end });
-  const complete = end === route.path.toSecond;
+  let end = start, reason: string | undefined, stopped = false, complete = false;
+  for (const [index, leg] of chain.entries()) {
+    if (end >= input.roundEndSecond) break;
+    const unit = findDeploymentEntity(state.deployments!, entity.id)!;
+    const beforeTravel = unit.readiness!;
+    const result = advanceReadiness(beforeTravel, rules, { id: `move:${digestOf([input.dice.digest, command.actionId, ...(index ? [index] : [])])}`,
+      fromSecond: leg.path.fromSecond, toSecond: Math.min(leg.path.toSecond, input.roundEndSecond), activity: "move", action: action === "attack" ? "move" : action });
+    unit.readiness = result.state;
+    supply.push(...result.supply);
+    end = result.state.settledSecond;
+    const arrived = end === leg.path.toSecond;
+    if (end > leg.path.fromSecond) {
+      const endPosition = arrived ? leg.path.to : r2PointAt(leg.path, end);
+      capture?.({ deploymentId: entity.id, actionId: command.actionId, laneId: leg.proofRef, mode: route.mode, path: leg.path,
+        toSecond: end, endPosition, arrived, before: structuredClone(beforeTravel), after: structuredClone(result.state) });
+      state = moveDeployment(state, entity.id, endPosition, { readinessAtSecond: end });
+      proofRef = leg.proofRef;
+    }
+    if (remaining.length) legs.push({ proofRef: leg.proofRef, fromSecond: leg.path.fromSecond, toSecond: end, arrived });
+    reason = result.reason;
+    stopped = result.status === "blocked";
+    complete = arrived && index === chain.length - 1;
+    if (!arrived) break;
+    if (!complete && end < input.roundEndSecond) refresh!(state, entity.id, leg.proofRef);
+  }
   if (required && !complete) defer(end - start);
-  return { state, receipt: receipt(complete ? "finished" : required && result.status === "blocked" ? "needs-ruling" : "partial",
-    complete ? "verified-route-completed" : result.reason ?? "remaining-route", end) };
+  return { state, receipt: receipt(complete ? "finished" : required && stopped ? "needs-ruling" : "partial",
+    complete ? "verified-route-completed" : reason ?? "remaining-route", end) };
 }
 
 /** 在隔离候选上回写战备、位置，并生成独立的控制权和任务回执。 */
-export function applyR2Aftermath(opening: CampaignState, rules: ReadinessRules, input: R2AftermathInput) {
+export function applyR2Aftermath(opening: CampaignState, rules: ReadinessRules, input: R2AftermathInput, refresh?: RouteRefresh,
+  capture?: (leg: ScheduledTravelLeg) => void) {
   const { fromSecond, toSecond } = input.contact;
   for (const second of [fromSecond, toSecond, input.roundEndSecond]) assertReadinessSecond(second);
   const dice = parseR2DiceDraft(input.dice);
@@ -110,14 +163,27 @@ export function applyR2Aftermath(opening: CampaignState, rules: ReadinessRules, 
       dice.contest.campaignId !== opening.campaignId || dice.contest.openingSecond !== readinessSecond(opening.hour) ||
       fromSecond < dice.contest.openingSecond || toSecond <= fromSecond || toSecond > input.roundEndSecond ||
       input.a.deploymentId === input.b.deploymentId) return invalid();
-  const outcome = outcomeForR2Roll(dice.table, dice.roll);
-  const a = settleSide(opening, rules, input, "a", outcome);
-  const b = settleSide(a.state, rules, input, "b", outcome);
+  const outcome = r2DraftOutcome(dice);
+  const a = settleSide(opening, rules, input, "a", outcome, refresh, capture);
+  const b = settleSide(a.state, rules, input, "b", outcome, refresh, capture);
   const motion = { a: a.receipt, b: b.receipt };
   const doc = b.state.deployments!;
-  if (findDeploymentEntity(doc, input.a.deploymentId)!.side === findDeploymentEntity(doc, input.b.deploymentId)!.side) return invalid();
+  const sides = { a: findDeploymentEntity(doc, input.a.deploymentId)!.side, b: findDeploymentEntity(doc, input.b.deploymentId)!.side };
+  if (sides.a === sides.b) return invalid();
+  const seen = new Set([input.a.deploymentId, input.b.deploymentId]);
+  let state = b.state;
+  const reinforcementMotion = (input.reinforcements ?? []).map(row => {
+    if (seen.has(row.deploymentId) || findDeploymentEntity(doc, row.deploymentId)?.side !== sides[row.side]) return invalid();
+    seen.add(row.deploymentId);
+    const result = settleSide(state, rules, { ...input, [row.side]: row }, row.side, outcome, refresh, capture);
+    state = result.state;
+    return { ...result.receipt, side: row.side };
+  });
+  if ([...(input.motionRulings?.keys() ?? []), ...(input.retainedOrganization?.keys() ?? [])].some(deploymentId => !seen.has(deploymentId))) return invalid();
   const contested = new Set<string>();
   const ids = new Set<string>();
+  const controlRulings = new Map((input.controlRulings ?? []).map(row => [row.objectiveId, row]));
+  if (controlRulings.size !== (input.controlRulings ?? []).length) return invalid();
   const control = (input.objectives ?? []).map(row => {
     if (!row.id || !validPoint(row.point) || ids.has(row.id) || new Set(row.claimants).size !== row.claimants.length) return invalid();
     ids.add(row.id);
@@ -127,15 +193,28 @@ export function applyR2Aftermath(opening: CampaignState, rules: ReadinessRules, 
       return at(result.position, row.point) && !["needs-ruling", "partial"].includes(result.status) &&
         !(permits[outcome].required === side);
     });
-    if (present.length > 1) contested.add(row.id);
-    return { objectiveId: row.id, status: present.length > 1 ? "conflict" : present.length === 1 ? "held" : "unconfirmed",
+    const automatic = { status: present.length > 1 ? "conflict" : present.length === 1 ? "held" : "unconfirmed",
       ...(present.length === 1 ? { owner: motion[present[0]!].deploymentId, actionId: motion[present[0]!].actionId } : {}) };
+    const directive = controlRulings.get(row.id);
+    if (!directive) {
+      if (present.length > 1) contested.add(row.id);
+      return { objectiveId: row.id, ...automatic };
+    }
+    controlRulings.delete(row.id);
+    const participants = [{ ...motion.a, side: "a" as const }, { ...motion.b, side: "b" as const }, ...reinforcementMotion];
+    const owner = directive.status === "held" ? participants.find(unit => unit.deploymentId === directive.deploymentId &&
+      unit.side !== permits[outcome].required && !["needs-ruling", "partial"].includes(unit.status) && at(unit.position, row.point)) : undefined;
+    if (directive.status === "held" && !owner) throw new ReadinessError("NEEDS_RULING", "R2_EFFECT_CONTROL_NO_PRESENCE");
+    return { objectiveId: row.id, status: directive.status, ...(owner ? { owner: owner.deploymentId, actionId: owner.actionId } : {}),
+      rules: automatic, ruling: directive.authority };
   });
+  if (controlRulings.size) return invalid();
   if (input.delay && (input.delay.actionId !== input.b.actionId || !Number.isSafeInteger(input.delay.secondsRequired) || input.delay.secondsRequired <= 0)) return invalid();
   const delay = input.delay ? { actionId: input.delay.actionId, elapsed: toSecond - fromSecond,
     complete: toSecond - fromSecond >= input.delay.secondsRequired } : undefined;
-  return { state: b.state, outcome, diceDigest: dice.digest, motion, control, delay,
-    reviewable: contested.size === 0 && a.receipt.status !== "needs-ruling" && b.receipt.status !== "needs-ruling" };
+  return { state, outcome, diceDigest: dice.digest, motion, control, delay, ...(reinforcementMotion.length ? { reinforcementMotion } : {}),
+    reviewable: contested.size === 0 && a.receipt.status !== "needs-ruling" && b.receipt.status !== "needs-ruling" &&
+      reinforcementMotion.every(row => row.status !== "needs-ruling") };
 }
 
 /** 审签前以同一期内副本复核；正式 R2 签署仍由规则版本闸门控制。 */

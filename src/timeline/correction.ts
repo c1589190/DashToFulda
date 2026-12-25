@@ -14,6 +14,7 @@ import type { MoraleLevel } from "../simulation/r1-types.js";
 import { readinessSecond } from "../readiness/model.js";
 import { requireReadinessCheckpoint } from "../readiness/formation.js";
 import { applyReadinessCorrection, currentReadinessValue, isReadinessCorrection, normalizeReadinessCorrection } from "./readiness-correction.js";
+import { applyPowerCorrection, currentPowerCorrection, normalizePowerCorrection } from "./combat-power-correction.js";
 import { correctReport } from "../intelligence/index.js";
 import { canonicalJson, digestOf } from "../storage/digest.js";
 import { diffStatesForPreview } from "./compare.js";
@@ -59,6 +60,7 @@ export function normalizeTarget(raw: unknown, index: number): CorrectionTarget {
   const allowedKeys: Record<string, string[]> = {
     "deployment.organization": ["kind", "deploymentId"],
     "deployment.accessOverride": ["kind", "deploymentId"],
+    "deployment.combatPower": ["kind", "deploymentId"],
     "unit.morale": ["kind", "unitId"],
     "unit.position": ["kind", "unitId"],
     "unit.personnel": ["kind", "unitId"],
@@ -72,7 +74,7 @@ export function normalizeTarget(raw: unknown, index: number): CorrectionTarget {
   for (const key of Object.keys(raw)) {
     if (!keys.includes(key)) failInput(`更正目标包含不允许的字段：${key}`);
   }
-  if (raw.kind === "deployment.organization" || raw.kind === "deployment.accessOverride") {
+  if (raw.kind === "deployment.organization" || raw.kind === "deployment.accessOverride" || raw.kind === "deployment.combatPower") {
     if (typeof raw.deploymentId !== "string" || !raw.deploymentId.trim()) failInput("战备更正缺少独立部署编号");
     return { kind: raw.kind, deploymentId: raw.deploymentId };
   }
@@ -104,7 +106,7 @@ export function normalizeTarget(raw: unknown, index: number): CorrectionTarget {
 }
 
 function targetKey(target: CorrectionTarget): string {
-  if (isReadinessCorrection(target)) return `${target.kind}:${target.deploymentId}`;
+  if (isReadinessCorrection(target) || target.kind === "deployment.combatPower") return `${target.kind}:${target.deploymentId}`;
   switch (target.kind) {
     case "unit.morale":
     case "unit.position":
@@ -209,6 +211,7 @@ function latestIntelReport(
 
 function currentValue(saveDir: string, state: CampaignState, target: CorrectionTarget): { ok: true; value: unknown } | { ok: false; issue: CorrectionIssue } {
   if (isReadinessCorrection(target)) return currentReadinessValue(saveDir, state, target);
+  if (target.kind === "deployment.combatPower") return currentPowerCorrection(state, target);
   if (target.kind === "unit.morale" && state.combatRules?.version === "R2") {
     return { ok: false, issue: { target, code: "INVALID_READINESS", message: "R2 士气由组织度派生，请更正组织度" } };
   }
@@ -281,6 +284,7 @@ function currentValue(saveDir: string, state: CampaignState, target: CorrectionT
 
 function normalizedNewValue(target: CorrectionTarget, value: unknown): { ok: true; value: unknown } | { ok: false; code: string; message: string } {
   if (isReadinessCorrection(target)) return normalizeReadinessCorrection(target, value);
+  if (target.kind === "deployment.combatPower") return normalizePowerCorrection(target, value);
   switch (target.kind) {
     case "unit.morale":
       return isMorale(value)
@@ -343,6 +347,10 @@ function applyOneChange(
   const { target } = change;
   if (isReadinessCorrection(target)) {
     const issue = applyReadinessCorrection(saveDir, working, target, normalizedNew, basis);
+    return issue ? { ...issue, index } : undefined;
+  }
+  if (target.kind === "deployment.combatPower") {
+    const issue = applyPowerCorrection(saveDir, working, target, normalizedNew);
     return issue ? { ...issue, index } : undefined;
   }
   if (target.kind === "intel.report.status") {

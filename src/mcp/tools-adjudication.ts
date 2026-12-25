@@ -12,6 +12,15 @@ const taskPhase = z.enum(["recon", "3A", "3B", "3C", "summary", "cross"]);
 const theater = z.enum(["fulda", "northag", "south"]);
 
 export function registerAdjudicationTools(server: McpServer, run: ToolRunner, service: DecisionRuntimeService) {
+  server.registerTool('r2_adjudication_trial', { description: '主裁为已经授权重裁的 R2 候选录入逐事件效果裁定并生成待独审候选。',
+    inputSchema: { operationId: z.string(), expectedVersion: z.int().positive(), openingHour: z.number().optional(), sourceTrialId: z.string(),
+      rulings: z.array(z.record(z.string(), z.unknown())).min(1).max(200) } },
+    async args => run(principal => service.runR2Adjudication(principal, args as never)));
+  server.registerTool('combat_rules_get', { description: '主持人读取当前锁定规则与部件版本。', inputSchema: {} },
+    async () => run(principal => service.getCombatRules(principal)));
+  server.registerTool('combat_rules_preview', { description: '主持人验证新局规则配置并预览摘要，不写入任何存档。',
+    inputSchema: { selection: z.record(z.string(), z.unknown()) } },
+    async ({ selection }) => run(principal => service.previewCombatRules(principal, { selection })));
   const text = z.string().trim().min(1);
   const openingHour = z.number().int().nonnegative().optional();
   server.registerTool("review_get", {
@@ -175,9 +184,10 @@ export function registerAdjudicationTools(server: McpServer, run: ToolRunner, se
   server.registerTool(
     "report_export",
     {
-      description: "按席位导出已正式发布回合的分方投影与战报送达记录，不包含私令或裁判依据。",
+      description: "按席位导出正式回合；提供既有摘要时，切线后的过期战报会被拒绝。",
       inputSchema: {
         openingHour: z.number().optional(),
+        expectedDigest: z.string().regex(/^[a-f0-9]{64}$/).optional(),
         seat: seatSchema,
       },
     },
@@ -185,6 +195,7 @@ export function registerAdjudicationTools(server: McpServer, run: ToolRunner, se
       run((principal) =>
         service.exportReport(principal, {
           ...(args.openingHour !== undefined ? { openingHour: args.openingHour } : {}),
+          ...(args.expectedDigest !== undefined ? { expectedDigest: args.expectedDigest } : {}),
           seat: args.seat as never,
         }),
       ),

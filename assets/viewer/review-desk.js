@@ -1,4 +1,5 @@
 import {add, showHistory, showIssues, stageTitle, intensityName, intensityField, showIntensity} from './review-history.js';
+import { showR2Adopted, showR2EffectEditor } from './review-r2-effects.js';
 
 const get = id => document.getElementById('review-'+id);
 const desk = get('desk'), panel = get('controls'), refresh = get('refresh');
@@ -53,9 +54,18 @@ async function sync(action,values) {
   let submitted = false;
   try {
     if (action) {
-      await call(client, 'review_act', {
-        operationId:crypto.randomUUID(), action, openingHour:view.openingHour, expectedVersion:view.version, ...values,
-      });
+      const request = { operationId:crypto.randomUUID(), openingHour:view.openingHour, expectedVersion:view.version, ...values };
+      if (action === 'r2_adjudication_trial') {
+        const candidate = await call(client, action, request);
+        if (candidate.status !== 'completed') {
+          const current = await call(client,'review_get');
+          if (session === client) {
+            view.version = current.version;
+            message(`未生成可审签候选：${candidate.missing?.join('、') || candidate.errorCode || '需要复核'}`,true);
+          }
+          return;
+        }
+      } else await call(client, 'review_act', { ...request, action });
       submitted = true;
     }
     const result = await call(client,'review_get');
@@ -283,6 +293,8 @@ function render(status) {
   for (const r of revision?.intensityOverrides ?? []) add(panel,'p',`主持人指定　${r.eventId} · ${r.segmentId}　${intensityName(r.level)}`);
   if (view.trialId) showIntensity(panel,view.intensityRows);
   showHistory(panel,view);
+  showR2Adopted(panel,view.candidate?.r2);
+  if (judge && frozen && stage==='revision') showR2EffectEditor(panel,view,values=>sync('r2_adjudication_trial',values),message);
   const events = history.find(h=>h.trialId===view.trialId)?.events ?? [];
   if (stage==='off' && host && ['recon_intake','recon_frozen','orders_intake','orders_frozen'].includes(phase)) return setup();
   if (host && history.length && phase!=='published') revise(history);

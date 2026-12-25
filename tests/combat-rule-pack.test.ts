@@ -5,7 +5,8 @@ import test from "node:test";
 import { openGame, readStartup } from "../src/config/startup.js";
 import { executeScenarioRound } from "../src/campaign/service.js";
 import type { CombatRuleVersion, CombatSelection } from "../src/model/combat-rules.js";
-import { initializeStore, loadPublishedCampaign, loadPublishedChain, parseRoundHistory } from "../src/storage/campaign-store.js";
+import { isSeatId } from "../src/model/types.js";
+import { initializeStore, loadPublishedCampaign, loadPublishedChain, parseRoundHistory, readCurrentPointer } from "../src/storage/campaign-store.js";
 import { loadCombatManifest, writeCombatManifest } from "../src/storage/combat-resources.js";
 import { commitTrial } from "../src/storage/commit.js";
 import { digestOf } from "../src/storage/digest.js";
@@ -14,7 +15,9 @@ import { computeResultDigest, signTrial, verifySignature } from "../src/simulati
 import { runTrial } from "../src/simulation/trial.js";
 import { branchLineage, readTimelineView } from "../src/timeline/store.js";
 import { makeTempDir, MemorySink, hashFiles } from "./helpers.js";
-import { buildTimelineRounds, createTimelineSave, setupTimelineRuntime, signReplaySteps, TIMELINE_R1_RULES, upgradeEnv } from "./timeline-helpers.js";
+import { buildTimelineRounds, createTimelineSave, openTimelineRuntime, setupTimelineRuntime, signReplaySteps, TIMELINE_R1_RULES, upgradeEnv } from "./timeline-helpers.js";
+
+import { allNoneReconReferee, RECON_RULES } from "./runtime-helpers.js";
 
 function selection(version: CombatRuleVersion): CombatSelection {
   return {
@@ -119,6 +122,43 @@ test("显式 R2 试验局拒绝降级、空跑候选、伪造审签与正式提�
   assert.throws(() => commitTrial({ saveDir, result, signature: forgedSignature, frozenOrders: source.frozenOrders, refereeInput: input }),
     { code: "RULES_NOT_READY" });
   assert.deepEqual(hashFiles(saveDir), before);
+});
+
+test("真实战役服务收单冻结后，未就绪 R2 不产候选、不审签或发布，重启不换路径", () => {
+  const saveDir = join(makeTempDir("r2-runtime-gate"), "game");
+  const requested = selection("R2");
+  openGame({ ...readStartup(), assetsDir: "tests/fixtures", combatRules: requested }, saveDir);
+  const state = loadPublishedCampaign(saveDir).state;
+  const env = openTimelineRuntime({ saveDir, openingState: state, rounds: [], frozenOrdersDigests: [], historyDigests: [] });
+  const { service, host } = env;
+  service.openRound(host, { operationId: "open-r2-gate", reconRules: RECON_RULES });
+  const seats = Object.keys(env.principals).filter(isSeatId);
+  for (const seat of seats) {
+    const principal = env.principals[seat]!;
+    const record = service.actionRecord(principal, { operationId: `recon-${seat}`, stage: "recon", seat, candidate: { kind: "none" } });
+    service.actionConfirm(principal, { operationId: `confirm-recon-${seat}`, intakeId: record.intakeId, expectedVersion: 1 });
+  }
+  service.freezeRecon(host, { operationId: "freeze-r2-recon" });
+  service.publishRecon(host, { operationId: "publish-r2-recon", referee: allNoneReconReferee(state.hour) });
+  for (const seat of seats) {
+    const principal = env.principals[seat]!;
+    const record = service.actionRecord(principal, { operationId: `orders-${seat}`, stage: "orders", seat, candidate: { kind: "hold", units: [] } });
+    service.actionConfirm(principal, { operationId: `confirm-orders-${seat}`, intakeId: record.intakeId, expectedVersion: 1 });
+  }
+  service.freezeOrders(host, { operationId: "freeze-r2-orders" });
+  const pointer = readCurrentPointer(saveDir);
+  const attempt = { operationId: "run-r2-gate", refereeInput: { turn: state.hour, targetTurn: state.hour + 4, rulesVersion: "R2" as const,
+    rules: requested.rules, rulesDigest: digestOf(requested.rules), synthetic: true, air: { shares: [] }, ground: { movements: [], engagements: [] }, strikes: [] } };
+  const result = service.runTrial(host, attempt);
+  assert.equal(result.status, "failed");
+  assert.equal("errorCode" in result && result.errorCode, "RULES_NOT_READY");
+  assert.equal(service.store.readTrial(state.hour, result.trialId), null);
+  const restarted = env.restart();
+  assert.deepEqual(restarted.runTrial(host, attempt), JSON.parse(JSON.stringify(result)));
+  assert.throws(() => restarted.signTrial(host, { operationId: "sign-r2" }), { code: "TRIAL_NOT_COMPLETED" });
+  assert.throws(() => restarted.publishRound(host, { operationId: "publish-r2" }), { code: "ROUND_NOT_SIGNED" });
+  assert.deepEqual(readCurrentPointer(saveDir), pointer);
+  assert.equal(loadPublishedChain(saveDir).rounds.length, 0);
 });
 
 test("清单与组件内容寻址去重，缺件或损坏只阻断重算，已签历史仍可查", () => {

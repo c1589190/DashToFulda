@@ -4,6 +4,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { openGame, readStartup } from "../src/config/startup.js";
 import { deployFormationNode, moveDeployment, reattachFormation } from "../src/deployment/state-ops.js";
+import { currentCombatPowerRuling } from "../src/deployment/combat-power-ruling.js";
 import { syncUnitProjection } from "../src/deployment/projection.js";
 import { combatSelectionSchema } from "../src/model/combat-rules.js";
 import type { CampaignState } from "../src/model/campaign.js";
@@ -20,6 +21,7 @@ import { nodeStateForView, readTimelineView } from "../src/timeline/store.js";
 import type { CorrectionChange } from "../src/timeline/types.js";
 import { hashFiles, makeTempDir } from "./helpers.js";
 import { buildTimelineRounds, createTimelineSave, forkFromOpening, openTimelineRuntime, upgradeEnv } from "./timeline-helpers.js";
+import { components } from "./r2-isolated-helpers.js";
 
 const selection = combatSelectionSchema.parse(JSON.parse(readFileSync("tests/fixtures/readiness-r2.json", "utf8")));
 const rules = parseReadinessRules(selection.rules.readiness);
@@ -145,6 +147,49 @@ test("主持同刻更正与限期特批仅写分支，旧士气入口不允许�
   const now = readTimelineView(saveDir);
   const released = readTimelineStateRef(saveDir, now.nodes.get(release.node.nodeId)!.stateRef);
   assert.equal(ready(released, blue).override, undefined);
+});
+
+test("主持战力裁定锁定预览，跨重启保存在修正节点，席位不能预览或写入", () => {
+  const saveDir = makeTempDir("r2-power-timeline");
+  const source = buildTimelineRounds().openingState;
+  source.combatRules = writeCombatManifest(saveDir, { ...selection, components: components(source) });
+  const state = syncUnitProjection(initializeDeploymentReadiness(source, rules));
+  initializeStore(saveDir, state);
+  const env = openTimelineRuntime({ saveDir, openingState: state, rounds: [], frozenOrdersDigests: [], historyDigests: [] });
+  upgradeEnv(env);
+  const branch = forkFromOpening(env);
+  const host = env.getService();
+  const change: CorrectionChange = { target: { kind: "deployment.combatPower", deploymentId: blue },
+    expectedValue: null, newValue: { dimensions: { infantry: { mode: "set", value: 110 } }, untilHour: state.hour + 8 } };
+  const input = { branchId: branch.branchId, reason: "合成临时裁定", changes: [change] };
+  const player = env.principals["blue:fulda"]!;
+  assert.throws(() => host.previewTimelineCorrection(player, input), { code: "PERMISSION_DENIED" });
+  assert.throws(() => host.applyTimelineCorrection(player, { ...input, operationId: "unauthorized" }), { code: "PERMISSION_DENIED" });
+  const preview = host.previewTimelineCorrection(env.host, input);
+  assert.equal(preview.valid, true);
+  assert.ok(preview.diff.items.some(item => item.field === "combatPower.selection"));
+  const applied = host.applyTimelineCorrection(env.host, { ...input, operationId: "rule-power", previewDigest: preview.previewDigest });
+  const persisted = readTimelineStateRef(saveDir, readTimelineView(saveDir).nodes.get(applied.node.nodeId)!.stateRef);
+  assert.equal(persisted.combatPowerRulings?.[0]?.untilHour, state.hour + 8);
+  assert.equal(digestOf(persisted.lossLedger ?? null), digestOf(state.lossLedger ?? null));
+  assert.equal(digestOf(persisted.formations), digestOf(state.formations));
+  const released = env.restart().applyTimelineCorrection(env.host, { ...input, operationId: "release-power",
+    changes: [{ ...change, expectedValue: change.newValue, newValue: null }] });
+  const releasedState = readTimelineStateRef(saveDir, readTimelineView(saveDir).nodes.get(released.node.nodeId)!.stateRef);
+  assert.equal(releasedState.combatPowerRulings, undefined);
+  const scheduled = { fromHour: state.hour + 4, untilHour: state.hour + 8, dimensions: { infantry: { mode: "set", value: 110 } } };
+  const later = { ...input, changes: [{ ...change, newValue: scheduled }] };
+  const invalid = { ...input, changes: [{ ...change, newValue: { ...scheduled, untilHour: scheduled.fromHour } }] };
+  assert.equal(host.previewTimelineCorrection(env.host, invalid).valid, false);
+  const upcoming = env.restart().applyTimelineCorrection(env.host, { ...later, operationId: "scheduled" });
+  const loaded = readTimelineStateRef(saveDir, readTimelineView(saveDir).nodes.get(upcoming.node.nodeId)!.stateRef);
+  assert.equal(currentCombatPowerRuling(loaded, blue), undefined);
+  assert.equal(currentCombatPowerRuling(loaded, blue, scheduled.fromHour)?.dimensions.infantry?.value, 110);
+  assert.equal(currentCombatPowerRuling(loaded, blue, scheduled.untilHour), undefined);
+  const cancel = { ...input, changes: [{ ...change, expectedValue: scheduled, newValue: null }] };
+  assert.equal(env.restart().previewTimelineCorrection(env.host, cancel).valid, true);
+  assert.equal(loadPublishedCampaign(saveDir).state.combatPowerRulings, undefined);
+  assert.ok(readTimelineStateRef(saveDir, readTimelineView(saveDir).nodes.get(applied.node.nodeId)!.stateRef).combatPowerRulings?.length);
 });
 
 test("席位只读战备不暴露对手或主持依据，移动后须重新核对通路；R1 读档保持旧路径", () => {

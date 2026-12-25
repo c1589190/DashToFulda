@@ -7,7 +7,8 @@ import { digestOf } from "../storage/digest.js";
 import { computeResultDigest, signTrial, verifySignature } from "../simulation/signing.js";
 import { verifyCombatCommit } from "../simulation/combat-selection.js";
 import { R1DraftStore } from "../simulation/r1-draft-store.js";
-import { runTrial } from "../simulation/trial.js";
+import { bindR2Adjudications } from "../simulation/r2-campaign-adjudication.js";
+import { runTrial, verifyR2Trial } from "../simulation/trial.js";
 import type { RefereeInput, TrialResult } from "../simulation/types.js";
 import type { RunContext } from "./core.js";
 import { loadOfficialState } from "./core.js";
@@ -149,6 +150,10 @@ export function runRoundTrial(
   let result: TrialResult;
   try {
     checkTrialIntensity(refereeInput);
+    if (refereeInput.r2Adjudications !== undefined) {
+      refereeInput.r2Adjudications = bindR2Adjudications(refereeInput.r2Adjudications, ctx.auth.participant.id, now,
+        source?.refereeInput.r2Adjudications, source?.result.r2);
+    }
     result = runTrial(state, frozenOrders, refereeInput, {
       trialId,
       ...(ctx.deps.logger ? { logger: ctx.deps.logger } : {}),
@@ -299,6 +304,10 @@ export function signRoundTrial(
     throw new RuntimeError("TRIAL_DIGEST_MISMATCH", "试算期初或裁判输入已改变，请重新试算");
   }
   verifyCombatCommit(ctx.deps.saveDir, opening, trialFile.refereeInput, trialFile.result);
+  if (trialFile.result.rulesVersion === "R2") {
+    const recon = loadPublishedRecon(ctx.deps.saveDir, round.openingHour)?.publication;
+    verifyR2Trial(ctx.deps.saveDir, opening, requireFrozenOrders(round), trialFile.refereeInput, trialFile.result, recon);
+  }
   const now = ctx.deps.now();
   const signature = signTrial(
     trialFile.result,

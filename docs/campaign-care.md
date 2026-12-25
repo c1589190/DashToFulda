@@ -23,7 +23,9 @@
 |---|---|---|
 | 主持备份 | `npm run care -- export SAVE backup HOST_ID -` | 包含私令、分支、账目、待处理业务及规则清单/私有卡库，须私密传输；不带旧登录授权材料 |
 | 诊断 | `npm run care -- export SAVE diagnostic HOST_ID -` | 配置目录中本局的[诊断报告](logging.md) |
-| 席位 | `npm run care -- export SAVE seat DM_ID blue:fulda` | 末轮已签投影对应席位的己方单位编号和人数，需有效任命 |
-| 公开 | `npm run care -- export SAVE public public REPORT_ID` | 末轮指定战报的标题和摘要；不附规则文件或卡库。主持人逐字检查预览，确认即批准公开 |
+| 席位 | `npm run care -- export SAVE seat DM_ID blue:fulda` | 末轮已签投影；R1 提供己方单位编号和人数，R2 提供本席已核销的行动、行程与投入回执。需有效任命 |
+| 公开 | `npm run care -- export SAVE public public REPORT_ID` | 只读正式线指定已签发布轮的公开战报标题、摘要；R1 分方战报名不公开。合成 R2 可用轮次简讯 ID |
+
+合成 R2 若无公开战报，`REPORT_ID` 用 `r2-round-h<期初小时>`，例如 `npm run care -- export SAVE public public r2-round-h16`。只显示 H+16 所属已签发布轮的游戏起止时钟与固定的合成简讯说明；它不统计战果或透露任何席位信息。确认导出须使用当前主持凭据和这份预览的 `approval`，例如在上述命令后加 `TARGET APPROVAL`。正式线或存档发生变化时须重新预览；待审试算、未发布签署、分方战报、历史摘要或非正式分支的 ID 都不能当成公开战报。只读复盘入口不开放公开包发布。
 
 主持备份的 `receipt` 经独立可信渠道传递。`npm run care -- restore PACKAGE NEW RECEIPT KEYFILE` 校验清单后重建新局，重新生成所有登录凭据，仅将接收主持人的新凭据写入存档外的新文件（限制访问权限）。核对正式末端和分支后再开局，为其他参与者重新授权。恢复不会让原机器上的旧凭据失效；原局另行停用或轮换。未知格式拒绝交付，检查暂存区时按原档保密。

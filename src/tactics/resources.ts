@@ -34,7 +34,7 @@ export function writeTacticResource(saveDir: string, input: { campaignId: string
 }
 
 /** 席位选择或核对本席可用版本；已冻结重推由受信服务按冻结来源读取。 */
-export function readTacticResource(saveDir: string, reference: TacticContentRef, rules: TacticRules,
+export function readAuthorizedTactic(saveDir: string, reference: TacticContentRef, rules: TacticRules,
   access: { campaignId: string; seat: SeatId }) {
   let document: TacticDocument;
   try {
@@ -53,5 +53,10 @@ export function readTacticResource(saveDir: string, reference: TacticContentRef,
   }
   const compiled = rules.compile(document.source);
   if (compiled.digest !== reference.compiledDigest) throw new ReadinessError("NEEDS_RULING", "私有战术资源不可用或摘要不一致");
-  return compiled;
+  return { compiled, source: structuredClone(document.source) };
+}
+
+export function readTacticResource(saveDir: string, reference: TacticContentRef, rules: TacticRules,
+  access: { campaignId: string; seat: SeatId }) {
+  return readAuthorizedTactic(saveDir, reference, rules, access).compiled;
 }

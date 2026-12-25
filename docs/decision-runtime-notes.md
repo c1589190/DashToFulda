@@ -162,6 +162,14 @@ DSH/Pi 连接 `http://127.0.0.1:8765/mcp` 并在请求头携带 `Authorization: 
 - **GM Agent（`gm`）**：在获分派任务范围内读写裁判工作稿、试算与查看差异；可为目标席位代录命令意图原话与翻译候选，记录真实来源但不能代替 DM 确认；可在授权下签署，正式发布仍归主推。主推可查看研判进度、暂停/恢复阶段、处理超时、接管席位或代记完成；敌对阵营通信默认拒绝（`CROSS_SIDE_COMMUNICATION_DENIED`），同阵营总部/下级/同级可定向通信与限时等待。
 - 写请求都带 `operationId`；更新已有对象带 `expectedVersion`。重复操作编号返回原收据，同编号不同内容返回 `OPERATION_CONFLICT`，版本不符返回 `VERSION_CONFLICT` 并带当前版本，可用 `operation_receipt` 查询。
 
+### R2 主持重推与依赖预览
+
+主持人通过 HTTP 或 MCP 调用 `timeline_preview_r2_retention`，给出 `branchId`、原轮 `sourceNodeId` 和 `selection`，核对原表、实际损失、期初库存与依赖。预检不能代替真实暴露、余量和后续行动复算。通过 `timeline_start_replay` 或 `timeline_resume_replay` 送审；缺路、无库存或谱系冲突先处理，改选使用 `reselect`，重新核对新候选再签。席位接口 `seat_combat_power` 只读当前本席授权部署。详见[时间线操作](timeline-branch-replay.md)。
+
+### 真实 R2 决策人专项（显式联网）
+
+每次另开联网验收须取得新的请求预算。先约定一个尚不存在、位于仓库外的绝对路径 `<预算目录>`。运行 `npm run test:r2:live -- --live --budget <预算目录>`。脚本独占创建目录并绑定一个临时局，每次发送前先占用一次额度，超时、中断不退还；重启、并发和换工作副本均使用原目录。不要通过更换目录或删除记录重置额度。命令仅由现有加载器读取 `.runtime/dm/llm.json`，在独立合成局建立两个临时敌对 DM，用正式任务执行器完成两阶段收单，再由战役服务冻结、试算、复核、签署并读取正式席位回执。普通测试不调用模型。联网命令上限 12 次请求，不自动重试超时；标准输出只报告脱敏用量、结果计数和失败码。若两席正式命令均因超时或未完成而暂停、没有需要人工复核的请求且还有预算，可用 `npm run test:r2:live -- --live --budget <原预算目录> --resume <该专项临时存档目录>` 继续一次；它从已有任务收据扣减已用预算，不再请求已完成的侦察。未取得两席可核验的有效行动及发布回执即失败，不以离线模型代替。此专项的重试核对使用同一任务编号和重启后的工作凭据，不重新发令。`calls`、`reportedTokens` 包含恢复前的已知用量，`requestsThisRun` 仅统计本次进程的网络请求。模型超时使用本机配置；冻结前阻止后续网络访问，核对候选、期末位置、本席回执及沿原令重推，`additionalCalls` 必须为 0。临时目录含私有工作材料，勿提交、打包或对外共享。非总部席位必须省略 `airOrders`，空数组也会被拒绝。
+
 ### 验收与限制
 
 合成回归位于 `tests/dm-gm-runtime.test.ts`、`dm-gm-intake.test.ts`、`dm-gm-adjudication.test.ts`、`tests/integration/dm-gm-access.test.ts`、`dm-gm-mcp.test.ts`、`dm-agent-*.test.ts` 与 `tests/command-intent-*.test.ts`、`command-preview.test.ts`，覆盖跨会话重启接续、无权/撤权隔离、重复代录收据、版本冲突、代理更换、答疑披露、两次收单、任务分派、工作稿修订、试算差异、签署与撤销授权、原子发布、战报送达、工作台接口、命令意图/GA 翻译权限与版本、只读预演隔离/缓存/错误路径、日志脱敏及 Chromium 地图工作台验收；DM Agent 用例覆盖 H+0 简报、实际观测发布节点反馈与引用、跨阵营拒绝、研判暂停/超时/接管、未完成研判提交、离线全席双阶段研判、友席互相回复、重启幂等、命令意图链一致性、发布 H+4 与下一轮待办恢复。运行 `npm test` 与 `openspec validate --all --strict`。

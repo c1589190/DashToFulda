@@ -12,7 +12,7 @@ export const a = "blue-11acr", b = "red-1st-armor";
 const commands = { "blue:fulda": a, "red:fulda": b } as Record<string, string>;
 
 export function freeze(state: CampaignState, options: { advance?: boolean; air?: boolean; preset?: string; hold?: boolean;
-  tactics?: unknown; withdraw?: string } = {}) {
+  tactics?: unknown; withdraw?: string; routeLaneIds?: string[] } = {}) {
   const candidates: OrderCandidate[] = activeSeats(state.formations).map(seat => {
     const id = commands[seat];
     const active = id === a && !options.hold;
@@ -22,7 +22,7 @@ export function freeze(state: CampaignState, options: { advance?: boolean; air?:
       ...(air ? { airOrders: [{ shareId: "cas", mission: "close-support", theater: "fulda", baseId: "blue-fulda-ab", sorties: 5 }] } : {}),
       ...(id ? { actions: [{ actionId: id, type: active ? options.advance ? "advance" : "attack" : "hold", targetUnit: id,
         ...(active && options.air ? { shareIds: ["cas"] } : {}), parameters: active ? { engagementAuthorization: "active",
-          ...(options.advance ? { routeLaneIds: ["east"] } : {}) } : {} }] } : {}) };
+          ...(options.advance ? { routeLaneIds: options.routeLaneIds ?? ["east"] } : {}) } : {} }] } : {}) };
     if (id && id === options.withdraw) candidate.actions = [{ actionId: "withdraw", type: "withdraw", targetUnit: id,
       parameters: { routeLaneIds: ["east"] } }];
     return active && options.preset ? bindTacticBeforeConfirmation({ candidate, saveDir: "", state, actionId: a,

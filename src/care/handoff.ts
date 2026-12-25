@@ -7,10 +7,12 @@ import { WorkStore } from '../runtime/store.js';
 import { credentialHash, generateCredential } from '../runtime/credentials.js';
 import { diagnosticReport } from '../logging/diagnostics.js';
 import { projectR1ForSeat } from '../review/r1-projection.js';
+import { projectR2Receipts } from '../review/r2-projection.js';
 import type { SeatId } from '../model/types.js';
 import { file, inventory, publish, requireSafe } from './files.js';
 import { copyRecords, safePayload } from './copy.js';
 import { inspect } from './inspect.js';
+import { readPublicRound } from './public-round.js';
 
 export type Scope = {
   kind: 'backup' | 'diagnostic' | 'seat' | 'public';
@@ -43,6 +45,23 @@ function authorize(root: string, token: string, s: Scope) {
     'RECIPIENT_DENIED',
   );
 }
+function publicApproval(round: ReturnType<typeof readPublicRound>, header: unknown, version: string) {
+  return digestOf([header, version, round.source, round.payload]);
+}
+
+/** 主持工作台下载的单份简讯与 care 交接包使用相同的发布线检查和批准摘要。 */
+export function reviewPublicR2Bulletin(root: string, openingHour: number, historyDigest: string) {
+  const report = inspect(root);
+  requireSafe(!report.blocked, 'SOURCE_BLOCKED');
+  const reportId = `r2-round-h${openingHour}`;
+  const round = readPublicRound(root, reportId);
+  requireSafe(round.source[1] === historyDigest && 'notice' in round.payload, 'STALE_APPROVAL');
+  const header = { schema: 1, kind: 'public', recipient: 'public', hour: round.hour, reportId };
+  safePayload({ header, payload: round.payload });
+  requireSafe(inventory(root).version === report.version, 'SOURCE_CHANGED');
+  return { approval: publicApproval(round, header, report.version), payload: round.payload };
+}
+
 export async function handoff(
   root: string,
   token: string,
@@ -58,12 +77,17 @@ export async function handoff(
   const pointer = readCurrentPointer(root);
   let payload: unknown;
   if (kind === 'diagnostic') payload = await diagnosticReport(logDir, pointer.campaignId, new URLSearchParams(), 'export');
-  if (kind === 'seat' || kind === 'public') {
+  const publicRound = kind === 'public' ? readPublicRound(root, reportId!) : undefined;
+  if (publicRound) payload = publicRound.payload;
+  if (kind === 'seat') {
     const ref = pointer.historyPaths.at(-1);
     requireSafe(ref, 'NO_PUBLICATION');
     const h = parseRoundHistory(root, ref);
     requireSafe(digestOf(h.stateAfter) === report.stateDigest, 'STALE_PUBLICATION');
-    if (kind === 'seat') {
+    if (h.r2) {
+      requireSafe(seat && Object.hasOwn(h.frozenOrders.decisions, seat), 'NO_PROJECTION');
+      payload = { seat, hour: h.closingHour, actions: projectR2Receipts(h.r2, seat) };
+    } else {
       requireSafe(seat && h.r1?.seatProjections?.[seat], 'NO_PROJECTION');
       const projection = projectR1ForSeat(h.stateAfter, seat, h.closingHour);
       payload = {
@@ -74,23 +98,19 @@ export async function handoff(
           return { id: u.id, personnel: u.personnel };
         }),
       };
-    } else {
-      const r = h.r1?.reports?.find((r) => r.reportId === reportId);
-      requireSafe(r && typeof r.title === 'string' && typeof r.summary === 'string', 'NO_REPORT');
-      payload = { hour: h.closingHour, title: r.title, summary: r.summary };
     }
   }
   const header = {
     schema: 1,
     kind,
     recipient,
-    campaignId: pointer.campaignId,
-    hour: pointer.hour,
+    ...(publicRound ? {} : { campaignId: pointer.campaignId }),
+    hour: publicRound?.hour ?? pointer.hour,
     ...(kind === 'seat' ? { seat } : {}),
     ...(kind === 'public' ? { reportId } : {}),
   };
   safePayload({ header, payload });
-  const approval = digestOf([header, report.version, payload]);
+  const approval = publicRound ? publicApproval(publicRound, header, report.version) : digestOf([header, report.version, payload]);
   if (!release) return { approval, header, preview: kind === 'public' ? payload : undefined };
   requireSafe(approval === release.approval, 'STALE_APPROVAL');
   let receipt = '';

@@ -29,5 +29,6 @@ export function pendingReview(saveDir: string, view: TimelineView, branch: Timel
       units.push({ unitId, personnelDelta, equipmentDelta, ...(location ? { location } : {}), ...(morale ? { morale } : {}) });
     }
   }
-  return { events: result.events.length, movements: ground.movements.length, engagements: ground.engagements.length, units };
+  return { events: result.events.length, movements: ground.movements.length, engagements: ground.engagements.length, units,
+    ...(result.r2 ? { r2Engagements: result.r2.engagements } : {}) };
 }

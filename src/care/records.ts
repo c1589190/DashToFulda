@@ -7,7 +7,7 @@ const rules: Array<[RegExp, string]> = [
   [/^(?:opening|states\/H[\w-]+)$/, 'hour state kind'],
   [
     /^history\/round-[\w-]+$/,
-    'openingHour closingHour trialId digest signature openingDigest ordersDigest refereeDigest reconDigest reconPublication frozenRecon reconRefereeInput frozenOrders refereeInput phases events stateAfter committedAt rulesVersion rulesDigest combatAdjudication r1',
+    'openingHour closingHour trialId digest signature openingDigest ordersDigest refereeDigest reconDigest reconPublication frozenRecon reconRefereeInput frozenOrders refereeInput phases events stateAfter committedAt rulesVersion rulesDigest combatAdjudication r1 r2',
   ],
   [
     /^resources\/(formations|mobilization-plans|reforger-plans|catalog|templates)\/[a-f0-9]{64}$/,
@@ -18,7 +18,7 @@ const rules: Array<[RegExp, string]> = [
   [/^recon\/nodes\/H[\w-]+$/, 'kind publication'],
   [/^recon\/H\d+$/, 'openingHour digest nodePath publishedAt'],
   [/^drafts\/H[\w-]+$/, 'openingHour rulesBindings dice rulings decisions changes updatedAt'],
-  [/^drafts\/r2-[a-f0-9]{64}$/, 'contest table roll digest origin'],
+  [/^(?:branches\/[\w-]+\/replay-dice\/replay-[\w-]+\/)?drafts\/r2-[a-f0-9]{64}$/, 'contest table roll outcome digest origin ruling parameterSource'],
   [
     /^replay-inputs\/replay-[\w-]+$/,
     'replayId stepIndex sourceNodeId refereeInput sourceOrders frozenRecon reconRefereeInput updatedAt',

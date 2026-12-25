@@ -9,6 +9,7 @@ import {
   type GmSignature,
 } from "../simulation/signing.js";
 import type { RefereeInput, TrialResult } from "../simulation/types.js";
+import { verifyR2Trial } from "../simulation/trial.js";
 import { assertCombatPublishable, verifyCombatCommit } from "../simulation/combat-selection.js";
 import { TrialError } from "../simulation/errors.js";
 import type { ReconPublication, FrozenReconOrders, ReconRefereeInput } from "../reconnaissance/types.js";
@@ -185,6 +186,7 @@ export function commitTrial(options: CommitOptions): CommitOutcome {
     }
     verifyCombatCommit(saveDir, currentState, refereeInput, result);
     verifyCommitReconBinding({ saveDir, result, frozenOrders, publication: options.reconPublication });
+    verifyR2Trial(saveDir, currentState, frozenOrders, refereeInput, result, options.reconPublication);
 
     logger?.info('commit.validated',{...base,phase:'validation',formalState:'unchanged',durationMs:performance.now()-started});
     const committedAt = now();
@@ -223,6 +225,7 @@ export function commitTrial(options: CommitOptions): CommitOutcome {
       ...(result.rulesVersion ? { rulesVersion: result.rulesVersion } : {}),
       ...(result.rulesDigest ? { rulesDigest: result.rulesDigest } : {}),
       ...(result.r1 ? { r1: result.r1 } : {}),
+      ...(result.r2 ? { r2: result.r2 } : {}),
     };
     writeJsonAtomic(join(saveDir, historyPath), history);
     options.faultInjector?.("after-history");

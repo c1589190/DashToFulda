@@ -22,11 +22,11 @@
 | TODO-008 | [选择裁判模式并标明结果来源](docs/todo/adjudication.md#todo-008) | [规则包基础已验证](openspec/changes/introduce-versioned-combat-rules/tasks.md)；[GM 五种裁判方式](docs/todo/adjudication.md#gm-modes)待实施 | 013 |
 | TODO-009 | [自动发现途中接触并逐项复核](docs/todo/adjudication.md#todo-009) | [途中接敌部分已规划](openspec/changes/automate-movement-engagements/) | 010–012 |
 | TODO-014 | [在工作台分步主持完整回合](docs/todo/game-master.md#todo-014) | 待处理 | 015、017 |
-| TODO-048 | [跨轮记录和应用士气与包围效果](docs/todo/adjudication.md#todo-048) | [R1 修复](openspec/changes/fix-r1-corrected-morale-power/tasks.md)及 [R2 战备核心](openspec/changes/implement-operational-readiness/tasks.md)已验证；待接入 R2 正式结算 | — |
-| TODO-049 | [缩小接战触发范围，让部队能够穿插](docs/todo/adjudication.md#todo-049) | [已规划](openspec/changes/automate-movement-engagements/) | — |
-| TODO-050 | [按编制、训练与装备查看部队六维战力](docs/todo/platoon.md#todo-050) | [派生核心已验证](openspec/changes/derive-formation-combat-power/tasks.md)；[节点特殊裁定](docs/todo/platoon.md#gm-power)及自动来源核验待实施 | — |
-| TODO-051 | [按动态战果表用一次 RD100 判定地面交战](docs/todo/combat-resolution.md#todo-051) | [战果](openspec/changes/resolve-dynamic-ground-combat/)与[默认重推](openspec/changes/extend-combat-replay-adjudication/)已通过[本批隔离复验](docs/todo/combat-debug.md)；[保留与改判](docs/todo/combat-resolution.md#replay)待实施 | — |
-| TODO-052 | [用可复用战术卡表达师级战斗侧重](docs/todo/tactics.md#todo-052) | 已规划：[战术](openspec/changes/implement-tactical-doctrines/) · [工作台](openspec/changes/integrate-combat-workbench/) | — |
+| TODO-048 | [跨轮记录和应用士气与包围效果](docs/todo/adjudication.md#todo-048) | [R1 修复](openspec/changes/fix-r1-corrected-morale-power/tasks.md)及 [R2 合成战役战备](openspec/changes/implement-operational-readiness/tasks.md)已验证；待正式剧本校准 | — |
+| TODO-049 | [缩小接战触发范围，让部队能够穿插](docs/todo/adjudication.md#todo-049) | [合成局机动与接战](openspec/changes/automate-movement-engagements/)已接入，待扩大剧本覆盖 | — |
+| TODO-050 | [按编制、训练与装备查看部队六维战力](docs/todo/platoon.md#todo-050) | [派生核心已验证](openspec/changes/derive-formation-combat-power/tasks.md)；[节点特殊裁定](docs/todo/platoon.md#gm-power)及自动来源已接合成战役，待正式装备校准 | — |
+| TODO-051 | [按动态战果表用一次 RD100 判定地面交战](docs/todo/combat-resolution.md#todo-051) | [战果](openspec/changes/resolve-dynamic-ground-combat/)与[默认重推](openspec/changes/extend-combat-replay-adjudication/)及[保留与改判](docs/todo/combat-resolution.md#replay)已通过[合成战役与工作台验收](docs/combat/acceptance.md#r2-campaign-check)；正式剧本参数待校准 | — |
+| TODO-052 | [用可复用战术卡表达师级战斗侧重](docs/todo/tactics.md#todo-052) | [战术](openspec/changes/implement-tactical-doctrines/)与[工作台](openspec/changes/integrate-combat-workbench/)已接合成局；损失侧重语义待确认 | — |
 
 ## 已完成与旧编号去向
 

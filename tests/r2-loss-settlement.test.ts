@@ -11,6 +11,7 @@ import { syncUnitProjection } from "../src/deployment/projection.js";
 import type { CampaignState } from "../src/model/campaign.js";
 import { validateFormationTree } from "../src/formations/validate.js";
 import { rawR2LossBudget, r2EffectBudget } from "../src/simulation/r2-loss-budget.js";
+import { assertRetainedR2Debits, recordR2LossInputs, retainedR2Losses, type R2RetainedEffects } from "../src/simulation/r2-retention.js";
 import { readJsonFile, writeJsonAtomic } from "../src/storage/io.js";
 import { makeTempDir } from "./helpers.js";
 import { buildTimelineRounds } from "./timeline-helpers.js";
@@ -89,6 +90,45 @@ test("共享池分遣、耗尽、换装、补充、读档及归建都按稳定�
   assert.equal((carry(child)?.remainderUnits ?? 0) + (carry(blue)?.remainderUnits ?? 0), 200_000);
   assert.equal(deploymentStrength(current, blue).equipment.tank!.total, parentAmount - 1);
   assert.equal(current.lossLedger!.records.filter(row => row.source === "r2-rules").reduce((sum, row) => sum + (row.equipment.tank ?? 0), 0), 2);
+});
+
+test("保留原损失后 4 辆只剩 3 辆，下一场不能声明四辆暴露", () => {
+  const initial = state();
+  validateFormationTree(initial.formations).get(blue)!.direct.equipment!.tank = { status: "known", value: 4 };
+  const prepared = syncUnitProjection({ ...initial, deployments: ensureDeploymentDocument(initial) });
+  const pool = { deploymentId: blue, equipmentId: "tank", amount: 1, sources: [{ nodeId: blue, exposedCount: 4, exposedShareSeconds: 240 }] };
+  const original = applyR2SharedLossBatch(prepared, { eventId: "source", atSecond: 60, pools: [pool] });
+  const retained: R2RetainedEffects = { sourceId: "source", sourceRoundDigest: "a".repeat(64),
+    choice: { targetId: "replacement", operationId: "retained", effects: ["a.losses"], reason: "合成对照" },
+    lossSides: [{ deploymentId: blue, pools: recordR2LossInputs([pool]), debits: original.receipts }] };
+  const pools = retainedR2Losses(retained, [{ ...pool, amount: 0.32 }]);
+  const accepted = applyR2SharedLossBatch(prepared, { eventId: "replacement", atSecond: 60, pools });
+  assertRetainedR2Debits(retained, accepted.receipts);
+  assert.equal(deploymentStrength(prepared, blue).equipment.tank!.total, 4);
+  assert.equal(deploymentStrength(accepted.state, blue).equipment.tank!.total, 3);
+  assert.throws(() => applyR2SharedLossBatch(accepted.state, { eventId: "next", atSecond: 120, pools: [pool] }), { code: "NEEDS_RULING" });
+  const next = applyR2SharedLossBatch(accepted.state, { eventId: "next", atSecond: 120, pools: [{ ...pool, amount: 0,
+    sources: [{ nodeId: blue, exposedCount: 3, exposedShareSeconds: 180 }] }] });
+  assert.equal(deploymentStrength(next.state, blue).equipment.tank!.total, 3);
+});
+
+test("保留规则损失不吞小数：按新线余量核算，改变整数损失时待裁", () => {
+  const initial = state();
+  const pool = { deploymentId: blue, equipmentId: "tank", amount: 0.4, sources: [{ nodeId: blue, exposedCount: 4, exposedShareSeconds: 240 }] };
+  const original = applyR2SharedLossBatch(initial, { eventId: "old", atSecond: 60, pools: [pool] });
+  const keep: R2RetainedEffects = { sourceId: "old", sourceRoundDigest: "a".repeat(64),
+    choice: { targetId: "new", operationId: "keep", effects: ["a.losses"], reason: "保留原场次" },
+    lossSides: [{ deploymentId: blue, pools: recordR2LossInputs([pool]), debits: original.receipts }] };
+  const branch = (amount: number) => applyR2SharedLossBatch(initial, { eventId: "first", atSecond: 30, pools: [{ ...pool, amount }] }).state;
+  const selected = retainedR2Losses(keep, [{ ...pool, amount: 0.1 }]);
+  const input = { eventId: "new", atSecond: 60, pools: selected };
+  const next = applyR2SharedLossBatch(branch(0.3), input);
+  assert.equal(next.receipts[0]!.checkpoint.remainderUnits, 700000);
+  assert.equal(next.receipts[0]!.whole, 0);
+  assert.equal(next.receipts[0]!.source, "retained");
+  assert.equal(applyR2SharedLossBatch(structuredClone(next.state), input).duplicate, true);
+  assert.throws(() => applyR2SharedLossBatch(branch(0.7), input), { code: "NEEDS_RULING" });
+  assert.throws(() => retainedR2Losses(keep, []), { code: "NEEDS_RULING" });
 });
 
 test("同一型号五次 0.23 仅核销一件、结转 0.15，读盘及重试不重扣", () => {

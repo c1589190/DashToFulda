@@ -7,12 +7,14 @@ import { digestOf } from '../storage/digest.js';
 import { file, inventory, requireSafe, publish } from './files.js';
 import { inspect, visit } from './inspect.js';
 import { fieldsFor } from './records.js';
+import { r2EngagementAuthorization } from '../simulation/r2-movement-orders.js';
 
 const sensitive =
   /credential|password|secret|apikey|authorization|cookie|bearer|modelconfig|endpoint|accesstoken|refreshtoken|^token$|browserprofile|^proto$|^privateorder|^llm|^userdatadir/i;
 export function safePayload(value: unknown) {
   visit(value, (key, v) => {
-    requireSafe(!sensitive.test(key.replace(/[-_.]/g, '')), 'SENSITIVE_FIELD');
+    const scopedGameChoice = key === 'engagementAuthorization' && r2EngagementAuthorization.safeParse(v).success;
+    requireSafe(scopedGameChoice || !sensitive.test(key.replace(/[-_.]/g, '')), 'SENSITIVE_FIELD');
     if (typeof v === 'string') {
       requireSafe(!/\bBearer\s+\S+|\bsk-[a-zA-Z0-9_-]{12,}|(?:https?:\/\/)[^/\s]+:[^/\s]+@/i.test(v), 'SENSITIVE_VALUE');
       if (/(?:path|dir|file)$/i.test(key))

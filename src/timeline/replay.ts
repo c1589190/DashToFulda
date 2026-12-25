@@ -1,4 +1,7 @@
 import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { bindR2Adjudications } from "../simulation/r2-campaign-adjudication.js";
+import { r2ReplaySelection, selectionKeys, type R2CampaignReplaySource } from "../simulation/r2-campaign-replay.js";
 import { withFileLock } from '../storage/lock.js';
 import { TIMELINE_LOCK } from './paths.js';
 import { pendingReview } from './pending-review.js';
@@ -18,7 +21,7 @@ import { TrialError } from "../simulation/errors.js";
 import { checkTrialIntensity } from "../simulation/r1-intensity.js";
 import { computeResultDigest, signTrial, verifySignature } from "../simulation/signing.js";
 import { verifyCombatCommit } from "../simulation/combat-selection.js";
-import { runTrial } from "../simulation/trial.js";
+import { runTrial, verifyR2Trial } from "../simulation/trial.js";
 import {
   computeReconRequestDigest,
   createReconPublication,
@@ -312,7 +315,14 @@ function loadStepInputs(
   const stored = readStoredInputs(deps.saveDir, branch, replay.replayId, step.stepIndex);
   const refereeInput = structuredClone(stored?.refereeInput ?? sourceHistory.refereeInput);
   // 历史线上曾获准新增的事件，在本次重推中已经是有原骰的来源事件。
-  if (!stored) delete refereeInput.replayDice;
+  if (!stored) {
+    delete refereeInput.replayDice;
+    delete refereeInput.r2Adjudications;
+  }
+  if (step.rulePath === "R2") {
+    delete refereeInput.r2Replay;
+    if (step.r2Selection) refereeInput.r2Replay = step.r2Selection;
+  }
   return {
     refereeInput,
     ...(stored?.frozenRecon ?? sourceHistory.frozenRecon
@@ -328,6 +338,13 @@ function loadStepInputs(
     sourceOrders: structuredClone(sourceHistory.frozenOrders),
     sourceHistory,
   };
+}
+
+function r2Source(deps: TimelineDeps, replay: ReplayRecord, branch: TimelineBranchRecord, step: ReplayStepRecord,
+  inputs: StepInputs): R2CampaignReplaySource | undefined {
+  return step.rulePath === "R2" ? { nodeId: step.sourceNodeId, history: inputs.sourceHistory,
+    draftWorkspace: join(branchWorkspaceAbs(deps.saveDir, branch), "replay-dice", replay.replayId),
+    actorId: replay.createdBy, registeredAt: replay.createdAt, stamps: step.r2DecisionStamps } : undefined;
 }
 
 function ensureBranchRecon(
@@ -465,6 +482,9 @@ function applyResolution(
       });
     }
     inputs.refereeInput = structuredClone(input);
+    if (inputs.refereeInput.r2Adjudications !== undefined) {
+      inputs.refereeInput.r2Adjudications = bindR2Adjudications(inputs.refereeInput.r2Adjudications, actor.participantId, now);
+    }
     changed = true;
   }
   if (resolution.rulings !== undefined) {
@@ -581,6 +601,9 @@ function signAndCommitStep(
   step: ReplayStepRecord,
   resolution: NonNullable<ResumeReplayInput["resolution"]>,
 ): void {
+  if (step.rulePath === "R2" && (!resolution.trialId || !resolution.resultDigest)) {
+    throw new RuntimeError("REPLAY_STATE_CONFLICT", "R2 审签须明确绑定当前试算编号和摘要");
+  }
   if (resolution.trialId !== undefined && step.trialId !== resolution.trialId) {
     throw new RuntimeError("REPLAY_STATE_CONFLICT", "待签试算编号不匹配", {
       expectedTrialId: step.trialId,
@@ -640,6 +663,9 @@ function signAndCommitStep(
   }
   const openingState = nodeStateForView(deps.saveDir, view, parentNode);
   const inputs = loadStepInputs(deps, view, replay, branch, step);
+  if (step.rulePath === "R2" && digestOf(inputs.refereeInput.r2Replay ?? null) !== digestOf(trialFile.refereeInput.r2Replay ?? null)) {
+    throw new RuntimeError("REPLAY_STATE_CONFLICT", "当前保留选择与待签候选不一致");
+  }
   const reconPublication =
     trialFile.result.reconDigest !== undefined
       ? loadPublishedRecon(deps.saveDir, step.openingHour, { workspaceRoot: branchRoot })
@@ -655,6 +681,8 @@ function signAndCommitStep(
     });
   }
   verifyCombatCommit(deps.saveDir, openingState, trialFile.refereeInput, trialFile.result);
+  const r2ReplaySource = r2Source(deps, replay, branch, step, inputs);
+  verifyR2Trial(deps.saveDir, openingState, bound, trialFile.refereeInput, trialFile.result, reconPublication, r2ReplaySource);
   const now = deps.now();
   const signature = signTrial(trialFile.result, { id: actor.participantId, role: "gm" }, () => now, deps.logger);
   verifySignature(trialFile.result, signature);
@@ -668,6 +696,7 @@ function signAndCommitStep(
     result: trialFile.result,
     signature,
     trialId: step.trialId,
+    ...(r2ReplaySource ? { r2ReplaySource } : {}),
     ...(reconPublication ? { reconPublication } : {}),
     ...(inputs.frozenRecon ? { frozenRecon: inputs.frozenRecon } : {}),
     ...(inputs.reconRefereeInput
@@ -740,6 +769,30 @@ function advanceReplay(
         continue;
       }
     }
+    if (resolution?.action === "reselect" && !resolved) {
+      const choice = r2ReplaySelection.safeParse(resolution.r2Selection);
+      if (step.rulePath !== "R2" || !findPendingForStep(replay, step.stepIndex)?.allowedActions.includes("reselect") ||
+          !choice.success || (resolution.stepIndex !== undefined && resolution.stepIndex !== step.stepIndex)) {
+        throw new RuntimeError("INVALID_RUNTIME_INPUT", "请为当前 R2 待审轮提交明确的保留方案");
+      }
+      if (digestOf(step.r2Selection ?? null) === digestOf(choice.data)) throw new RuntimeError("INVALID_RUNTIME_INPUT", "保留方案未改变");
+      const at = deps.now();
+      const stamps = step.r2DecisionStamps ??= selectionKeys(step.r2Selection).map(key => ({ key, actorId: replay.createdBy, registeredAt: replay.createdAt }));
+      for (const key of selectionKeys(choice.data)) {
+        if (!stamps.some(item => item.key === key)) stamps.push({ key, actorId: actor.participantId, registeredAt: at });
+      }
+      step.r2Selection = choice.data;
+      step.status = "pending";
+      delete step.trialId;
+      delete step.trialResultDigest;
+      replay.pendingItems = [];
+      replay.status = "running";
+      replay.manualResolutions.push({ stepIndex: step.stepIndex, at, by: actor.participantId, action: "reselect" });
+      persistReplay(deps, replay, true);
+      changed = false;
+      resolved = true;
+      continue;
+    }
     if (step.status === "awaiting_signature") {
       if (resolution && !resolved) {
         if (resolution.action !== "sign") {
@@ -773,7 +826,7 @@ function advanceReplay(
         kind: "signature_required",
         stepIndex: step.stepIndex,
         message: "新试算已完成，等待主持人独立审签",
-        allowedActions: ["sign", "cancelReplay"],
+        allowedActions: ["sign", ...(step.rulePath === "R2" ? ["reselect"] : []), "cancelReplay"],
         trialId: step.trialId,
         resultDigest: step.trialResultDigest,
       });
@@ -974,15 +1027,27 @@ function advanceReplay(
       verifyFrozenOrders(bound);
       bindAirOrders(bound, inputs.refereeInput);
       checkTrialIntensity(inputs.refereeInput);
-      const trialId = `trial-H${padHour(step.openingHour)}-${replay.replayId.slice(-8)}-s${step.stepIndex + 1}`;
+      // A → B → A 仍需新审签。恢复沿用已落盘的修订序号；骰稿独立于候选编号。
+      const suffix = step.rulePath === "R2" ? `-v${replay.manualResolutions.length}-${digestOf(inputs.refereeInput).slice(0, 8)}` : "";
+      const trialId = `trial-H${padHour(step.openingHour)}-${replay.replayId.slice(-8)}-s${step.stepIndex + 1}${suffix}`;
       const result = runTrial(openingState, bound, inputs.refereeInput, {
         trialId,
         ...(deps.logger ? { logger: deps.logger } : {}),
         ...(publication ? { reconPublication: publication } : {}),
         saveDir: deps.saveDir,
+        r2ReplaySource: r2Source(deps, replay, branch, step, inputs),
         draftStore: new R1DraftStore(branchWorkspaceAbs(deps.saveDir, branch), step.rulePath === "R1"
           ? indexReplayR1Dice(step.sourceNodeId, inputs.sourceHistory, inputs.refereeInput) : undefined),
       });
+      const unresolved = result.r2?.engagements.find(event => !event.effects.reviewable);
+      if (unresolved) {
+        const motion = unresolved.effects.motion;
+        const reasons = [motion.a, motion.b, ...(unresolved.effects.reinforcementMotion ?? [])]
+          .filter(row => row.status === "needs-ruling").map(row => row.reason);
+        throw new TrialError("NEEDS_RULING", "3B", "战后行动或控制权存在冲突，请核对路线、授权与裁定", {
+          missing: reasons.length ? [...new Set(reasons)] : ["control-conflict"], details: { eventId: unresolved.contest },
+        });
+      }
       const resultDigest = computeResultDigest(result);
       writeBranchPendingTrial(deps.saveDir, branch, {
         campaignId: replay.campaignId,
@@ -1012,7 +1077,7 @@ function advanceReplay(
         kind: "signature_required",
         stepIndex: step.stepIndex,
         message: "新试算已完成，等待主持人独立审签",
-        allowedActions: ["sign", "cancelReplay"],
+        allowedActions: ["sign", ...(step.rulePath === "R2" ? ["reselect"] : []), "cancelReplay"],
         trialId,
         resultDigest,
       });
@@ -1035,6 +1100,7 @@ function advanceReplay(
           allowedActions: ["provide_referee_input", "cancelReplay"],
         };
       }
+      if (step.rulePath === "R2") pending.allowedActions = ["reselect", "provide_referee_input", "cancelReplay"];
       step.status = "pending";
       step.lastErrorCode = pending.code;
       replacePending(replay, pending);
@@ -1114,6 +1180,19 @@ export function startReplay(
       ...(input.sourceBranchId ? { sourceBranchId: input.sourceBranchId } : {}),
       targetNodeId: input.targetNodeId,
     });
+    const selections = new Map<number, NonNullable<ReplayStepRecord["r2Selection"]>>();
+    if (input.r2Selections !== undefined) {
+      if (!Array.isArray(input.r2Selections) || input.r2Selections.length > plan.steps.length) {
+        throw new RuntimeError("INVALID_RUNTIME_INPUT", "R2 重推选择数量无效");
+      }
+      for (const row of input.r2Selections) {
+        const parsed = r2ReplaySelection.safeParse(row?.selection);
+        if (!row || !parsed.success || selections.has(row.openingHour) || !plan.steps.some(step => step.rulePath === "R2" && step.openingHour === row.openingHour)) {
+          throw new RuntimeError("INVALID_RUNTIME_INPUT", "R2 重推选择未对应到唯一来源轮");
+        }
+        selections.set(row.openingHour, parsed.data);
+      }
+    }
     const replayId = `replay-${digestOf({
       campaignId: view.campaignId,
       branchId: branch.branchId,
@@ -1134,7 +1213,8 @@ export function startReplay(
       createdAt: now,
       updatedAt: now,
       createdBy: actor.participantId,
-      steps: plan.steps.map((step) => ({ ...step, status: "pending" as const })),
+      steps: plan.steps.map((step) => ({ ...step, status: "pending" as const,
+        ...(selections.has(step.openingHour) ? { r2Selection: selections.get(step.openingHour)! } : {}) })),
       pendingItems: [],
       sourceCorrections: plan.sourceCorrections,
       manualResolutions: [],

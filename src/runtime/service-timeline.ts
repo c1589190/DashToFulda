@@ -1,3 +1,4 @@
+import { reviewPublicR2Bulletin } from "../care/handoff.js";
 import { DecisionRuntimeChatService } from "./service-chat.js";
 import { RuntimeError } from "./errors.js";
 import type { Principal } from "./types.js";
@@ -17,6 +18,7 @@ import {
   resumeReplay,
   startReplay,
 } from "../timeline/replay.js";
+import { previewR2Retention, type R2RetentionPreviewInput } from "../timeline/r2-retention-preview.js";
 import { activateBranch } from "../timeline/activate.js";
 import { clearPreviewCachesFor } from "./command-preview-cache.js";
 import type {
@@ -75,6 +77,20 @@ export class DecisionRuntimeTimelineService extends DecisionRuntimeChatService {
     return getNode(this.timelineDeps(), input);
   }
 
+  publicR2Bulletin(principal: Principal, input: { nodeId: string; approval?: string }) {
+    const { node, history } = this.getTimelineNode(principal, { nodeId: input.nodeId });
+    if (!node.isFormalLineage || !node.historyDigest || history?.rulesVersion !== 'R2') {
+      throw new RuntimeError('VERSION_CONFLICT', '请选择正式线已发布的 R2 轮次');
+    }
+    let reviewed;
+    try { reviewed = reviewPublicR2Bulletin(this.deps.saveDir, history.openingHour, node.historyDigest); }
+    catch { throw new RuntimeError('VERSION_CONFLICT', '公开简讯暂不可核验，请检查存档及正式线'); }
+    this.timelineActor(principal);
+    if (input.approval === undefined) return { approval: reviewed.approval, preview: reviewed.payload };
+    if (input.approval !== reviewed.approval) throw new RuntimeError('VERSION_CONFLICT', '简讯已过期，请重新预览');
+    return { bulletin: reviewed.payload };
+  }
+
   forkTimelineBranch(principal: Principal, input: ForkInput) {
     return forkBranch(this.timelineDeps(), this.timelineActor(principal), input);
   }
@@ -86,6 +102,11 @@ export class DecisionRuntimeTimelineService extends DecisionRuntimeChatService {
 
   applyTimelineCorrection(principal: Principal, input: ApplyCorrectionInput) {
     return applyTimelineCorrection(this.timelineDeps(), this.timelineActor(principal), input);
+  }
+
+  previewTimelineR2Retention(principal: Principal, input: R2RetentionPreviewInput) {
+    this.timelineActor(principal);
+    return previewR2Retention(this.timelineDeps(), input);
   }
 
   startTimelineReplay(principal: Principal, input: StartReplayInput) {

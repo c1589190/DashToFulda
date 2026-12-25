@@ -92,19 +92,22 @@ export function reviewGet(ctx:RunContext,round:RoundWorkFile) {
     const file=ctx.deps.store.readTrial(round.openingHour,t.trialId);
     const last=r.trace.filter(row=>row.trialId===t.trialId).at(-1);
     return {trialId:t.trialId,summary:t.summary,diff:t.diff,stage:last?.stage,issues:last?.issues,
-      events:file?reviewEvents(file.refereeInput):[],receipts:t.receipts,resourceConflicts:t.resourceConflicts};
+      events:file?reviewEvents(file.result.r2 ? file.result : file.refereeInput):[],receipts:t.receipts,resourceConflicts:t.resourceConflicts};
   });
   const current=r.trialId && ctx.deps.store.readTrial(round.openingHour,r.trialId);
   const opening=round.frozenOrders && !round.published ? loadOfficialState(ctx.deps.saveDir) : undefined;
   const source=r.revision && judgeSource(ctx,round,r);
+  const r2Revision = source?.rulesVersion === 'R2' && r.stage === 'revision' && r.revision
+    ? reviewedFile(ctx,round,r.revision.sourceTrialId).result.r2 : undefined;
   return {...base,stage:r.stage,reviewerId:r.reviewerId,judgeId:r.judgeId,arbitrationUsed:r.arbitrationUsed,
     ...(opening?{openingUnits:Object.values(opening.units).map(({id,name,side,location,personnel,equipment})=>({id,name,side,location,personnel,equipment}))}:{}),
     ...(role==='reviewer'?{}:{guidance:r.guidance}),
     ...(source?{revisionInput:source}:{}),
+    ...(r2Revision ? { r2Revision: r2Revision.engagements.filter(event => r.revision?.scope === 'full' || r.revision?.eventIds.includes(event.contest)) } : {}),
     ...(reveal || role==='reviewer'?{blind:r.blind}:{}),
     ...(reveal?{history,trialId:r.trialId,issues:r.issues,revision:r.revision,trace:r.trace,
       intensityRows:current?intensityRows(round,current.result,current.refereeInput):[],
-      candidate:current?{events:current.result.events,phases:current.result.phases}:undefined}:{}),
+      candidate:current?{events:current.result.events,phases:current.result.phases,...(current.result.r2?{r2:current.result.r2}:{})}:undefined}:{}),
   };
 }
 
@@ -174,7 +177,7 @@ export function reviewAct(ctx:RunContext,input:ReviewInput,round:RoundWorkFile) 
     case 'review': {
       allow(reviewer);stage('review');
       const file=reviewedFile(ctx,round,r.trialId!);
-      const events=reviewEvents(file.refereeInput);
+      const events=reviewEvents(file.result.r2 ? file.result : file.refereeInput);
       valid(new Set(op.issues.map(i=>i.id)).size===op.issues.length && op.issues.every(i=>i.eventId==='round'||events.some(e=>e.id===i.eventId)),'异议编号重复或事件不存在');
       for (const row of intensityRows(round,file.result,file.refereeInput)) {
         if (row.flags.includes(MAJOR_DISAGREEMENT)) valid(op.issues.some(i=>i.eventId===row.eventId),`请为事件 ${row.eventId} 的重大烈度分歧提交异议`);
@@ -201,7 +204,7 @@ export function reviewAct(ctx:RunContext,input:ReviewInput,round:RoundWorkFile) 
       allow(host);stage('review','reply','recheck','arbitration','paused','ready','approved','revision');
       const sourceTrialId=op.sourceTrialId ?? r.trialId!;
       const file=reviewedFile(ctx,round,sourceTrialId);
-      const events=reviewEvents(file.refereeInput);
+      const events=reviewEvents(file.result.r2 ? file.result : file.refereeInput);
       valid(op.scope==='full'||(op.eventIds.length>0&&op.eventIds.every(id=>events.some(e=>e.id===id))),'局部重裁须指定有效事件');
       if (op.intensityOverrides?.length) validateOverrides(op.scope,op.eventIds,op.intensityOverrides,intensityRows(round,file.result,file.refereeInput));
       r.revision={sourceTrialId,scope:op.scope,eventIds:op.eventIds,reason:op.reason,

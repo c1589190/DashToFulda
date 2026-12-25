@@ -78,6 +78,7 @@ export interface RoundHistoryFile {
   rulesVersion?: string;
   rulesDigest?: string;
   r1?: import("../simulation/r1-types.js").R1TrialSummary;
+  r2?: import("../simulation/r2-ground-phase.js").R2TrialSummary;
 }
 
 export interface RecoveryReport {

@@ -45,7 +45,7 @@ function overlap(a: R2ContactWindow, b: R2ContactWindow): R2ContactWindow | unde
   return toSecond > fromSecond ? { fromSecond, toSecond } : undefined;
 }
 
-function distanceWindow(a: R2TrajectorySegment, b: R2TrajectorySegment, window: R2ContactWindow,
+export function r2RangeWindow(a: R2TrajectorySegment, b: R2TrajectorySegment, window: R2ContactWindow,
   distance: number, inclusive: boolean): R2ContactWindow | undefined {
   const a0 = r2PointAt(a, window.fromSecond), a1 = r2PointAt(a, window.toSecond);
   const b0 = r2PointAt(b, window.fromSecond), b1 = r2PointAt(b, window.toSecond);
@@ -120,11 +120,11 @@ export function computeR2ContactEpisodes(trajectories: readonly R2Trajectory[], 
       const scan = interval && overlap(interval, window);
       if (!scan) continue;
       if (a.corridor && a.corridor === b.corridor) { candidates.push(scan); corridors.push(scan); }
-      const visible = distanceWindow(a, b, scan, 30, false);
+      const visible = r2RangeWindow(a, b, scan, 30, false);
       if (visible) candidates.push(visible);
-      const canScreen = distanceWindow(a, b, scan, 8, true);
+      const canScreen = r2RangeWindow(a, b, scan, 8, true);
       if (canScreen) screen.push(canScreen);
-      const isClose = distanceWindow(a, b, scan, 2, true);
+      const isClose = r2RangeWindow(a, b, scan, 2, true);
       if (isClose) encounter.push(isClose);
     }
     const parties = { red: { deploymentId: red.deploymentId, actionId: red.actionId }, blue: { deploymentId: blue.deploymentId, actionId: blue.actionId } };

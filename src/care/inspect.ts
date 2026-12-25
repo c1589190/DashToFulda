@@ -87,7 +87,7 @@ export function inspect(root: string, beforeRecheck?: () => void) {
         });
         if (/(?:^|\/)drafts\/r2-[a-f0-9]{64}\.json$/.test(name)) {
           const draft = parseR2DiceDraft(raw);
-          requireSafe(name.endsWith('/' + r2DiceDraftName(draft.contest)));
+          requireSafe(name.endsWith('/' + r2DiceDraftName(draft.contest, draft.ruling?.operationId ?? draft.parameterSource?.operationId ?? draft.origin?.preservedOutcome?.operationId)));
         }
         if (isCombatResourcePath(name)) {
           const resource = readCombatResource(root, name);

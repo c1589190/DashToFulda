@@ -33,6 +33,7 @@ import {
   type PublishRoundInput,
   type ReportDeliverInput,
 } from "./publication.js";
+import { runR2Review, type R2ReviewInput } from "./r2-review.js";
 import { diffTrialResults, trialSummary, buildReviewSummary } from "./trial-diff.js";
 import type { RoundWorkFile } from "./work-types.js";
 import { DecisionRuntimeCommandPreviewGroupService } from "./service-command-preview-group.js";
@@ -117,6 +118,17 @@ export class DecisionRuntimeAdjudicationService extends DecisionRuntimeCommandPr
       input,
       (ctx) => saveAdjudicationDraft(ctx, input, ctx.round),
     );
+  }
+
+  runR2Adjudication(principal: Principal, input: R2ReviewInput) {
+    const hour = this.roundFor(input);
+    const campaign = this.store.readCampaign();
+    if (!campaign) throw new RuntimeError("WORK_NOT_INITIALIZED", "DM–GM 工作存档尚未初始化");
+    const auth = this.ordinaryAuth(campaign, principal);
+    if (!auth.gm || this.store.readRound(hour)?.review?.judgeId !== auth.participant.id) {
+      throw new RuntimeError("PERMISSION_DENIED", "仅本轮在任主裁可提交 R2 重裁");
+    }
+    return this.roundOp(principal, hour, "r2_adjudication_trial", input, ctx => runR2Review(ctx, input, ctx.round));
   }
 
   runTrial(principal: Principal, input: TrialRunInput) {
@@ -256,7 +268,7 @@ export class DecisionRuntimeAdjudicationService extends DecisionRuntimeCommandPr
     );
   }
 
-  exportReport(principal: Principal, input: { openingHour?: number; seat: ModelSeatId }) {
+  exportReport(principal: Principal, input: { openingHour?: number; seat: ModelSeatId; expectedDigest?: string }) {
     const started = performance.now();
     const campaign = this.store.readCampaign();
     if (!campaign) throw new RuntimeError("WORK_NOT_INITIALIZED", "DM–GM 工作存档尚未初始化");

@@ -7,13 +7,15 @@ import type { FrozenOrders } from "../orders/types.js";
 import { readinessSecond, ReadinessError, type OperationalReadiness } from "../readiness/model.js";
 import type { ReadinessRules } from "../readiness/rules.js";
 import { runAirPhase } from "./air-phase.js";
+import type { R2CampaignRules } from "./r2-campaign-rules.js";
+import type { FrozenAirShare } from "./types.js";
 import type { R2AftermathSide } from "./r2-aftermath.js";
 import { reviewR2Contact } from "./r2-contact-review.js";
 import type { R2ContactWindow } from "./r2-contacts.js";
 import type { R2IsolatedEncounter } from "./r2-isolated-round.js";
 import { readR2MovementOptions } from "./r2-movement-orders.js";
 import { scheduleR2Movement } from "./r2-movement-schedule.js";
-import { isolatedLane, lanePath } from "./r2-isolated-routes.js";
+import { bindOrderedAdvance, isolatedLane, lanePath } from "./r2-isolated-routes.js";
 
 const status = z.enum(["red", "blue", "contested"]);
 const operations = z.strictObject({
@@ -25,14 +27,16 @@ const operations = z.strictObject({
 function invalid(message: string): never { throw new ReadinessError("NEEDS_RULING", message); }
 
 /** 仅用于锁定合成局：原令指定一条已定通行时间的路段，航空裁判依据来自同轮规则包。 */
-export function isolatedOperations(input: unknown, opening: CampaignState, frozen: FrozenOrders, closingHour: number) {
+export function isolatedOperations(input: unknown, opening: CampaignState, frozen: FrozenOrders, closingHour: number,
+  formal?: { config: R2CampaignRules; shares: ReadonlyMap<string, FrozenAirShare> }) {
   const parsed = operations.safeParse(input ?? {});
   if (!parsed.success) return invalid("请核对合成路线、通行秒数与航空裁判依据");
-  const { lanes, air } = parsed.data;
+  const lanes = formal?.config.lanes ?? parsed.data.lanes;
+  const { air } = parsed.data;
   if (new Set(lanes.map(row => row.id)).size !== lanes.length) return invalid("路段编号重复");
   const shares = approvedShares(frozen);
-  if (shares.length && !air) return invalid("航空任务缺少本轮可用架次与支援折算依据");
-  const resolved = air && shares.length ? runAirPhase({ turn: opening.hour, targetTurn: closingHour, synthetic: true,
+  if (!formal && shares.length && !air) return invalid("航空任务缺少本轮可用架次与支援折算依据");
+  const resolved = !formal && air && shares.length ? runAirPhase({ turn: opening.hour, targetTurn: closingHour, synthetic: true,
     ground: { movements: [], engagements: [] }, strikes: [], air: { adjudication: air, shares } }, opening,
     { startHour: opening.hour, endHour: closingHour }) : undefined;
   const used = new Set<string>();
@@ -40,15 +44,15 @@ export function isolatedOperations(input: unknown, opening: CampaignState, froze
     const decision = frozen.decisions[seat];
     const options = readR2MovementOptions(decision, actionId, entity.formationNodeId);
     const action = decision.actions!.find(row => row.actionId === actionId)!;
-    const start = Math.max(opening.hour, action.startHour ?? opening.hour, action.earliestEffectiveHour ?? opening.hour);
+    const start = Math.max(opening.hour, decision.earliestEffectiveHour ?? opening.hour, action.startHour ?? opening.hour, action.earliestEffectiveHour ?? opening.hour);
     const end = Math.min(closingHour, action.endHour ?? closingHour);
     if (readinessSecond(start) > contact.fromSecond || readinessSecond(end) < contact.toSecond) return invalid("交火不在冻结事项时窗内");
     const support = (action.shareIds ?? []).map(id => {
-      const share = resolved?.shares.find(row => row.shareId === id);
-      if (!air || !share || used.has(id) || share.side !== entity.side || share.theater !== seatRegion(seat) ||
+      const share = formal?.shares.get(id) ?? resolved?.shares.find(row => row.shareId === id);
+      const points = formal?.config.pointsPerEffectiveSortie ?? air?.pointsPerEffectiveSortie;
+      if (!points || !share || share.side !== entity.side || share.theater !== seatRegion(seat) ||
           share.mission !== "close-support" || share.effectiveSorties <= 0) return invalid("近援任务、阵营、战区或剩余份额不符");
-      used.add(id);
-      return { id, points: share.effectiveSorties * air.pointsPerEffectiveSortie };
+      return { id, points: share.effectiveSorties * points };
     });
     const command: R2AftermathSide = { deploymentId: entity.id, actionId, authorized: [] };
     const withdrawal = lanes.filter(row => row.withdrawalFor === entity.side && row.passable &&
@@ -57,16 +61,22 @@ export function isolatedOperations(input: unknown, opening: CampaignState, froze
       const lane = withdrawal[0]!;
       command.withdrawalRoute = { mode: "withdraw", proofRef: lane.id, path: lanePath(lane, contact.toSecond) };
     }
-    if (action.type === "advance" && options.engagementAuthorization === "active") {
-      const matches = lanes.filter(lane => lane.id === options.routeLaneIds?.[0]);
-      const lane = matches[0];
-      if (options.routeLaneIds?.length !== 1 || matches.length !== 1 || !lane?.passable ||
-          lane.from.lon !== entity.location.lon || lane.from.lat !== entity.location.lat) return invalid("原令推进路线未核实或起点不符");
+    if (!formal && action.type === "advance" && options.engagementAuthorization === "active") {
+      const route = bindOrderedAdvance(options.routeLaneIds, lanes, entity, contact.toSecond);
+      const [first, ...remaining] = route;
       command.authorized = ["advance"];
-      command.route = { mode: "advance", proofRef: lane.id, path: lanePath(lane, contact.toSecond) };
-      if (readinessSecond(end) < Math.min(command.route.path.toSecond, readinessSecond(closingHour))) return invalid("推进超出原令时限");
+      command.route = { mode: "advance", ...first!, ...(remaining.length ? { remaining } : {}) };
+      if (readinessSecond(end) < Math.min(route.at(-1)!.path.toSecond, readinessSecond(closingHour))) return invalid("推进超出原令时限");
     }
-    return { command, support, seat, entity, authorization: options.engagementAuthorization };
+    const paySupport = () => {
+      for (const { id } of support) {
+        const share = formal?.shares.get(id) ?? resolved?.shares.find(row => row.shareId === id);
+        if (!share || used.has(id) || share.consumed) return invalid("近援份额已被其他有效投入占用");
+        used.add(id);
+        if (formal) { share.consumed = true; share.consumedPhase = "3B"; }
+      }
+    };
+    return { command, support, paySupport, seat, entity, authorization: options.engagementAuthorization };
   };
   return { lanes, execute };
 }

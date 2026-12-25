@@ -60,6 +60,9 @@ body:has(#branch-toggle:not([hidden])) .map-footer .track {display:none}
 #tl-panel dt {color:#aec5cc}
 #tl-panel dd {margin:0;font:13px/1.6 monospace}
 .tl-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px;align-items:center}
+.tl-power {grid-column:1/-1;min-width:0}
+.tl-power > div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tl-power input,.tl-power select {box-sizing:border-box;max-width:100%;min-width:0}
 #tl-after,#tl-result,#tl-cart,#tl-approval {margin:12px 0}
 .tl-entry,.tl-row {padding:9px 0;border-bottom:1px solid var(--line)}
 .tl-row {display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px;align-items:start;font-size:13px}

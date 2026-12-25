@@ -1,3 +1,5 @@
+import { readFormationCombatView } from "../deployment/combat-power.js";
+import { currentPowerCorrection } from "../timeline/combat-power-correction.js";
 import { agentJobs } from './agent-jobs.js';
 import { resolveAuth } from './core.js';
 import { diagnosticReport } from '../logging/diagnostics.js';
@@ -11,6 +13,13 @@ import type { SeatId } from "../model/types.js";
 const METHOD_MAP: Record<string, keyof DecisionRuntimeService> = {
   get_work_context: "getWorkContext",
   round_status: "getRoundStatus",
+  combat_rules_get: "getCombatRules",
+  combat_rules_preview: "previewCombatRules",
+  seat_combat_power: "getSeatCombatPower",
+  command_tactic_catalog: "getCommandTactics",
+  command_tactic_preview: "previewCommandTactics",
+  command_tactic_set: "setCommandTactic",
+  command_tactic_set_batch: "setCommandTacticBatch",
   participant_assign: "assignParticipant",
   participant_revoke: "revokeParticipant",
   delegation_grant: "grantDelegation",
@@ -39,6 +48,7 @@ const METHOD_MAP: Record<string, keyof DecisionRuntimeService> = {
   adjudication_save_draft: "saveAdjudicationDraft",
   adjudication_create_draft: "saveAdjudicationDraft",
   trial_run: "runTrial",
+  r2_adjudication_trial: "runR2Adjudication",
   trial_diff: "trialDiff",
   trial_sign: "signTrial",
   round_publish: "publishRound",
@@ -77,6 +87,7 @@ const METHOD_MAP: Record<string, keyof DecisionRuntimeService> = {
   timeline_upgrade: "upgradeTimeline",
   timeline_list_nodes: "listTimelineNodes",
   timeline_get_node: "getTimelineNode",
+  timeline_preview_r2_retention: "previewTimelineR2Retention",
   timeline_fork: "forkTimelineBranch",
   timeline_preview_correction: "previewTimelineCorrection",
   timeline_apply_correction: "applyTimelineCorrection",
@@ -308,10 +319,28 @@ export async function handleRuntimeApi(
         const result = service.getTimelineNode(principal, {
           nodeId,
           includeState: ['1', 'true', 'editor'].includes(includeStateRaw ?? ''),
+          includeR2Review: url.searchParams.get('includeR2Review') === 'true',
         });
         if (includeStateRaw === 'editor' && result.state) {
           // 编辑器只需可修改字段，省去庞大的编制树、私有目标关联和完整报告。
           const { state, ...summary } = result;
+          const combatPowerId = url.searchParams.get('combatPowerId');
+          if (combatPowerId !== null) {
+            if (state.combatRules?.version !== 'R2' || !state.deployments?.entities.some(row => row.id === combatPowerId)) {
+              throw new RuntimeError('INVALID_RUNTIME_INPUT', '指定节点没有可复核的 R2 独立部署');
+            }
+            try {
+              const view = readFormationCombatView(service.deps.saveDir, state, combatPowerId, { scope: 'deployed' });
+              sendJson(res, 200, { ok: true, result: view.powerSelection ?? { status: 'needs-ruling' } });
+            } catch {
+              sendJson(res, 200, { ok: true, result: { status: 'needs-ruling' } });
+            }
+            return true;
+          }
+          const deployments = state.combatRules?.version === 'R2' ? (state.deployments?.entities ?? []).map(({ id, name }) => {
+            const current = currentPowerCorrection(state, { kind: 'deployment.combatPower', deploymentId: id });
+            return { deploymentId: id, name, combatPower: current.ok ? current.value : null };
+          }) : [];
           const units = Object.entries(state.units).map(([unitId, unit]) => ({
             unitId, name: unit.name, location: unit.location, personnel: unit.personnel,
             equipment: unit.equipment, losses: unit.losses,
@@ -321,7 +350,7 @@ export async function handleRuntimeApi(
             airbaseId, name: base.name, location: base.location, status: base.status, repairHoursRemaining: base.repairHoursRemaining,
           }));
           const reports = (state.intelligence?.reports ?? []).map(({ side, reportId, status, version }) => ({ side, reportId, status, version }));
-          sendJson(res, 200, { ok: true, result: { ...summary, units, airbases, reports } });
+          sendJson(res, 200, { ok: true, result: { ...summary, units, airbases, reports, deployments } });
           return true;
         }
         sendJson(res, 200, { ok: true, result });
@@ -404,9 +433,11 @@ export async function handleRuntimeApi(
         const seat = url.searchParams.get("seat") ?? "";
         if (!isSeatId(seat)) throw new RuntimeError("INVALID_RUNTIME_INPUT", "席位无效");
         const openingHour = queryNumber(url, "openingHour");
+        const expectedDigest = url.searchParams.get("expectedDigest");
         const result = service.exportReport(principal, {
           seat,
           ...(openingHour !== undefined ? { openingHour } : {}),
+          ...(expectedDigest !== null ? { expectedDigest } : {}),
         });
         sendJson(res, 200, { ok: true, result });
         return true;
@@ -629,7 +660,12 @@ export async function handleRuntimeApi(
       const resumeMatch = /^\/api\/runtime\/timeline\/replays\/([^/]+)\/resume$/.exec(path);
       const cancelMatch = /^\/api\/runtime\/timeline\/replays\/([^/]+)\/cancel$/.exec(path);
       let result: unknown;
-      if (path === "/api/runtime/timeline/upgrade") {
+      if (path === '/api/runtime/timeline/public-round') {
+        if (typeof input.nodeId !== 'string' || (input.approval !== undefined && typeof input.approval !== 'string')) {
+          throw new RuntimeError('INVALID_RUNTIME_INPUT', '请核对公开简讯的节点与批准摘要');
+        }
+        result = service.publicR2Bulletin(principal, { nodeId: input.nodeId, approval: input.approval });
+      } else if (path === "/api/runtime/timeline/upgrade") {
         result = service.upgradeTimeline(principal, input as never);
       } else if (path === "/api/runtime/timeline/fork") {
         result = service.forkTimelineBranch(principal, input as never);
@@ -637,6 +673,8 @@ export async function handleRuntimeApi(
         result = service.previewTimelineCorrection(principal, input as never);
       } else if (path === "/api/runtime/timeline/corrections/apply") {
         result = service.applyTimelineCorrection(principal, input as never);
+      } else if (path === "/api/runtime/timeline/replays/retention-preview") {
+        result = service.previewTimelineR2Retention(principal, input as never);
       } else if (path === "/api/runtime/timeline/replays/start") {
         result = service.startTimelineReplay(principal, input as never);
       } else if (resumeMatch) {
@@ -659,7 +697,7 @@ export async function handleRuntimeApi(
         throw new RuntimeError("INVALID_RUNTIME_INPUT", "缺少调用的方法名");
       }
       if (!explicit && !['chat_channels', 'chat_history', 'activity_status', 'review_get', 'round_status',
-        'review_act', 'participant_assign'].includes(body.method)) {
+        'review_act', 'participant_assign', 'combat_rules_get', 'combat_rules_preview', 'r2_adjudication_trial'].includes(body.method)) {
         throw new RuntimeError('PERMISSION_DENIED', '该操作不属于本机工作台');
       }
       const key = Object.hasOwn(METHOD_MAP, body.method) ? METHOD_MAP[body.method] : undefined;

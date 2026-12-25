@@ -7,6 +7,7 @@ import { projectReadinessForSeat } from "../readiness/projection.js";
 import { queryIntelligence } from "../intelligence/query.js";
 import { loadPublishedChain } from "../storage/campaign-store.js";
 import { loadPublishedRecon } from "../storage/recon-store.js";
+import { projectR2Receipts } from "../review/r2-projection.js";
 import { projectR1ForSeat, unitMobilizationView } from "../review/r1-projection.js";
 import { projectReforgerForSeat, publicReforgerSites, unitReforgerView } from "../reforger/projection.js";
 import type { CampaignState } from "../model/campaign.js";
@@ -15,6 +16,7 @@ import { RuntimeError } from "./errors.js";
 import { loadStateAtTime, loadStateForRoundTime } from "./intel-state.js";
 import { stageForRound } from "./deliberation.js";
 import { getDecisionMemory } from "./memory.js";
+import { projectR2Routes } from "./r2-route-projection.js";
 import { listSeatLetters } from "./communications-seat.js";
 import type { RoundWorkFile } from "./work-types.js";
 import type { IntakeStage } from "./types.js";
@@ -163,6 +165,7 @@ function previousRoundReceipt(ctx: RunContext, round: RoundWorkFile | null, seat
     closingHour: history.closingHour,
     digest: history.digest,
     receipts: projection.receipts,
+    ...(history.r2 ? { r2Actions: projectR2Receipts(history.r2, seat) } : {}),
     reports: projection.reports,
     news: projection.news,
     objectives: projection.objectives,
@@ -198,6 +201,8 @@ export function buildSeatBriefing(
       return { readinessStatus: "needs-ruling" as const };
     }
   })();
+  const movementOptions = state.combatRules?.version === "R2" && stage === "orders"
+    ? projectR2Routes(ctx.deps.saveDir, state, side, commandableUnits.map(unit => unit.id)) : undefined;
   const airbases = Object.values(state.airbases)
     .filter((airbase) => airbase.side === side)
     .sort((a, b) => a.id.localeCompare(b.id))
@@ -268,6 +273,7 @@ export function buildSeatBriefing(
       communicationScope: "同阵营总部与友邻战区；敌对阵营默认隔离",
     },
     commandableUnits,
+    ...(movementOptions ? { movementOptions } : {}),
     ...readiness,
     ...(seat === `${side}:hq` ? {
       reinforcements: reinforcementOverview(state).filter(entry => entry.side === side),

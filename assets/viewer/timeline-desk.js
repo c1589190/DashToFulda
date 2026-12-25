@@ -103,7 +103,9 @@ export function installTimeline(campaignId, center, selectFormal) {
     const selected = path.find(x => x.nodeId === nodeId) ?? path.at(-1);
     const n = ctx.history ? selected : path.findLast(x => x.hour === selected.hour);
     let details;
-    Object.assign(ctx, {b,n,path, editor:id => details ??= request(`nodes/${encodeURIComponent(id)}?includeState=editor`).catch(error => { details = null; throw error; })});
+    Object.assign(ctx, {b,n,path, editor:id => details ??= request(`nodes/${encodeURIComponent(id)}?includeState=editor`).catch(error => { details = null; throw error; }),
+      powerView:(id, deploymentId) => request(`nodes/${encodeURIComponent(id)}?includeState=editor&combatPowerId=${encodeURIComponent(deploymentId)}`),
+      r2Review:id => request(`nodes/${encodeURIComponent(id)}?includeR2Review=true`).then(value => value.history)});
     if (b.isFormal && !ctx.refreshing) selectFormal(n.nodeId, n.hour);
     drawTree(ctx);
     const { tools, panel } = ctx;
@@ -119,6 +121,35 @@ export function installTimeline(campaignId, center, selectFormal) {
       });
     }
     tool('summary','节点详情',showSummary);
+    if (n.kind === 'round') tool('combat','战果复盘',async () => {
+      const history = await ctx.r2Review(n.nodeId);
+      const events = history?.r2Review?.engagements;
+      panel.innerHTML = events?.length ? events.map(event => `<details open><summary>${esc(event.contest)} · ${esc(event.effects.outcome)}</summary>
+        <p>判定表 ${esc(value(event.dice.table.cells))} · ${event.dice.roll === undefined ? '无骰' : `骰 ${esc(event.dice.roll)}`}
+        ${event.dice.ruling ? ` · 裁定 ${esc(event.dice.ruling.basis)}` : ''}</p>
+        ${event.dice.origin ? `<p>源轮 ${esc(event.dice.origin.roundDigest.slice(0,16))} · 原稿 ${esc(event.dice.origin.diceDigest.slice(0,16))}</p>` : ''}
+        <p>攻方组织度 ${esc(event.effects.motion.a.organization.before)} → ${esc(event.effects.motion.a.organization.after)} · 守方 ${esc(event.effects.motion.b.organization.before)} → ${esc(event.effects.motion.b.organization.after)}</p>
+        <p>损失 ${esc(value(event.losses.filter(item => item.whole).map(({nodeId,equipmentId,whole})=>({nodeId,equipmentId,whole}))))}</p>
+        ${event.retention ? `<p>保留 ${esc(event.retention.effects.join('、'))} · ${esc(event.retention.reason)}</p>` : ''}</details>`).join('') :
+        '<p>本节点没有 R2 交战记录。旧规则使用地图交战详情。</p>';
+      if (b.isFormal && history?.r2Review) {
+        const box = document.createElement('div');
+        box.innerHTML = '<button id="tl-public-preview">预览公开简讯</button>';
+        panel.append(box);
+        $('tl-public-preview').onclick = () => run(async () => {
+          const { approval, preview } = await request('public-round', { nodeId:n.nodeId });
+          box.innerHTML = '<pre id="tl-public-content"></pre><button id="tl-public-download">确认并下载公开简讯</button>';
+          $('tl-public-content').textContent = JSON.stringify(preview, null, 2);
+          $('tl-public-download').onclick = () => run(async () => {
+            const { bulletin } = await request('public-round', { nodeId:n.nodeId, approval });
+            const file = document.createElement('a');
+            file.download = `r2-round-h${bulletin.openingHour}.json`;
+            file.href = URL.createObjectURL(new Blob([JSON.stringify(bulletin, null, 2)], { type:'application/json' }));
+            file.click(); setTimeout(() => URL.revokeObjectURL(file.href), 1000);
+          });
+        });
+      }
+    });
     if (data.upgradeRequired) tool('upgrade','升级存档',async () => {
       if (!confirm('将备份原存档并启用分支格式。升级后需要兼容此格式的程序。确认升级？')) return;
       const result = await request('upgrade',{});

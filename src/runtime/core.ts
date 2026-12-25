@@ -26,6 +26,7 @@ export interface ServiceDeps {
   assessmentModel?: import("./command-assessment.js").CommandAssessmentModel;
   commandToolBudget?: Partial<CommandToolBudget>;
   timelineFaultInjector?: import("../timeline/types.js").TimelineFaultInjector;
+  commitFaultInjector?: (stage: import("../storage/commit.js").CommitFaultStage) => void;
 }
 
 export function loadOfficialState(saveDir: string): CampaignState {

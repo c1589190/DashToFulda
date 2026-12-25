@@ -1,3 +1,5 @@
+import { readFormationCombatView } from "../deployment/combat-power.js";
+import { pendingOrActivePowerRuling } from "../deployment/combat-power-ruling.js";
 import { parseRoundHistory } from "../storage/campaign-store.js";
 import { RuntimeError } from "../runtime/errors.js";
 import { canonicalJson, digestOf } from "../storage/digest.js";
@@ -293,6 +295,7 @@ function compareUnits(
 }
 
 function compareLedgers(
+  saveDir: string,
   items: CompareItem[],
   from: CampaignState,
   to: CampaignState,
@@ -322,9 +325,28 @@ function compareLedgers(
   const fromDeployments = new Map((from.deployments?.entities ?? []).map((entity) => [entity.id, entity]));
   const toDeployments = new Map((to.deployments?.entities ?? []).map((entity) => [entity.id, entity]));
   if (from.deployments || to.deployments) {
+    // 原始余额、分遣或规则改动也会影响自动战力；只有通路和位置变化时无需逐部署重算。
+    const anchors = (state: CampaignState) => state.deployments?.entities.map(row => [row.id, row.formationNodeId]);
+    const recalculate = (from.combatRules?.version === 'R2' || to.combatRules?.version === 'R2') &&
+      (!sameValue(from.combatRules, to.combatRules) || !sameValue(from.formations, to.formations) ||
+        !sameValue(from.lossLedger?.records, to.lossLedger?.records) || !sameValue(anchors(from), anchors(to)));
     for (const id of [...new Set([...fromDeployments.keys(), ...toDeployments.keys()])].sort()) {
       const beforeEntity = fromDeployments.get(id);
       const afterEntity = toDeployments.get(id);
+      if (recalculate || from.combatPowerRulings?.some(row => row.deploymentId === id) || to.combatPowerRulings?.some(row => row.deploymentId === id)) {
+        const power = (state: CampaignState) => {
+          if (state.combatRules?.version !== "R2" || !state.deployments?.entities.some(row => row.id === id)) return undefined;
+          try {
+            const ruling = pendingOrActivePowerRuling(state, id);
+            const view = readFormationCombatView(saveDir, state, id, { scope: "deployed" });
+            return { ruling, ...(view.powerSelection ? { rules: view.powerSelection.rules, adopted: view.powerSelection.adopted } : { gaps: view.gaps }) };
+          } catch {
+            return { status: "needs-ruling" };
+          }
+        };
+        addFieldItem(items, { category: "ledger", objectType: "deployment", objectId: id,
+          field: "combatPower.selection", from: fromProv, to: toProv }, power(from), power(to));
+      }
       let before = beforeEntity;
       let after = afterEntity;
       if (beforeEntity && afterEntity && (beforeEntity.readiness || afterEntity.readiness)) {
@@ -613,7 +635,7 @@ export function buildFullDiff(
   const toProv = provenanceFromNodes(saveDir, suffix.to.length ? suffix.to : [toNode]);
   const items: CompareItem[] = [];
   compareUnits(items, fromState, toState, fromProv, toProv);
-  compareLedgers(items, fromState, toState, fromProv, toProv);
+  compareLedgers(saveDir, items, fromState, toState, fromProv, toProv);
   compareIntelligence(items, fromState, toState, fromProv, toProv);
   compareFacilities(items, fromState, toState, fromProv, toProv);
   compareContent(
@@ -658,7 +680,7 @@ export function diffStatesForPreview(
   };
   const items: CompareItem[] = [];
   compareUnits(items, before, after, fromProv, toProv);
-  compareLedgers(items, before, after, fromProv, toProv);
+  compareLedgers(saveDir, items, before, after, fromProv, toProv);
   compareIntelligence(items, before, after, fromProv, toProv);
   compareFacilities(items, before, after, fromProv, toProv);
   const sorted = sortItems(items);

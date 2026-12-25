@@ -48,9 +48,9 @@ export class DeliberationExecutor {
     this.seats = options.seats;
     this.model = options.model ?? createOfflineSeatModel();
     this.concurrency = Math.max(1, options.concurrency ?? 2);
-    this.maxCallsPerSeat = Math.max(1, options.maxModelCallsPerSeat ?? 8);
-    this.maxTotalCalls = Math.max(1, options.maxModelCalls ?? 1000);
-    this.maxSteps = Math.max(1, options.maxStepsPerSeat ?? 8);
+    this.maxCallsPerSeat = Math.max(1, options.maxModelCallsPerSeat ?? Infinity);
+    this.maxTotalCalls = Math.max(1, options.maxModelCalls ?? Infinity);
+    this.maxSteps = Math.max(1, options.maxStepsPerSeat ?? Infinity);
     this.waitTimeoutMs = Math.max(0, options.waitTimeoutMs ?? 500);
     this.maxWaitTimeoutMs = Math.max(0, options.maxWaitTimeoutMs ?? 30_000);
     this.maxCycles = Math.max(1, options.maxCycles ?? 6);

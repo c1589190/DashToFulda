@@ -250,12 +250,15 @@ function normalizeAirbase(airbase: AirbaseState): AirbaseState {
   return { ...airbase, location: airbase.location && { ...airbase.location } };
 }
 
-export function buildTimeline(saveDir: string): Timeline {
+export function buildTimeline(saveDir: string, refereeReview = false, branchId?: string): Timeline {
   const pointer = readCurrentPointer(saveDir);
+  if (branchId && (!refereeReview || pointer.schemaVersion !== 2)) throw Error('BRANCH_UNAVAILABLE');
   if (pointer.schemaVersion === 2) {
     const view = readTimelineView(saveDir);
     const nodes: TimelineNode[] = [];
-    for (const item of branchLineage(view, view.formalBranch)) {
+    const branch = branchId ? view.branches.get(branchId) : view.formalBranch;
+    if (!branch) throw Error('BRANCH_UNAVAILABLE');
+    for (const item of branchLineage(view, branch)) {
       const state = projectPublicState(nodeStateForView(saveDir, view, item));
       const history = item.historyRef ? parseRoundHistory(saveDir, item.historyRef) : undefined;
       nodes.push({
@@ -265,7 +268,7 @@ export function buildTimeline(saveDir: string): Timeline {
             ? `${formatHour(item.hour)} 修正`
             : item.label ?? formatHour(state.hour),
         kind: item.kind === "opening" ? "opening" : item.kind === "correction" ? "correction" : "commit",
-        ...(history ? { trace: projectTrace(history) } : {}),
+        ...(history ? { trace: projectTrace(history, refereeReview) } : {}),
         digest: history?.digest ?? item.stateDigest,
         nodeId: item.nodeId,
         parentId: item.parentId,
@@ -303,7 +306,7 @@ export function buildTimeline(saveDir: string): Timeline {
       hour: state.hour,
       label: formatHour(state.hour),
       kind: "commit",
-      trace: projectTrace(round.history),
+      trace: projectTrace(round.history, refereeReview),
       digest: round.history.digest,
       state,
       changesFromPrevious: null,

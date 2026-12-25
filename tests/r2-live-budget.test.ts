@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { makeTempDir } from './helpers.js';
 import { bindLiveBudget } from './r2-live-budget.js';
 
-test('联网验收按授权目录跨进程锁定总请求数，另开临时局不能复用额度', () => {
+test('联网验收跨进程累计超过 128 次请求，另开临时局不能混入同一计数', () => {
   const first = makeTempDir('r2-budget-first');
   const second = makeTempDir('r2-budget-second');
   const budget = join(makeTempDir('r2-budget'), 'approval');
@@ -15,7 +16,6 @@ test('联网验收按授权目录跨进程锁定总请求数，另开临时局�
   assert.throws(() => bindLiveBudget(budget, second, true), { code: 'LIVE_BUDGET_MISMATCH' });
   const resume = bindLiveBudget(budget, first, true);
   resume(); request();
-  for (const reserve of [request, resume, bindLiveBudget(budget, first, true)]) {
-    assert.throws(reserve, { code: 'AGENT_BUDGET_EXHAUSTED' });
-  }
+  for (let index = 0; index < 120; index++) (index % 2 ? request : resume)();
+  assert.equal(readdirSync(budget).filter(name => name.startsWith('request-')).length, 132);
 });

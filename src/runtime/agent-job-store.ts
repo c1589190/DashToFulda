@@ -42,7 +42,7 @@ export interface Job extends StartInput {
   result?: DeliberationRunResult;
   errorCode?: string;
   version: number;
-  budget: number;
+  budget?: number;
   campaignId: string;
   hostId: string;
   hostAppointment: string;

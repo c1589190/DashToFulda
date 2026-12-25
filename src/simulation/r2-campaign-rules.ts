@@ -13,20 +13,26 @@ import { r2SceneRules } from "./r2-scene.js";
 export const campaignDynamicGround = z.strictObject({ schemaVersion: z.literal(2), scene: r2SceneRules,
   probability: r2ProbabilityRules, intensity: r2IntensityRules, effects: r2EffectRules });
 
-/** 显式锁在合成局清单中。隔离算例无需此配置，也不能经正式入口发布。 */
+const cityControl = z.strictObject({ radiusKm: z.number().positive().max(100), eligible: z.array(z.string().min(1)).min(2),
+  cities: z.array(z.strictObject({ id: z.string().min(1), owner: z.enum(['blue','red']),
+    point: z.strictObject({ lon: z.number().min(-180).max(180), lat: z.number().min(-90).max(90) }) })).length(2)
+}).refine(c => new Set(c.cities.map(x=>x.owner)).size === 2 && new Set(c.cities.map(x=>x.id)).size === 2);
+/** 在开局清单中锁定；无城市配置的旧局保留原判。 */
 export const r2CampaignRules = z.strictObject({ schemaVersion: z.literal(1), enabled: z.literal(true),
   scene: z.enum(["plain", "city", "forest", "mountain", "river"]), engagementSeconds: z.int().positive().max(14400),
   pointsPerEffectiveSortie: z.number().finite().positive(), lanes: z.array(isolatedLane).max(2000),
+  cityControl: cityControl.optional(), distanceModel: z.literal('range-v1').optional(),
   frontage: z.int().positive().optional(),
   knownThreatSeconds: z.record(r2EngagementAuthorization, z.int().nonnegative()).default({ avoid: 3600, "self-defense": 900, screen: 0, active: 0 }),
-  contactFireProfiles: z.record(z.string().min(1), z.strictObject({ rangeKm: z.number().positive().max(8),
+  contactFireProfiles: z.record(z.string().min(1), z.strictObject({ rangeKm: z.number().positive().max(30),
     durationSeconds: z.int().positive().max(600) })).optional(),
   deploymentSeconds: z.int().min(0).max(3600).default(0),
   objectives: z.array(z.strictObject({ id: z.string().min(1).max(128), point: z.strictObject({
     lon: z.number().min(-180).max(180), lat: z.number().min(-90).max(90),
   }) })).max(200).default([]),
   openingRoutes: z.record(z.string().min(1), z.strictObject({ nodeId: z.string().min(1), normalCapacity: z.number().positive(), graph: z.unknown() })).optional(),
-}).refine(settings => new Set(settings.lanes.map(row => row.id)).size === settings.lanes.length &&
+}).refine(settings => (settings.distanceModel || Object.values(settings.contactFireProfiles ?? {}).every(p=>p.rangeKm<=8)) &&
+  new Set(settings.lanes.map(row => row.id)).size === settings.lanes.length &&
   new Set(settings.objectives.map(row => row.id)).size === settings.objectives.length);
 export type R2CampaignRules = z.infer<typeof r2CampaignRules>;
 
@@ -34,6 +40,12 @@ export type R2CampaignRules = z.infer<typeof r2CampaignRules>;
 export function applyR2OpeningRoutes(state: CampaignState, config: R2CampaignRules) {
   const entities = state.deployments?.entities;
   if (!entities || !config.openingRoutes) throw new ReadinessError("NEEDS_RULING", "R2_OPENING_ROUTES_REQUIRED");
+  const control = config.cityControl;
+  if (control && (control.eligible.some(id=>!entities.some(e=>e.id===id)) || control.cities.some(c=>
+      !entities.some(e=>e.side===c.owner && control.eligible.includes(e.id)) ||
+      !config.objectives.some(o=>o.id===c.id && o.point.lon===c.point.lon && o.point.lat===c.point.lat)))) {
+    throw new ReadinessError('NEEDS_RULING','INVALID_CITY_CONTROL');
+  }
   if (Object.keys(config.contactFireProfiles ?? {}).some(id => !entities.some(row => row.id === id))) {
     throw new ReadinessError("NEEDS_RULING", "R2_CONTACT_FIRE_DEPLOYMENT_UNKNOWN");
   }

@@ -24,10 +24,7 @@ function normalizeText(value: unknown): string {
     .replace(/[\s_\-/·.,，。]+/g, "");
 }
 
-function nodeSide(state: CampaignState, nodeId: string): Side | undefined {
-  const nodes = new Map(
-    state.formations.nodes.map((node) => [node.id, node] as const),
-  );
+function nodeSide(state: CampaignState, nodeId: string, nodes: ReadonlyMap<string, FormationNode>): Side | undefined {
   const node = nodes.get(nodeId);
   if (node?.side) return node.side;
   const deployment = state.deployments?.entities.find(
@@ -65,12 +62,6 @@ function nodeSide(state: CampaignState, nodeId: string): Side | undefined {
     return item.formationNodeId === nodeId;
   });
   return descendantUnit?.side;
-}
-
-function nodeAllowed(state: CampaignState, nodeId: string, scope: QuerySeatScope): boolean {
-  if (scope.full) return true;
-  if (!scope.side) return false;
-  return nodeSide(state, nodeId) === scope.side;
 }
 
 function nodeAliases(node: FormationNode, state: CampaignState): string[] {
@@ -143,8 +134,9 @@ export function queryFormation(
   input: { nodeId?: string; query?: string; includeSubtree?: boolean } = {},
 ): FormationQueryResult {
   const nodes = new Map(state.formations.nodes.map((node) => [node.id, node] as const));
+  const allowed = (id: string) => scope.full || (!!scope.side && nodeSide(state, id, nodes) === scope.side);
   const authorizedIds = new Set(
-    state.formations.nodes.filter((node) => nodeAllowed(state, node.id, scope)).map((node) => node.id),
+    state.formations.nodes.filter((node) => allowed(node.id)).map((node) => node.id),
   );
   const query = input.nodeId?.trim() || input.query?.trim();
   if (!query) {
@@ -157,7 +149,7 @@ export function queryFormation(
           id: node.id,
           name: node.name,
           shortName: (node as { short_name?: string }).short_name,
-          side: nodeSide(state, id),
+          side: nodeSide(state, id, nodes),
           effectiveSeat: (() => {
             try {
               return effectiveSeat(state.formations, state.commandAssignments, id) ?? undefined;
@@ -205,7 +197,7 @@ export function queryFormation(
     seen.add(cursor);
     const parent = nodes.get(cursor);
     if (!parent) break;
-    if (scope.full || nodeAllowed(state, parent.id, scope)) {
+    if (allowed(parent.id)) {
       ancestors.push({ id: parent.id, name: parent.name ?? parent.id });
     }
     cursor = parent.parent_id ?? null;
@@ -218,7 +210,7 @@ export function queryFormation(
   }
   const summary = summarizeNode(state.formations, node.id);
   const children = state.formations.nodes
-    .filter((item) => item.parent_id === node.id && nodeAllowed(state, item.id, scope))
+    .filter((item) => item.parent_id === node.id && allowed(item.id))
     .map((item) => ({ id: item.id, name: item.name ?? item.id }))
     .sort((a, b) => a.id.localeCompare(b.id));
   return {
@@ -230,7 +222,7 @@ export function queryFormation(
       id: node.id,
       parentId: node.parent_id,
       name: node.name,
-      side: nodeSide(state, node.id),
+      side: nodeSide(state, node.id, nodes),
       ...(node.side ? { declaredSide: node.side } : {}),
       ...(node as { short_name?: string }).short_name
         ? { shortName: (node as { short_name?: string }).short_name }

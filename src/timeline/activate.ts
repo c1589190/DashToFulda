@@ -113,7 +113,7 @@ function verifyTargetChain(
   const combatRules = loadPublishedCampaign(deps.saveDir, { log: false }).state.combatRules;
   if (combatRules) {
     const manifest = loadCombatManifest(deps.saveDir, combatRules);
-    if (combatRules.version === "R2" && (!manifest.synthetic || !r2CampaignRules.safeParse(manifest.rules.r2Campaign).success)) {
+    if (combatRules.version === "R2" && !r2CampaignRules.safeParse(manifest.rules.r2Campaign).success) {
       throw new RuntimeError("RULES_NOT_READY", "仅允许显式就绪的 R2 合成战局切线");
     }
   }
@@ -241,6 +241,9 @@ function verifyTargetChain(
         signerId: history.signature.signerId,
         reason: "SIGNER_NOT_AUTHORIZED",
       });
+    }
+    if (history.refereeInput.r2Replay?.distanceModel) {
+      throw new RuntimeError('RULES_DIGEST_MISMATCH','距离规则对照分支仅供复盘，不能切为正式线');
     }
     if (node.replayId) {
       const source = node.sourceRoundId && view.nodes.get(node.sourceRoundId);

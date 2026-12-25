@@ -133,6 +133,27 @@ main {
 #counter-key summary {cursor:pointer}
 #counter-key small {display:block; margin:8px 0; font-size:12px; line-height:1.6}
 #counter-key span {display:inline-block; border:1px solid #ffffff60; padding:4px 8px; margin:2px; border-radius:3px; font-weight:bold}
+#battle-map {position:absolute; right:12px; top:58px; max-width:calc(100% - 24px); text-align:right; font-size:12px}
+#battle-map > div {background:var(--panel); border:1px solid var(--line); padding:8px; width:min(510px,calc(100vw - 50px)); max-width:100%; box-sizing:border-box; text-align:left}
+#battle-map > div > div {max-height:min(66vh,calc(100vh - 320px)); overflow:auto; line-height:1.5; scrollbar-width:thin}
+.battle-data {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.battle-data h4 {margin:12px 0 5px;color:var(--gold);font-size:14px}
+.battle-data table {margin:12px 0 6px;width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;text-align:center}
+.battle-data td,.battle-data th {padding:5px 2px;border-bottom:1px solid #ffffff20;background:linear-gradient(to right,#83bdca70 var(--share,0%),transparent 0) left bottom/100% 2px no-repeat}
+.battle-data th {background:#ffffff16;color:var(--gold)}
+.battle-data :is(th,td):first-child {width:22%;text-align:left}
+.battle-data small {display:block;opacity:.87}
+.battle-data .chances {display:grid;grid-template-columns:repeat(5,1fr);gap:3px;text-align:center;margin:6px 0}
+.chances div {background:#ffffff10;border:1px solid transparent;padding:5px 1px}
+.chances b {display:block;font-size:16px}
+.chances i {display:block;height:3px;background:currentColor}
+.chances .chosen {color:var(--gold);background:#eac5791c;border-color:currentColor}
+.tactic-window {padding:6px 8px;border-left:2px solid #8dbabe;background:#ffffff09;margin:6px 0}
+#battle-map > div > div > button {display:block; width:100%; margin:4px 0; text-align:left}
+#battle-count, #battle-total, #map-recon {color:var(--gold); background:var(--panel); font-size:12px; padding:5px 7px}
+#map-recon {color:var(--cyan); margin-right:4px}
+#battle-total {margin-left:4px}
+#battle-map > button:disabled {opacity:1; color:#cad3d7}
 #map:active {
   cursor: grabbing;
 }

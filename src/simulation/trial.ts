@@ -1,4 +1,4 @@
-import { determineExit } from './victory.js';
+import { determineExit, determineControl } from './victory.js';
 import { enterReinforcements } from './reinforcement-entry.js';
 import { randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
@@ -213,7 +213,8 @@ export function runTrial(
         working.commandAssignments[decision.transfer.nodeId] = decision.transfer.toSeat;
       }
     }
-    const verdict = determineExit(working,phase3B.outcome.movements);
+    const verdict = selected.r2?.cityControl ? determineControl(working, selected.r2.cityControl, window.endHour)
+      : determineExit(working,phase3B.outcome.movements);
     if(verdict) working.victory=verdict;
     working.hour = window.endHour;
     enterReinforcements(working, window.endHour);

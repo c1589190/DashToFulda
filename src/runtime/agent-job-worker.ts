@@ -41,7 +41,7 @@ function pause(point: Checkpoint, code: string) {
 }
 function defer(job: Job, p: Checkpoint, now: number, code: string) {
   const delay = job.delays[p.retries];
-  if (delay === undefined || job.calls >= job.maxModelCalls!) return pause(p, code);
+  if (delay === undefined || job.calls >= (job.maxModelCalls ?? Infinity)) return pause(p, code);
   p.nextAt = now + delay;
   p.status = 'waiting';
   p.errorCode = code;
@@ -136,7 +136,7 @@ export class JobWorker {
     const fields = { operation: 'runtime', campaignId: job.campaignId, gameHour: job.openingHour, phase: job.stage };
     this.update(() => {
       this.guard(p);
-      if (job.calls >= job.maxModelCalls!) throw new RuntimeError('AGENT_BUDGET_EXHAUSTED', '本任务调用预算已用完');
+      if (job.calls >= (job.maxModelCalls ?? Infinity)) throw new RuntimeError('AGENT_BUDGET_EXHAUSTED', '本任务调用预算已用完');
       job.calls++;
       p.calls++;
       p.status = 'calling';
@@ -151,7 +151,7 @@ export class JobWorker {
       reply = await model.generate({
         ...context,
         signal,
-        budgetRemaining: Math.min(context.budgetRemaining, job.maxModelCalls! - job.calls + 1),
+        budgetRemaining: Math.min(context.budgetRemaining, (job.maxModelCalls ?? Infinity) - job.calls + 1),
         onUsage: (n) => {
           if (Number.isSafeInteger(n) && n >= 0) usage = n;
         },

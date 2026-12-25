@@ -15,9 +15,14 @@ export const SEAT_IDS: readonly SeatId[] = [
   "blue:hq",
 ];
 
-type SeatTree = { nodes: readonly { id: string }[] };
+type SeatTree = { nodes: readonly { id: string }[]; metadata?: Record<string, unknown> };
 const legacySeats = SEAT_IDS.filter(seat => seatRegion(seat) !== 'south');
 export function activeSeats(tree?: SeatTree): readonly SeatId[] {
+  const seats = tree?.metadata?.activeSeats;
+  if (seats !== undefined) {
+    if (!Array.isArray(seats) || !seats.length || !seats.every(isSeatId) || new Set(seats).size !== seats.length) throw Error('INVALID_SEAT_ROSTER');
+    return seats;
+  }
   return tree?.nodes.some(node => node.id === 'blue-south-hq') ? SEAT_IDS : legacySeats;
 }
 

@@ -111,12 +111,12 @@ export function verifyContactSequence(input: readonly R2IsolatedEncounter[], sta
 type Participant = ReturnType<ReturnType<typeof isolatedOperations>["execute"]> & { atContact: OperationalReadiness };
 /** 仅接纳双方已到达的直接交火裁判事实；不把接近本身解释为已发现敌军。 */
 export function reviewIsolatedContact(contact: R2ContactWindow, a: Participant, b: Participant, rules: ReadinessRules,
-  fire: { basisRef: string; knownSecond: number }) {
+  fire: { basisRef: string; knownSecond: number }, distanceModel?: 'range-v1') {
   const durationSeconds = contact.toSecond - contact.fromSecond;
   if (!fire?.basisRef?.trim() || !Number.isSafeInteger(fire.knownSecond) || fire.knownSecond < 0 || fire.knownSecond > contact.fromSecond) {
     return invalid("直接交火缺少当时可用的目标确认依据");
   }
-  const schedule = scheduleR2Movement({ round: contact, trajectories: [a, b].map(({ command, entity }) => ({
+  const schedule = scheduleR2Movement({ distanceModel, round: contact, trajectories: [a, b].map(({ command, entity }) => ({
     actionId: command.actionId, deploymentId: entity.id, side: entity.side,
     segments: [{ ...contact, from: entity.location, to: entity.location }],
   })), review: (episode, second) => {

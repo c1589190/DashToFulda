@@ -1,0 +1,1 @@
+中央战区预设：balanced 均衡，armor-first 装甲优先，infantry-first 步兵优先，fire-cover 火力掩护，anti-armor-ambush 反装甲伏击，breakthrough 突破，hold-position 坚守，preserve 保全。战术兑换会减少来源维度，中央战区新版预设的火力掩护、反装甲伏击、突破和坚守在兑换维度无效、战备不足或超时等无法执行时转为均衡。确认前核对本局卡片的 fallback，未授权的回退不能执行。实际可选卡以本局目录为准。

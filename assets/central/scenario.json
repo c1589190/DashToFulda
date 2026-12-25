@@ -1,0 +1,8 @@
+{
+  "source":"fulda-1980", "campaignId":"fulda-central", "name":"富尔达 1980 · 中央战区（测试）", "version":"1.0.0",
+  "seats":["blue:fulda","red:fulda"],
+  "reports":[
+    {"target":"NATO-11ACR","lon":9.67,"lat":50.52,"errorRadiusKm":2,"description":"富尔达附近发现装甲骑兵警戒部队。"},
+    {"target":"WP-39GMRD","lon":10.55,"lat":50.59,"errorRadiusKm":2,"description":"东侧发现摩托化步兵部队。"}
+  ]
+}

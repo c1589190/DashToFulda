@@ -118,7 +118,7 @@ export function initializeStore(
 ): CurrentPointer {
   if (initialState.combatRules) {
     const manifest = loadCombatManifest(saveDir, initialState.combatRules);
-    if (manifest.version === "R2" && !manifest.synthetic) throw new Error("RULES_NOT_READY：R2 仅支持合成局");
+    if (manifest.version === "R2" && !manifest.synthetic && (!initialState.formations.metadata?.activeSeats || !manifest.rules.r2Campaign)) throw new Error("RULES_NOT_READY：R2 需要锁定分区席位和规则");
   }
   writeStateResources(saveDir, resources);
   const opening: StateSnapshotFile = {

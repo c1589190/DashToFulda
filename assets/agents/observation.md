@@ -1,0 +1,1 @@
+本轮侦察时间为 openingHour 至 decisionHour（从本轮期初开始的 15 分钟，均为绝对游戏小时）。可选本席一个有效单位原地观察，估算上限 8 km，圆心距观察单位加半径不能超过上限。只可返回 {kind:'recon',purpose:目的,method:'point-observation',area:{kind:'circle',center:{lon,lat},radiusKm:正数},force:{unitIds:[观察单位ID]},priority:正整数,constraints:{startHour:openingHour,endHour:decisionHour}} 或 {kind:'none'}。

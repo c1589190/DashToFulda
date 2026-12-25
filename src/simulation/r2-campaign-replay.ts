@@ -15,6 +15,7 @@ const decision = z.discriminatedUnion("mode", [
   override.extend({ mode: z.literal("outcome"), outcome: z.enum(R2_OUTCOMES) }),
 ]);
 export const r2ReplaySelection = z.strictObject({ mode: z.enum(["faithful", "independent"]).default("faithful"),
+  distanceModel: z.literal('range-v1').optional(),
   operationId, retain: z.array(r2RetentionChoice).max(200).default([]), decisions: z.array(decision).max(200).optional(),
 }).refine(({ retain, decisions = [] }) => {
   const targets = new Set(retain.filter(row => row.effects.includes("outcome")).map(row => row.targetId));
@@ -97,5 +98,5 @@ export function campaignReplayDecisions(source: R2CampaignReplaySource, input: R
   function finish() {
     if ([...requested].some(id => !used.has(id))) conflict("R2_REPLAY_SELECTED_EVENT_ABSENT");
   }
-  return { lookup, finish, digest: digestOf([source.nodeId, history.digest, selection]) };
+  return { lookup, finish, distanceModel: selection.distanceModel, digest: digestOf([source.nodeId, history.digest, selection]) };
 }

@@ -40,6 +40,7 @@ export function showStart(ctx) {
         return [{ ...common, mode:'specified', source, roll }];
       });
       return { openingHour:history.openingHour, selection:{ mode:fields.get(`r2-mode:${i}`), operationId:`selection-${i}`, retain,
+        ...(fields.get(`r2-range:${i}`)==='range-v1' ? {distanceModel:'range-v1'} : {}),
         ...(decisions.length ? { decisions } : {}) } };
     });
   }
@@ -49,6 +50,7 @@ export function showStart(ctx) {
     for (let at = item; at && at.hour > n.hour; at = data.map.get(at.parentId)) if (at.kind === 'round') nodes.unshift(at);
     reviewed = (await Promise.all(nodes.map(async node => ({ ...await ctx.r2Review(node.nodeId), sourceNodeId:node.nodeId })))).filter(history => history.r2Review);
     optionsPanel.innerHTML = reviewed.length ? reviewed.map((history, i) => `<fieldset><legend>${hour(history.openingHour)} · R2</legend>
+      ${data.campaignId==='fulda-central' && !history.r2Review.distanceModel ? `<label>接敌规则<select name="r2-range:${i}"><option value="">沿用开局规则</option><option value="range-v1">临时 10 km · 仅供分支对照，不能转正</option></select></label>`:''}
       <label>重推方式<select name="r2-mode:${i}"><option value="faithful">忠实重推 · 沿原骰</option><option value="independent">独立重推 · 新骰</option></select></label>
       ${history.r2Review.engagements.map((event, j) => `<div class="tl-entry"><b>${esc(event.contest)}</b>
         <p>原战果 ${esc(event.effects.outcome)} · ${event.dice.roll === undefined ? '无骰' : `骰 ${esc(event.dice.roll)}`} · 表 ${esc(value(event.dice.table.cells))}</p>

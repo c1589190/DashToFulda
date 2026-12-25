@@ -312,8 +312,8 @@ aside .heading { cursor: default; }
 .map-footer .ramp { width: 96px; margin: 0; }
 .map-footer .ticks { gap: 6px; }
 .map-footer .track { gap: 0; min-width: 0; flex: none; }
-.map-footer #timeline { max-width: 36vw; scrollbar-width: thin; }
-.map-footer #timeline button { min-width: 0; padding: 3px 6px; }
+.map-footer #timeline { max-width: 36vw; overflow-x: auto; scrollbar-width: thin; gap: 5px; justify-content: flex-start; }
+.map-footer #timeline button { flex: 0 0 auto; white-space: nowrap; min-width: 0; padding: 3px 6px; }
 .map-footer #timeline small { display: inline; margin-left: 5px; }
 #terrain-query { margin-left: auto; white-space: nowrap; overflow-x: auto; scrollbar-width: thin; }
 @media (max-height: 620px), (max-width: 1080px) {

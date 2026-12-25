@@ -10,6 +10,12 @@
   border-radius: 8px;
   box-shadow: 0 24px 90px #0009;
 }
+#stage #intel.i-inline {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+  border: 0; border-radius: 0; box-shadow: none; z-index: 2;
+}
+#intel.i-inline .i-bar { padding: 4px 8px; }
+#intel.i-inline #i-mode { font-size: 13px; }
 #intel::backdrop {
   background: #081416cf;
 }

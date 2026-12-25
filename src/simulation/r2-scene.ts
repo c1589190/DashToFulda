@@ -29,8 +29,9 @@ export interface R2PowerWindow {
 
 function invalid(): never { throw new ReadinessError("NEEDS_RULING", "有效出力时段、场景或支援凭据不匹配"); }
 
+export interface SceneEvidence { fromSecond: number; toSecond: number; posture: Posture; hasArmorTarget: boolean; coverage: number; retained: number; observedFireFraction: number; antiArmor: number; matched: number }
 function weightAt(scene: R2SceneRules["scenes"][Scene], posture: Posture,
-  window: R2PowerWindow, blockedFraction: number): number {
+  window: R2PowerWindow, blockedFraction: number, evidence?: SceneEvidence[]): number {
   const { power, observedFireFraction } = window;
   if (!Number.isFinite(observedFireFraction) || observedFireFraction < 0 || observedFireFraction > 1 ||
       COMBAT_DIMENSIONS.some(dim => !Number.isFinite(power[dim]) || power[dim] < 0)) return invalid();
@@ -40,7 +41,8 @@ function weightAt(scene: R2SceneRules["scenes"][Scene], posture: Posture,
       (hasTarget && available <= 0 && power.antiArmor > 0)) return invalid();
   const penetration = window.penetration.map(group => ({ ...group,
     power: available === 0 ? 0 : power.antiArmor * (group.power / available) }));
-  const matched = applyArmorMatch(power, penetration, window.facing, blockedFraction).output;
+  const {output: matched, hasArmorTarget, coverage, retained} = applyArmorMatch(power, penetration, window.facing, blockedFraction);
+  evidence?.push({fromSecond:window.fromSecond,toSecond:window.toSecond,posture,hasArmorTarget,coverage,retained,observedFireFraction,antiArmor:power.antiArmor,matched:matched.antiArmor});
   const performance = { ...matched, fireSupport: matched.fireSupport * observedFireFraction };
   const supportIds = new Set<string>();
   let result = 0;
@@ -55,7 +57,7 @@ function weightAt(scene: R2SceneRules["scenes"][Scene], posture: Posture,
 }
 
 export function calculateR2SceneWeight(rules: R2SceneRules, input: {
-  scene: Scene; posture: Posture; fromSecond: number; toSecond: number; windows: readonly R2PowerWindow[];
+  scene: Scene; posture: Posture; fromSecond: number; toSecond: number; windows: readonly R2PowerWindow[]; evidence?: SceneEvidence[];
 }) {
   const scene = rules.scenes[input.scene];
   const { posture, fromSecond, toSecond } = input;
@@ -67,7 +69,7 @@ export function calculateR2SceneWeight(rules: R2SceneRules, input: {
         window.fromSecond < previous || window.toSecond > toSecond || window.fromSecond >= window.toSecond) return invalid();
     const duration = window.toSecond - window.fromSecond;
     exposureSeconds += duration;
-    weight += weightAt(scene, posture, window, rules.blockedFraction) * (duration / (toSecond - fromSecond));
+    weight += weightAt(scene, posture, window, rules.blockedFraction, input.evidence) * (duration / (toSecond - fromSecond));
     previous = window.toSecond;
   }
   if (!Number.isFinite(weight)) return invalid();

@@ -50,6 +50,9 @@ const STATIC_FILES: Record<string, { file: string; contentType: string }> = {
   "/orbat/details.js": { file: "orbat/details.js", contentType: "text/javascript; charset=utf-8" },
   "/formation-window.js": { file: "formation-window.js", contentType: "text/javascript; charset=utf-8" },
   "/formation-window.css": { file: "formation-window.css", contentType: "text/css; charset=utf-8" },
+  "/recon-preview.js": { file: "recon-preview.js", contentType: "text/javascript; charset=utf-8" },
+  "/battle-table.js": { file: "battle-table.js", contentType: "text/javascript; charset=utf-8" },
+  "/battle-map.js": { file: "battle-map.js", contentType: "text/javascript; charset=utf-8" },
   "/battles.js": { file: "battles.js", contentType: "text/javascript; charset=utf-8" },
   "/dossier.js": { file: "dossier.js", contentType: "text/javascript; charset=utf-8" },
   "/workspace.js": { file: "workspace.js", contentType: "text/javascript; charset=utf-8" },
@@ -224,9 +227,13 @@ export function createViewerServer(options: ViewerServerOptions, server = create
       return;
     }
 
+    const branchId = url.searchParams.get('branch') || undefined;
+    if (branchId && (pathname === '/api/intelligence' || pathname === '/api/projection') && !localReviewer(req,true)) {
+      sendJson(res,403,{errorCode:'HOST_REQUIRED'}); return;
+    }
     if (pathname === '/api/intelligence') {
       try {
-        const frame = intelligenceFrame(saveDir, url.searchParams.get('node') ?? '', url.searchParams.get('view') ?? '');
+        const frame = intelligenceFrame(saveDir, url.searchParams.get('node') ?? '', url.searchParams.get('view') ?? '',branchId);
         if (frame) attachGroups(frame.campaignId, frame.units);
         sendJson(res, frame ? 200 : 404, frame ?? {errorCode:'UNKNOWN_INTEL_VIEW'});
       } catch {
@@ -249,12 +256,13 @@ export function createViewerServer(options: ViewerServerOptions, server = create
     if (pathname === "/api/projection") {
       try {
         const projection = buildViewerProjection({
+          refereeReview: !options.readOnly && Boolean(localReviewer(req)), branchId,
           saveDir,
           terrainDir,
           scenarioDir,
         });
         for (const node of projection.nodes) attachGroups(projection.campaignId, node.state.units);
-        const commandReview = Boolean(options.runtime?.store.readCampaign());
+        const commandReview = !branchId && Boolean(options.runtime?.store.readCampaign());
         sendJson(res, 200, { ...projection, counterColors: palette?.campaignId === projection.campaignId ? seats : {}, commandReview, timelineDesk: commandReview && !options.readOnly && Boolean(localReviewer(req)) });
       } catch {
         sendJson(res, 503, {

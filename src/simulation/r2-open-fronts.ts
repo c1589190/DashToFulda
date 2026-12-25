@@ -13,6 +13,8 @@ export function openR2Fronts() {
   function attach(id: string, side: FrontSide, party: FrontParty) {
     const row = open.get(id);
     if (!row || held(party.deploymentId)) throw new ReadinessError("NEEDS_RULING", "R2_FRONTAGE_BOOKING_CONFLICT");
+    // 已就绪的增援也要等待主战场展开，不能把投入倒填到交火窗口之前。
+    if (party.readySecond < row.front.contact.fromSecond) party = { ...party, readySecond:row.front.contact.fromSecond };
     if (party.readySecond >= Math.min(party.untilSecond, row.front.contact.toSecond)) return false;
     row.parties[side].push(party);
     occupied.set(party.deploymentId, { id, side });

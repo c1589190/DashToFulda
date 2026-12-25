@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z } from 'zod';
 import type { Logger } from '../logging/logger.js';
+import { sectorProfile, selectSector, validateSector } from '../scenario/sector.js';
 import { loadScenario } from '../scenario/index.js';
 import { initializeStore, loadPublishedCampaign } from '../storage/campaign-store.js';
 import { combatManifestRef, combatSelectionSchema, makeCombatManifest } from '../model/combat-rules.js';
@@ -24,6 +25,7 @@ const schema = z.strictObject({
   mcp: endpoint,
   viewer: endpoint.extend({ saveDir: path }),
   groundPowerBonusPct: z.strictObject({ blue: pct, red: pct }),
+  sector: sectorProfile.optional(),
   combatRules: combatSelectionSchema.optional(),
 });
 export type Startup = z.infer<typeof schema>;
@@ -44,7 +46,8 @@ export function readStartup(file = process.env.DASHTOFULDA_CONFIG ?? 'config/sta
 }
 
 export function configuredScenario(config: Startup) {
-  const scenario = loadScenario(resolve(config.assetsDir));
+  const base = loadScenario(resolve(config.assetsDir));
+  const scenario = config.sector ? selectSector(base, config.sector) : base;
   const bonus = config.groundPowerBonusPct;
   if (bonus.blue || bonus.red) scenario.openingState.groundPowerBonusPct = { ...bonus };
   return scenario;
@@ -54,8 +57,10 @@ export function openGame(config: Startup, saveDir: string, logger?: Logger) {
   const { meta, openingState } = configuredScenario(config);
   if (!existsSync(saveDir)) {
     if (!config.combatRules) throw new Error('RULES_REQUIRED：新局须明确选择 combatRules');
-    if (config.combatRules.version === 'R2' && (!config.combatRules.synthetic || !meta.synthetic)) {
-      throw new Error('RULES_NOT_READY：R2 仅允许在独立合成剧本开局');
+    if (!meta.synthetic && config.combatRules.version !== 'R2') throw Error('RULES_NOT_READY：新战局仅支持六维陆战，请使用配置 config/central.json');
+    if (config.sector && (config.combatRules.version !== 'R2' || !config.combatRules.rules.r2Campaign || !r2CampaignRules.parse(config.combatRules.rules.r2Campaign).cityControl)) throw Error('RULES_NOT_READY：分区剧本只允许六维陆战');
+    if (config.combatRules.version === 'R2' && (config.combatRules.synthetic !== meta.synthetic || (!meta.synthetic && !config.sector))) {
+      throw new Error('RULES_NOT_READY：剧本与六维规则包不匹配');
     }
     const readiness = config.combatRules.version === 'R2' && config.combatRules.rules.readiness !== undefined
       ? parseReadinessRules(config.combatRules.rules.readiness) : undefined;
@@ -63,6 +68,7 @@ export function openGame(config: Startup, saveDir: string, logger?: Logger) {
     if (config.combatRules.version === 'R2' && config.combatRules.rules.r2Campaign !== undefined) {
       const settings = r2CampaignRules.safeParse(config.combatRules.rules.r2Campaign);
       if (!settings.success || !readiness) throw new Error('RULES_NOT_READY：R2 合成战役配置不完整');
+      if (config.sector) validateSector(opening,config.combatRules,settings.data);
       applyR2OpeningRoutes(opening, settings.data);
     }
     opening.combatRules = writeCombatManifest(saveDir, config.combatRules);

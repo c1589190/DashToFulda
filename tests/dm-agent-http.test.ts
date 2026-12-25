@@ -43,11 +43,9 @@ for (const apiFormat of ["chat_completions", "responses"]) {
       const body = JSON.parse(call.body);
       assert.equal(body.model, "seat-choice");
       const messages = responses ? body.input : body.messages;
-      if (seat === "blue:hq") assert.match(messages[0].content, /总部地面待命/);
-      else {
-        assert.match(messages[0].content, /必须省略 airOrders/);
-        assert.doesNotMatch(messages[0].content, /空数组表示不出动/);
-      }
+      assert.match(messages[0].content, /本阶段只提交侦察请求/);
+      assert.match(messages[0].content, /必须省略 airOrders/);
+      assert.doesNotMatch(messages[0].content, /总部地面待命|空数组表示不出动|kind:'hold'|正式阶段可交/);
       const context = JSON.parse(messages[1].content);
       assert.equal(context.mode, i === 0 ? "deliberate" : "decide");
       if (i === 1) assert.equal(context.activity.seats[0].memo, "已核对");

@@ -8,7 +8,7 @@ import { loadPublishedChain, parseRoundHistory } from '../dist/src/storage/campa
 import { digestOf } from '../dist/src/storage/digest.js';
 import { createR2CampaignSample, reopenR2LiveSample, appointR2Agents, openR2Round, submitR2Order, playerSeats } from '../dist/tests/r2-campaign-helpers.js';
 import { allNoneReconReferee } from '../dist/tests/runtime-helpers.js';
-import { bindLiveBudget, liveRequestLimit } from '../dist/tests/r2-live-budget.js';
+import { bindLiveBudget } from '../dist/tests/r2-live-budget.js';
 
 const args = process.argv.slice(2);
 if (args[0] !== '--live' || args[1] !== '--budget' || !args[2] || (args.length !== 3 && !(args.length === 5 && args[3] === '--resume' && args[4]))) {
@@ -32,6 +32,7 @@ async function accept(budgetPath, resumePath) {
   };
   const require = (condition, code) => { if (!condition) throw Object.assign(new Error(code), { code }); };
   try {
+    // 仅测试合成机动执行链；正式剧本的自主决策入口为 fulda-round.mjs。
     const env = resumePath ? reopenR2LiveSample(resumePath) : createR2CampaignSample();
     reserveRequest = bindLiveBudget(budgetPath, env.saveDir, !!resumePath);
     const { host } = env;
@@ -52,7 +53,6 @@ async function accept(budgetPath, resumePath) {
     require(playerSeats.every(seat => chosen.has(seat)) && new Set(seats.map(row => row.participantId)).size === 2 &&
       new Set(seats.map(row => row.token)).size === 2, 'LIVE_DM_IDENTITY_MISMATCH');
     const adapter = createOpenAiCompatibleModel(llm);
-    const requestMs = Math.max(...seats.map(({ seat }) => resolveLlmSettings(llm, seat).timeoutMs));
     jobs = agentJobs(service);
     const inputs = [];
     // 只恢复尚未确认、无需人工核对的双席命令任务，累计用量跨进程保留。
@@ -66,29 +66,25 @@ async function accept(budgetPath, resumePath) {
       stats.calls = previous.reduce((count, row) => count + row.calls, 0);
       stats.callsWithUsage = previous.reduce((count, row) => count + row.callsWithUsage, 0);
       stats.reportedTokens = stats.callsWithUsage ? previous.reduce((count, row) => count + row.reportedTokens, 0) : null;
-      require(stats.calls < liveRequestLimit, 'AGENT_BUDGET_EXHAUSTED');
-      inputs.push({ operationId: 'accept-live-recon', stage: 'recon', openingHour: hour, seats: [...chosen], maxModelCalls: 6 });
+      inputs.push({ operationId: 'accept-live-recon', stage: 'recon', openingHour: hour, seats: [...chosen] });
     }
     const priorCalls = stats.calls;
     jobs.configure({ seats, retryDelaysMs: [], model: { name: adapter.name, async generate(context) {
-      require(stats.calls < liveRequestLimit, 'AGENT_BUDGET_EXHAUSTED');
       stats.calls++;
       return adapter.generate({ ...context, briefing: { ...context.briefing,
-        exerciseObjective: context.stage === 'orders' ? '本轮是合成机动演习，任务是调动一支有可用路线的本席部队。根据 movementOptions 自主选受令单位、路线及接战授权，用结构化 candidate.actions 提交。' : '核对本席情报和可用资源，自主决定是否派遣侦察；本演习未配备额外侦察手段。',
+        exerciseObjective: context.stage === 'orders' ? '本轮是合成机动执行链测试。根据 movementOptions 自主选择可用部队、路线及接战授权，以结构化 candidate.actions 提交机动命令。' : '核对本席情报和可用资源，自主决定是否派遣侦察；本演习未配备额外侦察手段。',
         exerciseFormat: '限本席独立决策。deliberate 用简短 memo 并 complete=true；decide 直接交结构化 candidate，submit=true，不需要 originalText。无需等待其他席位。' },
         onUsage(tokens) { stats.callsWithUsage++; stats.reportedTokens = (stats.reportedTokens ?? 0) + tokens; context.onUsage?.(tokens); } });
     } } });
     async function stage(name, retry = false) {
-      const input = { operationId: `accept-live-${name}${retry ? '-resume' : ''}`, stage: name, openingHour: hour, seats: [...chosen], maxModelCalls: Math.min(6, liveRequestLimit - stats.calls) };
-      require(input.maxModelCalls > 0, 'AGENT_BUDGET_EXHAUSTED');
+      const input = { operationId: `accept-live-${name}${retry ? '-resume' : ''}`, stage: name, openingHour: hour, seats: [...chosen] };
       jobs.start(host, input);
-      const until = performance.now() + input.maxModelCalls * requestMs + 10000;
       let result;
       do {
         await delay(100);
         result = jobs.status(host, input.operationId);
         if (!['queued', 'running'].includes(result.status)) break;
-      } while (performance.now() < until);
+      } while (true);
       require(result.status === 'finished' && result.progress.length === 2 && result.progress.every(row => row.status === 'completed' && row.calls > 0),
         result.progress.find(row => row.errorCode)?.errorCode ?? result.errorCode ?? 'LIVE_STAGE_INCOMPLETE');
       const count = stats.calls;
@@ -147,6 +143,7 @@ async function accept(budgetPath, resumePath) {
     service.publishRound(host, publish);
     const history = loadPublishedChain(env.saveDir).rounds.at(-1)?.history;
     require(history?.ordersDigest === frozen.digest && history.rulesVersion === 'R2', 'LIVE_HISTORY_MISMATCH');
+    Object.assign(stats, { openingHour: hour, closingHour: history.closingHour, battles: history.r2.engagements.length });
     for (const { seat, token } of seats) {
       const result = service.getSeatBriefing(service.authenticate(token));
       const actions = new Set(frozen.decisions[seat].actions.map(action => action.actionId));

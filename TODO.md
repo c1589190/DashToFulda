@@ -27,6 +27,13 @@
 | TODO-050 | [按编制、训练与装备查看部队六维战力](docs/todo/platoon.md#todo-050) | [派生核心已验证](openspec/changes/derive-formation-combat-power/tasks.md)；[节点特殊裁定](docs/todo/platoon.md#gm-power)及自动来源已接合成战役，待正式装备校准 | — |
 | TODO-051 | [按动态战果表用一次 RD100 判定地面交战](docs/todo/combat-resolution.md#todo-051) | [战果](openspec/changes/resolve-dynamic-ground-combat/)与[默认重推](openspec/changes/extend-combat-replay-adjudication/)及[保留与改判](docs/todo/combat-resolution.md#replay)已通过[合成战役与工作台验收](docs/combat/acceptance.md#r2-campaign-check)；正式剧本参数待校准 | — |
 | TODO-052 | [用可复用战术卡表达师级战斗侧重](docs/todo/tactics.md#todo-052) | [战术](openspec/changes/implement-tactical-doctrines/)与[工作台](openspec/changes/integrate-combat-workbench/)已接合成局；损失侧重语义待确认 | — |
+| TODO-053 | [按任务裁定并复盘空战与特殊袭击](docs/todo/non-ground.md#todo-053) | 暂缓；六维陆战接入期间空战可沿用旧规则，特殊袭击范围待确认 | — |
+
+### 中央战区试推
+
+- [TODO-054 双席中央战区与城市控制](docs/todo/central-front.md#todo-054) · 实施中，接续 049–051。
+- [TODO-055 地图复盘与战斗解释](docs/todo/central-front.md#todo-055) · 实施中，接续 052。
+- [TODO-056 统一文档库与决策工作流](docs/todo/central-front.md#todo-056) · 实施中，关联 014。
 
 ## 已完成与旧编号去向
 

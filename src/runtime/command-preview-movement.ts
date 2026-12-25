@@ -118,7 +118,10 @@ function pendingPosition(input: {
   };
 }
 
+import {previewR2} from './r2-preview.js';
 export interface MovementPreviewOptions {
+  r2?: import('../simulation/r2-campaign-rules.js').R2CampaignRules;
+  seat?: import('../model/types.js').SeatId;
   state: CampaignState;
   round: RoundWorkFile;
   action: OrderAction;
@@ -167,6 +170,7 @@ function buildPlannedRoute(before: GeoPoint, route: GeoPoint[] | undefined, targ
 
 export function previewMovementAction(options: MovementPreviewOptions): MovementPreviewOutcome {
   const { state, round, action, unit, parameters } = options;
+  if (options.r2 && options.seat) return previewR2(options,options.seat,options.r2);
   const actionId = options.actionId ?? action.actionId;
   const before = { ...unit.location };
   const explicitTarget = options.target ?? parseGeoPoint(parameters.to ?? parameters.destination ?? parameters.targetPosition);

@@ -13,6 +13,8 @@ import type { ReadinessRules } from "../readiness/rules.js";
 import type { ReconTrialConstraints } from "../reconnaissance/integration.js";
 import { digestOf } from "../storage/digest.js";
 import type { R2CampaignRules } from "./r2-campaign-rules.js";
+import { localContact, rangeV1, type DistanceReceipt } from './r2-distance.js';
+import { haversineKm } from '../intelligence/contact.js';
 import { computeR2ContactEpisodes, r2PointAt, r2RangeWindow, type R2TrajectorySegment } from "./r2-contacts.js";
 import { openR2Fronts, type FrontParty } from "./r2-open-fronts.js";
 import type { R2IsolatedEncounter } from "./r2-isolated-round.js";
@@ -33,7 +35,7 @@ interface Action {
   route?: { source: "selected" | "specified"; plannedSeconds: number };
   contactFire?: boolean;
   firing?: { until: number; resourceRef: string; basisRef: string; reportRef: string; targetId: string; rangeKm: number };
-  fire?: { fromSecond: number; toSecond: number; resourceRef: string; basisRef: string;
+  fire?: { fromSecond: number; toSecond: number; resourceRef: string; basisRef: string; distance?: DistanceReceipt;
     supply: ReturnType<typeof advanceReadiness>["supply"] }[];
   contactNotes?: Array<{ second: number; reason: string }>;
 }
@@ -117,11 +119,16 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
   const movements: Array<{ actionId: string; deploymentId: string; from: GeoPoint; to: GeoPoint; fromSecond: number; toSecond: number; laneId: string }> = [];
   let cursor = readinessSecond(opening.hour);
   const fronts = openR2Fronts();
-  const fought = new Map<string, { ended: number; separated?: number }>();
+  const ranged = config.distanceModel === 'range-v1';
+  const blocked = new Set<string>();
+  const standoffs = new Set<string>();
+  const fought = new Map<string, { ended: number; separated?: number; series?:string }>();
   const screened = new Map<string, number>();
   const reviewedAt = new Map<string, number>();
   const initiates = (row: Action) => ["attack", "move", "march", "advance", "screen"].includes(row.type);
-  const watching = (row: Action) => ["defend", "hold", "delay", "screen"].includes(row.type);
+  const watching = (row: Action) => blocked.has(row.deploymentId) || ["defend", "hold", "delay", "screen"].includes(row.type);
+  const attacks = (row:Action) => row.authorization === 'active' && row.type !== 'screen' &&
+    (initiates(row) || ranged && ['defend','hold','delay'].includes(row.type));
   const pairId = (red: { actionId: string; deploymentId: string }, blue: { actionId: string; deploymentId: string }) =>
     digestOf([red.actionId, red.deploymentId, blue.actionId, blue.deploymentId]);
   const observationSeats = new Set([...actions.values()].filter(row => initiates(row) &&
@@ -147,14 +154,15 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
         id: `wait:${digestOf([unit.id, cursor])}`, fromSecond: previous.settledSecond, toSecond: cursor, activity: "hold",
       }).state;
       const from = unit.readiness!.settledSecond;
-      const result = advanceReadiness(unit.readiness!, rules, { id: `activity:${digestOf([unit.id, action.id, from, second])}`,
+      const distance = firing && ranged ? rangeV1(haversineKm(unit.location,findDeploymentEntity(state.deployments!,firing.targetId)!.location)) : undefined;
+      const result = advanceReadiness(unit.readiness!, rules, { distanceIntensity: distance?.intensity, id: `activity:${digestOf([unit.id, action.id, from, second])}`,
         fromSecond: from, toSecond: second, ...(firing ? { activity: "engage", intensity: "low", action: "attack" } : { activity: "hold" }) });
       unit.readiness = result.state;
       if (result.state.settledSecond > cursor) {
         action.started ??= cursor;
         action.ended = result.state.settledSecond;
         if (firing) (action.fire ??= []).push({ fromSecond: cursor, toSecond: result.state.settledSecond,
-          basisRef: firing.basisRef, resourceRef: firing.resourceRef, supply: result.supply });
+          basisRef: firing.basisRef, resourceRef: firing.resourceRef, ...(distance ? {distance} : {}), supply: result.supply });
       }
       if (firing && result.status !== "completed") {
         action.firing = undefined;
@@ -216,12 +224,12 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
           const target = findDeploymentEntity(doc, firing.targetId);
           const instant = { fromSecond: cursor, toSecond: cursor + 1 };
           const point = (location: GeoPoint) => ({ ...instant, from: location, to: location });
-          if (!target || !actor(target.id, cursor) || !r2RangeWindow(point(unit.location), point(target.location), instant, firing.rangeKm, true) ||
+          if (!target || !actor(target.id, cursor) || !r2RangeWindow(point(unit.location), point(target.location), instant, firing.rangeKm, firing.rangeKm < 30) ||
               campaignContactEvidence(state, action, target.formationNodeId, cursor, target.location)?.basisRef !== firing.reportRef) action.firing = undefined;
         }
         if (unit.readiness!.settledSecond > cursor) boundary = Math.min(boundary, unit.readiness!.settledSecond);
         else if (action.firing && action.firing.until > cursor) boundary = Math.min(boundary, action.firing.until);
-        else if (!fronts.held(action.deploymentId) && action.lanes[action.leg]) boundary = Math.min(boundary, cursor + action.lanes[action.leg]!.durationSeconds - action.elapsed);
+        else if (!blocked.has(action.deploymentId) && !fronts.held(action.deploymentId) && action.lanes[action.leg]) boundary = Math.min(boundary, cursor + action.lanes[action.leg]!.durationSeconds - action.elapsed);
       }
       const paths = new Map<string, R2TrajectorySegment>();
       const trajectories = doc.entities.flatMap(unit => {
@@ -230,7 +238,7 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
         const trip = travel.active(unit.id, cursor);
         if (trip) return [{ deploymentId: unit.id, actionId: action.id, side: unit.side,
           segments: [{ fromSecond: cursor, toSecond: boundary, from: unit.location, to: travel.pointAt(trip, boundary), corridor: travel.corridor(trip) }] }];
-        const lane = travel.arrival(unit.id, cursor) || fronts.held(unit.id) || action.firing && action.firing.until > cursor ? undefined : action.lanes[action.leg];
+        const lane = blocked.has(unit.id) || travel.arrival(unit.id, cursor) || fronts.held(unit.id) || action.firing && action.firing.until > cursor ? undefined : action.lanes[action.leg];
         const segment = { fromSecond: cursor, toSecond: boundary, from: unit.location,
           to: lane ? r2PointAt(lanePath(lane, cursor - action.elapsed), boundary) : unit.location, ...(lane?.corridor ? { corridor: lane.corridor } : {}) };
         if (lane) paths.set(unit.id, segment);
@@ -238,7 +246,7 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
       });
       const scan = { fromSecond: cursor, toSecond: boundary };
       const segments = new Map(trajectories.map(row => [row.deploymentId, row.segments[0]!]));
-      const episodes = computeR2ContactEpisodes(trajectories, scan);
+      const episodes = computeR2ContactEpisodes(trajectories, scan, config.distanceModel);
       const candidates = episodes.flatMap(episode => {
         const pair = pairId(episode.red, episode.blue), last = fought.get(pair);
         const close = episode.encounter[0];
@@ -248,25 +256,30 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
         if (last && last.separated === undefined && exit !== undefined && exit < boundary) boundary = exit;
         const red = actor(episode.red.deploymentId, cursor)!, blue = actor(episode.blue.deploymentId, cursor)!;
         const redPath = segments.get(red.deploymentId)!, bluePath = segments.get(blue.deploymentId)!;
-        if (!episode.screen.some(window => window.fromSecond === cursor)) {
-          for (const actor of [red, blue]) if ((screened.get(`${pair}:${actor.deploymentId}`) ?? Infinity) < cursor) screened.delete(`${pair}:${actor.deploymentId}`);
+        for (const actor of [red,blue]) {
+          const key=`${pair}:${actor.deploymentId}`;
+          if ((screened.get(key) ?? Infinity)>=cursor) continue;
+          const radius=config.contactFireProfiles?.[actor.deploymentId]?.rangeKm ?? 8;
+          if (r2RangeWindow(redPath,bluePath,scan,radius,radius<30)?.fromSecond!==cursor) screened.delete(key);
         }
         return ([[red, blue, redPath, bluePath], [blue, red, bluePath, redPath]] as const).flatMap(([actor, target, line, other]) => {
           const ownTravel = travel.active(actor.deploymentId, cursor) ?? travel.arrival(actor.deploymentId, cursor);
           const targetTravel = travel.active(target.deploymentId, cursor) ?? travel.arrival(target.deploymentId, cursor);
-          if (!initiates(actor) || fronts.held(actor.deploymentId) && !targetTravel) return [];
+          const passive = ranged && !attacks(actor) && !attacks(target) && !standoffs.has(pair);
+          if ((!passive && !initiates(actor) && !attacks(actor)) || fronts.held(actor.deploymentId) && !targetTravel) return [];
           const profile = config.contactFireProfiles && Object.hasOwn(config.contactFireProfiles, actor.deploymentId)
             ? config.contactFireProfiles[actor.deploymentId] : undefined;
-          const direct = actor.authorization === "active" && actor.type !== "screen" && close && (!last || last.separated !== undefined && close.fromSecond > last.separated) ? close : undefined;
+          const direct = (attacks(actor) || passive) && close && (ranged || !last || last.separated !== undefined && close.fromSecond > last.separated) ? close : undefined;
           const fireKey = `${pair}:${actor.deploymentId}`;
           const screen = !fronts.held(actor.deploymentId) && actor.contactFire && ["active", "screen"].includes(actor.authorization) && !screened.has(fireKey) &&
-            !(actor.firing && actor.firing.until > cursor) && r2RangeWindow(line, other, scan, profile?.rangeKm ?? 8, true);
+            !(actor.firing && actor.firing.until > cursor) && r2RangeWindow(line, other, scan, profile?.rangeKm ?? 8, profile?.rangeKm !== 30);
           const targetId = findDeploymentEntity(doc, target.deploymentId)!.formationNodeId;
           return ([{ mode: "direct", window: direct }, { mode: "disturbance", window: screen }] as const).flatMap(({ mode, window }) => {
             if (!window || window.fromSecond >= boundary) return [];
             const key = `${fireKey}:${mode}`;
             if (reviewedAt.get(key) === window.fromSecond) return [];
-            const report = campaignContactEvidence(state, actor, targetId, window.fromSecond, r2PointAt(other, window.fromSecond));
+            const report = ranged && mode === 'direct' ? localContact(pair,targetId,window.fromSecond) :
+              campaignContactEvidence(state, actor, targetId, window.fromSecond, r2PointAt(other, window.fromSecond));
             return report ? [{ a: actor, b: target, pair, last, key, fireKey, mode, report, window, profile, ownTravel, targetTravel }] : [];
           });
         });
@@ -286,15 +299,28 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
       if (a.stopped || b.stopped) continue;
       const origin = findDeploymentEntity(state.deployments!, a.deploymentId)!;
       const target = findDeploymentEntity(state.deployments!, b.deploymentId)!;
-      if (campaignContactEvidence(state, a, target.formationNodeId, fromSecond, target.location)?.basisRef !== report.basisRef) continue;
+      const local = ranged && mode === 'direct';
+      if (!local && campaignContactEvidence(state, a, target.formationNodeId, fromSecond, target.location)?.basisRef !== report.basisRef) continue;
       const instant = { fromSecond, toSecond: fromSecond + 1 };
       const point = (location: GeoPoint) => ({ ...instant, from: location, to: location });
-      if (!r2RangeWindow(point(origin.location), point(target.location), instant, mode === "direct" ? 2 : profile?.rangeKm ?? 8, true)) continue;
+      if (!r2RangeWindow(point(origin.location), point(target.location), instant, local ? 10 : mode === 'direct' ? 2 : profile?.rangeKm ?? 8, !local)) continue;
+      if (local && !attacks(a)) {
+        standoffs.add(pair);
+        for (const row of [a,b]) {
+          const avoid = row.authorization === 'avoid';
+          (row.contactNotes ??= []).push({second:fromSecond,reason:avoid?'range-avoid':'range-standoff'});
+          const path = paths.get(row.deploymentId);
+          if (path && !(avoid && row.type === 'withdraw')) blocked.add(row.deploymentId);
+        }
+        continue;
+      }
       const basisRef = `contact-${digestOf([pair, fromSecond, report.basisRef, mode])}`;
       if (mode === "disturbance") {
         screened.set(fireKey, fromSecond);
         if (!profile) { (a.contactNotes ??= []).push({ second: fromSecond, reason: "R2_CONTACT_FIRE_PROFILE_REQUIRED" }); continue; }
-        const until = Math.min(window.toSecond, boundary, a.until, fromSecond + profile.durationSeconds);
+        const scale = ranged ? rangeV1(haversineKm(origin.location,target.location))?.factors.fireSupport : 1;
+        if (!scale) continue;
+        const until = Math.min(window.toSecond, boundary, a.until, fromSecond + Math.round(profile.durationSeconds*scale));
         if (until <= fromSecond) continue;
         const resourceRef = `scenario-contact-fire:${a.deploymentId}`;
         const receipt = checkCampaignContact(state, rules, a, { second: fromSecond, encounter: false, mode, observation: report,
@@ -306,15 +332,26 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
         continue;
       }
       const booked = fronts.held(b.deploymentId);
-      const deploy = ownTravel || targetTravel || paths.has(a.deploymentId) || !booked && paths.has(b.deploymentId) ? config.deploymentSeconds : 0;
+      const continuing = local && last?.ended === fromSecond;
+      const deploy = !continuing && (ownTravel || targetTravel || paths.has(a.deploymentId) || !booked && paths.has(b.deploymentId)) ? config.deploymentSeconds : 0;
       const deployedSecond = fromSecond + deploy;
-      const toSecond = Math.min(closing, deployedSecond + config.engagementSeconds, booked ? fronts.get(booked.id)!.contact.toSecond : Infinity);
-      if (Math.min(a.until, b.until, toSecond) <= deployedSecond) continue;
+      const length = local ? Math.min(900,config.engagementSeconds) : config.engagementSeconds;
+      const toSecond = Math.min(closing, deployedSecond + length, booked ? fronts.get(booked.id)!.contact.toSecond : Infinity);
+      if (Math.min(a.until, b.until, toSecond) <= deployedSecond) {
+        if (local) for (const row of [a,b]) {
+          if (paths.has(row.deploymentId)) blocked.add(row.deploymentId);
+          (row.contactNotes ??= []).push({second:fromSecond,reason:'range-deploy-pending'});
+        }
+        continue;
+      }
       const fireCheck = { second: fromSecond, encounter: true, mode, durationSeconds: toSecond - deployedSecond } as const;
       const first = checkCampaignContact(state, rules, a, { ...fireCheck, observation: report, resourceRef: a.deploymentId });
       const conflict = ownTravel ?? targetTravel;
       if (conflict && (first.direct || first.receipt.action === "needs-ruling")) throw new R2TravelConflict(fromSecond, conflict.laneId, conflict.mode);
-      if (!first.direct) { (a.contactNotes ??= []).push({ second: fromSecond, reason: first.receipt.reason }); continue; }
+      if (!first.direct) {
+        if (local) for (const row of [a,b]) if (paths.has(row.deploymentId)) blocked.add(row.deploymentId);
+        (a.contactNotes ??= []).push({ second: fromSecond, reason: first.receipt.reason }); continue;
+      }
       if (!booked && !checkCampaignContact(state, rules, b, { ...fireCheck, underAttack: true, resourceRef: b.deploymentId,
         observation: { ...report, basisRef, targetRef: a.deploymentId } }).direct) {
         missing("R2_CONTACT_DEFENDER_EFFECTS_REQUIRE_RULING");
@@ -327,7 +364,7 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
       b.firing = undefined;
       const id = `r2-${digestOf([pair, fromSecond]).slice(0, 24)}`;
       fronts.start({ id, contact: { fromSecond: deployedSecond, toSecond },
-        fire: { basisRef, knownSecond: fromSecond, reportRef: report.basisRef,
+        fire: { basisRef, knownSecond: fromSecond, ...(local ? {series:continuing ? last?.series ?? id : id} : {reportRef:report.basisRef}),
           ...(last?.separated !== undefined ? { separation: { basisRef: `position-${pair}-${last.separated}`, atSecond: last.separated } } : {}) },
         scene: config.scene, intensity: { intent: "deliberate" }, a: party(a), b: party(b),
         objectives: config.objectives.filter(goal => a.objectives?.includes(goal.id) || b.objectives?.includes(goal.id)).map(goal => ({ ...goal,
@@ -345,7 +382,7 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
       const opposing = roster.filter(row => row.side !== side);
       for (const other of opposing) if (member.fromSecond < other.toSecond && other.fromSecond < member.toSecond) {
         const first = action.seat.startsWith("red:") ? member : other, second = first === member ? other : member;
-        fought.set(pairId(first, second), { ended: event.contact.toSecond });
+        fought.set(pairId(first, second), { ended: event.contact.toSecond, series:event.fire.series });
       }
       if (!exposed.has(member.deploymentId)) continue;
       action.encounters.push(event.id);
@@ -361,7 +398,8 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
     const objectives = (row.objectives ?? []).map(id => ({ id, reached: !!location && at(location, config.objectives.find(goal => goal.id === id)!.point) }));
     return { seat: row.seat, deploymentId: row.deploymentId,
       actionId: row.id, candidateId: row.candidateId, candidateVersion: row.candidateVersion, tacticDigest: row.tacticDigest,
-      status: row.stopped ? "stopped" : row.started !== undefined ? "executed" : "not-executed", reason: row.stopped,
+      status: row.stopped || blocked.has(row.deploymentId) ? 'stopped' : row.started !== undefined ? 'executed' : 'not-executed',
+      reason: row.stopped ?? (blocked.has(row.deploymentId) ? row.contactNotes?.at(-1)?.reason : undefined),
       fromSecond: row.started, toSecond: row.ended, encounters: row.encounters, objectives,
       ...(row.route ? { route: row.route } : {}), ...(row.fire?.length ? { disturbance: row.fire } : {}),
       ...(row.contactNotes?.length ? { contactNotes: row.contactNotes } : {}) };

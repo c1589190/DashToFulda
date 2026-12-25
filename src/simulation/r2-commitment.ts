@@ -65,6 +65,8 @@ export function commitmentPlanner(state: CampaignState, definitions: FormationCo
       const power = active ? combatPowerForCommitment(selection.rules, selection.adopted, actual.trainedPower, shares / capacity) : actual.trainedPower;
       return { poolId, deploymentId, shares, power, lossGroups: [...lossGroups] };
     });
-    return { capacity, exposure, actualPools, armor, penetration, losses: [...losses.values()], lossBudget, selection };
+    const operable = view.contributions.reduce((n,row) => n + row.equipment.reduce((sum,e) => sum + e.operable,0),0);
+    const committed = [...losses.values()].reduce((n,pool) => n + (pool.equipmentId ? pool.sources.reduce((sum,s)=>sum+s.exposedCount,0) : 0),0);
+    return { capacity, operable, committed, exposure, actualPools, armor, penetration, losses: [...losses.values()], lossBudget, selection };
   };
 }

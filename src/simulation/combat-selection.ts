@@ -52,9 +52,9 @@ export function selectCombatRules(state: CampaignState, referee: RefereeInput, s
   let r2: R2CampaignRules | undefined;
   if (version === "R2") {
     const settings = r2CampaignRules.safeParse(manifest.rules.r2Campaign);
-    if (!manifest.synthetic || referee.synthetic !== true || !settings.success || !campaignDynamicGround.safeParse(manifest.rules.dynamicGround).success ||
+    if (manifest.synthetic !== referee.synthetic || !settings.success || !campaignDynamicGround.safeParse(manifest.rules.dynamicGround).success ||
         !manifest.rules.readiness || !manifest.rules.tactics || !["equipment", "personnel"].every(kind => manifest.components.some(ref => ref.kind === kind))) {
-      throw new TrialError("RULES_NOT_READY", "summary", "锁定的 R2 合成规则包未显式就绪");
+      throw new TrialError("RULES_NOT_READY", "summary", "锁定的 R2 六维规则包未就绪");
     }
     if (referee.r1 || referee.events?.length || referee.rulings?.length || referee.dice || referee.replayDice ||
         referee.ground.movements.length || referee.ground.engagements.length) {
@@ -69,7 +69,7 @@ export function selectCombatRules(state: CampaignState, referee: RefereeInput, s
 export function assertCombatPublishable(result: TrialResult): void {
   const binding = result.candidateState.combatRules;
   if ((binding?.version === "R2" || result.rulesVersion === "R2" || result.combatAdjudication?.version === "R2") &&
-      (binding?.version !== "R2" || result.rulesVersion !== "R2" || result.combatAdjudication?.synthetic !== true ||
+      (binding?.version !== "R2" || result.rulesVersion !== "R2" || typeof result.combatAdjudication?.synthetic !== 'boolean' ||
        result.r2?.schemaVersion !== 1 || !Array.isArray(result.r2.engagements) ||
        result.r2.engagements.some(row => row?.effects?.reviewable !== true))) {
     throw new TrialError("RULES_NOT_READY", "summary", "R2 候选没有来自合成战役的可审签执行记录");

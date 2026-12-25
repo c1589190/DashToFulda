@@ -61,6 +61,7 @@ function resolveScope(
   return { kind };
 }
 
+import {previewRules} from './r2-preview.js';
 function groupCacheKey(input: {
   campaignId: string;
   round: RoundWorkFile;
@@ -186,6 +187,7 @@ export class DecisionRuntimeCommandPreviewGroupService extends DecisionRuntimeCo
         return cached;
       }
       const result = buildGroupPreview({
+        r2: previewRules(this.deps.saveDir,perspective.state),
         campaignId: campaign.campaignId,
         state: perspective.state,
         estimates: perspective.estimates,

@@ -1,4 +1,5 @@
 import type { SeatId } from "../model/types.js";
+import { withFormationIndex } from '../formations/validate.js';
 import { isSeatId, seatSide } from "../model/types.js";
 import { buildSeatBriefing } from "./briefing.js";
 import { canReadCommandIntent, canSubmitCommandIntent } from "./command-intent-access.js";
@@ -54,7 +55,7 @@ export function prefetchCommandContextFor(
     };
     const scope: QuerySeatScope = { seat, full: false, side: seatSide(seat) };
     context.rules = queryRules(state, round, scope);
-    const formation = queryFormation(state, round, scope, {});
+    const formation = withFormationIndex(state.formations, () => queryFormation(state, round, scope, {}));
     const formationNodes = (formation as { nodes?: Array<{ id: string }> }).nodes ?? [];
     context.formations = "nodes" in formation
       ? {

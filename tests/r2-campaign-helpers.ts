@@ -21,11 +21,14 @@ import { allNoneReconReferee, RECON_RULES, TOKENS } from "./runtime-helpers.js";
 import { buildTimelineRounds, openTimelineRuntime } from "./timeline-helpers.js";
 
 export const playerSeats = ["blue:fulda", "red:fulda"] as const;
-const routePoint = (lon: number) => ({ lon, lat: 0 });
-
-export function createR2CampaignSample(options: { redWithdrawal?: boolean } = {}) {
+export function createR2CampaignSample(options: { redWithdrawal?: boolean; fuldaH0?: boolean } = {}) {
+  // 保留原有规则算例的公里距离；工作台演练从富尔达附近开局。
+  const routePoint = (lon: number) => options.fuldaH0
+    ? { lon: 9.64 + (lon - 10) / Math.cos(50.56 * Math.PI / 180), lat: 50.56 }
+    : { lon, lat: 0 };
   const saveDir = makeTempDir("r2-campaign-acceptance");
   let opening = buildTimelineRounds().openingState;
+  if (options.fuldaH0) opening.hour = 0;
   const readiness = fixture("readiness-r2").rules.readiness;
   const dynamicGround = fixture("dynamic-r2");
   dynamicGround.probability.decisiveShare = 0;
@@ -76,7 +79,7 @@ export function reopenR2LiveSample(path: string) {
   const restart = () => new DecisionRuntimeService({ saveDir });
   const service = restart();
   const host = service.authenticate(TOKENS.host);
-  if (service.store.readRound(16)?.phase !== "orders_intake") throw blocked();
+  if (service.store.readRound(openingState.hour)?.phase !== "orders_intake") throw blocked();
   return { saveDir, openingState, service, host, restart,
     referee: (turn: number) => refereeFor(turn, manifest.rules), seatIds: [] as SeatId[], principals: {} as Record<string, Principal> };
 }

@@ -1,7 +1,11 @@
 /* 沿地图下沿停靠，节点操作单独放入右侧抽屉。 */
 #branch-toggle {position:fixed;z-index:32;bottom:50px;left:0;border-radius:0 6px 6px 0;padding:9px 11px;border:1px solid #63818a;border-left:0;background:#122631;color:#91eddb;box-shadow:0 2px 10px #0005}
 #branch-toggle[hidden],#branch-toggle[aria-expanded=true],#branch-desk [hidden],#tl-message:empty {display:none}
-body:has(#branch-toggle:not([hidden])) .map-footer .track {display:none}
+@media (max-width:740px) {
+  .map-footer #timeline {max-width: min(65vw, calc(100vw - 100px))}
+  .map-footer .track > button {flex:none}
+  .map-footer #terrain-query {min-width:0}
+}
 #branch-desk {
   --line:#36505b; --cyan:#83e1d1; --gold:#f5cc87; --rail:clamp(132px,14vw,210px);
   position:fixed;inset:auto 12px 42px;width:auto;height:auto;max-height:none;max-width:none;

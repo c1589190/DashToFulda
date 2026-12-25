@@ -38,7 +38,7 @@ function parseArgs(argv: string[]): ServeCliOptions & { help?: boolean } {
     else if (!arg.startsWith("--") && !output.saveDir) output.saveDir = arg;
     else throw new Error(`未知参数：${arg}`);
   }
-  const config = readStartup();
+  const config = readStartup(process.env.DASHTOFULDA_CONFIG ?? 'config/central.json');
   output.logDir ??= config.logDir;
   if (!output.saveDir) output.saveDir = process.env.DASHTOFULDA_SAVE || config.saveDir;
   if (!output.token) output.token = process.env.DASHTOFULDA_TOKEN;

@@ -233,7 +233,8 @@ export async function national(canvas, g, vectors, refresh, render = {}) {
     }
     hits = panCounters(cachedLayout.groups,left-padX,top-padY,w,h);
     for (const hit of hits) hit.palette = render.palette;
-    drawCounters(c,hits,hovered ?? selected,battle);
+    render.battles?.layout(c,screen,w,h,layers.battles,hits);
+    drawCounters(c,hits,hovered ?? selected,render.battles ? null : battle);
     const groups = n.state.units.some(u=>u.commandGroup);
     canvas.dataset.detail = expanded ? 'unit' : zoom < 2 ? 'side' : 'seat';
     canvas.dataset.units = hits.reduce((n,g) => n + (g.items[0].status ? 0 : g.items.length),0);
@@ -269,7 +270,8 @@ export async function national(canvas, g, vectors, refresh, render = {}) {
         c.fillText(name, x + 5, y + 4);
       }
     }
-    if (battle) battleEmblem(c, ...battle.point);
+    if (render.battles) render.battles.draw(c);
+    else if (battle) battleEmblem(c, ...battle.point);
     drawPreviewOverlay(c, preview, screen, scale, w, h, canvas);
     canvas.setAttribute(
       "aria-label",

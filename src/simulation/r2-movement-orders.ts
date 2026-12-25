@@ -5,7 +5,7 @@ import { ReadinessError } from "../readiness/model.js";
 export const r2EngagementAuthorization = z.enum(["avoid", "self-defense", "screen", "active"]);
 export type R2EngagementAuthorization = z.infer<typeof r2EngagementAuthorization>;
 
-const movementOptions = z.object({
+export const movementOptions = z.object({
   engagementAuthorization: r2EngagementAuthorization.default("self-defense"),
   routeLaneIds: z.array(z.string().min(1)).min(1).max(50).optional(),
   // 旧原令未声明射击时不添加字段；只有显式 true 才是牵制请求。

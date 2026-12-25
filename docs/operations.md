@@ -4,17 +4,17 @@
 
 ## 开局、存档与配置
 
-在仓库根目录运行 `npm ci`。`play`、`play:mob1980`、`demo`、`viewer` 和 `mcp` 共用 [config/startup.json](../config/startup.json)，路径相对工作目录。命令行选项优先。使用同一战局的进程要指向同一存档；同一时刻只安排一个入口写盘。
+在仓库根目录运行 `npm ci`。`play`、`play:mob1980` 和 `mcp` 默认使用 [config/central.json](../config/central.json)，`demo` 与 `viewer` 保留 [config/startup.json](../config/startup.json)。旧八席存档可指定 `DASHTOFULDA_CONFIG=config/startup.json` 读取，路径相对工作目录。命令行选项优先。使用同一战局的进程要指向同一存档；同一时刻只安排一个入口写盘。
 
 | 配置项 | 用途 |
 | --- | --- |
 | `assetsDir` | 资源根目录，包含 `scenario/scenario.json`，地图另需 `terrain/` 等数据 |
-| `saveDir` | `play` 和 MCP 默认共用的正式存档 `.runtime/fulda-1980/` |
-| `preview` | `npm run play:mob1980` 使用独立试验目录和端口 4174 |
-| `play`、`viewer` | 默认均使用 `127.0.0.1:4173`，并行运行时选择不同端口 |
+| `saveDir` | `play` 和 MCP 默认共用的正式存档 `.runtime/central/game/` |
+| `preview` | `npm run play:mob1980` 使用独立试验目录和端口 4184 |
+| `play`、`viewer` | 主持默认 `127.0.0.1:4183`，演示复盘默认 `127.0.0.1:4173`，并行运行时选择不同端口 |
 | `viewer.saveDir` | 只读复盘默认打开 `.runtime/demo/official/` |
-| `mcp` | 共享服务默认使用 `127.0.0.1:8765`，可通过 `--save` 或 `DASHTOFULDA_SAVE` 指定存档 |
-| `logDir` | 默认 `.runtime/logs/`，程序、MCP、演示分别写入 `campaign.log`、`mcp.log`、`demo.log` 和 `demo-continue.log` |
+| `mcp` | 共享服务默认使用 `127.0.0.1:8775`，可通过 `--save` 或 `DASHTOFULDA_SAVE` 指定存档 |
+| `logDir` | 中央战区 `.runtime/central/logs/`，演示 `.runtime/logs/`，程序、MCP、演示分别写入 `campaign.log`、`mcp.log`、`demo.log` 和 `demo-continue.log` |
 | `combatRules` | 新局规则选择与清单；随开局锁定，改参数请另开存档 |
 
 运行 `npm run play`，通过本机地址打开工作台。首次启动自动初始化主持工作区，指挥所、席间通信、命令审阅与时间线均可直接打开。若希望外部客户端也能以主持人身份连接，请在首次初始化前设置 `DASHTOFULDA_HOST_TOKEN` 并妥善保存。
@@ -35,14 +35,14 @@
 
 ```bash
 mkdir -p .runtime
-cp config/startup.json .runtime/trial.json
+cp config/central.json .runtime/trial.json
 # 编辑 .runtime/trial.json，指定新的 saveDir 后执行：
 DASHTOFULDA_CONFIG=.runtime/trial.json npm run play
 ```
 
 - `groundPowerBonusPct` 按阵营填写 0 至 100 的百分数，可含小数。`blue` 为北约，`red` 为华约，默认均为 0。填写 10 时，该方在 R1 地面交战的有效战力乘 1.10，攻防均适用。每场只乘一次，先算攻防比，再计近援。基础战力、空战和裁判指定的损失率保持原值。
 - 新局保存加成；旧档缺省按零处理。剧本编号、版本或加成不匹配时，启动器保留原档并停止。更换剧本或试验加成时另选目录。正式档、试验档与剧本都应放在 `.runtime/demo/` 之外。
-- 新局必须在 `combatRules` 中声明 `schemaVersion: 1`、`version`（`traditional`、`R1` 或 `R2`）、`synthetic` 和 `rules`。默认配置显式选传统；旧档无清单时仍按原轮分流。可选 `components` 数组，每项填 `kind`、`version`、`visibility` 和 JSON 对象 `value`；主持私有内容用 `host`，剧本资源用 `scenario`。支持 `equipment`、`personnel`、`scene`、`intensity`、`budget`、`dice`、`tactic` 七类引用，内容和可见范围一并锁定。
+- 新局必须在 `combatRules` 中声明 `schemaVersion: 1`、`version`（非合成新局仅 `R2`）、`synthetic` 和 `rules`。传统和 R1 用于历史兼容或合成测试；旧档无清单时仍按原轮分流。可选 `components` 数组，每项填 `kind`、`version`、`visibility` 和 JSON 对象 `value`；主持私有内容用 `host`，剧本资源用 `scenario`。支持 `equipment`、`personnel`、`scene`、`intensity`、`budget`、`dice`、`tactic` 七类引用，内容和可见范围一并锁定。
 - R1 裁判输入填写 `rulesVersion: "R1"`、开局 `rules` 同一份 JSON 和该对象的 `digestOf(rules)`。从仓库根目录先 `npm run build`，再以 `node --input-type=module -e 'import {readStartup} from "./dist/src/config/startup.js"; import {digestOf} from "./dist/src/storage/digest.js"; console.log(digestOf(readStartup().combatRules.rules))'` 计算当前配置的摘要（命令沿用 `DASHTOFULDA_CONFIG`）。摘要或版本不符时返回 `RULES_DIGEST_MISMATCH`，不改写旧局。
 - R2 仅允许对标为合成的剧本使用独立目录及 `synthetic: true` 建档。缺少显式就绪配置的包返回 `RULES_NOT_READY`，不会改用 R1。发布和切线仅允许显式就绪、已审签的合成局。
 - `current.json` 指向正式状态，`states/` 为快照，`history/` 按轮保存历史，`recon/` 保存侦察发布节点，`work/` 包含席位、回合、试算与通信。备份前先停止写入，保留完整战局目录及资源引用。交接前检查私令、凭据和阵营可见范围，避免打包整个 `.runtime/`。
@@ -61,13 +61,15 @@ npm run viewer -- --save .runtime/demo/official --port 4175 --open
 
 ### R2 合成局与战术工坊
 
-默认启动配置继续使用原规则。要准备独立 R2 合成存档，剧本须标记为合成，`combatRules` 明确选 `R2` 并提供战力组件和完整 `dynamicGround`、`readiness`、`tactics` 配置。`rules.r2Campaign` 使用 `schemaVersion: 1`、`enabled: true`，填写场景、交火窗口秒数、近援折算、路段和各部署 `openingRoutes` 的合成通路图。新局锁定清单，修改配置须另建存档。在本机主持工作台打开「规则配置」，通过「批量调整六维模板」选择装备或人员模板，查看涉及的型号，修改六维后写入草案。型号权重和逐维覆盖保持不变。手改 JSON 后可点「从草案载入模板」。分别检查清单校验和当前剧本装备覆盖，核对摘要后导出。缺战力定义或数量未核实要另补资料，清单通过不保证实际部署可用。把导出的对象填入新启动配置的 `combatRules` 字段。预览和导出不会写入现有战局。缺少开局图、规则资源或已发布侦察时，按试算提示补齐。
+中央战区已配置六维规则。要准备独立 R2 合成存档，剧本须标记为合成，`combatRules` 明确选 `R2` 并提供战力组件和完整 `dynamicGround`、`readiness`、`tactics` 配置。`rules.r2Campaign` 使用 `schemaVersion: 1`、`enabled: true`，填写场景、交火窗口秒数、近援折算、路段和各部署 `openingRoutes` 的合成通路图。新局锁定清单，修改配置须另建存档。在本机主持工作台打开「规则配置」，通过「批量调整六维模板」选择装备或人员模板，查看涉及的型号，修改六维后写入草案。型号权重和逐维覆盖保持不变。手改 JSON 后可点「从草案载入模板」。分别检查清单校验和当前剧本装备覆盖，核对摘要后导出。缺战力定义或数量未核实要另补资料，清单通过不保证实际部署可用。把导出的对象填入新启动配置的 `combatRules` 字段。预览和导出不会写入现有战局。缺少开局图、规则资源或已发布侦察时，按试算提示补齐。
 
 在就绪的 R2 合成局打开「R2 席位原令」，用本席凭据读取可用部队，选目的地自动选路或指定起步路段，也可登记驻守。先登记版本，再确认，主持统一冻结。多段指定及批量事项走 HTTP/MCP：`seat_briefing` → `action_record` → `action_confirm`；已发布后用 `report_export` 读取或下载本席回执，下载前再次核对 `publishedDigest`。只读入口拒绝写入，换任或撤权后重新登录。主持另可发放经批准、绑定在任接收席位的精简交接包；公开交付只能由主持在 [care 的公开预览与确认流程](campaign-care.md#交接) 发放；合成 R2 简讯仅含指定已签轮的游戏时钟与固定说明。详细参数见[机动事项与选路](tactical-actions.md#r2-机动事项与选路合成试推)。
 
 从「R2 战术工坊」用本席凭据连接，勾选所辖部队，选预设、复制或编辑本席卡片、恢复自动继承。自定义卡片可勾选同阵营收件席位；对方可在「友席授权的版本」中复制当前分享版本作为本席草案。改版或撤回分享请重新预览并应用，已复制的草案和冻结原令不会被远程改写。先核对编译参数、分享对象和剧本标价，再确认批量应用。冻结后的原令仍绑定确认时的战术版本。工坊读取与写入均校验当前任职；只读复盘不接受写入。
 
 ### 节点时间线、更正与分支重推
+
+中央战区新局采用[临时距离交战 V1](combat/distance-contact.md)，编制细化后替换。旧局对照：在时间线从期初建立分支，选择「原令重推」及来源轮，展开 R2 选项，在「接敌规则」选择「临时 10 km」。逐轮签署到候选线，正式线保持不变；含试验覆盖的分支仅供对照，不能切为正式。选中候选节点，点击「分支地图」看该线的部署、侦察和交战；点击「返回正式线」退出复盘。仅本机主持工作台提供该入口。
 
 R2 正式线选择已发布轮次，点「战果复盘」核对战果、判定表、来源与实际扣账。需要对外提供时，点「预览公开简讯」，核对时钟并确认下载；公开简讯不含战况。席位导出仍从「席位原令」核对本席回执。切线或撤权后重新读取，不再沿用旧摘要。原令重推可[按事件和效果保留](timeline-branch-replay.md)，改变选择后须重新审签。
 
@@ -102,6 +104,25 @@ npm run timeline:sample -- .runtime/timeline-practice --serve
 
 右上角「兵牌图例」展示配色。可在剧本目录的 `counter-colors.json` 设置 `campaignId` 和 `seats`，如 `"blue:fulda": {"label":"北约富尔达","color":"#102b68"}`。缺省使用预设席位色或阵营色，文字根据背景亮度调整。显示分组不改变部署和裁判规则。
 
+<a id="fulda-dm"></a>
+
+从地图下沿回放条或「战役时间线」选择 H+0.25 侦察节点，地图自动显示当时的情报态势、已查区域和侦察回执，可切换敌情、报告和席位视角。没有侦察任务时先显示敌情。切回开局或正式轮末时自动收起；其他时点可手动打开「情报态势」。侦察节点仅供复盘，不能据此分叉或更正。
+
+地图默认标出正式复盘节点的地面交战和有目标坐标的独立打击。「全局」统计整条回放，点击跳至最近有战斗的节点。点「本节点战斗」查看全部记录，点击图标打开详情，近邻场次合并计数。R2 旧档用接战前位移及未撤退方的位置估算；缺坐标的记录仅列在清单。战斗与兵牌图层可分别开关。
+
+### 富尔达 1980 双席自主决策
+
+中央战区从八席原编制提取 26 支部队，保留完整图集。用 `node scripts/build-central.mjs` 在编译后重新生成配置。人员、装备效能、训练、战备、战术、通路和战果参数采用测试估值。轮末按城市中心 5 km 范围内存活地面部队判定：敌方独占即失守，双方在场为争夺，无人不转移；红失莱比锡、蓝失美因河畔法兰克福即败，同时失守平局。半径、占领资格与平局为本剧本试用参数。
+
+先 `npm run build`，再 `node scripts/fulda-round.mjs --new` 校验完整地图、另开独立局。以下 `<局号>` 替换为输出目录末段 `fulda-round-xxxxxx`。仅红蓝富尔达两席，各一名 AI 决策人和一名授权 GA。角色提示及可查资料见 [Agent 文档库](../assets/agents/manifest.json)。两个收单步骤使用 `.runtime/dm/llm.json` 联网，会产生费用；中断后核对本局 `usage.jsonl` 再重试同一步骤。
+
+1. `node scripts/fulda-round.mjs --recon <局号>` 仅收侦察决策。GA 审核并向 DM 提议补全，DM 确认具体版本，冻结后裁判发布 H+0.25 回执。本入口按 GM 估值作 15 分钟原地观察，距离上限 8 km，以申请区内期初部署点判定活动迹象，未计地形遮挡。
+2. `node scripts/fulda-round.mjs --orders <局号>` 以本席已发布回执为依据，自主决定投入和任务。DM 未指定接战原则或战术时，GA 根据该部队的任务和本席已有情报逐项判断，写明理由；保留明确指示和已有配属战术。经逐条预演、DM 整体确认和联合检查后冻结。审核门禁限本入口。
+3. `node scripts/fulda-round.mjs --settle <局号>` 按锁定通路、战备和战术自动试算六维陆战。核对接战、五档概率、RD100 与战损。核实试算后才运行 `node scripts/fulda-round.mjs --publish <局号>` 签署并发布 H+4。
+4. `node scripts/fulda-round.mjs --view <局号>` 打开本机工作台。命令审阅切换「侦察」后点「预演本条」，查看申请、观察上限和已发布覆盖。勿分发含凭据的演练目录。`node scripts/fulda-h0.mjs --controlled` 仅供合成单场交战回归，不调用模型。
+
+续推时保留局号，依次运行以上 `--recon`、`--orders`、`--settle`、`--publish`，每条命令在局号后附上正式期初小时数。例如 `node scripts/fulda-round.mjs --recon <局号> 4` 从 H+4 开启下一轮，侦察到 H+4.25，正式行动截至 H+8。`<局号>` 为占位符。不填期初只操作首轮；期初与正式时钟不符时停止，避免重复执行误开下一轮。`--view` 仍只需局号。
+
 ### 查地图和编制
 
 - R2 合成局在「战术工坊」勾选 1–6 个独立部署，点「查询已选部署六维」。独立分遣与主力分别计算；满编只对照同一批获准节点。可核对规则值、采用值、组织度、补给和所属节点的累计战损。缺资料显示待核，权限不完整时只列授权小计。主持人从时间线「对比节点」查看余额改变或特殊裁定带来的战力差异。
@@ -125,5 +146,5 @@ npm run timeline:sample -- .runtime/timeline-practice --serve
 
 - 剧本版本来自 `assets/scenario/scenario.json`。v0.3.0 默认采用[1980 动员方案](mob1980.md)，12 个母建制从 H+0 按分段曲线动员。新局加载 `mob1980.json`，存档续用开局计划。六支美军返德增援按[仓库与换装计划](reforger-pomcus.md)领取装备；其余 17 项场外增援按原计划入场。
 - 资料核查：[兵力补齐标准](unit-completion.md)、[编制样例](formation-sample.md)、[地形配准](terrain-sample.md)、[动员规则](mobilization-rules.md)、[动员字段](formation-mobilization.md)、[动员资料](mobilization-research.md)。人员装备数据包含估算，核对历史实有及 R1 初值时请查对应来源。
-- `npm run scenario:pack` 需要 Python 3，输出到 `.runtime/releases/`。按包内 `INSTALL.md` 安装，配套引擎和完整战区地图取自相应仓库版本。发布前核对[资源许可](../THIRD_PARTY_NOTICES.md)。
+- `npm run scenario:pack -- --central` 打包双席中央战区测试剧本（附 R2 配置、Agent 文档和基础编制），不加 `--central` 则打包原八席剧本。需要 Python 3，输出 ZIP 和 SHA-256 到 `.runtime/releases/`。本次[测试剧本包](../releases/fulda-central-scenario-1.0.0.zip)与[校验文件](../releases/fulda-central-scenario-1.0.0.zip.sha256)随仓库保存。按包内 `INSTALL.md` 安装，配套引擎和完整战区地图取自相应仓库版本。发布前核对[资源许可](../THIRD_PARTY_NOTICES.md)。
 - [历史发行 v0.1.0](https://github.com/c1589190/DashToFulda/releases/tag/scenario-fulda-1980-v0.1.0) 含剧本 ZIP 和校验文件。将两者放在同一目录运行 `sha256sum -c fulda-1980-scenario-0.1.0.zip.sha256`。该命令中的文件名对应这一历史版本。

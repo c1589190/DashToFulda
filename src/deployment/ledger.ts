@@ -1,6 +1,6 @@
 import type { Logger } from "../logging/logger.js";
 import type { EquipmentCatalog } from "../formations/equipment.js";
-import { validateFormationTree } from "../formations/validate.js";
+import { validateFormationTree, withFormationIndex } from "../formations/validate.js";
 import type { FormationTree } from "../formations/model.js";
 import type { GeoPoint, Side } from "../model/types.js";
 import {
@@ -81,11 +81,34 @@ export function applyLoss<T extends DeploymentStateView & { formations: Formatio
   request: LossRequest,
   options: ApplyLossOptions = {},
 ): ApplyLossResult<T> {
-  const amounts = normalizeLossAmounts(request, options.catalog);
   const working = structuredClone(state);
+  const record = applyToCopy(working, request, options);
+  const synced = syncUnitProjection(working, options);
+  if (options.validateConsistency !== false) validateOperationalConsistency(synced, { catalog: options.catalog });
+  return { state: synced as T, record };
+}
+
+/** R2 每场可有数百笔直属扣账。同一个隔离副本按序核对余额，末尾统一投影，一笔失败则整批丢弃。 */
+export function applyDirectBatch<T extends DeploymentStateView & { formations: FormationTree }>(state: T, requests: LossRequest[], catalog?: EquipmentCatalog): T {
+  if (!requests.length) return state;
+  const working = structuredClone(state);
+  return withFormationIndex(working.formations, () => {
+    validateDeployments(working.formations, ensureDeploymentDocument(working));
+    for (const request of requests) {
+      if (!request.formationNodeId) throw new DeploymentError('UNKNOWN_LOSS_TARGET', '批量扣账需要明确节点');
+      applyToCopy(working, request, { catalog }, true);
+    }
+    const synced = syncUnitProjection(working, { catalog });
+    validateOperationalConsistency(synced, { catalog });
+    return synced as T;
+  });
+}
+
+function applyToCopy(working: DeploymentStateView, request: LossRequest, options: ApplyLossOptions, batch = false): LossRecord {
+  const amounts = normalizeLossAmounts(request, options.catalog);
   const tree = validateFormationTree(working.formations);
   const ledger: LossLedger = working.lossLedger
-    ? structuredClone(working.lossLedger)
+    ? working.lossLedger
     : { schemaVersion: 1, records: [] };
   const id = nextLossId(ledger.records, request.id);
   let record: LossRecord;
@@ -95,7 +118,7 @@ export function applyLoss<T extends DeploymentStateView & { formations: Formatio
       throw new DeploymentError("UNKNOWN_FORMATION_NODE", `编制节点不存在：${request.formationNodeId}`);
     }
     const doc = ensureDeploymentDocument(working);
-    validateDeployments(working.formations, doc, options.logger);
+    if (!batch) validateDeployments(working.formations, doc, options.logger);
     const plan = validateDirectLoss(working, doc, request.formationNodeId, amounts, options.catalog);
     applyDirectLossPlan(plan);
     const deployment = effectiveDeploymentForNode(working.formations, doc, request.formationNodeId)?.deployment;
@@ -145,12 +168,6 @@ export function applyLoss<T extends DeploymentStateView & { formations: Formatio
 
   ledger.records.push(record);
   working.lossLedger = ledger;
-  const synced = syncUnitProjection(working, options);
-  if (options.validateConsistency !== false) {
-    validateOperationalConsistency(synced, {
-      ...(options.catalog ? { catalog: options.catalog } : {}),
-    });
-  }
   options.logger?.info("formation.loss_applied", {
     operation: "formation",
     result: "ok",
@@ -161,7 +178,7 @@ export function applyLoss<T extends DeploymentStateView & { formations: Formatio
       equipment: Object.values(record.equipment).reduce((sum, value) => sum + value, 0),
     },
   });
-  return { state: synced as T, record };
+  return record;
 }
 
 export function lossLedgerOf(state: DeploymentStateView): LossLedger {

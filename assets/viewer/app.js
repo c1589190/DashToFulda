@@ -1,5 +1,7 @@
 import { installIntel } from './intel.js';
 import { seatName, sideName } from './intel-detail.js';
+import { battleMap, eventsFor, battleCount } from './battle-map.js';
+const branch = new URLSearchParams(location.search).get('branch');
 import { battleUnits } from "./battles.js";
 import { workspace } from "./workspace.js";
 import { inspectTerrain } from './atlas.js';
@@ -26,7 +28,7 @@ const make = (tag, text) => {
   element.textContent = text;
   return element;
 };
-let map,
+let map, battleLayer, intel,
   windows,
   reviewPanel,
   reviewController,
@@ -172,19 +174,32 @@ function render(index) {
   if (battleSite) el("terrain-query").textContent = "点选地图查看高程与坡度";
   battleSite = null;
   node = projection.nodes[index];
-  reviewController?.changeNode(node.hour, index === projection.nodes.length - 1);
+  battleLayer.update(node);
+  intel.changeNode(node.kind === 'recon');
+  const reconButton = el('map-recon');
+  if (reconButton) {
+    const next = projection.nodes[index + 1];
+    const target = next?.kind === 'recon' ? index + 1 : projection.nodes.findLastIndex((n,i) => i <= index && n.kind === 'recon');
+    reconButton.hidden = target < 0;
+    if (target >= 0) {
+      reconButton.textContent = `${projection.nodes[target].label} 侦察回执`;
+      reconButton.onclick = () => render(target);
+    }
+  }
+  reviewController?.changeNode(node.openingHour ?? node.hour, index === projection.nodes.length - 1, node.kind === 'recon');
   const { units, airbases } = node.state,
     objects = [...units, ...airbases];
   const get = (id) => objects.find((item) => item.id === id);
   const latest = index === projection.nodes.length - 1;
   el("latest").hidden = latest;
-  el("mode").textContent = latest ? "当前战局" : `历史复盘 · ${node.label}`;
+  el("mode").textContent = branch ? `分支复盘 · ${node.label}` : latest ? "当前战局" : `历史复盘 · ${node.label}`;
   el("round").textContent = node.trace
-    ? `第 ${projection.nodes.slice(0, index + 1).filter(n => n.kind === 'commit').length} 轮已发布 · H+${node.trace.from} → ${node.label}`
-    : node.kind === 'correction' ? '同刻更正 · 时钟未推进' : index ? '阶段记录不完整' : '战役开局';
+    ? `第 ${projection.nodes.slice(0, index + 1).filter(n => n.kind === 'commit').length} 轮${branch?'分支结果':'已发布'} · H+${node.trace.from} → ${node.label}`
+    : node.kind === 'recon' ? '侦察已发布 · 查看敌情、报告与侦察覆盖' : node.kind === 'correction' ? '同刻更正 · 时钟未推进' : index ? '阶段记录不完整' : '战役开局';
   el("selected-time").textContent = node.label;
   [...el("timeline").children].forEach((button, i) => {
     button.classList.toggle("active", i === index);
+    if (i === index) button.scrollIntoView({ inline: 'nearest', block: 'nearest' });
     button.setAttribute("aria-current", i === index ? "step" : "false");
   });
   el("prev").disabled = !index;
@@ -228,11 +243,9 @@ function render(index) {
   el("find-unit").oninput();
   windows.update(node);
   notifySelection();
-  const v = node.state.victory;
-  el("verdict").hidden = !v;
-  if (v)
-    el("verdict").textContent =
-      `H+${v.hour} 越境 · ${{ red: "红方胜利", blue: "蓝方胜利", draw: "平局" }[v.winner]}`;
+  if (node.kind === 'recon') {
+    diff.replaceChildren(make('p', '本节点显示期初部署。打开命令审阅，点预演查看侦察覆盖及回执。'));
+  }
   redraw();
 }
 function showPanel(id) {
@@ -314,6 +327,7 @@ function controls() {
     ["towns", "地名", "#e5ddbd"],
     ["airports", "机场", "#e3c179"],
     ["units", "兵牌", "#ce8074"],
+    ["battles", "战斗", "#efcf8d"],
     ["reforger", "预置库", "#d4a017"],
     ...(map.atlas ? [
       ['forest', '森林', '#439562'], ['built', '建成区', '#967c85'], ['rail', '铁路', '#a397ae'],
@@ -344,8 +358,11 @@ function controls() {
     const b = make('button', n.label);
     b.dataset.hour = n.hour;
     if (n.nodeId) b.dataset.timelineNode = n.nodeId;
-    b.append(make('small', n.kind === 'correction' ? `更正 · ${n.nodeId.slice(-5)}` : i ? `第 ${++roundNumber} 轮` : '开局'));
+    if (n.kind === 'recon') b.append(' 侦察');
+    else b.append(make('small', n.kind === 'correction' ? `更正 · ${n.nodeId.slice(-5)}` : i ? `第 ${++roundNumber} 轮` : '开局'));
     b.onclick = () => render(i);
+    const total = battleCount(eventsFor(n));
+    if (total) b.append(make('small', `⚔ ${total}`));
     el("timeline").append(b);
   });
   el("prev").onclick = () => render(projection.nodes.indexOf(node) - 1);
@@ -404,6 +421,7 @@ function controls() {
     const r = canvas.getBoundingClientRect(),
       x = e.clientX - r.x,
       y = e.clientY - r.y;
+    if (battleLayer.hit(x, y)) return;
     const items = map.hit(x, y);
     if (items?.length && !items[0].status && canvas.dataset.detail==='side' && !battleSite) {
       changeZoom(2.25/zoom, x-r.width/2, y-r.height/2);
@@ -417,13 +435,24 @@ function controls() {
   fit();
 }
 async function get(path) {
-  const res = await fetch(path);
+  const res = await fetch(path,branch && path.startsWith('/api/projection') ? {headers:{'x-fulda-workbench':'local'}} : undefined);
   if (!res.ok) throw Error("无法读取复盘数据，请检查演示存档与地图文件");
   return res.json();
 }
 
 async function init() {
-  const [data, vectors] = await Promise.all([get('/api/projection'), get('/layers.json')]);
+  const [data, vectors] = await Promise.all([get('/api/projection'+(branch?`?branch=${encodeURIComponent(branch)}`:'')), get('/layers.json')]);
+  if (branch) {
+    const back = make('button','返回正式线'); back.id='back-formal'; back.title=`分支：${branch}`;
+    back.onclick=()=>location.assign(location.pathname); el('intel-toggle').before(back);
+  }
+  // 侦察生效点不是正式提交，复用期初部署，不能带入轮末战果或更正节点身份。
+  data.nodes = data.nodes.flatMap((n, i, nodes) => {
+    const hour = n.trace?.reconHour, previous = nodes[i - 1];
+    if (!previous || !(hour > previous.hour && hour < n.hour) || n.trace.from !== previous.hour) return [n];
+    return [{ kind: 'recon', label: `H+${hour}`, hour, openingHour: previous.hour,
+      state: previous.state, changesFromPrevious: null }, n];
+  });
   projection = data;
   if (
     ["originPixelX", "originPixelY", "worldPixels", "width", "height"].some(
@@ -443,10 +472,32 @@ async function init() {
     const chip=make('span',label); chip.style.backgroundColor=color;chip.style.color=ink;legend.append(chip);
   }
   stage.append(legend);
-  map = await national(canvas, data.terrain.grid, vectors, paintMap, {palette});
+  battleLayer = battleMap(stage, event => {
+    battleSite = { site: event.site, units: battleUnits(node, event) };
+    center({ location: event.site });
+  });
+  const recons = data.nodes.flatMap((n,index) => n.kind === 'recon' ? [{ hour:n.hour, opening:n.openingHour,
+    commit:data.nodes[index+1].nodeId, closing:data.nodes[index+1].hour, open:()=>render(index) }] : []);
+  if (recons.length) {
+    const button = make('button', '侦察回执');
+    button.id = 'map-recon';
+    el('battle-count').before(button);
+  }
+  const totals = data.nodes.map(n => battleCount(eventsFor(n)));
+  const total = totals.reduce((a,b)=>a+b,0);
+  const summary = make('button', `全局 ${total} 场`);
+  summary.id = 'battle-total';
+  summary.disabled = total === 0;
+  summary.title = '跳至最近一次有战斗的节点';
+  summary.onclick = () => {
+    render(totals.findLastIndex(count => count > 0));
+    el('battle-count').click();
+  };
+  el('battle-count').after(summary);
+  map = await national(canvas, data.terrain.grid, vectors, paintMap, {palette, battles: battleLayer});
   if (!map.atlas) el('terrain-query').textContent = '未安装战区包 · 仅富尔达样例可点查';
   const south = data.nodes[0].state.units.some(u => u.id === 'blue-south-hq');
-  installIntel(data.terrain.grid, vectors, () => node.hour, south);
+  intel = installIntel(data.terrain.grid, vectors, () => node.kind === 'recon' ? `${node.openingHour}-recon` : String(node.hour), south, branch);
   controls();
   if (data.timelineDesk) {
     const { installOperations } = await import('/operations.js');
@@ -458,7 +509,7 @@ async function init() {
     }, (id, hour) => {
       const i = projection.nodes.findIndex(item => item.nodeId ? item.nodeId === id : item.hour === hour);
       if (i >= 0) render(i);
-    });
+    }, recons);
   }
   const token = readWorkbenchToken();
   el('review-toggle').hidden = !data.commandReview;
@@ -495,6 +546,7 @@ async function init() {
       ...reviewPanel,
       token,
       onPreview: (preview) => {
+        intel.changeNode(false);
         previewState = preview;
         redraw();
       },
@@ -504,7 +556,9 @@ async function init() {
       },
     });
   }
-  render(data.nodes.length - 1);
+  const selectedNode = new URLSearchParams(location.search).get('node');
+  const requestedIndex = branch && selectedNode ? data.nodes.findIndex(n=>n.nodeId===selectedNode) : -1;
+  render(requestedIndex<0 ? data.nodes.length-1 : requestedIndex);
   el("current-time").textContent = data.currentLabel;
   el("loading").hidden = true;
 }

@@ -78,6 +78,15 @@ test("4.4 浏览器切换 H+0/H+4/H+8 核对状态差异、离线点查与只读
       await browser.evaluate(`document.querySelector('#timeline button[data-hour="${hour}"]').click()`);
       await browser.waitFor(`document.getElementById('selected-time').textContent === 'H+${hour}'`);
       snapshots[hour] = await snapshot(browser);
+      const battles = await browser.evaluate(`(() => {
+        const q = s => document.querySelector(s), button = q('#battle-count');
+        button.click();
+        const count = document.querySelectorAll('#battle-map > div > div > button').length;
+        const visible = Number(q('#map').dataset.battleMarkers);
+        q('#battle-map > div > button:last-of-type').click();
+        return [count, visible > 0];
+      })()`);
+      assert.deepEqual(battles, [hour === 4 ? 3 : hour === 8 ? 4 : 0, hour !== 0]);
     }
     const h0 = snapshots[0]!;
     const h4 = snapshots[4]!;
@@ -119,7 +128,7 @@ test("4.4 浏览器切换 H+0/H+4/H+8 核对状态差异、离线点查与只读
     assert.equal(h8.diff.includes("blue-northag-ab"), true);
     assert.equal(h8.diff.includes("12 → 8"), true);
     assert.ok(h8.stateList.includes("人员 126"));
-    for (const layer of ["relief", "roads", "rivers", "airports", "towns", "units"]) {
+    for (const layer of ["relief", "roads", "rivers", "airports", "towns", "units", "battles"]) {
       const changed = await browser.evaluate<boolean>(`(() => {
         const canvas = document.querySelector('#map');
         const button = document.getElementById('${layer}');

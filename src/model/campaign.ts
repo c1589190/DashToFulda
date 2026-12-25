@@ -63,7 +63,7 @@ export interface AirbaseState {
 
 export interface CampaignState {
   combatPowerRulings?: import("../deployment/combat-power-ruling.js").CombatPowerRuling[];
-  victory?: { hour: number; unitIds: string[]; winner: Side | "draw" };
+  victory?: { hour: number; unitIds: string[]; winner: Side | "draw"; cities?: string[] };
   campaignId: string;
   scenarioVersion?: string;
   combatRules?: CombatRuleRef;

@@ -5,7 +5,7 @@ import { ensureDecisionRuntimeHost, openDecisionRuntime } from '../runtime/servi
 import { launchViewer, startupPolicy } from '../viewer/startup.js';
 
 async function main() {
-  const config = readStartup();
+  const config = readStartup(process.env.DASHTOFULDA_CONFIG ?? 'config/central.json');
   const preview = process.argv.includes('--mob1980');
   const profile = preview ? config.preview : config.play;
   const saveDir = resolve(preview ? config.preview.saveDir : config.saveDir);

@@ -6,7 +6,7 @@ import { assertReadinessSecond, ReadinessError } from "../readiness/model.js";
 import { R2_LOSS_PRECISION } from "../simulation/r2-loss-budget.js";
 import { digestOf } from "../storage/digest.js";
 import { ensureDeploymentDocument, includedNodeIds } from "./deployments.js";
-import { applyLoss } from "./ledger.js";
+import { applyDirectBatch, type LossRequest } from "./ledger.js";
 import { distributeR2IntegerLoss } from "./r2-loss-distribution.js";
 import type { R2LossRemainder } from "./types.js";
 
@@ -103,13 +103,14 @@ export function applyR2SharedLossBatch(opening: CampaignState, input: {
       receipts.push({ nodeId: source.nodeId, equipmentId, key: source.key, whole: count, checkpoint, ...(fixed ? { source: fixed.source } : {}) });
     }
   }
-  let state = opening;
+  const requests: LossRequest[] = [];
   for (const { whole, nodeId, equipmentId, key, source } of receipts) {
     if (whole === 0) continue;
-    state = applyLoss(state, { id: `r2-pool-${digestOf(input.eventId)}-${key}`, formationNodeId: nodeId,
+    requests.push({ id: `r2-pool-${digestOf(input.eventId)}-${key}`, formationNodeId: nodeId,
       ...(equipmentId === undefined ? { personnel: whole } : { equipment: { [equipmentId]: whole } }),
-      hour: input.atSecond / 3600, source: source === "gm" ? "r2-gm" : source === "retained" ? "r2-retained" : "r2-rules" }, { catalog }).state;
+      hour: input.atSecond / 3600, source: source === "gm" ? "r2-gm" : source === "retained" ? "r2-retained" : "r2-rules" });
   }
+  const state = applyDirectBatch(opening, requests, catalog);
   const ledger = state.lossLedger ?? { schemaVersion: 1 as const, records: [] };
   return { state: { ...state, lossLedger: { ...ledger, r2Remainders: remainders,
     r2BatchDigests: { ...batches, [eventKey]: digest }, r2LastBatch: { eventId: input.eventId, digest, atSecond: input.atSecond } } }, duplicate: false as const, receipts };

@@ -1,3 +1,4 @@
+import { drawRecon } from './recon-preview.js';
 const sideColor = { red: "#e0715e", blue: "#6fb3e0" };
 
 function clearDataset(canvas) {
@@ -7,7 +8,7 @@ function clearDataset(canvas) {
     "previewVersion",
     "previewOnly",
     "previewStatus",
-    'previewTargets', 'previewScope',
+    'previewTargets', 'previewScope', 'previewRecon',
     "previewMoves",
     "previewAirTasks",
     "previewContacts",
@@ -59,6 +60,10 @@ export function drawPreviewOverlay(c, preview, screen, scale, w, h, canvas) {
   }
 
   c.save();
+  if (preview.reconAreas) {
+    canvas.dataset.previewRecon = String(preview.reconAreas.length);
+    drawRecon(c, preview.reconAreas, screen);
+  }
   // 接触区域：以阈值距离换算屏幕半径的虚线圆。
   for (const area of contacts) {
     if (!area?.site) continue;

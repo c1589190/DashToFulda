@@ -26,6 +26,8 @@ import { resolveFrozenTactic } from "../tactics/binding.js";
 import { parseTacticRules } from "../tactics/rules.js";
 import { settleTacticWindow } from "../tactics/settlement.js";
 import { applyR2Aftermath, type R2AftermathInput, type R2AftermathSide } from "./r2-aftermath.js";
+import { rangeV1, rangedPower } from './r2-distance.js';
+import { haversineKm } from '../intelligence/contact.js';
 import { evaluateR2Contest, type R2WeightRuling } from "./r2-contest.js";
 import type { R2ContestRuling, R2OriginalDice, R2ParameterRevision } from "./r2-draft-store.js";
 import { allocateBattleLine, battleMembers, type R2BattleMember } from "./r2-battle-line.js";
@@ -45,7 +47,7 @@ type SideInput = R2EncounterParty;
 export interface R2IsolatedEncounter {
   id: string;
   contact: R2AftermathInput["contact"];
-  fire: { basisRef: string; knownSecond: number; reportRef?: string; separation?: { basisRef: string; atSecond: number } };
+  fire: { basisRef: string; knownSecond: number; series?: string; reportRef?: string; separation?: { basisRef: string; atSecond: number } };
   scene: Parameters<typeof evaluateR2Contest>[2]["scene"];
   intensity: Pick<R2IntensityFacts, "intent">;
   ruling?: R2ContestRuling;
@@ -83,7 +85,7 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
   const binding = opening.combatRules;
   if (binding?.version !== "R2") return invalid("此入口只接受锁定 R2 的独立合成局");
   const manifest = loadCombatManifest(saveDir, binding);
-  if (!manifest.synthetic) return invalid("此入口只接受锁定 R2 的独立合成局");
+  if (!formal && !manifest.synthetic) return invalid("此入口只接受锁定 R2 的独立合成局");
   const [start, end] = [readinessSecond(opening.hour), readinessSecond(closingHour)];
   verifyFrozenOrders(frozen);
   if (closingHour !== opening.hour + ROUND_HOURS || start >= end || frozen.turn !== opening.hour || frozen.campaignId !== opening.campaignId) return invalid("冻结原令与合成期初不一致");
@@ -117,6 +119,9 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
     const facts = { intent: event.intensity.intent, reinforcements: 0, exposedFraction: 1 };
     const level = () => selectR2Intensity(parsed.data.intensity, { ...facts, durationSeconds: contact.toSecond - contact.fromSecond }, event.intensityOverride).level;
     const document = ensureDeploymentDocument(working);
+    const location = (id:string)=>findDeploymentEntity(document,id)!.location;
+    const distance = formal?.config.distanceModel && rangeV1(haversineKm(location(event.a.deploymentId),location(event.b.deploymentId)));
+    if (formal?.config.distanceModel && !distance) return invalid('R2_DISTANCE_OUT_OF_RANGE');
     const prepare = (side: R2BattleMember, frontage: number | undefined, intensity: ReadinessIntensity, targetArmor: number) => {
       const actionKind = side.side === "a" ? "attack" : "defend";
       const entity = findDeploymentEntity(document, side.deploymentId);
@@ -157,13 +162,13 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
         if (!tactic.receipt.exposedShares) return undefined;
         const commit = () => {
           execution.paySupport();
-          const result = advanceReadiness(tactic.state, ready, { id: `engage:${key}`, fromSecond: tactic.state.settledSecond,
+          const result = advanceReadiness(tactic.state, ready, { distanceIntensity:distance?.intensity, id: `engage:${key}`, fromSecond: tactic.state.settledSecond,
             toSecond: scope.toSecond, activity: "engage", intensity, action: actionKind });
           if (result.status !== "completed") return invalid("战备只能支撑较短交战窗口");
           entity.readiness = advance(result.state, ready, contact.toSecond, `post-hold:${key}`);
           return result.supply;
         };
-        return { ...execution, atContact, effective, commit, window: { ...scope, support: execution.support,
+        return { ...execution, atContact, effective, commit, position: { ...entity.location }, window: { ...scope, support: execution.support,
           observedFireFraction: side.evidence.observedFireFraction, penetration: effective.penetration, receipts: [tactic.receipt] } };
       }
     };
@@ -199,9 +204,10 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
     const b = booked.find(item => item.row.deploymentId === event.b.deploymentId)?.value;
     if (!a || !b) return invalid("R2_FRONTAGE_LEAD_NOT_EXPOSED");
     assertR2ExposureExclusive(booked.flatMap(row => row.value.effective.exposure));
-    const episode = reviewIsolatedContact({ fromSecond: contact.fromSecond, toSecond: Math.min(a.window.toSecond, b.window.toSecond) }, a, b, ready, event.fire);
+    const episode = reviewIsolatedContact({ fromSecond: contact.fromSecond, toSecond: Math.min(a.window.toSecond, b.window.toSecond) }, a, b, ready, event.fire, formal?.config.distanceModel);
     const paidSupply = new Map(booked.map(item => [item.row.deploymentId, item.value.commit()]));
     const windows = (side: "a" | "b") => booked.filter(item => item.row.side === side).map(({ value }) => ({ ...value.window,
+      ...(distance ? {receipts:value.window.receipts.map(receipt=>({...receipt,result:rangedPower(receipt.result,distance)}))} : {}),
       facing: side === "a" ? b.effective.armor : a.effective.armor, exposedArmor: value.effective.armor }));
     const evaluated = evaluateR2Contest(formal?.workspace ?? saveDir, parsed.data, { ...contact, scene: event.scene,
       anchor: { campaignId: opening.campaignId, openingSecond: start, openingDigest, rulesDigest: binding.digest, engagementId: event.id },
@@ -223,7 +229,7 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
         const focusWeight = paid.lossBudget[group]! / original;
         return { id: String(index), categoryFactor: 1, focusWeight,
           exposure: pool.sources.reduce((sum, row) => sum + row.exposedCount, 0) * seconds / duration };
-      }), effects[row.side].lossRate, evaluated.intensity.multiplier);
+      }), effects[row.side].lossRate, evaluated.intensity.multiplier * (distance?.intensity ?? 1));
       return plan.losses.map((pool, index) => ({ deploymentId: row.deploymentId, equipmentId: pool.equipmentId,
         sources: pool.sources.map(row => ({ ...row, exposedShareSeconds: row.exposedCount * seconds })), amount: raw[String(index)]! }));
     });
@@ -246,7 +252,7 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
       objectives.push({ ...target, claimants: [] });
     }
     const trail: ScheduledTravelLeg[] = [];
-    const result = applyR2Aftermath(loss.state, ready, { dice: evaluated.dice.record, effects: effectRules, contact, roundEndSecond: end,
+    const result = applyR2Aftermath(loss.state, ready, { dice: evaluated.dice.record, effects: effectRules, distanceIntensity:distance?.intensity, contact, roundEndSecond: end,
       a: a.command, b: b.command, reinforcements: booked.filter(item => item.value !== a && item.value !== b)
         .map(({ row, value }) => ({ ...value.command, side: row.side })),
       objectives, delay: event.delay, organizationRuling: event.organizationRuling, motionRulings, controlRulings,
@@ -274,7 +280,10 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
     receipts.push({ contest: event.id, contact, episode, fire: event.fire, support: ordered.flatMap(row => row.support),
       ...(event.participants ? { participants: members.map(member => ({ ...member, exposure: booked.find(item => item.row.deploymentId === member.deploymentId)?.row &&
         booked.filter(item => item.row.deploymentId === member.deploymentId).map(item => ({ fromSecond: item.row.fromSecond, toSecond: item.row.toSecond, shares: item.shares }))[0] })) } : {}),
-      commitments, supply, dice: evaluated.dice.record,
+      commitments, supply, dice: evaluated.dice.record, ...(distance ? {distance} : {}),
+      ...(formal?.config.cityControl ? { sceneEvidence: evaluated.evidence, scene: event.scene,
+        strengths: ordered.map(({ effective, position }) => ({ position, personnel: effective.capacity,
+          operable: effective.operable, committed: effective.committed })) } : {}),
       intensity: evaluated.intensity, ...(event.terrainRuling ? { terrainRuling: event.terrainRuling } : {}),
       ...(event.lossRuling ? { lossRuling: event.lossRuling } : {}), ...(event.weightRuling ? { weightSelection: evaluated.weightSelection } : {}),
       ...(a.effective.selection.ruling || b.effective.selection.ruling ? { powerSelections: [a.effective.selection, b.effective.selection] } : {}),

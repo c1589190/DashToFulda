@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { publicDocuments } from './agent-library.js';
 import type { DecisionRuntimeService } from "./service.js";
 import type { Principal } from "./types.js";
 import { isSeatId } from "../model/types.js";
@@ -32,6 +33,19 @@ export interface SharedToolDefinition {
 }
 
 export const SHARED_TOOL_DEFINITIONS: readonly SharedToolDefinition[] = [
+  ...(['list','read','search'] as const).map((action):SharedToolDefinition=>({
+    name:`document_${action}`,domain:'rules',access:'read',roles:['host','gm','ga','dm'],
+    description:({list:'列出公开手册编号和摘要',read:'按编号读取公开手册',search:'按关键词查找公开手册'})[action],
+    input:action==='read'?{id:z.string().min(1).max(64)}:action==='search'?{query:z.string().trim().min(1).max(80)}:{},
+    execute(service,principal,args){
+      service.getWorkContext(principal,{});
+      return publicDocuments(args);
+    },
+  })),
+  {name:'deployment_power',domain:'formation',access:'read',roles:['dm','ga','gm','host'],description:'按席位部署编号查询本方六维战力与战备',
+    input:{seat:seatSchema,deploymentId:z.string().min(1)},execute:(service,principal,args)=>service.getSeatCombatPower(principal,{seat:args.seat as never,deploymentId:String(args.deploymentId)})},
+  {name:'tactic_query',domain:'rules',access:'read',roles:['dm','ga','gm','host'],description:'查询本席可用战术与继承',input:{seat:seatSchema},
+    execute:(service,principal,args)=>service.getCommandTactics(principal,{seat:args.seat as never})},
   {
     name: "get_work_context",
     domain: "context",

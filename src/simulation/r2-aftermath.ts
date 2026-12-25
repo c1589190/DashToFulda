@@ -30,6 +30,7 @@ export type R2BoundMotion = { authority: R2EffectAuthority; position?: GeoPoint;
 export interface R2AftermathInput {
   dice: R2DiceDraft;
   effects?: R2EffectRules;
+  distanceIntensity?: number;
   organizationRuling?: { a?: number; b?: number; basis: string; refereeId: string; decidedAt: string };
   retainedOrganization?: ReadonlyMap<string, number>;
   motionRulings?: ReadonlyMap<string, R2BoundMotion>;
@@ -64,7 +65,7 @@ function settleSide(opening: CampaignState, rules: ReadinessRules, input: R2Afte
       opening.r2PendingWithdrawals?.some(row => row.deploymentId === entity.id)) return invalid();
   const start = input.contact.toSecond;
   const effectId = `post:${digestOf([input.dice.digest, entity.id])}`;
-  const rulePoints = r2EffectBudget(outcome, input.effects)[side].organization;
+  const rulePoints = r2EffectBudget(outcome, input.effects)[side].organization * (input.distanceIntensity ?? 1);
   const overridden = input.organizationRuling?.[side];
   const retained = input.retainedOrganization?.get(entity.id);
   if (retained !== undefined && (overridden !== undefined || !Number.isFinite(retained) || retained < 0 || retained > 100)) return invalid();

@@ -1,3 +1,4 @@
+import { battleTable } from './battle-table.js';
 function add(parent, tag, text = "") {
   const el = document.createElement(tag);
   el.textContent = text;
@@ -44,6 +45,7 @@ export function battleUnits(node, battle) {
   const ids = new Set([
     battle.attackerUnit,
     battle.defenderUnit,
+    ...(battle.review?.participants ?? []),
     ...(battle.combatants ?? []).map((u) => u.unitId),
   ]);
   return node.state.units.filter((u) => ids.has(u.id));
@@ -81,7 +83,7 @@ export function battleEmblem(c, x, y) {
 }
 
 export function battles(box, t, name, time, locate) {
-  add(box, "small", `${t.engagements.length} 场交战 · 单项数量占比 · 兵力取各场开战时点`);
+  if (t.engagements.length !== 1) add(box, 'small', `${t.engagements.length} 段交战记录`);
   for (const e of t.engagements) {
     const card = add(box, "article");
     card.className = "battle";
@@ -94,13 +96,16 @@ export function battles(box, t, name, time, locate) {
     }
     const region = { fulda: "富尔达", northag: "北德", south: "南德" }[e.theater];
     add(title, "b", e.site?.name ?? `${region ?? "战区"} · 地点未留档`);
-    add(card, "small", `${e.id} · ${time(e)}`);
+    add(card, 'small', time(e));
     add(card, "p", `攻 ${name(e.attackerUnit)} → 守 ${name(e.defenderUnit)}`);
     if (e.combatants) {
       const force = (side) => e.combatants.find((u) => u.side === side);
       compare(card, "人员", (side) => force(side).before.personnel);
       for (const key of new Set(e.combatants.flatMap((u) => Object.keys(u.before.equipment))))
         compare(card, equipment[key] ?? key, (side) => force(side).before.equipment[key]);
+    } else if (e.review) {
+      battleTable(card, e.review, name);
+      continue;
     } else add(card, "small", "旧记录未保存逐场兵力及战损");
     const support = t.shares.filter((s) => e.shareIds.includes(s.shareId));
     compare(card, "近援有效架次", (side) => sorties(support, side));

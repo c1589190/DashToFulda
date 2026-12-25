@@ -64,7 +64,7 @@ function create(id, title) {
 function journal(box, n, locate) {
   const t = n.trace;
   if (!t) {
-    add(box, "p", n.hour ? "本轮缺少完整的阶段记录。" : "开局状态，尚未进行试算。");
+    add(box, "p", n.kind === 'recon' ? '侦察发布 · 查看命令审阅与情报态势。' : n.hour ? "本轮缺少完整的阶段记录。" : "开局状态，尚未进行试算。");
     return;
   }
   const names = new Map([...n.state.units, ...n.state.airbases].map((u) => [u.id, shortName(u)]));
@@ -90,7 +90,7 @@ function journal(box, n, locate) {
     );
     add(p, "small", `${s.shareId} · ${s.consumedPhase ? "核销于 " + s.consumedPhase : "未交后续阶段核销"}`);
   }
-  section("3B　机动与交战", "起止时间、终点、战损来自合成裁定。程序核对时间窗和支援份额，扣减库存。");
+  section("3B　机动与交战", "起止时间、终点与战损取自已发布结果。程序核对时间窗和支援份额，扣减库存。");
   for (const m of t.moves) {
     const diff = n.changesFromPrevious.unitMoves.find((x) => x.unitId === m.unitId);
     line(`${time(m)}　${name(m.unitId)} 位移 ${diff?.distanceKm ?? 0} km`);
@@ -115,8 +115,8 @@ function journal(box, n, locate) {
   for (const f of n.changesFromPrevious.facilityChanges)
     line(`${name(f.airbaseId)}　剩余修复 ${f.repairHoursBefore} → ${f.repairHoursAfter} h`);
   const v = n.state.victory;
-  section("回合终局检查", "地面单位由现代德国境内移至境外，以存活单位首次到达时刻判定。");
-  line(v ? `H+${v.hour} · ${side[v.winner]} · ${v.unitIds.map(name).join("、")}` : "未触发越境胜利，战役继续。");
+  section("回合终局检查", v?.cities ? `控制目标：${v.cities.join('、')}` : '按本局锁定的胜利条件判定。');
+  line(v ? `H+${Number(v.hour.toFixed(2))} · ${v.winner === 'draw' ? '平局' : side[v.winner] + '胜利'} · ${v.unitIds.map(name).join("、")}` : "战役继续。");
 }
 export function workspace(select, nodes, locate, visit) {
   const log = create("journal", "推演日志"),

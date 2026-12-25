@@ -106,7 +106,7 @@ export function validateR2Trajectories(trajectories: readonly R2Trajectory[]): v
 }
 
 /** 客观事实流；不得直接投影为观察或席位情报。 */
-export function computeR2ContactEpisodes(trajectories: readonly R2Trajectory[], window: R2ContactWindow): R2ContactEpisode[] {
+export function computeR2ContactEpisodes(trajectories: readonly R2Trajectory[], window: R2ContactWindow, distanceModel?: 'range-v1'): R2ContactEpisode[] {
   assertReadinessSecond(window.fromSecond);
   assertReadinessSecond(window.toSecond);
   if (window.fromSecond >= window.toSecond) throw new ReadinessError("NEEDS_RULING", "接触扫描窗口无效");
@@ -124,7 +124,7 @@ export function computeR2ContactEpisodes(trajectories: readonly R2Trajectory[], 
       if (visible) candidates.push(visible);
       const canScreen = r2RangeWindow(a, b, scan, 8, true);
       if (canScreen) screen.push(canScreen);
-      const isClose = r2RangeWindow(a, b, scan, 2, true);
+      const isClose = distanceModel ? r2RangeWindow(a,b,scan,10,false) : r2RangeWindow(a, b, scan, 2, true);
       if (isClose) encounter.push(isClose);
     }
     const parties = { red: { deploymentId: red.deploymentId, actionId: red.actionId }, blue: { deploymentId: blue.deploymentId, actionId: blue.actionId } };

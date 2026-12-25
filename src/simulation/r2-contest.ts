@@ -50,7 +50,8 @@ export function evaluateR2Contest(saveDir: string, rules: { scene: R2SceneRules;
         a.support?.some(item => b.support?.some(other => item.id === other.id))))) {
     throw new ReadinessError("NEEDS_RULING", "共同战果双方不能重复使用同一部署或近援份额");
   }
-  const weight = (side: SideWindow) => calculateR2SceneWeight(rules.scene, { scene, fromSecond, toSecond, posture: side.posture,
+  const evidence: import('./r2-scene.js').SceneEvidence[] = [];
+  const weight = (side: SideWindow) => calculateR2SceneWeight(rules.scene, { scene, evidence, fromSecond, toSecond, posture: side.posture,
     windows: side.windows.filter(row => row.receipts.some(receipt => receipt.exposedShares > 0))
       .map(row => powerWindow(anchor.engagementId, row)) });
   const grouped = (side: SideWindow, opponent: SideWindow) => {
@@ -71,7 +72,7 @@ export function evaluateR2Contest(saveDir: string, rules: { scene: R2SceneRules;
       if (!active.length || !enemies.length) continue;
       exposureSeconds += end - start;
       const facing = enemies.flatMap(row => row.exposedArmor ?? []);
-      for (const row of active) total += calculateR2SceneWeight(rules.scene, { scene, fromSecond, toSecond, posture: side.posture,
+      for (const row of active) total += calculateR2SceneWeight(rules.scene, { scene, evidence, fromSecond, toSecond, posture: side.posture,
         windows: [{ ...row.power, fromSecond: start, toSecond: end, facing }] }).weight;
     }
     return { weight: total, exposureSeconds };
@@ -87,6 +88,6 @@ export function evaluateR2Contest(saveDir: string, rules: { scene: R2SceneRules;
   const adopted = { a: selected.data?.a ?? a.weight, b: selected.data?.b ?? b.weight };
   const table = selected.data ? buildR2ProbabilityTable(adopted.a, adopted.b, rules.probability) : contest.table;
   const dice = lockR2ContestDice(saveDir, anchor, table, draw, inherited, reviewOnly, input.ruling, input.ruling ? undefined : input.parameterRevision);
-  return { status: "contest" as const, intensity, dice, weights: [a, b] as const,
+  return { status: "contest" as const, intensity, dice, evidence, weights: [a, b] as const,
     weightSelection: { rules: { a: a.weight, b: b.weight }, adopted, ruling: selected.data } };
 }

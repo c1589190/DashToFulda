@@ -38,7 +38,7 @@ export function previewHostCombatRules(ctx: RunContext, input: { selection?: unk
   let catalog: EquipmentCatalog | undefined;
   check("rules.version", "MANIFEST_MISMATCH", () => { digest = combatManifestRef(makeCombatManifest(candidate)).digest; });
   if (candidate.version === "R2") {
-    if (!candidate.synthetic) issues.push({ path: "synthetic", code: "R2_SYNTHETIC_REQUIRED" });
+    if (!candidate.synthetic && !state.formations.metadata?.activeSeats) issues.push({ path: "synthetic", code: "R2_SECTOR_REQUIRED" });
     check("rules.dynamicGround", "DYNAMIC_RULES_INVALID", () => { campaignDynamicGround.parse(candidate.rules.dynamicGround); });
     check("rules.readiness", "READINESS_RULES_INVALID", () => { parseReadinessRules(candidate.rules.readiness); });
     check("rules.tactics", "TACTIC_RULES_INVALID", () => { parseTacticRules(candidate.rules.tactics); });

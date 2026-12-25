@@ -15,10 +15,22 @@ export function campaignLanes(config: R2CampaignRules, side: Side, withdraw = fa
     (!lane.withdrawalFor || withdraw && lane.withdrawalFor === side));
 }
 
+/** 分区局可在已验证路段中途跨轮。只截取精确共线的可走方向，保留原路段 ID 和通行限制。 */
+export function resumeLanes(lanes: CampaignLane[], point: GeoPoint) {
+  if (lanes.some(l=>node(l.from)===node(point))) return lanes;
+  return lanes.map(l=>{
+    const dx=l.to.lon-l.from.lon, dy=l.to.lat-l.from.lat;
+    const ratio=((point.lon-l.from.lon)*dx+(point.lat-l.from.lat)*dy)/(dx*dx+dy*dy);
+    if (!(ratio>0 && ratio<1) || Math.hypot(l.from.lon+dx*ratio-point.lon,l.from.lat+dy*ratio-point.lat)>1e-9) return l;
+    return {...l,from:point,durationSeconds:Math.max(1,Math.round(l.durationSeconds*(1-ratio)))};
+  });
+}
+
 export function bindCampaignRoute(input: { state: CampaignState; config: R2CampaignRules; side: Side; seat: SeatId;
   from: GeoPoint; second: number; authorization: R2EngagementAuthorization; withdraw: boolean;
   destination?: GeoPoint; routeLaneIds?: readonly string[] }) {
-  const lanes = campaignLanes(input.config, input.side, input.withdraw);
+  const permitted = campaignLanes(input.config, input.side, input.withdraw);
+  const lanes = input.config.cityControl ? resumeLanes(permitted,input.from) : permitted;
   const byId = new Map(lanes.map(lane => [lane.id, lane]));
   const ids = input.routeLaneIds;
   if (ids && (ids.length > 50 || new Set(ids).size !== ids.length || ids.some(id => !byId.has(id)))) {

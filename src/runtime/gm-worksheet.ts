@@ -45,7 +45,7 @@ export function preflight(ctx: RunContext, round: RoundWorkFile) {
 export function bindAirOrders(frozen: FrozenOrders, input: RefereeInput) {
   const approved = approvedShares(frozen);
   for (const side of ["red", "blue"] as const) {
-    if (frozen.decisions[`${side}:hq`].airOrders === undefined) continue;
+    if (frozen.decisions[`${side}:hq`]?.airOrders === undefined) continue;
     const expected = approved.filter(s => s.side === side);
     const actual = input.air.shares.filter(s => s.side === side);
     if (actual.length !== expected.length || expected.some(e => !actual.some(a =>

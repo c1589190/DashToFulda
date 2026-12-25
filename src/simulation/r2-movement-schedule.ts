@@ -9,6 +9,7 @@ export interface R2MovementInterruption {
 
 /** 合成时序接口：裁判回调只看共同快照；独立于真实战果、库存核销和正式时钟。 */
 export function scheduleR2Movement(input: {
+  distanceModel?: 'range-v1';
   trajectories: readonly R2Trajectory[];
   round: R2ContactWindow;
   reviewSeconds?: readonly number[];
@@ -24,7 +25,7 @@ export function scheduleR2Movement(input: {
   for (const second of input.reviewSeconds ?? []) assertReadinessSecond(second);
   while (cursor < input.round.toSecond) {
     // 全窗口重算来源，保留已执行前缀。同一连续接触不因缩小扫描窗口而被重新编号。
-    const episodes = computeR2ContactEpisodes(trajectories, input.round);
+    const episodes = computeR2ContactEpisodes(trajectories, input.round, input.distanceModel);
     const events = episodes.flatMap(episode => {
       const a = episode.red.deploymentId, b = episode.blue.deploymentId;
       if (acted.has(episode.key) || invalidated.has(a) || invalidated.has(b)) return [];

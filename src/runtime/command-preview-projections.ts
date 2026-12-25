@@ -65,6 +65,7 @@ export function previewOrders(
   version: CommandInterpretationVersion,
   result: CommandPreviewResult,
   estimates?: readonly import("./command-preview-perspective.js").ContactEstimate[],
+  r2?: import('../simulation/r2-campaign-rules.js').R2CampaignRules,
 ): void {
   if (version.validationErrorCode) {
     result.errors.push({
@@ -140,7 +141,7 @@ export function previewOrders(
         };
         continue;
       }
-      if (!MOVE_ACTION_TYPES.has(type)) {
+      if (!r2 && !MOVE_ACTION_TYPES.has(type)) {
         const code =
           type.includes("recon") || type.includes("scout")
             ? "RECON_PENDING_RULING"
@@ -185,7 +186,7 @@ export function previewOrders(
           ? (action.parameters as Record<string, unknown>)
           : {};
       const target = parseGeoPoint(params.to ?? params.destination ?? params.targetPosition);
-      if (!target) {
+      if (!target && !r2) {
         const units = actionUnits(action, candidateUnits).filter((id) => candidateUnits.includes(id));
         for (const unitId of units) {
           const entry = ensure(unitId, action);
@@ -257,6 +258,7 @@ export function previewOrders(
       continue;
     }
     const outcome = previewMovementAction({
+      r2, seat:intent.seat,
       state: working,
       round,
       action: entry.action,

@@ -16,6 +16,7 @@ export interface ReadinessSegment {
   /** 已由剧本/主持确定安全，缺省不恢复。 */
   safe?: boolean;
   intensity?: ReadinessIntensity;
+  distanceIntensity?: number;
 }
 export interface OrganizationSlice {
   fromSecond: number;
@@ -46,11 +47,14 @@ function normalizeSegment(segment: ReadinessSegment): ReadinessSegment & { actio
   const actions = Object.hasOwn(actionChoices, segment.activity) ? actionChoices[segment.activity] : undefined;
   const action = segment.action ?? actions?.[0];
   if (typeof segment.id !== "string" || !keyPattern.test(segment.id) || segment.fromSecond >= segment.toSecond || !action || !actions?.includes(action) ||
+      (segment.distanceIntensity !== undefined && (segment.activity !== 'engage' || !Number.isFinite(segment.distanceIntensity) ||
+        segment.distanceIntensity <= 0 || segment.distanceIntensity > 1)) ||
       (segment.safe !== undefined && typeof segment.safe !== "boolean") ||
       (segment.activity === "engage" ? !INTENSITIES.includes(segment.intensity!) : segment.intensity !== undefined)) {
     throw new ReadinessError("INVALID_READINESS", "行动类型、互斥活动、烈度或时段无效");
   }
   return { id: segment.id, fromSecond: segment.fromSecond, toSecond: segment.toSecond,
+    ...(segment.distanceIntensity !== undefined ? {distanceIntensity:segment.distanceIntensity} : {}),
     activity: segment.activity, action, safe: segment.safe ?? false, ...(segment.intensity ? { intensity: segment.intensity } : {}) };
 }
 
@@ -96,6 +100,7 @@ export function advanceReadiness(opening: OperationalReadiness, rules: Readiness
     const access = effectiveReadinessAccess(state, rules);
     const until = Math.min(segment.toSecond, currentReadinessOverride(state)?.untilSecond ?? Infinity);
     const flows = supplyFlows(state, rules, access, segment.activity, segment.intensity);
+    if (segment.distanceIntensity !== undefined) for (const flow of flows) flow.demand *= segment.distanceIntensity;
     const shortage = secondsUntilShortage(flows);
     const active = segment.activity === "engage" || segment.activity === "move" || segment.activity === "forced-march";
     const available = active ? Math.min(until - from, Math.floor(shortage + 1e-8)) : until - from;

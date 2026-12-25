@@ -180,7 +180,7 @@ class AgentJobs {
               delete p.nextAt;
             }
           // 人工确认授权新一轮预算；累计次数与历史用量不可重置。
-          job.maxModelCalls = job.calls + job.budget;
+          if (job.budget !== undefined) job.maxModelCalls = job.calls + job.budget;
           job.status = 'queued';
           delete job.errorCode;
         }
@@ -212,14 +212,13 @@ class AgentJobs {
         throw new RuntimeError('DELIBERATION_PAUSED', '研判已暂停');
       const wanted = input.seats ?? this.config.seats.map((s) => s.seat);
       const selected = this.config.seats.filter((s) => wanted.includes(s.seat));
-      const budget = input.maxModelCalls ?? 1000;
+      const budget = input.maxModelCalls;
       if (
         !wanted.length ||
         selected.length !== wanted.length ||
         new Set(wanted).size !== wanted.length ||
         (retry && !input.seats) ||
-        !Number.isSafeInteger(budget) ||
-        budget < 1
+        (budget !== undefined && (!Number.isSafeInteger(budget) || budget < 1))
       )
         throw new RuntimeError('INVALID_RUNTIME_INPUT', '请核对席位及调用预算');
       const targets = selected.filter(
@@ -240,8 +239,7 @@ class AgentJobs {
         version: 0,
         updatedAt: store.now(),
         baseline: baseline(this.service),
-        maxModelCalls: budget,
-        budget,
+        ...(budget === undefined ? {} : { maxModelCalls: budget, budget }),
         owner: owner(store.now()),
         delays: this.config.retryDelaysMs!,
         progress: targets.map((s) => ({

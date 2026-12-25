@@ -17,7 +17,9 @@ import { isSeatId } from "../src/model/types.js";
 import { makeTempDir } from "./helpers.js";
 import { createR2CampaignSample, openR2Round, publishR2Recon, submitR2Order } from "./r2-campaign-helpers.js";
 import { a, b } from "./r2-isolated-helpers.js";
-import { openTimelineRuntime } from "./timeline-helpers.js";
+import { openTimelineRuntime, forkFromOpening, upgradeEnv } from "./timeline-helpers.js";
+import { rangeV1, rangedPower } from '../src/simulation/r2-distance.js';
+import { buildTimeline } from '../src/review/timeline.js';
 
 const pt = (lon: number, lat = 0) => ({ lon, lat });
 const s = (seconds: number) => 16 + seconds / 3600;
@@ -25,7 +27,7 @@ const march = (parameters: OrderAction["parameters"], startHour?: number): Order
   ({ actionId: "march-test", targetUnit: a, type: "move", parameters, startHour });
 const guard: OrderAction = { actionId: "guard-test", targetUnit: b, type: "defend" };
 
-async function setupMovementSample(options: { report?: "own" | "late" | "hidden"; profile?: boolean; loop?: boolean } = {}) {
+async function setupMovementSample(options: { ranged?: boolean; report?: "own" | "late" | "hidden"; profile?: boolean; loop?: boolean } = {}) {
   const sample = createR2CampaignSample();
   const saveDir = makeTempDir("r2-route-campaign");
   let opening = structuredClone(sample.openingState);
@@ -33,6 +35,7 @@ async function setupMovementSample(options: { report?: "own" | "late" | "hidden"
   const selection = sample.service.getCombatRules(sample.host).selection!;
   const cfg = r2CampaignRules.parse(selection.rules.r2Campaign);
   cfg.deploymentSeconds = 0;
+  if (options.ranged) cfg.distanceModel='range-v1';
   const access = (side: "blue" | "red") => cfg.lanes.find(row => row.access?.side === side)!.access;
   const lane = (id: string, from: ReturnType<typeof pt>, to: ReturnType<typeof pt>, durationSeconds: number,
     side: "blue" | "red" = "blue", exposurePoint?: ReturnType<typeof pt>): R2CampaignRules["lanes"][number] =>
@@ -123,6 +126,52 @@ test("正式 R2 的 8 km 检查只结算有依据的有限牵制；对方原令�
     assert.equal(redMove.reduce((sum, row) => sum + row.toSecond - row.fromSecond, 0), 3600);
     assert.equal(redMove.at(-1)?.to.lon, 10.09);
   }
+});
+
+test('临时距离表：严格边界、独立烈度、插值和防空隔离',()=>{
+  assert.equal(rangeV1(9.999)?.direct,true);
+  assert.equal(rangeV1(10)?.direct,false);
+  assert.equal(rangeV1(20)?.intensity,0.02);
+  assert.equal(rangeV1(30),undefined);
+  const original={antiArmor:100,infantry:100,fireSupport:100,airDefense:100,breakthrough:100,defense:100};
+  const scaled=rangedPower(original,rangeV1(9)!);
+  assert.equal(scaled.fireSupport,77.5);
+  assert.equal(scaled.airDefense,100);
+  assert.equal(scaled.antiArmor,12.5);
+  assert.equal(original.antiArmor,100);
+});
+
+test('距离接触：双方自卫在 10 km 内停止对峙，不发生交火或继续穿过',async()=>{
+  const env=await setupMovementSample({ranged:true});
+  const result=env.result(env.run(march({routeLaneIds:['short'],engagementAuthorization:'self-defense'})));
+  assert.equal(result.engagements.length,0);
+  assert.equal(result.movement.length,0);
+  assert.equal(result.actions.find(row=>row.deploymentId===a)?.reason,'range-standoff');
+});
+
+test('旧线无报告不交火，分支绑定距离方案按原令签署，主持分支投影隔离',async()=>{
+  const env=await setupMovementSample();
+  const {service,host,saveDir}=env;
+  assert.equal(env.result(env.run(march({routeLaneIds:['short'],engagementAuthorization:'active'}))).engagements.length,0);
+  service.signTrial(host,{operationId:'old-sign'});
+  service.publishRound(host,{operationId:'old-publish'});
+  upgradeEnv(env);
+  const {branchId}=forkFromOpening(env);
+  const targetNodeId=service.listTimelineNodes(host).formal.headNodeId;
+  const replay=service.startTimelineReplay(host,{branchId,targetNodeId,operationId:'range',r2Selections:[{openingHour:16,
+    selection:{operationId:'range-h16',distanceModel:'range-v1'}}]});
+  const pending=replay.pendingItems[0]!;
+  assert.equal(pending.kind,'signature_required',pending.code);
+  const e=replay.review!.r2Engagements![0]!;
+  assert.ok(e.distance?.direct && e.distance.km>2 && e.fire.series && !e.fire.reportRef);
+  assert.ok(e.contact.toSecond-e.contact.fromSecond<=900);
+  const result=env.restart().resumeTimelineReplay(host,{operationId:'range-sign',replayId:replay.replayId,
+    resolution:{action:'sign',trialId:pending.trialId,resultDigest:pending.resultDigest}});
+  assert.equal(result.status,'completed');
+  assert.throws(()=>buildTimeline(saveDir,false,branchId));
+  assert.ok(buildTimeline(saveDir,true,branchId).nodes.at(-1)?.trace?.engagements[0]?.review?.distance);
+  assert.equal(buildTimeline(saveDir,true).nodes.at(-1)?.trace?.engagements.length,0);
+  assert.equal(service.listTimelineNodes(host).formal.headNodeId,targetNodeId);
 });
 
 test("正式 R2 近距接触区分已送达识别和自卫，签署发布不向对席泄露射击凭据", async () => {

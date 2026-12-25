@@ -1,4 +1,5 @@
-import { loadPublishedChain } from "../storage/campaign-store.js";
+import { loadPublishedChain, parseRoundHistory } from "../storage/campaign-store.js";
+import { branchLineage, nodeStateForView, readTimelineView } from '../timeline/store.js';
 import { loadPublishedRecon } from "../storage/recon-store.js";
 import { digestOf } from "../storage/digest.js";
 import { activeSeats, isSeatId, seatSide, type SeatId } from "../model/types.js";
@@ -14,10 +15,9 @@ interface Frame {
   candidates?: import("../simulation/ground-contacts.js").ContactCandidate[];
 }
 
-function publishedFrames(saveDir: string) {
-  const { openingState, rounds, pointer } = loadPublishedChain(saveDir);
+function publishedFrames(saveDir: string, branchId?:string) {
   const frames: Frame[] = [];
-  let current = openingState;
+  let current:CampaignState;
   function snapshot(candidates?: Frame["candidates"]) {
     frames.push({ key: String(current.hour), hour: current.hour, state: current, candidates });
   }
@@ -38,6 +38,20 @@ function publishedFrames(saveDir: string) {
       recon: publication,
     });
   }
+  if (branchId) {
+    const timeline=readTimelineView(saveDir), branch=timeline.branches.get(branchId);
+    if (!branch) throw Error('BRANCH_UNAVAILABLE');
+    for (const node of branchLineage(timeline,branch)) {
+      const history=node.historyRef ? parseRoundHistory(saveDir,node.historyRef) : undefined;
+      checkpoint(history?.reconPublication);
+      current=nodeStateForView(saveDir,timeline,node);
+      if (frames.at(-1)?.key===String(current.hour)) frames.pop();
+      snapshot(history?.phases.find(p=>p.phase==='3B')?.outcome.contactCandidates);
+    }
+    return frames;
+  }
+  const { openingState, rounds, pointer } = loadPublishedChain(saveDir);
+  current=openingState;
   snapshot();
   for (const { history } of rounds) {
     checkpoint(history.reconPublication);
@@ -49,8 +63,8 @@ function publishedFrames(saveDir: string) {
 }
 
 // 阵营综合按席位已收内容取并集。保持单份估计完整，不拼接多席的推断。
-export function intelligenceFrame(saveDir: string, key: string, view: string) {
-  return intelligenceReader(saveDir)(key, view);
+export function intelligenceFrame(saveDir: string, key: string, view: string, branchId?:string) {
+  return projectFrame(publishedFrames(saveDir,branchId),key,view);
 }
 
 export function intelligenceReader(saveDir: string) {
@@ -101,7 +115,7 @@ function projectFrame(frames: Frame[], key: string, view: string) {
     key,
     hour,
     view,
-    ...(gm ? { revision: recon?.signature.digest ?? digestOf(state) } : {}),
+    ...(gm ? { revision: recon?.signature.digest ?? digestOf(state), activeSeats: seats } : {}),
     frames: frames.map((f) => ({ key: f.key, hour: f.hour, recon: !!f.recon })),
     units,
     contacts: [...contacts.values()],

@@ -5,7 +5,7 @@ export const short = id => id?.slice(-7) || '—';
 export const hour = h => `H+${h}`;
 export const kind = n => ({ opening: '开局', round: '结算', correction: '更正' })[n.kind];
 export const label = n => `${hour(n.hour)} ${kind(n)} · ${short(n.nodeId)}`;
-export const name = b => b.name === '正式线' && !b.isFormal ? '原正式线' : (b.name || '未命名分支');
+export const name = b => b.name === '正式线' && !b.isFormal ? '原正式线' : (b.name || b.branchId || '未命名分支');
 export const option = (id, text, selected = false) => `<option value="${esc(id)}" ${selected ? 'selected' : ''}>${esc(text)}</option>`;
 export const morale = { 'very-high': '极高', high: '高', medium: '中', low: '低', 'very-low': '极低', collapse: '崩溃' };
 const fields = { morale: '士气', location: '位置', personnel: '人员', equipment: '装备', losses: '损失', status: '状态',
@@ -54,6 +54,16 @@ export function drawTree(ctx) {
       counts.set(node.hour,count); widths.set(node.hour,Math.max(count,widths.get(node.hour) || 0));
     }
   }
+  // 侦察发布只供复盘，不冒充可编辑或分叉的正式存档节点。
+  const reconAt = new Map();
+  const formal = lanes.find(lane => lane.branch.isFormal)?.path ?? [];
+  for (const [index, recon] of (ctx.recons ?? []).entries()) {
+    const commit = formal.find((item,i) => item.hour === recon.closing && item.kind !== 'correction' &&
+      (!recon.commit || item.nodeId === recon.commit) && formal[i-1]?.hour === recon.opening);
+    if (!commit) continue;
+    widths.set(recon.hour,1);
+    reconAt.set(commit.nodeId,{index,hour:recon.hour});
+  }
   const cols = new Map(); let size = 0;
   for (const time of [...widths.keys()].sort((a,b) => a-b)) { cols.set(time,++size); size += widths.get(time)-1; }
   const rows = lanes.map(({branch,path}) => {
@@ -62,10 +72,17 @@ export function drawTree(ctx) {
       (!ctx.history && i.hour === data.map.get(branch.forkNodeId)?.hour));
     const nodes = path.map((item,i) => {
       offset = path[i-1]?.hour === item.hour ? offset + 1 : 0;
+      const recon = branch.isFormal && reconAt.get(item.nodeId);
+      let receipt = '';
+      if (recon) {
+        const col = cols.get(recon.hour);
+        receipt = `<button type="button" data-recon-index="${recon.index}" style="grid-column:${col};--gap:${col-last}" title="查看侦察回执和覆盖范围"><strong>${hour(recon.hour)}</strong><i></i><small>侦察回执</small></button>`;
+        last = col;
+      }
       const col = cols.get(item.hour) + offset, gap = col - last; last = col;
       const fork = i === forkIndex && !branch.isFormal;
       const text = item.kind === 'correction' ? (fork ? '分叉 · 已更正' : '已更正') : fork ? '分叉' : i === 0 ? '开局' : item === path.at(-1) ? '末端' : '';
-      return `<button type="button" data-node="${esc(item.nodeId)}" data-lane="${esc(branch.branchId)}"
+      return receipt + `<button type="button" data-node="${esc(item.nodeId)}" data-lane="${esc(branch.branchId)}"
         style="grid-column:${col};--gap:${gap}" class="${i < forkIndex ? 'tl-shared' : ''} ${fork ? 'tl-fork' : ''}"
         title="${esc(label(item))}" aria-pressed="${branch === b && item === n}"><strong>${hour(item.hour)}</strong><i></i><small>${text}</small></button>`;
     }).join('');

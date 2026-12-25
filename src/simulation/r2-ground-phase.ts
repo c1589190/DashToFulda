@@ -17,11 +17,13 @@ export interface R2TrialSummary {
   actions: ReturnType<ReturnType<typeof createR2CampaignMovement>["receipts"]>;
   movement: ReturnType<typeof createR2CampaignMovement>["movements"];
   sourceDigest?: string;
+  distanceModel?: 'range-v1';
 }
 
 export function groundR2(saveDir: string, opening: CampaignState, frozen: FrozenOrders, window: TimeWindow, config: R2CampaignRules,
   shares: ReadonlyMap<string, FrozenAirShare>, recon: ReconTrialConstraints | undefined, reviewOnly: boolean,
   workspace?: string, replay?: ReturnType<typeof campaignReplayDecisions>, adjudications?: ReturnType<typeof campaignAdjudications>) {
+  if (replay?.distanceModel) config = { ...config, distanceModel: replay.distanceModel };
   const settled = runR2CampaignGround(saveDir, opening, frozen, window.endHour, config, shares, recon, reviewOnly, workspace, replay, adjudications);
   const { actions, movements } = settled.execution!;
   const actionByDeployment = new Map(actions.map(action => [action.deploymentId, action]));
@@ -40,6 +42,6 @@ export function groundR2(saveDir: string, opening: CampaignState, frozen: Frozen
       personnel: loss.equipmentId ? 0 : loss.whole, equipment: loss.equipmentId ? { [loss.equipmentId]: loss.whole } : {} }))),
   };
   const summary: R2TrialSummary = { schemaVersion: 1, engagements: settled.receipts, ...(settled.withdrawals ? { withdrawals: settled.withdrawals } : {}),
-    actions, movement: movements, ...(replay ? { sourceDigest: replay.digest } : {}) };
+    actions, movement: movements, ...(config.distanceModel ? {distanceModel:config.distanceModel} : {}), ...(replay ? { sourceDigest: replay.digest } : {}) };
   return { outcome: result, summary, state: { ...settled.candidateState, hour: opening.hour } };
 }

@@ -2,7 +2,7 @@ import { drawTree, showSummary, lineage, label, hour, short, esc, value, retired
 import { showEditor } from './timeline-editor.js';
 import { showStart, showCompare, showReplay } from './timeline-operations.js';
 
-export function installTimeline(campaignId, center, selectFormal) {
+export function installTimeline(campaignId, center, selectFormal, recons = []) {
   const $ = id => document.getElementById(id);
   const dialog = $('branch-desk'), toggle = $('branch-toggle'), body = $('tl-body');
   const refreshBtn = $('tl-refresh'), message = $('tl-message');
@@ -107,7 +107,15 @@ export function installTimeline(campaignId, center, selectFormal) {
       powerView:(id, deploymentId) => request(`nodes/${encodeURIComponent(id)}?includeState=editor&combatPowerId=${encodeURIComponent(deploymentId)}`),
       r2Review:id => request(`nodes/${encodeURIComponent(id)}?includeR2Review=true`).then(value => value.history)});
     if (b.isFormal && !ctx.refreshing) selectFormal(n.nodeId, n.hour);
+    ctx.recons = recons;
     drawTree(ctx);
+    for (const button of body.querySelectorAll('[data-recon-index]')) {
+      button.onclick = () => {
+        if (busy) return;
+        dialog.close();
+        recons[Number(button.dataset.reconIndex)].open();
+      };
+    }
     const { tools, panel } = ctx;
     function tool(id, text, action) {
       const btn = document.createElement('button');
@@ -121,10 +129,12 @@ export function installTimeline(campaignId, center, selectFormal) {
       });
     }
     tool('summary','节点详情',showSummary);
+    if (!b.isFormal) tool('map','分支地图',()=>location.assign(`/?${new URLSearchParams({branch:b.branchId,node:n.nodeId})}`));
     if (n.kind === 'round') tool('combat','战果复盘',async () => {
       const history = await ctx.r2Review(n.nodeId);
       const events = history?.r2Review?.engagements;
       panel.innerHTML = events?.length ? events.map(event => `<details open><summary>${esc(event.contest)} · ${esc(event.effects.outcome)}</summary>
+        ${event.distance ? `<p>临时距离规则 · ${event.distance.km.toFixed(3)} km · 烈度 ${(event.distance.intensity*100).toFixed(1)}%</p>`:''}
         <p>判定表 ${esc(value(event.dice.table.cells))} · ${event.dice.roll === undefined ? '无骰' : `骰 ${esc(event.dice.roll)}`}
         ${event.dice.ruling ? ` · 裁定 ${esc(event.dice.ruling.basis)}` : ''}</p>
         ${event.dice.origin ? `<p>源轮 ${esc(event.dice.origin.roundDigest.slice(0,16))} · 原稿 ${esc(event.dice.origin.diceDigest.slice(0,16))}</p>` : ''}

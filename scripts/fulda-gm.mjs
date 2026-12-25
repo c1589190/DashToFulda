@@ -1,6 +1,7 @@
 import {loadPublishedChain} from '../dist/src/storage/campaign-store.js';
 import {loadCombatManifest} from '../dist/src/storage/combat-resources.js';
 import {digestOf} from '../dist/src/storage/digest.js';
+import {appendLiveBranch} from '../dist/src/timeline/live-branch.js';
 import {seats} from './fulda-brief.mjs';
 
 export function checkReviews(round,stage,status='confirmed') {
@@ -15,7 +16,7 @@ export function checkReviews(round,stage,status='confirmed') {
   }
 }
 
-export function settle({runtime,host,round,state,saveDir,dm},publish=false) {
+export function settle({runtime,host,round,state,saveDir,dm,interactive},publish=false) {
   const work=round();
   const {openingHour,targetHour}=work;
   if(state.hour!==openingHour || work.phase==='published')throw Error('ALREADY_PUBLISHED');
@@ -27,7 +28,10 @@ export function settle({runtime,host,round,state,saveDir,dm},publish=false) {
     air:{adjudication:{superiority:{fulda:'contested',northag:'contested'},availableSorties:{blue:0,red:0}},shares:[]},
     ground:{movements:[],engagements:[]},strikes:[]};
   const operationId=`trial-${digestOf([work.frozenOrders.digest,refereeInput]).slice(0,20)}`;
-  const trial=runtime.runTrial(host,{openingHour,operationId,refereeInput});
+  if(interactive && !work.interactiveDice?.enabled)runtime.setInteractiveDice(host,{openingHour,operationId:`interactive-${operationId}`,enabled:true});
+  const completed=work.interactiveDice?.completed;
+  const trial=completed?{status:'completed',trialId:completed.trialId,resultDigest:completed.digest}:runtime.runTrial(host,{openingHour,operationId,refereeInput});
+  if(trial.status==='awaiting_dice'){console.log('awaiting_dice',trial.trialId);return;}
   if(trial.status!=='completed')throw Error(trial.errorCode??'TRIAL_FAILED');
   const result=runtime.store.readTrial(openingHour,trial.trialId).result;
   if(!result.r2 || result.ordersDigest!==work.frozenOrders.digest || result.reconDigest!==work.reconPublication.digest ||
@@ -37,6 +41,7 @@ export function settle({runtime,host,round,state,saveDir,dm},publish=false) {
   if(!work.trials.some(t=>t.status==='completed'&&t.resultDigest===trial.resultDigest))throw Error('REVIEW_TRIAL_FIRST');
   runtime.signTrial(host,{openingHour,operationId:`sign-${trial.trialId}`,trialId:trial.trialId});
   runtime.publishRound(host,{openingHour,operationId:`publish-${trial.trialId}`});
+  appendLiveBranch(saveDir);
   const history=loadPublishedChain(saveDir).rounds.at(-1).history;
   if(history.digest!==trial.resultDigest||history.closingHour!==targetHour)throw Error('PUBLICATION_MISMATCH');
   for(const seat of seats){

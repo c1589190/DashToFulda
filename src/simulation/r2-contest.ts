@@ -40,7 +40,7 @@ export function evaluateR2Contest(saveDir: string, rules: { scene: R2SceneRules;
     anchor: R2DiceAnchor; exchangedFire: boolean; defending: boolean; a: SideWindow; b: SideWindow;
     intensity: Omit<R2IntensityFacts, "durationSeconds">; override?: R2IntensityOverride; ruling?: R2ContestRuling; weightRuling?: R2WeightRuling;
     grouped?: boolean; parameterRevision?: R2ParameterRevision;
-  }, draw?: () => number, inherited?: R2OriginalDice, reviewOnly = false) {
+  }, draw?: import('./interactive-dice.js').DiceDraw, inherited?: R2OriginalDice, reviewOnly = false) {
   if (!input.defending) return { status: "check-control" as const };
   if (!input.exchangedFire) return { status: "no-contest" as const };
   const { scene, fromSecond, toSecond, anchor } = input;

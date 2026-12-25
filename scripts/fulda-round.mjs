@@ -10,7 +10,11 @@ import { seats, models, rules, seatContext, draft } from './fulda-brief.mjs';
 import { verifyAtlas } from './fulda-atlas.mjs';
 
 process.umask(0o077);
-const [mode, id, from = '0', extra] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const interactive = args.at(-1)==='--interactive';
+if(interactive)args.pop();
+const [mode,id,from='0',flag,branch,extra]=args;
+if(flag!==undefined && (flag!=='--branch'||!branch||!id||mode==='--new')) throw Error('INVALID_BRANCH');
 const openingHour = Number(from);
 if (extra || !/^(0|[1-9]\d*)$/.test(from) || !Number.isSafeInteger(openingHour) || openingHour % 4 || (mode==='--new' && openingHour)) throw Error('INVALID_HOUR');
 const prefix = openingHour ? `H${openingHour}-` : '';
@@ -19,7 +23,12 @@ if (!['--new','--view','--recon','--orders','--settle','--publish','--draft'].in
 const atlasDir = verifyAtlas();
 mkdirSync('.runtime', { recursive: true });
 const root = id ? join('.runtime',id) : mkdtempSync('.runtime/fulda-round-');
-const saveDir = resolve(root,'game');
+const game = resolve(root,'game');
+const {openLiveBranch}=await import('../dist/src/timeline/live-branch.js');
+const saveDir = branch ? openLiveBranch(game,branch) : game;
+const authorityRoot = branch ? game : undefined;
+const workspace = branch ? join(root,'runs',branch) : root;
+mkdirSync(workspace,{recursive:true});
 const file = name => join(root,name);
 const read = name => JSON.parse(readFileSync(file(name),'utf8'));
 const store = (name,data) => writeFileSync(file(name),JSON.stringify(data),{flag:'wx'});
@@ -31,7 +40,7 @@ if (!id) {
 const state = loadOfficialState(saveDir);
 if (mode !== '--view' && (state.campaignId !== 'fulda-central' || state.combatRules.version !== 'R2')) throw Error('WRONG_SCENARIO');
 const hostToken = read('host.json');
-const runtime = id ? new DecisionRuntimeService({saveDir}) : ensureDecisionRuntimeHost({saveDir,hostToken});
+const runtime = id ? new DecisionRuntimeService({saveDir,authorityRoot}) : ensureDecisionRuntimeHost({saveDir,hostToken});
 const host = runtime.authenticate(hostToken);
 if (!id) {
   const profiles = {}, assistants = {};
@@ -54,7 +63,7 @@ const profiles = read('seats.json'), assistants = read('ga.json');
 const dm = seat => runtime.authenticate(profiles[seat].token);
 const ga = seat => runtime.authenticate(assistants[seat]);
 const round = () => runtime.store.readRound(openingHour);
-const env = {runtime,host,saveDir,state,round,dm,ga,root};
+const env = {runtime,host,saveDir,authorityRoot,state,round,dm,ga,root:workspace,profileRoot:root,interactive};
 async function main() {
   if (mode === '--view') {
     const server = await listenViewerServer({saveDir,runtime,atlasDir,host:'127.0.0.1',port:0});
@@ -73,7 +82,7 @@ async function main() {
   if (round().phase !== `${stage}_intake`)  throw Error('WRONG_PHASE');
   const ask = models(env);
   const jobs = seats.map(async seat => {
-    const path = `${prefix}${stage}-${seat.replace(':','-')}.json`;
+    const path = join(branch ? `runs/${branch}` : '',`${prefix}${stage}-${seat.replace(':','-')}.json`);
     const context = seatContext(runtime,dm(seat),stage,openingHour);
     if (!existsSync(file(path))) store(path,await draft(ask,context,stage));
     console.log(stage,seat,'初稿收妥');

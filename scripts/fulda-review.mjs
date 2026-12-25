@@ -126,7 +126,7 @@ export async function review(env,context,stage,initial,ask) {
     }
     if (!opinion.question || !Array.isArray(opinion.findings)) throw Error('GA_REVIEW_MISSING');
     // 每个席位使用独立的审核实例，避免并行审核交叉传递建议。
-    const service = new runtime.constructor({saveDir:env.saveDir,assessmentModel:{name:'fulda-game-assistant',assess(input){
+    const service = new runtime.constructor({saveDir:env.saveDir,authorityRoot:env.authorityRoot,assessmentModel:{name:'fulda-game-assistant',assess(input){
       if (input.contentDigest!==contentDigest || input.seat!==seat) throw Error('STALE_REVIEW');
       return {findings:[...opinion.findings,...fixes.map(message=>({code:'GA_PROPOSAL',message})),{code:'DM_CONFIRMATION',message:opinion.question}],
         ...(digestOf(raw)!==digestOf(candidate)?{suggestedCandidate:candidate}:{})};

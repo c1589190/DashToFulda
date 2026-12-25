@@ -40,6 +40,7 @@ import type {
 export const ROUND_HOURS = 4;
 
 export interface RunTrialOptions {
+  dice?: import('./interactive-dice.js').DiceGate;
   trialId?: string;
   logger?: Logger;
   /** 已发布且经 GM 签署的本轮前置侦察节点。 */
@@ -175,7 +176,7 @@ export function runTrial(
         if (referee.r2Replay && !options.r2ReplaySource) throw new TrialError("INVALID_REFEREE_INPUT", "3B", "重推选择必须绑定已核对的来源节点");
         const replay = options.r2ReplaySource && campaignReplayDecisions(options.r2ReplaySource, referee.r2Replay, frozenOrders);
         const settled = groundR2((options.saveDir ?? options.resourceRoot)!, working, frozenOrders, window, selected.r2, shareIndex,
-          reconciler, options.r2ReviewOnly === true || !options.saveDir, options.r2ReplaySource?.draftWorkspace, replay, campaignAdjudications(referee.r2Adjudications));
+          reconciler, options.r2ReviewOnly === true || !options.saveDir, options.r2ReplaySource?.draftWorkspace, replay, campaignAdjudications(referee.r2Adjudications),options.dice);
         working = settled.state;
         r2 = settled.summary;
         recordGroundEvents(events, settled.outcome);

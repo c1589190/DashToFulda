@@ -8,7 +8,9 @@ import { R2TravelConflict } from "./r2-scheduled-travel.js";
 import { TrialError } from "./errors.js";
 import type { AirPhaseOutcome, GroundPhaseOutcome, PhaseResult, StrikePhaseOutcome, TimeWindow, TrialPhase } from "./types.js";
 
+import { AwaitingDice } from './interactive-dice.js';
 export function asTrialError(error: unknown, phase: TrialPhase | "summary"): TrialError {
+  if (error instanceof AwaitingDice) throw error;
   if (error instanceof TrialError) return error;
   if (error instanceof OrderError) return new TrialError("INVALID_ORDERS", phase, "冻结原令校验失败");
   if (error instanceof R2TravelConflict) return new TrialError("NEEDS_RULING", phase, "战后路线遇到须复核的接触", {

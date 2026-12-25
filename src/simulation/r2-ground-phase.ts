@@ -1,6 +1,7 @@
 import { seatRegion } from "../model/types.js";
 import type { CampaignState } from "../model/campaign.js";
 import type { FrozenOrders } from "../orders/types.js";
+import { liveBinding } from '../timeline/live-branch.js';
 import type { ReconTrialConstraints } from "../reconnaissance/integration.js";
 import type { campaignAdjudications } from "./r2-campaign-adjudication.js";
 import type { campaignReplayDecisions } from "./r2-campaign-replay.js";
@@ -22,9 +23,10 @@ export interface R2TrialSummary {
 
 export function groundR2(saveDir: string, opening: CampaignState, frozen: FrozenOrders, window: TimeWindow, config: R2CampaignRules,
   shares: ReadonlyMap<string, FrozenAirShare>, recon: ReconTrialConstraints | undefined, reviewOnly: boolean,
-  workspace?: string, replay?: ReturnType<typeof campaignReplayDecisions>, adjudications?: ReturnType<typeof campaignAdjudications>) {
-  if (replay?.distanceModel) config = { ...config, distanceModel: replay.distanceModel };
-  const settled = runR2CampaignGround(saveDir, opening, frozen, window.endHour, config, shares, recon, reviewOnly, workspace, replay, adjudications);
+  workspace?: string, replay?: ReturnType<typeof campaignReplayDecisions>, adjudications?: ReturnType<typeof campaignAdjudications>,dice?:import('./interactive-dice.js').DiceGate) {
+  const distanceModel = replay?.distanceModel ?? liveBinding(saveDir)?.distanceModel;
+  if (distanceModel) config = { ...config, distanceModel };
+  const settled = runR2CampaignGround(saveDir, opening, frozen, window.endHour, config, shares, recon, reviewOnly, workspace, replay, adjudications,dice);
   const { actions, movements } = settled.execution!;
   const actionByDeployment = new Map(actions.map(action => [action.deploymentId, action]));
   const result: GroundPhaseOutcome = {

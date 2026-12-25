@@ -8,8 +8,8 @@ import {join} from 'node:path';
 import {digestOf} from '../dist/src/storage/digest.js';
 export const seats = ['red:fulda','blue:fulda'];
 export const rules = {deadlineMinutes:15,decisionEffectiveMinutes:15,observationKm:{'point-observation':8},returnRequiredByDefault:true};
-export function models({root,runtime,dm,ga,state}) {
-  const {llm}=loadSeatAgentConfigs({llmFile:'.runtime/dm/llm.json',profilesFile:join(root,'seats.json'),seatFilter:seats});
+export function models({root,profileRoot=root,runtime,dm,ga,state}) {
+  const {llm}=loadSeatAgentConfigs({llmFile:'.runtime/dm/llm.json',profilesFile:join(profileRoot,'seats.json'),seatFilter:seats});
   const request=createLlmClient(llm);
   return async (seat,stage,task,input)=>{
     const prompt=agentPrompt(seat,state.campaignId,stage,task);

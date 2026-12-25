@@ -105,8 +105,16 @@ test('中央战区：双席、城市胜负、六维交战、发布重载',()=>{
     {actionId:'advance',type:'move',targetUnit:red,parameters:{destination:state.units[blue]!.location,engagementAuthorization:'active'}}:
     {actionId:'defend',type:'defend',targetUnit:blue,parameters:{engagementAuthorization:'self-defense'}});
   service.freezeOrders(host,{operationId:'freeze'});
-  const trial=service.runTrial(host,{operationId:'test',refereeInput:{turn:0,targetTurn:4,synthetic:false,rulesVersion:'R2',rulesDigest:digestOf(rules),rules,
+  // 发布回归只覆盖可审签的有限战果；大胜后缺撤退路线的阻断由 r2-aftermath 另测。
+  service.setInteractiveDice(host,{operationId:'enable-dice',openingHour:0,enabled:true});
+  let trial=service.runTrial(host,{operationId:'test',refereeInput:{turn:0,targetTurn:4,synthetic:false,rulesVersion:'R2',rulesDigest:digestOf(rules),rules,
     air:{adjudication:{superiority:{fulda:'contested',northag:'contested'},availableSorties:{blue:0,red:0}},shares:[]},ground:{movements:[],engagements:[]},strikes:[]}});
+  while(trial.status==='awaiting_dice'){
+    const event=service.diceStatus(host,0).pending!;
+    assert.ok(event.number<=16 && event.cells[1]!>0);
+    trial=service.submitDice(host,{operationId:`example-${event.number}`,openingHour:0,
+      choice:{eventId:event.eventId,mode:'manual',roll:event.cells[0]!+1}});
+  }
   assert.equal(trial.status,'completed',JSON.stringify(trial));
   const result=service.store.readTrial(0,trial.trialId)!.result;
   assert.equal(result.r2?.distanceModel,'range-v1');

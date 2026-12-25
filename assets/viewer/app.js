@@ -192,7 +192,8 @@ function render(index) {
   const get = (id) => objects.find((item) => item.id === id);
   const latest = index === projection.nodes.length - 1;
   el("latest").hidden = latest;
-  el("mode").textContent = branch ? `分支复盘 · ${node.label}` : latest ? "当前战局" : `历史复盘 · ${node.label}`;
+  const liveBranch=el('mode').dataset.liveBranch;
+  el("mode").textContent = liveBranch ? `试验分支 · ${liveBranch}` : branch ? `分支复盘 · ${node.label}` : latest ? "当前战局" : `历史复盘 · ${node.label}`;
   el("round").textContent = node.trace
     ? `第 ${projection.nodes.slice(0, index + 1).filter(n => n.kind === 'commit').length} 轮${branch?'分支结果':'已发布'} · H+${node.trace.from} → ${node.label}`
     : node.kind === 'recon' ? '侦察已发布 · 查看敌情、报告与侦察覆盖' : node.kind === 'correction' ? '同刻更正 · 时钟未推进' : index ? '阶段记录不完整' : '战役开局';
@@ -560,6 +561,21 @@ async function init() {
   const requestedIndex = branch && selectedNode ? data.nodes.findIndex(n=>n.nodeId===selectedNode) : -1;
   render(requestedIndex<0 ? data.nodes.length-1 : requestedIndex);
   el("current-time").textContent = data.currentLabel;
+  if (data.timelineDesk && !branch) {
+    const {installDice}=await import('/dice.js');
+    installDice(event=>{
+      if (!event) {battleSite=null;fit();return;}
+      if (node!==projection.nodes.at(-1)) render(projection.nodes.length-1);
+      const units=event.forces.map(f=>{
+        const u=node.state.units.find(row=>row.id===f.id);
+        return u && {...u,location:f.position};
+      }).filter(Boolean);
+      const midpoint=key=>event.forces.reduce((sum,f)=>sum+f.position[key],0)/event.forces.length;
+      const site={lon:midpoint('lon'),lat:midpoint('lat')};
+      battleSite={site,units};
+      center({location:site});
+    });
+  }
   el("loading").hidden = true;
 }
 init().catch((e) => {

@@ -81,7 +81,7 @@ function advance(state: OperationalReadiness, rules: ReadinessRules, end: number
 function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrders, closingHour: number,
   encounters: readonly R2IsolatedEncounter[], draw: (() => number) | undefined, originals: ReadonlyMap<string, R2OriginalDice | undefined>, reviewOnly: boolean, retentions: ReadonlyMap<string, R2RetainedEffects>,
   formal?: { config: R2CampaignRules; shares: ReadonlyMap<string, FrozenAirShare>; recon?: ReconTrialConstraints; workspace?: string;
-    replay?: ReturnType<typeof campaignReplayDecisions>; adjudications?: ReturnType<typeof campaignAdjudications> }) {
+    dice?: import('./interactive-dice.js').DiceGate; replay?: ReturnType<typeof campaignReplayDecisions>; adjudications?: ReturnType<typeof campaignAdjudications> }) {
   const binding = opening.combatRules;
   if (binding?.version !== "R2") return invalid("此入口只接受锁定 R2 的独立合成局");
   const manifest = loadCombatManifest(saveDir, binding);
@@ -209,12 +209,20 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
     const windows = (side: "a" | "b") => booked.filter(item => item.row.side === side).map(({ value }) => ({ ...value.window,
       ...(distance ? {receipts:value.window.receipts.map(receipt=>({...receipt,result:rangedPower(receipt.result,distance)}))} : {}),
       facing: side === "a" ? b.effective.armor : a.effective.armor, exposedArmor: value.effective.armor }));
+    const interactive = formal?.dice?.draw({...contact,scene:event.scene,distance,forces:booked.map(({row,value})=>{
+      const action=frozen.decisions[row.seat]?.actions?.find(item=>item.actionId===row.actionId);
+      const binding=action?.parameters?.tacticBinding as {preset?:string;card?:unknown}|undefined;
+      const receipt=value.window.receipts[0]!;
+      return {party:row.side,id:row.deploymentId,side:value.entity.side,position:value.position,
+        name:working.units[value.entity.formationNodeId]?.name ?? row.deploymentId,shares:receipt.exposedShares,
+        tactic:receipt.fallback?.preset ?? binding?.preset ?? (binding?.card?'custom':'balanced')};
+    })});
     const evaluated = evaluateR2Contest(formal?.workspace ?? saveDir, parsed.data, { ...contact, scene: event.scene,
       anchor: { campaignId: opening.campaignId, openingSecond: start, openingDigest, rulesDigest: binding.digest, engagementId: event.id },
       exchangedFire: true, defending: true, a: { posture: "attack", windows: windows("a") }, b: { posture: "defense", windows: windows("b") },
       grouped: booked.length > 2 || booked.some(({ row }) => row.fromSecond !== contact.fromSecond || row.toSecond !== contact.toSecond),
       intensity: facts, override: event.intensityOverride, ruling: event.ruling ?? source?.ruling, weightRuling: event.weightRuling,
-      parameterRevision: event.parameterRevision }, draw, source?.inherited ?? originals.get(event.id), reviewOnly);
+      parameterRevision: event.parameterRevision }, interactive ?? draw, source?.inherited ?? originals.get(event.id), reviewOnly);
     if (evaluated.status !== "contest") return invalid("没有成立的共同战果，请重新核对合成事件输入");
     const effects = r2EffectBudget(evaluated.dice.outcome, effectRules);
     const pools = booked.flatMap(({ row, value }) => {
@@ -261,6 +269,8 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
       movement ? leg => trail.push(leg) : undefined);
     const { state, ...effectsReceipt } = result;
     working = state;
+    formal?.dice?.settled(evaluated.dice.record,result.outcome,loss.receipts,
+      [result.motion.a,result.motion.b].map(m=>[m.organization.before,m.organization.after]));
     movement?.settle(event, working, result.outcome, new Set(booked.map(item => item.row.deploymentId)));
     const motions = [...Object.values(effectsReceipt.motion), ...(effectsReceipt.reinforcementMotion ?? [])];
     for (const motion of motions) {
@@ -304,8 +314,8 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
 
 export function runR2CampaignGround(saveDir: string, opening: CampaignState, frozen: FrozenOrders, closingHour: number,
   config: R2CampaignRules, shares: ReadonlyMap<string, FrozenAirShare>, recon: ReconTrialConstraints | undefined, reviewOnly: boolean,
-  workspace?: string, replay?: ReturnType<typeof campaignReplayDecisions>, adjudications?: ReturnType<typeof campaignAdjudications>) {
-  return computeRound(saveDir, opening, frozen, closingHour, [], undefined, new Map(), reviewOnly, new Map(), { config, shares, recon, workspace, replay, adjudications });
+  workspace?: string, replay?: ReturnType<typeof campaignReplayDecisions>, adjudications?: ReturnType<typeof campaignAdjudications>, dice?:import('./interactive-dice.js').DiceGate) {
+  return computeRound(saveDir, opening, frozen, closingHour, [], undefined, new Map(), reviewOnly, new Map(), { config, shares, recon, workspace, replay, adjudications, dice });
 }
 
 export type R2IsolatedRound = ReturnType<typeof computeRound> & {

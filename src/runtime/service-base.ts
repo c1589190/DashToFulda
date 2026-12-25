@@ -40,6 +40,7 @@ import type { Side } from "../model/types.js";
 
 export interface DecisionRuntimeOptions {
   saveDir: string;
+  authorityRoot?: string;
   logger?: Logger;
   now?: () => string;
   translationModel?: import("./command-translation.js").CommandTranslationModel;
@@ -68,7 +69,7 @@ export class DecisionRuntimeServiceBase {
   readonly store: WorkStore;
 
   constructor(options: DecisionRuntimeOptions) {
-    const store = new WorkStore(options.saveDir);
+    const store = new WorkStore(options.saveDir,{authorityRoot:options.authorityRoot});
     this.store = store;
     this.deps = {
       saveDir: options.saveDir,

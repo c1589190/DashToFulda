@@ -322,6 +322,7 @@ export interface SeatLetterRecord {
 }
 
 export interface RoundWorkFile {
+  interactiveDice?: import('./dice-session.js').DiceSession;
   review?: import('./review.js').RoundReview;
   schemaVersion: 1;
   campaignId: string;

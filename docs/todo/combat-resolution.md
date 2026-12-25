@@ -1,6 +1,8 @@
 <a id="todo-051"></a>
 # TODO-051 按动态战果表用一次 RD100 判定地面交战
 
+新增[交互式 RD100](../combat/interactive-dice.md)：在首次生成骰点之前暂停，主持逐次交外骰或点击自动骰；验证分支续推、重启、重复提交和签署复算。
+
 **[R2 战果](../../openspec/changes/resolve-dynamic-ground-combat/tasks.md)已通过[合成战役两轮验收](../combat/acceptance.md#r2-campaign-check)，[分支重推](../../openspec/changes/extend-combat-replay-adjudication/tasks.md)验证了默认沿骰、主动独立重推、指定骰点或战果、部分保留与切线恢复。[独立复核](combat-debug.md)保留历次反例。** 机制已确认，数值为可调试推值。现行 [R1 判定表](../combat/rules.md) 使用双骰、分段暴露与裁判提供的损失依据，不能用新版 RD100 改算旧战局。
 
 [待办索引](../../TODO.md) · [六维战力](platoon.md#todo-050) · [持续状态](adjudication.md#todo-048) · [途中接战](adjudication.md#todo-049)

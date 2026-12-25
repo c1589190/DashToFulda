@@ -1,3 +1,5 @@
+import { AwaitingDice, type DiceChoice } from '../simulation/interactive-dice.js';
+import { beginDice } from './dice-session.js';
 import { bindAirOrders } from "./gm-worksheet.js";
 import { checkIntensityOverrides } from './review-intensity.js';
 import { checkTrialIntensity } from '../simulation/r1-intensity.js';
@@ -97,6 +99,7 @@ export function runRoundTrial(
   ctx: RunContext,
   input: TrialRunInput,
   round: RoundWorkFile,
+  choice?: DiceChoice,
 ) {
   ctx.auth.require("trial.run");
   requireFrozenPhase(round);
@@ -147,6 +150,8 @@ export function runRoundTrial(
   if (round.reconPublication && !reconPublication) {
     throw new RuntimeError("RECON_NOT_PUBLISHED", "侦察发布节点缺失");
   }
+  const resume={...input,trialId,refereeInput};
+  const gate=beginDice(ctx,round,resume,choice);
   let result: TrialResult;
   try {
     checkTrialIntensity(refereeInput);
@@ -155,13 +160,18 @@ export function runRoundTrial(
         source?.refereeInput.r2Adjudications, source?.result.r2);
     }
     result = runTrial(state, frozenOrders, refereeInput, {
-      trialId,
+      trialId,dice:gate,
       ...(ctx.deps.logger ? { logger: ctx.deps.logger } : {}),
       ...(reconPublication ? { reconPublication } : {}),
       saveDir: ctx.deps.saveDir,
       draftStore: new R1DraftStore(ctx.deps.saveDir),
     });
   } catch (error) {
+    if(error instanceof AwaitingDice && gate && round.interactiveDice){
+      Object.assign(round.interactiveDice,{pending:error.event,resume,results:gate.results});
+      return {status:'awaiting_dice' as const,trialId,eventId:error.event.eventId,counts:{trials:round.trials.length}};
+    }
+    if(choice) throw error;
     const runtime = toRuntimeError(error);
     const failure: TrialRecord = {
       trialId,
@@ -190,6 +200,10 @@ export function runRoundTrial(
   if (revision && source) checkReplayResult(source.result,result,revision.scope,revision.eventIds);
   checkIntensityOverrides(round,result,refereeInput);
   const resultDigest = computeResultDigest(result);
+  if(gate && round.interactiveDice){
+    const needsRuling=result.r2?.engagements.filter(row=>!row.effects.reviewable).length;
+    round.interactiveDice={enabled:true,results:gate.results,completed:{trialId,digest:resultDigest,needsRuling}};
+  }
   const previousRecord = [...round.trials]
     .reverse()
     .find((item) => item.status === "completed" && item.resultDigest && item.trialId !== trialId);
@@ -271,6 +285,7 @@ export function signRoundTrial(
   round: RoundWorkFile,
 ) {
   ctx.auth.require("trial.sign");
+  if(round.interactiveDice?.pending)throw new RuntimeError('INVALID_ROUND_STATE','本轮仍有未提交的骰点');
   requireFrozenPhase(round);
   if (round.phase !== "orders_frozen") {
     throw new RuntimeError("INVALID_ROUND_STATE", "当前已签署，请重新试算后再签");

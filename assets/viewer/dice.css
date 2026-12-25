@@ -1,0 +1,26 @@
+#dice-desk{position:fixed;inset:56px 14px auto auto;margin:0;box-sizing:border-box;width:min(430px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 72px);overflow:auto;z-index:120;background:#172325fa;color:#eff3eb;border:1px solid #998661;border-radius:9px;padding:0;box-shadow:0 15px 50px #06131399;font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#dice-desk .d-heading{display:flex;justify-content:space-between;align-items:center;background:#283736;border-bottom:1px solid #51625e;padding:10px 16px;color:#f5d395;font-size:16px}
+#dice-desk .d-main{padding:14px 16px 0}
+#dice-desk .d-time{font-size:12px;margin:6px 0 10px;color:#cddcd7}
+#dice-desk .d-message{font-size:13px;padding:10px 16px 14px;margin:0;color:#dac293}
+#dice-desk .d-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#dice-desk .d-pair section{padding:9px;background:#273536;border-top:3px solid var(--dice-side);border-radius:4px}
+#dice-desk .d-pair section>div{font-size:13px;margin-top:6px;overflow-wrap:anywhere}
+#dice-desk .d-pair strong{display:block;color:var(--dice-side)}
+#dice-desk .d-pair b{font-size:18px;display:inline-block;margin-right:5px}
+#dice-desk .d-red{--dice-side:#ff9e89}#dice-desk .d-blue{--dice-side:#8bc7ee}
+#dice-desk small{color:#b5ccc6;font-size:12px}
+#dice-desk .d-table{margin:12px 0}
+#dice-desk .d-row{padding:6px;display:grid;grid-template-columns:66px 74px 1fr 44px;align-items:center;gap:5px;border-radius:4px;font-size:13px}
+#dice-desk .d-row>div{height:7px;background:#344244;border-radius:2px}#dice-desk .d-row i{display:block;height:100%;background:#b4cfc9}
+#dice-desk .d-row>span:last-child{text-align:right}#dice-desk .d-hit{background:#645432;color:#ffe3a0}#dice-desk .d-hit i{background:#f9d28b}
+#dice-form{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-top:1px solid #475c57;padding-top:12px}
+#dice-form label{font-weight:700;color:#ffda93}
+#dice-roll{color:#fff;min-width:68px;width:68px;flex:1;background:#0f1a1c;border:1px solid #88978d;border-radius:4px;font-size:17px;text-align:center;box-sizing:border-box;height:38px}
+#dice-desk button{font-size:14px;padding:7px 10px}
+#dice-desk button.d-primary{background:#e6c68b;color:#152122;font-weight:bold}
+#dice-desk .d-results{margin-top:6px;padding:8px 10px;background:#223132;border-radius:4px}
+#dice-desk .d-results summary{cursor:pointer;color:#b5e6c7}#dice-desk .d-results b{display:block;margin-top:8px}
+#dice-desk.d-busy #dice-form{opacity:.5}#dice-desk.d-busy #dice-auto{animation:dice-pulse .7s ease-in-out infinite alternate}
+@keyframes dice-pulse{to{background:#8b804e}}
+@media(max-width:540px){#dice-desk{inset:auto 6px 6px;width:calc(100vw - 12px);max-height:84dvh}#dice-desk .d-main{padding:10px 12px 0}#dice-desk .d-row{padding:4px}#dice-desk button{padding:7px 8px}}

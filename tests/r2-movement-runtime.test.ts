@@ -20,6 +20,10 @@ import { a, b } from "./r2-isolated-helpers.js";
 import { openTimelineRuntime, forkFromOpening, upgradeEnv } from "./timeline-helpers.js";
 import { rangeV1, rangedPower } from '../src/simulation/r2-distance.js';
 import { buildTimeline } from '../src/review/timeline.js';
+import {openLiveBranch} from '../src/timeline/live-branch.js';
+import {DecisionRuntimeService} from '../src/runtime/service.js';
+import {listenViewerServer} from '../src/viewer/server.js';
+import {findChromium,launchChromium} from './browser-helpers.js';
 
 const pt = (lon: number, lat = 0) => ({ lon, lat });
 const s = (seconds: number) => 16 + seconds / 3600;
@@ -35,7 +39,7 @@ async function setupMovementSample(options: { ranged?: boolean; report?: "own" |
   const selection = sample.service.getCombatRules(sample.host).selection!;
   const cfg = r2CampaignRules.parse(selection.rules.r2Campaign);
   cfg.deploymentSeconds = 0;
-  if (options.ranged) cfg.distanceModel='range-v1';
+  if (options.ranged) {cfg.distanceModel='range-v1';cfg.engagementSeconds=900;}
   const access = (side: "blue" | "red") => cfg.lanes.find(row => row.access?.side === side)!.access;
   const lane = (id: string, from: ReturnType<typeof pt>, to: ReturnType<typeof pt>, durationSeconds: number,
     side: "blue" | "red" = "blue", exposurePoint?: ReturnType<typeof pt>): R2CampaignRules["lanes"][number] =>
@@ -126,6 +130,86 @@ test("正式 R2 的 8 km 检查只结算有依据的有限牵制；对方原令�
     assert.equal(redMove.reduce((sum, row) => sum + row.toSecond - row.fromSecond, 0), 3600);
     assert.equal(redMove.at(-1)?.to.lon, 10.09);
   }
+});
+
+test('交互 RD100 先等骰，再逐窗恢复，拒绝越权和过期输入，已签复算不取新骰',async()=>{
+  const env=await setupMovementSample({ranged:true,loop:true});
+  const {service,host,saveDir}=env, openingHour=16;
+  const status=()=>env.restart().diceStatus(host,openingHour);
+  assert.equal(status().enabled,false);
+  service.setInteractiveDice(host,{openingHour,enabled:true,operationId:'enable'});
+  assert.throws(()=>service.diceStatus(env.principals['blue:fulda']!,16),{code:'PERMISSION_DENIED'});
+  const first=env.run({...march({routeLaneIds:['short'],engagementAuthorization:'active'}),endHour:s(2700)});
+  assert.equal(first.status,'awaiting_dice');
+  const event=status().pending!;
+  assert.equal(event.cells.reduce((a,b)=>a+b,0),100);
+  assert.equal(status().results.length,0);
+  assert.equal(service.store.readRound(16)!.trials.length,0);
+  assert.throws(()=>service.signTrial(host,{operationId:'early'}));
+  const input={operationId:'manual',openingHour,choice:{eventId:event.eventId,mode:'manual',roll:37}};
+  for(const roll of [0,101,2.5,'1'])assert.throws(()=>service.submitDice(host,{...input,choice:{...input.choice,roll}}));
+  assert.throws(()=>service.submitDice(env.principals['blue:fulda']!,input));
+  const second=env.restart().submitDice(host,input);
+  assert.equal(second.status,'awaiting_dice');
+  assert.deepEqual(service.submitDice(host,input),second);
+  assert.throws(()=>service.submitDice(host,{...input,operationId:'stale'}));
+  assert.equal(status().results[0]?.roll,37);
+  assert.notEqual(status().pending?.eventId,event.eventId);
+  assert.equal(readCurrentPointer(saveDir).hour,16);
+  const auto={operationId:'auto',openingHour,choice:{mode:'auto',eventId:status().pending!.eventId}};
+  const done=service.submitDice(host,auto);
+  assert.equal(done.status,'completed');
+  const roll=status().results[1]!.roll;
+  assert.ok(roll>=1 && roll<=100);
+  env.restart().submitDice(host,auto);
+  assert.equal(status().results[1]!.roll,roll);
+  service.signTrial(host,{operationId:'sign-dice'});
+  service.publishRound(host,{operationId:'publish-dice'});
+  assert.equal(readCurrentPointer(saveDir).hour,20);
+});
+
+test('Chromium 候选分支续推：手动、自动、签署回写 H+24，正式仍 H+20',async t=>{
+  if(!findChromium()||typeof WebSocket==='undefined')return t.skip('需要 Chromium 与 WebSocket');
+  const env=await setupMovementSample({loop:true});
+  const {service,host,saveDir}=env;
+  env.result(env.run({actionId:'stand',targetUnit:a,type:'defend'}));
+  service.signTrial(host,{operationId:'sign-old'});service.publishRound(host,{operationId:'publish-old'});
+  upgradeEnv(env);
+  const {branchId}=forkFromOpening(env),targetNodeId=service.listTimelineNodes(host).formal.headNodeId;
+  const replay=service.startTimelineReplay(host,{branchId,targetNodeId,operationId:'range',r2Selections:[{openingHour:16,
+    selection:{operationId:'range-h16',distanceModel:'range-v1'}}]});
+  const p=replay.pendingItems[0]!;
+  service.resumeTimelineReplay(host,{operationId:'sign-range',replayId:replay.replayId,
+    resolution:{action:'sign',trialId:p.trialId,resultDigest:p.resultDigest}});
+  const dir=openLiveBranch(saveDir,branchId),live=new DecisionRuntimeService({saveDir:dir,authorityRoot:saveDir});
+  openR2Round(live,host,20);
+  for(const seat of env.seats)submitR2Order(live,env.principals[seat]!,seat,20,'recon');
+  publishR2Recon(live,host,20);
+  for(const seat of env.seats)submitR2Order(live,env.principals[seat]!,seat,20,'orders',seat==='red:fulda'?guard:seat==='blue:fulda'?
+    {...march({routeLaneIds:['short'],engagementAuthorization:'active'}),endHour:20.25+240/3600}:undefined);
+  live.freezeOrders(host,{operationId:'freeze-next'});
+  live.setInteractiveDice(host,{operationId:'manual-next',openingHour:20,enabled:true});
+  const trial=live.runTrial(host,{operationId:'try-next',refereeInput:{...env.refereeInput,turn:20,targetTurn:24}});
+  assert.equal(trial.status,'awaiting_dice');
+  const viewer=await listenViewerServer({saveDir:dir,runtime:live,port:0});
+  t.after(()=>{viewer.server.closeAllConnections();viewer.server.close()});
+  assert.equal((await fetch(viewer.url+'api/interactive-dice')).status,403);
+  const b=await launchChromium();t.after(()=>b.close());
+  await b.evaluate(`location.href=${JSON.stringify(viewer.url)}`);
+  await b.waitFor(`document.querySelector('#dice-desk[open] #dice-auto')`,20000);
+  await b.evaluate(`window.q=s=>document.querySelector(s);q('#dice-roll').value='42';q('#dice-roll').dispatchEvent(new Event('input'));q('#dice-submit').click()`);
+  await b.waitFor(`q('#dice-desk strong').textContent.includes('第 2 骰')`,12000);
+  assert.equal(live.diceStatus(host,20).results[0]!.roll,42);
+  await b.viewport(420,770);
+  await b.evaluate(`q('#dice-auto').click()`);
+  await b.waitFor(`q('#dice-publish')`,12000);
+  assert.equal(live.diceStatus(host,20).results[1]!.mode,'auto');
+  await b.evaluate(`window.confirm=()=>true;q('#dice-publish').click()`);
+  await b.waitFor(`document.querySelector('#current-time')?.textContent==='H+24'`,18000);
+  assert.equal(buildTimeline(saveDir,true,branchId).nodes.at(-1)?.hour,24);
+  assert.equal(readCurrentPointer(saveDir).hour,20);
+  assert.equal(openLiveBranch(saveDir,branchId),dir);
+  assert.deepEqual(b.getExceptions(),[]);
 });
 
 test('临时距离表：严格边界、独立烈度、插值和防空隔离',()=>{

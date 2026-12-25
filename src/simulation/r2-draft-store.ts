@@ -27,6 +27,7 @@ const rulingSchema = z.discriminatedUnion("mode", [...rollingRuling.options, dir
 const parameterId = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
 const parameterSource = z.strictObject({ operationId: parameterId, diceDigest: hash });
 const base = z.strictObject({ schemaVersion: z.literal(1), contest: identity, table: r2TableSchema, digest: hash, origin: originSchema.optional(),
+  submission:z.strictObject({eventId:hash,mode:z.enum(['manual','auto']),actor:z.string().min(1),at:z.iso.datetime()}).optional(),
   parameterSource: parameterSource.optional() });
 export type R2ParameterRevision = { operationId: string; priorOperationId?: string };
 const draft = z.union([
@@ -67,7 +68,7 @@ export function r2DraftOutcome(record: R2DiceDraft) {
 
 /** 持续同场始终传入首次锁表的锚点；仅隔离裁判/重推内部调用，不进入席位投影。 */
 export function lockR2ContestDice(saveDir: string, input: R2DiceAnchor, locked: R2ProbabilityTable,
-  draw: () => number = () => randomInt(1, 101), inherited?: R2OriginalDice, reviewOnly = false, choice?: R2ContestRuling,
+  draw: import('./interactive-dice.js').DiceDraw = () => randomInt(1, 101), inherited?: R2OriginalDice, reviewOnly = false, choice?: R2ContestRuling,
   revision?: R2ParameterRevision) {
   const contest = identity.safeParse(input);
   const selected = rulingSchema.optional().safeParse(choice);
@@ -110,7 +111,8 @@ export function lockR2ContestDice(saveDir: string, input: R2DiceAnchor, locked: 
       return { record: saved, outcome: r2DraftOutcome(saved), reused: true };
     }
     if (reviewOnly) throw new ReadinessError("NEEDS_RULING", "审签复算缺少原骰稿，请恢复隔离工作区");
-    const record = { schemaVersion: 1 as const, contest: contest.data, table, ...(fixed ?? { roll: draw() }),
+    const selectedRoll = fixed ?? draw(contest.data,table);
+    const record = { schemaVersion: 1 as const, contest: contest.data, table, ...(typeof selectedRoll==='number'?{roll:selectedRoll}:selectedRoll),
       ...(origin ? { origin } : {}), ...(ruling ? { ruling } : {}), ...(parameter ? { parameterSource: parameter } : {}) };
     const saved = parseR2DiceDraft({ ...record, digest: digestOf(record) });
     writeJsonAtomic(path, saved);

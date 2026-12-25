@@ -25,7 +25,9 @@ export class WorkStore {
   readonly saveDir: string;
   private readonly workspaceRoot?: string;
 
-  constructor(saveDir: string, options: { workspaceRoot?: string } = {}) {
+  private readonly authorityRoot?:string;
+  constructor(saveDir: string, options: { workspaceRoot?: string; authorityRoot?:string } = {}) {
+    this.authorityRoot=options.authorityRoot;
     this.saveDir = resolve(saveDir);
     if (options.workspaceRoot) this.workspaceRoot = resolve(options.workspaceRoot);
   }
@@ -38,7 +40,7 @@ export class WorkStore {
   }
 
   get campaignPath(): string {
-    return join(this.saveDir, "work", "campaign.json");
+    return join(this.authorityRoot ?? this.saveDir, "work", "campaign.json");
   }
 
   roundPath(openingHour: number): string {
@@ -83,6 +85,7 @@ export class WorkStore {
   }
 
   writeCampaign(file: CampaignWorkFile): void {
+    if(this.authorityRoot) throw Error('BRANCH_AUTHORITY_READ_ONLY');
     mkdirSync(join(this.saveDir, "work"), { recursive: true });
     if (!Array.isArray(file.memories)) file.memories = [];
     // 首次调用仍返回新凭据，收据和后续重试只保留任职信息。

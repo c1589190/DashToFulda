@@ -10,6 +10,7 @@ import { TheaterAtlas } from '../terrain/atlas.js';
 import { TerrainRaster } from "../terrain/raster.js";
 import type { DecisionRuntimeService } from "../runtime/service.js";
 import type { Principal } from "../runtime/types.js";
+import { diceRequest } from './dice.js';
 import { handleRuntimeApi } from "../runtime/http-api.js";
 
 export interface ViewerServerOptions {
@@ -94,6 +95,8 @@ const STATIC_FILES: Record<string, { file: string; contentType: string }> = {
   "/layers.json": { file: "layers.json", contentType: "application/json" },
   "/counter-index.js": { file: "counter-index.js", contentType: "text/javascript; charset=utf-8" },
   "/cartography.js": { file: "cartography.js", contentType: "text/javascript; charset=utf-8" },
+  '/dice.js': {file:'dice.js',contentType:'text/javascript; charset=utf-8'},
+  '/dice.css': {file:'dice.css',contentType:'text/css; charset=utf-8'},
   "/app.js": { file: "app.js", contentType: "text/javascript; charset=utf-8" },
   "/style.css": { file: "style.css", contentType: "text/css; charset=utf-8" },
 };
@@ -172,6 +175,15 @@ export function createViewerServer(options: ViewerServerOptions, server = create
     const method = req.method ?? "GET";
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     const pathname = url.pathname;
+    if(pathname==='/api/interactive-dice') {
+      const host=localReviewer(req,true);
+      if(!host || !options.runtime || options.readOnly){sendJson(res,403,{errorCode:'HOST_REQUIRED'});return;}
+      void diceRequest(req,options.runtime,host).then(result=>sendJson(res,200,result),err=>{
+        const code=err?.code??err?.message;
+        sendJson(res,409,{errorCode:typeof code==='string'&&/^[A-Z_0-9]{2,64}$/.test(code)?code:'DICE_REQUEST_FAILED'});
+      });
+      return;
+    }
     if (options.runtime && pathname.startsWith("/api/runtime/")) {
       if (options.readOnly && (method !== 'GET' || pathname.startsWith('/api/runtime/timeline/') || pathname.startsWith('/api/runtime/operations/'))) {
         sendJson(res, method === 'GET' ? 403 : 405, { errorCode: 'READ_ONLY', message: '请在正式主持工作台管理时间线' });

@@ -12,6 +12,7 @@ import {
   type LegacyUnitLike,
 } from "./types.js";
 import {
+  effectiveDeploymentForNode,
   ensureDeploymentDocument,
   findDeploymentEntity,
   resolveDeployments,
@@ -23,6 +24,9 @@ import type { EquipmentCatalog } from "../formations/equipment.js";
 import { assertSplitConservesLoss } from "./accounting.js";
 import { validateOperationalConsistency } from "./consistency.js";
 import { actionGateForNode } from "../reforger/guards.js";
+import { deploymentStrength } from "./strength.js";
+import { readinessSecond, ReadinessError, type CarryingCapacity } from "../readiness/model.js";
+import { mergeDeploymentReadiness, requireReadinessCheckpoint, splitDeploymentReadiness } from "../readiness/formation.js";
 
 export interface DeployNodeInput {
   id?: string;
@@ -33,12 +37,15 @@ export interface DeployNodeInput {
   hq?: HeadquartersInfo;
   side?: Side;
   metadata?: Record<string, unknown>;
+  carryingCapacity?: CarryingCapacity;
 }
 
 export interface DeployNodeOptions {
   logger?: Logger;
   catalog?: EquipmentCatalog;
   validateConsistency?: boolean;
+  readinessAtSecond?: number;
+  reattachmentBasis?: string;
 }
 
 function assertReforgerDeployGate(state: DeploymentStateView & { hour?: number }, nodeId: string): void {
@@ -129,6 +136,15 @@ export function deployFormationNode<T extends DeploymentStateView & { formations
       ...(input.metadata ? { metadata: structuredClone(input.metadata) } : {}),
       source: "explicit",
     };
+    const parent = effectiveDeploymentForNode(state.formations, doc, node.id)?.deployment;
+    if (parent?.readiness) {
+      if (!input.carryingCapacity) throw new ReadinessError("NEEDS_RULING", "分遣须明确划拨的携行容量");
+      const split = splitDeploymentReadiness(parent.readiness, input.carryingCapacity, options.readinessAtSecond ?? readinessSecond(state.hour ?? 0));
+      parent.readiness = split.parent;
+      entity.readiness = split.child;
+    } else if (input.carryingCapacity) {
+      throw new ReadinessError("NEEDS_RULING", "缺少母部署携行库存，不能凭容量创建储备");
+    }
     doc.entities.push(entity);
     validateDeployments(state.formations, doc, logger);
     const next = syncUnitProjection(
@@ -153,7 +169,7 @@ export function deployFormationNode<T extends DeploymentStateView & { formations
     });
     return next as T;
   } catch (error) {
-    if (error instanceof DeploymentError) {
+    if (error instanceof DeploymentError || error instanceof ReadinessError) {
       logger?.warn("deployment.validation_failed", {
         operation: "deployment",
         result: "failed",
@@ -192,6 +208,24 @@ export function reattachFormation<T extends DeploymentStateView & { formations: 
       ...doc,
       entities: doc.entities.filter((item) => item.id !== entity.id),
     };
+    const parent = effectiveDeploymentForNode(state.formations, nextDoc, entity.formationNodeId)?.deployment;
+    if (entity.metadata?.groundGroup) {
+      const {r2PendingWithdrawals:pending,r2GroundContacts:contacts}=state as Pick<import('../model/campaign.js').CampaignState,'r2PendingWithdrawals'|'r2GroundContacts'>;
+      if(contacts?.some(p=>p.red===entity.id || p.blue===entity.id)) throw new ReadinessError('NEEDS_RULING','GROUND_REATTACHMENT_CONFLICT');
+      if (!parent || !options.reattachmentBasis?.trim() || entity.metadata.groundSource!==parent.id ||
+          parent.location.lon!==entity.location.lon || parent.location.lat!==entity.location.lat ||
+          pending?.some(task=>task.deploymentId===entity.id || task.deploymentId===parent.id)) {
+        throw new ReadinessError('NEEDS_RULING','GROUND_REATTACHMENT_CONFLICT');
+      }
+    }
+    if (entity.readiness || parent?.readiness) {
+      if (!entity.readiness || !parent?.readiness) throw new ReadinessError("NEEDS_RULING", "归建双方须有明确的部署战备余额");
+      const parentPeople = deploymentStrength(state, parent.id, options).personnel;
+      const childPeople = deploymentStrength(state, entity.id, options).personnel;
+      if (!parentPeople.complete || !childPeople.complete) throw new ReadinessError("NEEDS_RULING", "归建双方人员余额须完整");
+      parent.readiness = mergeDeploymentReadiness(parent.readiness, entity.readiness,
+        options.readinessAtSecond ?? readinessSecond(state.hour ?? 0), { parent: parentPeople.total, child: childPeople.total });
+    }
     const units = { ...(state.units ?? {}) };
     delete units[entity.id];
     const next = syncUnitProjection(
@@ -213,7 +247,7 @@ export function reattachFormation<T extends DeploymentStateView & { formations: 
     });
     return next as T;
   } catch (error) {
-    if (error instanceof DeploymentError) {
+    if (error instanceof DeploymentError || error instanceof ReadinessError) {
       logger?.warn("deployment.validation_failed", {
         operation: "deployment",
         result: "failed",
@@ -236,6 +270,10 @@ export function moveDeployment<T extends DeploymentStateView & { formations: For
   const entity = findDeploymentEntity(doc, deploymentIdOrNodeId);
   if (!entity) throw new DeploymentError("UNKNOWN_DEPLOYMENT", `部署实体不存在：${deploymentIdOrNodeId}`);
   assertReforgerDeployGate(state, entity.formationNodeId);
+  if (entity.readiness && (entity.location.lat !== location.lat || entity.location.lon !== location.lon)) {
+    requireReadinessCheckpoint(entity.readiness, options.readinessAtSecond ?? readinessSecond(state.hour ?? 0));
+    delete entity.readiness.route;
+  }
   entity.location = { ...location };
   validateDeployments(state.formations, doc, options.logger);
   const next = syncUnitProjection(

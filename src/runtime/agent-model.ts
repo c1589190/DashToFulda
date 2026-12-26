@@ -46,6 +46,7 @@ export interface SeatModelContext {
   chat: ChatContextView;
   memory: AgentModelMemory;
   modelName?: string;
+  signal?: AbortSignal;
   onUsage?: (tokens: number) => void;
 }
 

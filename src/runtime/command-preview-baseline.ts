@@ -17,6 +17,7 @@ export interface PreviewBaseline {
 }
 
 function rulesFields(state: CampaignState) {
+  if (state.combatRules) return { rulesVersion: state.combatRules.version, rulesDigest: state.combatRules.digest };
   const rulesVersion = state.r1?.rulesVersion ?? "R1";
   const rulesDigest = state.r1?.rulesDigest ?? rulesVersion;
   return { rulesVersion, rulesDigest };

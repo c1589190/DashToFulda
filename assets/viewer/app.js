@@ -1,10 +1,13 @@
 import { installIntel } from './intel.js';
 import { seatName, sideName } from './intel-detail.js';
+import { battleMap, eventsFor, battleCount } from './battle-map.js';
+import { frontView } from './battle-front.js';
+const branch = new URLSearchParams(location.search).get('branch');
 import { battleUnits } from "./battles.js";
 import { workspace } from "./workspace.js";
 import { inspectTerrain } from './atlas.js';
 import { national } from "./overview.js";
-import { shortName } from "./cartography.js";
+import { shortName, seatStyle } from "./cartography.js";
 import { installCommandReview, readWorkbenchToken } from "./command-review.js";
 const el = (id) => document.getElementById(id);
 const canvas = el("map"),
@@ -26,7 +29,7 @@ const make = (tag, text) => {
   element.textContent = text;
   return element;
 };
-let map,
+let map, battleLayer, intel,
   windows,
   reviewPanel,
   reviewController,
@@ -35,6 +38,7 @@ let map,
   node,
   selected,
   battleSite,
+  beforeBattle,
   zoom = 1,
   offsetX = 0,
   offsetY = 0;
@@ -91,6 +95,24 @@ function center(item) {
   const [x, y] = map.xy(item.location);
   offsetX = (fullWidth / 2 - x) * ratio * zoom;
   offsetY = (fullHeight / 2 - y) * ratio * zoom;
+  fit();
+}
+function locateBattle(event, detail=false) {
+  beforeBattle ??= { zoom, offsetX, offsetY };
+  battleSite = event.site && { site:event.site, units:battleUnits(node,event) };
+  const front=event.review?.front;
+  if (front?.disks.length) {
+    const view=frontView(front,stage,event.desk ?? el('battle-map'),map,detail && event.site);
+    zoom=view.zoom;offsetX=view.x;offsetY=view.y;
+    fit();
+  } else if (event.site) center({location:event.site});
+  else redraw();
+}
+function clearBattle() {
+  if (!beforeBattle) return;
+  ({zoom,offsetX,offsetY}=beforeBattle);
+  beforeBattle=undefined;
+  battleSite=null;
   fit();
 }
 function focusOn(item, move) {
@@ -171,22 +193,38 @@ function render(index) {
   previewState = null;
   if (battleSite) el("terrain-query").textContent = "点选地图查看高程与坡度";
   battleSite = null;
+  if(beforeBattle) {
+    ({zoom,offsetX,offsetY}=beforeBattle);
+    beforeBattle=undefined;
+  }
   node = projection.nodes[index];
-  reviewController?.changeNode(node.hour, index === projection.nodes.length - 1);
+  battleLayer.update(node);
+  intel.changeNode(node.kind === 'recon');
+  const reconButton = el('map-recon');
+  if (reconButton) {
+    const next = projection.nodes[index + 1];
+    const target = next?.kind === 'recon' ? index + 1 : projection.nodes.findLastIndex((n,i) => i <= index && n.kind === 'recon');
+    reconButton.hidden = target < 0;
+    if (target >= 0) {
+      reconButton.textContent = `${projection.nodes[target].label} 侦察回执`;
+      reconButton.onclick = () => render(target);
+    }
+  }
+  reviewController?.changeNode(node.openingHour ?? node.hour, index === projection.nodes.length - 1, node.kind === 'recon');
   const { units, airbases } = node.state,
     objects = [...units, ...airbases];
   const get = (id) => objects.find((item) => item.id === id);
   const latest = index === projection.nodes.length - 1;
   el("latest").hidden = latest;
-  el("mode").textContent = latest ? "当前战局" : `历史复盘 · ${node.label}`;
+  const liveBranch=el('mode').dataset.liveBranch;
+  el("mode").textContent = liveBranch ? `试验分支 · ${liveBranch}` : branch ? `分支复盘 · ${node.label}` : latest ? "当前战局" : `历史复盘 · ${node.label}`;
   el("round").textContent = node.trace
-    ? `第 ${index} 轮已发布 · H+${node.trace.from} → ${node.label}`
-    : index
-      ? "阶段记录不完整"
-      : "战役开局";
+    ? `第 ${projection.nodes.slice(0, index + 1).filter(n => n.kind === 'commit').length} 轮${branch?'分支结果':'已发布'} · H+${node.trace.from} → ${node.label}`
+    : node.kind === 'recon' ? '侦察已发布 · 查看敌情、报告与侦察覆盖' : node.kind === 'correction' ? '同刻更正 · 时钟未推进' : index ? '阶段记录不完整' : '战役开局';
   el("selected-time").textContent = node.label;
-  [...el("timeline").children].forEach((button, i) => {
+  el('timeline').querySelectorAll('button[data-hour]').forEach((button, i) => {
     button.classList.toggle("active", i === index);
+    if (i === index) button.scrollIntoView({ inline: 'nearest', block: 'nearest' });
     button.setAttribute("aria-current", i === index ? "step" : "false");
   });
   el("prev").disabled = !index;
@@ -207,7 +245,7 @@ function render(index) {
       row(list, u, equipment(u.equipment), `人员 ${u.personnel}`);
   }
   if (!changes) {
-    group(diff, "H+0 初始态");
+    group(diff, `H+${node.hour} 初始态`);
     diff.append(make("p", `${units.length} 支部队 · ${airbases.length} 座机场`));
     for (const a of airbases) row(diff, a, coords(a.location), airStatus(a));
   } else {
@@ -230,11 +268,9 @@ function render(index) {
   el("find-unit").oninput();
   windows.update(node);
   notifySelection();
-  const v = node.state.victory;
-  el("verdict").hidden = !v;
-  if (v)
-    el("verdict").textContent =
-      `H+${v.hour} 越境 · ${{ red: "红方胜利", blue: "蓝方胜利", draw: "平局" }[v.winner]}`;
+  if (node.kind === 'recon') {
+    diff.replaceChildren(make('p', '本节点显示期初部署。打开命令审阅，点预演查看侦察覆盖及回执。'));
+  }
   redraw();
 }
 function showPanel(id) {
@@ -251,7 +287,7 @@ function showPanel(id) {
 function notifySelection() {
   const unit = node.state.units.find((u) => u.id === selected);
   window.dispatchEvent(
-    new CustomEvent("campaign:selection", { detail: { hour: node.hour, nodeId: unit?.formation.nodeId ?? null } }),
+    new CustomEvent("campaign:selection", { detail: { hour: node.hour, timelineNodeId: node.nodeId, nodeId: unit?.formation.nodeId ?? null } }),
   );
 }
 function controls() {
@@ -272,6 +308,11 @@ function controls() {
     focusOn,
     projection.nodes,
     (battle) => {
+      if (battle.review?.front) {
+        el('journal').querySelector('.heading button').click();
+        battleLayer.show(battle);
+        return;
+      }
       focusOn(null);
       if (!layers.units) el("units").click();
       showPanel();
@@ -316,6 +357,7 @@ function controls() {
     ["towns", "地名", "#e5ddbd"],
     ["airports", "机场", "#e3c179"],
     ["units", "兵牌", "#ce8074"],
+    ["battles", "战斗", "#efcf8d"],
     ["reforger", "预置库", "#d4a017"],
     ...(map.atlas ? [
       ['forest', '森林', '#439562'], ['built', '建成区', '#967c85'], ['rail', '铁路', '#a397ae'],
@@ -341,11 +383,16 @@ function controls() {
     el("layer-switch").setAttribute("aria-expanded", !el("toggles").hidden);
   };
   document.querySelector('.track').hidden = projection.nodes.length < 2;
+  let roundNumber = 0;
   projection.nodes.forEach((n, i) => {
-    const b = make("button", n.label);
+    const b = make('button', n.label);
     b.dataset.hour = n.hour;
-    b.append(make("small", i ? `第 ${i} 轮` : "开局"));
+    if (n.nodeId) b.dataset.timelineNode = n.nodeId;
+    if (n.kind === 'recon') b.append(' 侦察');
+    else b.append(make('small', n.kind === 'correction' ? `更正 · ${n.nodeId.slice(-5)}` : i ? `第 ${++roundNumber} 轮` : '开局'));
     b.onclick = () => render(i);
+    const total = battleCount(eventsFor(n));
+    if (total) b.append(make('small', `⚔ ${total}`));
     el("timeline").append(b);
   });
   el("prev").onclick = () => render(projection.nodes.indexOf(node) - 1);
@@ -384,7 +431,10 @@ function controls() {
   canvas.onpointermove = (e) => {
     if (!drag) {
       const rect = canvas.getBoundingClientRect();
-      highlight(map.hit(e.clientX - rect.left, e.clientY - rect.top)?.[0]);
+      const x=e.clientX-rect.left, y=e.clientY-rect.top;
+      const marker=battleLayer.marker(x,y);
+      highlight(marker ? {id:`battle:${marker.x}:${marker.y}`, name:marker.items.length>1 ? `查看 ${marker.items.length} 条接战记录` :
+        marker.items[0].contact ? '查看未交火接触面' : '查看战斗详情'} : map.hit(x,y)?.[0]);
       return;
     }
     const dx = e.clientX - drag[0],
@@ -404,24 +454,47 @@ function controls() {
     const r = canvas.getBoundingClientRect(),
       x = e.clientX - r.x,
       y = e.clientY - r.y;
+    if (battleLayer.hit(x, y)) return;
     const items = map.hit(x, y);
-    if (items?.length > 1) {
+    if (battleLayer.focus?.review?.front) {
+      battleLayer.selectSource(items?.[0]?.id);
+      redraw();
+      return;
+    }
+    if (items?.length && !items[0].status && canvas.dataset.detail==='side' && !battleSite) {
+      changeZoom(2.25/zoom, x-r.width/2, y-r.height/2);
+    } else if (items?.length > 1) {
       focusOn(null);
       windows.stack(items);
     } else focusOn(items?.[0]);
     void inspectTerrain(el('terrain-query'), map, projection.terrain.grid, x, y);
   };
-  new ResizeObserver(fit).observe(stage);
+  new ResizeObserver(()=>{
+    const event=battleLayer.focus;
+    if(event?.review?.front) locateBattle(event);
+    else fit();
+  }).observe(stage);
   fit();
 }
 async function get(path) {
-  const res = await fetch(path);
+  const res = await fetch(path,branch && path.startsWith('/api/projection') ? {headers:{'x-fulda-workbench':'local'}} : undefined);
   if (!res.ok) throw Error("无法读取复盘数据，请检查演示存档与地图文件");
   return res.json();
 }
 
 async function init() {
-  const [data, vectors] = await Promise.all([get('/api/projection'), get('/layers.json')]);
+  const [data, vectors] = await Promise.all([get('/api/projection'+(branch?`?branch=${encodeURIComponent(branch)}`:'')), get('/layers.json')]);
+  if (branch) {
+    const back = make('button','返回正式线'); back.id='back-formal'; back.title=`分支：${branch}`;
+    back.onclick=()=>location.assign(location.pathname); el('intel-toggle').before(back);
+  }
+  // 侦察生效点不是正式提交，复用期初部署，不能带入轮末战果或更正节点身份。
+  data.nodes = data.nodes.flatMap((n, i, nodes) => {
+    const hour = n.trace?.reconHour, previous = nodes[i - 1];
+    if (!previous || !(hour > previous.hour && hour < n.hour) || n.trace.from !== previous.hour) return [n];
+    return [{ kind: 'recon', label: `H+${hour}`, hour, openingHour: previous.hour,
+      state: previous.state, changesFromPrevious: null }, n];
+  });
   projection = data;
   if (
     ["originPixelX", "originPixelY", "worldPixels", "width", "height"].some(
@@ -429,15 +502,57 @@ async function init() {
     )
   )
     throw Error("地图图层范围与地形不一致");
-  map = await national(canvas, data.terrain.grid, vectors, paintMap);
+  const palette=data.counterColors ?? {};
+  const legend=make('details'); legend.id='counter-key';
+  legend.append(make('summary','兵牌图例'), make('small','远景数字为各阵营可见单位数，含总部。点击数字展开。'));
+  const seen=new Set();
+  for(const n of data.nodes) for(const u of n.state.units){
+    const seat=u.formation?.seat, key=seat ?? u.side;
+    if(seen.has(key)||u.hidden||u.visible===false)continue;
+    seen.add(key);
+    const {color,ink,label}=seatStyle(seat,u.side,palette);
+    const chip=make('span',label); chip.style.backgroundColor=color;chip.style.color=ink;legend.append(chip);
+  }
+  stage.append(legend);
+  battleLayer = battleMap(stage, locateBattle, clearBattle, unit=>windows.inspect(unit));
+  const recons = data.nodes.flatMap((n,index) => n.kind === 'recon' ? [{ hour:n.hour, opening:n.openingHour,
+    commit:data.nodes[index+1].nodeId, closing:data.nodes[index+1].hour, open:()=>render(index) }] : []);
+  if (recons.length) {
+    const button = make('button', '侦察回执');
+    button.id = 'map-recon';
+    el('battle-count').before(button);
+  }
+  const totals = data.nodes.map(n => battleCount(eventsFor(n)));
+  const total = totals.reduce((a,b)=>a+b,0);
+  const summary = make('button', `全局 ${total} 场`);
+  summary.id = 'battle-total';
+  summary.disabled = total === 0;
+  summary.title = '跳至最近一次有战斗的节点';
+  summary.onclick = () => {
+    render(totals.findLastIndex(count => count > 0));
+    el('battle-count').click();
+  };
+  el('battle-count').after(summary);
+  map = await national(canvas, data.terrain.grid, vectors, paintMap, {palette, battles: battleLayer});
   if (!map.atlas) el('terrain-query').textContent = '未安装战区包 · 仅富尔达样例可点查';
   const south = data.nodes[0].state.units.some(u => u.id === 'blue-south-hq');
-  installIntel(data.terrain.grid, vectors, () => node.hour, south);
+  intel = installIntel(data.terrain.grid, vectors, () => node.kind === 'recon' ? `${node.openingHour}-recon` : String(node.hour), south, branch);
   controls();
-  const token = readWorkbenchToken();
-  for (const id of ['review-toggle', 'review-desk-toggle', 'chat-toggle']) {
-    el(id).hidden = !data.commandReview;
+  if (data.timelineDesk) {
+    const { installOperations } = await import('/operations.js');
+    installOperations();
+    const { installTimeline } = await import('/timeline-desk.js');
+    installTimeline(data.campaignId, location => {
+      center({ location });
+      fit();
+    }, (id, hour) => {
+      const i = projection.nodes.findIndex(item => item.nodeId ? item.nodeId === id : item.hour === hour);
+      if (i >= 0) render(i);
+    }, recons);
   }
+  const token = readWorkbenchToken();
+  el('review-toggle').hidden = !data.commandReview;
+  for (const id of ['review-desk-toggle', 'chat-toggle']) el(id).hidden = !data.timelineDesk;
   if (reviewPanel && data.commandReview) {
     reviewController = installCommandReview({
       campaignId: data.campaignId,
@@ -470,6 +585,7 @@ async function init() {
       ...reviewPanel,
       token,
       onPreview: (preview) => {
+        intel.changeNode(false);
         previewState = preview;
         redraw();
       },
@@ -479,8 +595,33 @@ async function init() {
       },
     });
   }
-  render(data.nodes.length - 1);
+  const selectedNode = new URLSearchParams(location.search).get('node');
+  const requestedIndex = branch && selectedNode ? data.nodes.findIndex(n=>n.nodeId===selectedNode) : -1;
+  render(requestedIndex<0 ? data.nodes.length-1 : requestedIndex);
   el("current-time").textContent = data.currentLabel;
+  if (data.timelineDesk && !branch) {
+    const {installDice}=await import('/dice.js');
+    installDice((event,desk,detail)=>{
+      if(!event?.map) battleLayer.preview(null);
+      if (!event) {battleSite=null;fit();return;}
+      if (node!==projection.nodes.at(-1)) render(projection.nodes.length-1);
+      if (event.map) {
+        showPanel();
+        const preview={desk,site:event.map.site,review:{front:event.map.front,forces:event.forces}};
+        battleLayer.preview(preview);
+        locateBattle(preview,detail);
+        return;
+      }
+      const units=event.forces.map(f=>{
+        const u=node.state.units.find(row=>row.id===f.id);
+        return u && {...u,location:f.position};
+      }).filter(Boolean);
+      const midpoint=key=>event.forces.reduce((sum,f)=>sum+f.position[key],0)/event.forces.length;
+      const site={lon:midpoint('lon'),lat:midpoint('lat')};
+      battleSite={site,units};
+      center({location:site});
+    },id=>projection.nodes.at(-1).state.units.find(u=>u.id===id && !u.hidden && u.visible!==false)?.name);
+  }
   el("loading").hidden = true;
 }
 init().catch((e) => {

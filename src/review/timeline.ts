@@ -1,6 +1,7 @@
 import type { AirbaseState, AirbaseStatus, CampaignState } from "../model/campaign.js";
 import type { GeoPoint, Side } from "../model/types.js";
-import { loadPublishedChain } from "../storage/campaign-store.js";
+import { loadPublishedChain, parseRoundHistory, readCurrentPointer } from "../storage/campaign-store.js";
+import { branchLineage, nodeStateForView, readTimelineView } from "../timeline/store.js";
 import { reinforcementOverview } from '../simulation/reinforcement-entry.js';
 import { publicReforgerSites } from '../reforger/projection.js';
 
@@ -82,8 +83,10 @@ export interface TimelineNode {
   trace?: ReturnType<typeof projectTrace>;
   hour: number;
   label: string;
-  kind: "opening" | "commit";
+  kind: "opening" | "commit" | "correction";
   digest?: string;
+  nodeId?: string;
+  parentId?: string | null;
   state: PublicState;
   changesFromPrevious: NodeChanges | null;
 }
@@ -247,7 +250,46 @@ function normalizeAirbase(airbase: AirbaseState): AirbaseState {
   return { ...airbase, location: airbase.location && { ...airbase.location } };
 }
 
-export function buildTimeline(saveDir: string): Timeline {
+export function buildTimeline(saveDir: string, refereeReview = false, branchId?: string): Timeline {
+  const pointer = readCurrentPointer(saveDir);
+  if (branchId && (!refereeReview || pointer.schemaVersion !== 2)) throw Error('BRANCH_UNAVAILABLE');
+  if (pointer.schemaVersion === 2) {
+    const view = readTimelineView(saveDir);
+    const nodes: TimelineNode[] = [];
+    const branch = branchId ? view.branches.get(branchId) : view.formalBranch;
+    if (!branch) throw Error('BRANCH_UNAVAILABLE');
+    for (const item of branchLineage(view, branch)) {
+      const state = projectPublicState(nodeStateForView(saveDir, view, item));
+      const history = item.historyRef ? parseRoundHistory(saveDir, item.historyRef) : undefined;
+      nodes.push({
+        hour: state.hour,
+        label:
+          item.kind === "correction"
+            ? `${formatHour(item.hour)} 修正`
+            : item.label ?? formatHour(state.hour),
+        kind: item.kind === "opening" ? "opening" : item.kind === "correction" ? "correction" : "commit",
+        ...(history ? { trace: projectTrace(history, refereeReview) } : {}),
+        digest: history?.digest ?? item.stateDigest,
+        nodeId: item.nodeId,
+        parentId: item.parentId,
+        state,
+        changesFromPrevious: null,
+      });
+    }
+    for (let index = 1; index < nodes.length; index += 1) {
+      const previous = nodes[index - 1];
+      const current = nodes[index];
+      if (previous && current) {
+        current.changesFromPrevious = computeNodeChanges(previous.state, current.state);
+      }
+    }
+    return {
+      campaignId: pointer.campaignId,
+      currentHour: pointer.hour,
+      currentLabel: formatHour(pointer.hour),
+      nodes,
+    };
+  }
   const chain = loadPublishedChain(saveDir);
   const nodes: TimelineNode[] = [];
   const openingState = projectPublicState(chain.openingState);
@@ -264,7 +306,7 @@ export function buildTimeline(saveDir: string): Timeline {
       hour: state.hour,
       label: formatHour(state.hour),
       kind: "commit",
-      trace: projectTrace(round.history),
+      trace: projectTrace(round.history, refereeReview),
       digest: round.history.digest,
       state,
       changesFromPrevious: null,

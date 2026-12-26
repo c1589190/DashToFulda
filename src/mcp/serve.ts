@@ -3,9 +3,8 @@ import { agentJobs } from "../runtime/agent-jobs.js";
 import { createOpenAiCompatibleModel, loadSeatAgentConfigs } from "../runtime/agent-config.js";
 import { createOpenAiCompatibleTranslationModel } from "../runtime/command-translation.js";
 import { createOpenAiCompatibleAssessmentModel } from "../runtime/command-assessment.js";
-import { join, resolve } from "node:path";
-import { Logger } from "../logging/logger.js";
-import { RotatingFileSink } from "../logging/file-sink.js";
+import { resolve } from "node:path";
+import { runtimeLogger } from '../logging/runtime.js';
 import { ensureDecisionRuntimeHost, openDecisionRuntime } from "../runtime/service.js";
 import { createDecisionMcpServer } from "./server.js";
 import { listenMcpHttpServer } from "./http.js";
@@ -39,7 +38,7 @@ function parseArgs(argv: string[]): ServeCliOptions & { help?: boolean } {
     else if (!arg.startsWith("--") && !output.saveDir) output.saveDir = arg;
     else throw new Error(`未知参数：${arg}`);
   }
-  const config = readStartup();
+  const config = readStartup(process.env.DASHTOFULDA_CONFIG ?? 'config/central.json');
   output.logDir ??= config.logDir;
   if (!output.saveDir) output.saveDir = process.env.DASHTOFULDA_SAVE || config.saveDir;
   if (!output.token) output.token = process.env.DASHTOFULDA_TOKEN;
@@ -51,15 +50,6 @@ function parseArgs(argv: string[]): ServeCliOptions & { help?: boolean } {
   }
   if (!Number.isFinite(output.port)) throw new Error("端口无效");
   return output as ServeCliOptions & { help?: boolean };
-}
-
-function makeLogger(saveDir: string, logDir?: string): Logger {
-  const dir = resolve(logDir ?? join(process.cwd(), ".runtime", "logs"));
-  const sink = new RotatingFileSink({ dir, baseName: "mcp" });
-  return new Logger({
-    sink,
-    level: process.env.DASHTOFULDA_LOG_DEBUG === "1" ? "debug" : "info",
-  });
 }
 
 function usage(): string {
@@ -78,7 +68,7 @@ export async function serveCli(argv: string[]): Promise<void> {
     return;
   }
   const saveDir = resolve(options.saveDir);
-  const logger = makeLogger(saveDir, options.logDir);
+  const logger = runtimeLogger(options.logDir ?? '.runtime/logs', 'mcp');
   const hostToken = options.hostToken?.trim();
   let service = openDecisionRuntime({ saveDir, logger });
   if (!service.store.exists()) {

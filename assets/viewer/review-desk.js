@@ -1,7 +1,8 @@
 import {add, showHistory, showIssues, stageTitle, intensityName, intensityField, showIntensity} from './review-history.js';
+import { showR2Adopted, showR2EffectEditor } from './review-r2-effects.js';
 
 const get = id => document.getElementById('review-'+id);
-const desk = get('desk'), login = get('login'), panel = get('controls'), refresh = get('refresh');
+const desk = get('desk'), panel = get('controls'), refresh = get('refresh');
 const roles = {host:'主持人', reviewer:'独立审查员', judge:'主裁'};
 const regions = {hq:'总参谋部', northag:'北德', fulda:'富尔达', south:'南德'};
 const kinds = {command:'命令', hold:'维持现状', request:'支援申请', transfer:'调拨'};
@@ -17,12 +18,10 @@ function reset() {
   session = view = undefined;
   changed = false;
   busy(false);
-  login.reset();
-  login.hidden = false;
   refresh.hidden = true;
   get('session').textContent = '半自动推演';
   for (const col of [get('red'), get('blue'), panel]) col.replaceChildren();
-  for (const col of [get('red'),get('blue')]) add(col,'p','连接后按权限显示各席原令。');
+  for (const col of [get('red'),get('blue')]) add(col,'p','等待本轮命令。');
   add(panel,'h4','本轮审核流程');
   add(panel,'p','主持人选择主裁和独审员，填写本轮倾向。原令冻结后，独审员先封存预判。');
   add(panel,'p','主裁通过现有推演流程试算，再揭卷复核。争议交主持人处理，真人审核后仍需签署、发布。');
@@ -35,7 +34,7 @@ function busy(active) {
 async function call(client,method,input = {}) {
   const res = await fetch('/api/runtime/call', {
     method:'POST', signal:client.abort.signal, cache:'no-store', redirect:'error',
-    headers:{Authorization:`Bearer ${client.key}`,'Content-Type':'application/json'},
+    headers:{'X-Fulda-Workbench':'local','Content-Type':'application/json'},
     body:JSON.stringify({method,input}),
   });
   const packet = await res.json();
@@ -55,9 +54,18 @@ async function sync(action,values) {
   let submitted = false;
   try {
     if (action) {
-      await call(client, 'review_act', {
-        operationId:crypto.randomUUID(), action, openingHour:view.openingHour, expectedVersion:view.version, ...values,
-      });
+      const request = { operationId:crypto.randomUUID(), openingHour:view.openingHour, expectedVersion:view.version, ...values };
+      if (action === 'r2_adjudication_trial') {
+        const candidate = await call(client, action, request);
+        if (candidate.status !== 'completed') {
+          const current = await call(client,'review_get');
+          if (session === client) {
+            view.version = current.version;
+            message(`未生成可审签候选：${candidate.missing?.join('、') || candidate.errorCode || '需要复核'}`,true);
+          }
+          return;
+        }
+      } else await call(client, 'review_act', { ...request, action });
       submitted = true;
     }
     const result = await call(client,'review_get');
@@ -274,7 +282,6 @@ function render(status) {
   const host = role==='host', reviewer = role==='reviewer', judge = role==='judge' || (host && view.judgeId===view.participantId);
   const frozen = phase==='orders_frozen';
   const checks = [];
-  login.hidden = true;
   refresh.hidden = false;
   get('session').textContent = `${roles[role]}　H+${openingHour} → H+${openingHour+4}　${phaseName[phase] ?? phase} · ${stageTitle(stage)}`;
   const blind = reviewer && stage==='blind' && frozen;
@@ -286,6 +293,8 @@ function render(status) {
   for (const r of revision?.intensityOverrides ?? []) add(panel,'p',`主持人指定　${r.eventId} · ${r.segmentId}　${intensityName(r.level)}`);
   if (view.trialId) showIntensity(panel,view.intensityRows);
   showHistory(panel,view);
+  showR2Adopted(panel,view.candidate?.r2);
+  if (judge && frozen && stage==='revision') showR2EffectEditor(panel,view,values=>sync('r2_adjudication_trial',values),message);
   const events = history.find(h=>h.trialId===view.trialId)?.events ?? [];
   if (stage==='off' && host && ['recon_intake','recon_frozen','orders_intake','orders_frozen'].includes(phase)) return setup();
   if (host && history.length && phase!=='published') revise(history);
@@ -304,14 +313,10 @@ function render(status) {
     else add(panel,'p',({off:'本轮未开启半自动审核。',blind:'等待独审员封存预判。',draft:'请主裁通过原有工作稿流程试算。',revision:'请主裁修订工作稿并重新试算。',ready:'等待主持人确认候选。',approved:'已通过，请按现有流程签署并发布。',paused:'请主持人核查争议并决定重裁。'})[stage] ?? `等待${stageTitle(stage)}。`);
   }
 }
-get('desk-toggle').onclick = () => {reset();desk.showModal();get('token').focus();};
+get('desk-toggle').onclick = () => {
+  reset(); desk.showModal(); session = {abort:new AbortController()}; sync();
+};
 get('close').onclick = () => desk.close();
 desk.onclose = reset;
 desk.oninput = () => { if (view) changed = true; };
 refresh.onclick = () => { if (!changed || confirm('刷新会清空尚未提交的内容，继续？')) sync(); };
-login.onsubmit = e => {
-  e.preventDefault();
-  const key = get('token').value.trim();
-  login.reset();
-  if (key) { session = {key,abort:new AbortController()}; sync(); }
-};

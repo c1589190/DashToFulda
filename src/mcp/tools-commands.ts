@@ -20,6 +20,18 @@ export function registerCommandTools(
   run: ToolRunner,
   service: DecisionRuntimeService,
 ) {
+  const tacticChoice = z.union([z.strictObject({ preset: z.string() }),
+    z.strictObject({ source: jsonObject, sharedWith: z.array(seatSchema).optional() }), z.null()]);
+  const tacticBatch = { seat: seatSchema, nodeIds: z.array(z.string()).min(1).max(50), choice: tacticChoice };
+  server.registerTool("seat_combat_power", { description: "按本席实际指挥范围查询部署六维战力及缺报代码。", inputSchema: { seat: seatSchema, deploymentId: z.string() } },
+    async args => run(principal => service.getSeatCombatPower(principal, args as never)));
+  server.registerTool("command_tactic_catalog", { description: "在任席位查看所辖部队的战术继承与可编辑卡片。", inputSchema: { seat: seatSchema } },
+    async args => run(principal => service.getCommandTactics(principal, args as never)));
+  server.registerTool("command_tactic_preview", { description: "验证批量战术选择并返回投入口径、标价和编译错误。", inputSchema: tacticBatch },
+    async args => run(principal => service.previewCommandTactics(principal, args as never)));
+  server.registerTool("command_tactic_set_batch", { description: "写入本席战术批次；choice=null 恢复自动继承。", inputSchema: {
+    ...tacticBatch, operationId: z.string(), expectedVersion: z.number().int().positive(),
+  } }, async args => run(principal => service.setCommandTacticBatch(principal, args as never)));
   server.registerTool(
     "command_intent_submit",
     {

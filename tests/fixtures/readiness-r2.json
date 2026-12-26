@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "version": "R2",
+  "synthetic": true,
+  "rules": {
+    "version": "R2",
+    "readiness": {
+      "schemaVersion": 1,
+      "basis": "路线图 E–G 合成游戏试推；详细账单位为抽象库存，不采用历史或实地数据",
+      "supply": {
+        "detailed": {
+          "demand": {
+            "hold": { "fuel": 0, "ammunition": 0, "general": 1 },
+            "move": { "fuel": 1, "ammunition": 0, "general": 1 },
+            "engage": { "fuel": 0.5, "ammunition": 1, "general": 1 }
+          },
+          "refill": { "fuel": 1, "ammunition": 1, "general": 1 }
+        }
+      }
+    }
+  }
+}

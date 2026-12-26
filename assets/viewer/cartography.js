@@ -29,8 +29,10 @@ function layout(groups, w, h, point, reserved = [], counterScale = 1) {
     g.scale = u.status || u.posterCode ? 1 : counterScale;
     g.ax = g.x;
     g.ay = g.y;
-    const variants = u.status
-      ? [[9, 9]]
+    // 单场接战使用有名称的独立兵牌，不能因避让退化成无番号的符号。
+    const variants = g.caption
+      ? [[Math.min(w < 510 ? 90 : 116, Math.max(66, g.caption.length * 11 + 6)), 52]]
+      : u.status ? [[9, 9]]
       : g.items.length > 1
         ? [[42, 34]]
         : [
@@ -170,7 +172,14 @@ const commandColors = {
   'blue:south': '#a7edaf',
   'blue:fulda': '#102b68',
 };
-const lightSeats = new Set(['red:fulda', 'blue:northag', 'blue:south']);
+export function seatStyle(seat, side, config) {
+  const custom = config?.[seat];
+  const preset = Object.hasOwn(commandColors,seat) ? commandColors[seat] : undefined;
+  const color = /^#[0-9a-f]{6}$/i.test(custom?.color) ? custom.color : preset ?? colors[side] ?? '#cccccc';
+  const [r,g,b] = color.slice(1).match(/../g).map(hex => (parseInt(hex,16)/255)**2.2);
+  const ink = .2126*r+.7152*g+.0722*b > .19 ? '#09141c' : '#ffffff';
+  return {color, ink, label:custom?.label ?? seat ?? `${side} · 未分席`};
+}
 function paint(c, g, selected) {
   const { x, y, items } = g,
     height = g.baseHeight ?? g.height,
@@ -185,21 +194,31 @@ function paint(c, g, selected) {
   c.strokeStyle = "#132532";
   c.lineWidth = 1.45;
   const seat = !u.status ? u.formation?.seat : undefined;
-  const fill = commandColors[seat];
-  const ink = fill && !lightSeats.has(seat) ? '#ffffff' : '#132532';
+  const {color:fill,ink} = seatStyle(seat,u.side,g.palette);
+  if (g.countOnly) {
+    const active = items.some(i=>i.id===selected);
+    c.fillStyle = u.side==='blue' ? '#174f89' : '#912f35';
+    c.strokeStyle = active ? '#ffda64' : '#fff8de'; c.lineWidth = active ? 3 : 1.5;
+    c.beginPath(); c.roundRect(-16,-10,32,20,6); c.fill(); c.stroke();
+    c.fillStyle='#fff'; c.font='bold 14px sans-serif'; c.fillText(String(items.length),0,1,27);
+    c.restore(); return;
+  }
   c.fillStyle = fill ?? colors[u.side];
   if (g.compact) {
     const half = u.posterCode ? 32 : 19;
     c.scale(g.width / (2*half), g.height / 19);
     c.fillRect(.5-half,-9,2*half-1,18);
     c.strokeRect(.5-half,-9,2*half-1,18);
-    if (u.id === selected) {
+    if (items.some(i=>i.id===selected)) {
       c.strokeStyle = '#ffcf48'; c.lineWidth = 2;
       c.strokeRect(-20,-10.5,40,21);
     }
     c.strokeStyle = ink;
     c.fillStyle = ink;
     c.font = 'bold 10px sans-serif';
+    if (items.length>1) {
+      c.font='bold 12px sans-serif'; c.fillText((hq?'HQ ':'×')+items.length,0,1,33); c.restore(); return;
+    }
     const code = u.posterCode ?? u.id.replace(/^(NATO|WP)-/, '');
     const command = u.commandGroup;
     if (!u.posterCode && command && ['hq','proxy'].includes(command.role)) {
@@ -304,18 +323,19 @@ function paint(c, g, selected) {
       c.fillText(u.commandGroup?.code ?? u.id.replace(/^(NATO|WP)-(AIR-)?/,''),0,1,30);
     }
     if (!hq && sym.arm) drawBranch(c,sym.arm,17,10,ink);
-    function caption(t, dy) {
+    function caption(t, dy, width = 64) {
       c.font = "bold 11px sans-serif";
       c.lineWidth = 3;
       c.strokeStyle = "#fffae9";
       c.fillStyle = "#132532";
-      c.strokeText(t, 0, dy, 64);
-      c.fillText(t, 0, dy, 64);
+      c.strokeText(t, 0, dy, width);
+      c.fillText(t, 0, dy, width);
     }
     caption(ranks[sym.echelon] ?? "", -16);
     if (label) {
       const text = u.posterCode ?? sym.label ?? u.id;
-      caption(text.length > 9 ? u.id.replace(/^(NATO|WP)-/,'') : text, 19);
+      if (g.caption) caption(g.caption, 19, g.width / g.scale - 6);
+      else caption(text.length > 9 ? u.id.replace(/^(NATO|WP)-/,'') : text, 19);
     }
     if (stats && Number.isFinite(u.personnel)) caption(`${u.personnel} P`, 33);
   }
@@ -333,6 +353,28 @@ export function hitCounter(groups, x, y) {
     }
   }
   return closest;
+}
+/** 保持兵牌原尺寸和完整名称，不按视野缩成数量标记。 */
+export function layoutNamedCounters(points, w, h, point) {
+  const groups=points.map(({x,y,item})=>({x,y,items:[item],caption:item.name}));
+  layout(groups,w,h,point);
+  const crowded=groups.some((g,i)=>groups.slice(0,i).some(p=>
+    Math.abs(g.x-p.x)<(g.width+p.width)/2 && Math.abs(g.y-p.y)<(g.height+p.height)/2));
+  if (!crowded) return groups;
+  // 同址过密、附近已没有空位时，每张牌独占一格。留出最靠近接触点的一格。
+  const count=groups.length+1;
+  const cols=Math.max(1,Math.min(count,Math.round(Math.sqrt(count*w*.6/h))));
+  const rows=Math.ceil(count/cols), dx=w/cols, dy=h/rows;
+  const slots=Array.from({length:cols*rows},(_,i)=>({x:(i%cols+.5)*dx,y:(Math.floor(i/cols)+.5)*dy}));
+  const take=(x,y)=>{
+    const distance=p=>(p.x-x)**2+(p.y-y)**2;
+    const best=slots.reduce((a,b)=>distance(a)<=distance(b)?a:b);
+    return slots.splice(slots.indexOf(best),1)[0];
+  };
+  if(point) take(...point);
+  const scale=Math.min(1,dx/72,dy/56);
+  for(const g of groups) Object.assign(g,take(g.ax,g.ay),{scale,width:Math.min(g.width*scale,dx*.96),height:52*scale});
+  return groups;
 }
 export function layoutCounters(points, zoom, w, h, battle, expanded = zoom >= 4) {
   const participants = new Set(battle?.units);

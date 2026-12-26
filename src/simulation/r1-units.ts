@@ -80,7 +80,15 @@ function rawProfileOverrides(
   const merged: R1UnitState = {};
   for (const raw of candidates) {
     if (raw && typeof raw === "object") {
-      Object.assign(merged, structuredClone(raw));
+      const candidate = structuredClone(raw) as R1UnitState;
+      if (candidate.currentCombatPower !== undefined) {
+        // 依据必须与同一个输入的覆盖值成对，不从其他候选补齐。
+        candidate.currentCombatPowerBasis = candidate.currentCombatPowerBasis ?? candidate.basis;
+        delete candidate.basis;
+      } else {
+        delete candidate.currentCombatPowerBasis;
+      }
+      Object.assign(merged, candidate);
     }
   }
   return merged;
@@ -93,6 +101,9 @@ function unitOwnOverrides(unit: OperationalUnit): Partial<R1UnitState> {
     raw.initialCombatPower ?? raw.baseCombatPower ?? raw.combatPower;
   if (typeof initial === "number" && Number.isFinite(initial)) {
     output.initialCombatPower = initial;
+  }
+  if (typeof raw.baseCombatPower === "number" && Number.isFinite(raw.baseCombatPower)) {
+    output.baseCombatPower = raw.baseCombatPower;
   }
   if (isMorale(raw.morale)) output.morale = raw.morale;
   if (raw.equipmentWeights && typeof raw.equipmentWeights === "object") {
@@ -113,14 +124,18 @@ export function ensureR1UnitProfile(
   if (!state.r1.units) state.r1.units = {};
   const existing = state.r1.units[unitId] ?? {};
   const overrides = rawProfileOverrides(referee, rules, unitId);
+  // 当轮显式覆盖只参与读取，无论有无依据都不能写入派生缓存。
+  delete overrides.currentCombatPower;
+  delete overrides.currentCombatPowerBasis;
   const own = unitOwnOverrides(unit);
   const merged: R1UnitState = {
     ...existing,
     ...overrides,
     ...Object.fromEntries(
-      Object.entries(own).filter(([key]) => !(key in existing) || existing[key as keyof R1UnitState] === undefined),
+      Object.entries(own).filter(([key]) => existing[key as keyof R1UnitState] === undefined),
     ),
   };
+  if (existing.morale !== undefined) merged.morale = existing.morale;
   if (merged.baselinePersonnel === undefined) {
     merged.baselinePersonnel = unit.personnel;
   }
@@ -138,10 +153,7 @@ export function ensureR1UnitProfile(
   if (merged.baseCombatPower === undefined && merged.initialCombatPower !== undefined) {
     merged.baseCombatPower = merged.initialCombatPower;
   }
-  if (merged.currentCombatPower === undefined && merged.baseCombatPower !== undefined) {
-    merged.currentCombatPower =
-      merged.baseCombatPower * (1 + moraleModifier(rules, merged.morale));
-  }
+  if (merged.currentCombatPower === undefined) refreshR1CombatPower(unit, merged, rules);
   state.r1.units[unitId] = merged;
   return merged;
 }
@@ -223,7 +235,8 @@ export function updateR1CombatPower(
 } {
   const unit = state.units[unitId];
   if (!unit) throw new TrialError("UNKNOWN_UNIT", "summary", `未知单位：${unitId}`);
-  const profile = ensureR1UnitProfile(state, unitId, rules, referee);
+  const totals = weightedStrengthTotals(state, unitId, rules, referee);
+  const profile = state.r1!.units![unitId]!;
   if (profile.initialCombatPower === undefined) {
     throw new TrialError(
       "NEEDS_RULING",
@@ -232,7 +245,6 @@ export function updateR1CombatPower(
       { missing: [`units.${unitId}.initialCombatPower`] },
     );
   }
-  const totals = weightedStrengthTotals(state, unitId, rules, referee);
   if (totals.weightedTotal <= 0) {
     throw new TrialError(
       "NEEDS_RULING",
@@ -248,20 +260,11 @@ export function updateR1CombatPower(
   profile.baseCombatPower = baseCombatPower;
   profile.weightedLossRate = totals.weightedLossRate;
   profile.temporaryModifiers = {
-    ...(profile.temporaryModifiers ?? {}),
+    ...profile.temporaryModifiers,
     morale: moraleModifier(rules, profile.morale ?? "high"),
   };
-  const currentCombatPower = Math.max(
-    0,
-    baseCombatPower *
-      (1 + (profile.temporaryModifiers.morale ?? 0)) *
-      (1 + (profile.temporaryModifiers.supply ?? 0)),
-  );
-  profile.currentCombatPower = currentCombatPower;
-  state.r1!.units![unitId] = profile;
-  const rawUnit = unit as unknown as Record<string, unknown>;
-  rawUnit.baseCombatPower = baseCombatPower;
-  rawUnit.currentCombatPower = currentCombatPower;
+  unit.baseCombatPower = baseCombatPower;
+  const currentCombatPower = refreshR1CombatPower(unit, profile, rules)!;
   return {
     baseCombatPower,
     currentCombatPower,
@@ -271,32 +274,55 @@ export function updateR1CombatPower(
   };
 }
 
-export function currentUnitCombatPower(
-  state: CampaignState,
-  unitId: string,
-  rules: R1Rules,
-  referee?: RefereeInput,
-): number {
-  const profile = ensureR1UnitProfile(state, unitId, rules, referee);
-  if (profile.currentCombatPower !== undefined) return profile.currentCombatPower;
+export function refreshR1CombatPower(
+  unit: OperationalUnit | undefined, profile: R1UnitState, rules: R1Rules,
+): number | undefined {
   const base = profile.baseCombatPower ?? profile.initialCombatPower;
-  if (base === undefined) {
-    throw new TrialError(
-      "NEEDS_RULING",
-      "3B",
-      `单位 ${unitId} 缺少基础战斗力参数`,
-      { missing: [`units.${unitId}.initialCombatPower`] },
-    );
-  }
-  return base * (1 + moraleModifier(rules, profile.morale ?? "high"));
+  if (base === undefined) return undefined;
+  const morale = moraleModifier(rules, profile.morale ?? "high");
+  const current = Math.max(0, base * (1 + morale) * (1 + (profile.temporaryModifiers?.supply ?? 0)));
+  if (profile.temporaryModifiers?.morale !== undefined) profile.temporaryModifiers.morale = morale;
+  profile.currentCombatPower = current;
+  if (unit) unit.currentCombatPower = current;
+  return current;
 }
 
-export function setUnitMorale(
-  state: CampaignState,
-  unitId: string,
-  morale: MoraleLevel,
-  rules: R1Rules,
-): void {
-  const profile = ensureR1UnitProfile(state, unitId, rules);
+export interface R1CombatPowerReading {
+  value: number;
+  overrideSource?: string;
+}
+
+export function currentUnitCombatPower(
+  state: CampaignState, unitId: string, rules: R1Rules, referee?: RefereeInput,
+): R1CombatPowerReading {
+  const profile = ensureR1UnitProfile(state, unitId, rules, referee);
+  const current = refreshR1CombatPower(state.units[unitId], profile, rules);
+  const explicit = rawProfileOverrides(referee, rules, unitId);
+  if (explicit.currentCombatPower !== undefined && explicit.currentCombatPower !== current) {
+    const basis = explicit.currentCombatPowerBasis;
+    if (!Number.isFinite(explicit.currentCombatPower) || explicit.currentCombatPower < 0 ||
+        typeof basis !== "string" || !basis.trim()) {
+      throw new TrialError("NEEDS_RULING", "3B", "单位有效战力覆盖缺少有效数值或依据", {
+        missing: [`units.${unitId}.currentCombatPowerBasis`],
+      });
+    }
+    return { value: explicit.currentCombatPower, overrideSource: `units.${unitId}.currentCombatPower` };
+  }
+  if (current === undefined) {
+    throw new TrialError("NEEDS_RULING", "3B", `单位 ${unitId} 缺少基础战斗力参数`, {
+      missing: [`units.${unitId}.initialCombatPower`],
+    });
+  }
+  return { value: current };
+}
+
+/** 同步士气并失效派生值；不在更正节点以默认规则预先重算。 */
+export function invalidateR1MoralePower(state: CampaignState, unit: OperationalUnit, morale: MoraleLevel): void {
+  unit.morale = morale;
+  delete unit.currentCombatPower;
+  const profile = state.r1?.units?.[unit.id];
+  if (!profile) return;
   profile.morale = morale;
+  delete profile.currentCombatPower;
+  if (profile.temporaryModifiers) delete profile.temporaryModifiers.morale;
 }

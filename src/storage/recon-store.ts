@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, statSync } from "node:fs";
-import { join, resolve, sep } from "node:path";
+import { join, relative, resolve, sep } from "node:path";
 import type { Logger } from "../logging/logger.js";
 import { readJsonFile, writeJsonAtomic } from "./io.js";
+import { resolveWorkspaceRoot } from "./workspace.js";
 import { hydrateState, serializeStateForStorage } from './resources.js';
 import { verifyReconPublication } from "../reconnaissance/sign.js";
 import {
@@ -30,6 +31,8 @@ export interface PublishReconOptions {
   publication: ReconPublication;
   logger?: Logger;
   faultInjector?: (stage: ReconFaultStage) => void;
+  /** 分支等独立工作区根目录；省略时按正式入口解析当前工作区。 */
+  workspaceRoot?: string;
 }
 
 export interface PublishReconOutcome {
@@ -66,8 +69,12 @@ function safeResolve(root: string, relativePath: string): string {
   return target;
 }
 
-function readPointer(saveDir: string, openingHour: number): ReconPointer | null {
-  const path = safeResolve(saveDir, pointerRelativePath(openingHour));
+function workspaceRootFor(saveDir: string, workspaceRoot?: string): string {
+  return workspaceRoot ? resolve(workspaceRoot) : resolveWorkspaceRoot(saveDir);
+}
+
+function readPointer(workspaceRoot: string, openingHour: number): ReconPointer | null {
+  const path = safeResolve(workspaceRoot, pointerRelativePath(openingHour));
   if (!existsSync(path)) return null;
   let raw: Partial<ReconPointer>;
   try {
@@ -90,8 +97,8 @@ function readPointer(saveDir: string, openingHour: number): ReconPointer | null 
   return raw as ReconPointer;
 }
 
-function readNode(saveDir: string, relativePath: string): ReconPublication {
-  const path = safeResolve(saveDir, relativePath);
+function readNode(saveDir: string, workspaceRoot: string, relativePath: string): ReconPublication {
+  const path = safeResolve(workspaceRoot, relativePath);
   if (!existsSync(path)) {
     throw new ReconError("RECON_STORAGE_ERROR", "侦察发布节点不存在");
   }
@@ -122,10 +129,12 @@ function readNode(saveDir: string, relativePath: string): ReconPublication {
 export function loadPublishedRecon(
   saveDir: string,
   openingHour: number,
+  options: { workspaceRoot?: string } = {},
 ): PublishedRecon | null {
-  const pointer = readPointer(saveDir, openingHour);
+  const workspaceRoot = workspaceRootFor(saveDir, options.workspaceRoot);
+  const pointer = readPointer(workspaceRoot, openingHour);
   if (!pointer) return null;
-  const publication = readNode(saveDir, pointer.nodePath);
+  const publication = readNode(saveDir, workspaceRoot, pointer.nodePath);
   if (
     publication.signature.digest !== pointer.digest ||
     publication.result.campaignId !== pointer.campaignId ||
@@ -139,6 +148,7 @@ export function loadPublishedRecon(
 
 export function publishReconResult(options: PublishReconOptions): PublishReconOutcome {
   const { saveDir, publication, logger } = options;
+  const workspaceRoot = workspaceRootFor(saveDir, options.workspaceRoot);
   const base = {
     operation: "recon",
     phase: "recon",
@@ -148,7 +158,7 @@ export function publishReconResult(options: PublishReconOptions): PublishReconOu
   try {
     verifyReconPublication(publication);
     const openingHour = publication.result.openingHour;
-    const existing = loadPublishedRecon(saveDir, openingHour);
+    const existing = loadPublishedRecon(saveDir, openingHour, { workspaceRoot });
     if (existing) {
       if (
         existing.publication.signature.digest === publication.signature.digest &&
@@ -183,7 +193,7 @@ export function publishReconResult(options: PublishReconOptions): PublishReconOu
     }
     const digest = publication.signature.digest;
     const nodePath = `${NODES_DIR}/H${padHour(openingHour)}-${digest.slice(0, 16)}.json`;
-    writeJsonAtomic(safeResolve(saveDir, nodePath), {
+    writeJsonAtomic(safeResolve(workspaceRoot, nodePath), {
       schemaVersion: 1,
       kind: "recon-publication",
       publication: storedRecon(saveDir, publication),
@@ -198,7 +208,7 @@ export function publishReconResult(options: PublishReconOptions): PublishReconOu
       publishedAt: publication.publishedAt,
     };
     options.faultInjector?.("before-recon-pointer-swap");
-    writeJsonAtomic(safeResolve(saveDir, pointerRelativePath(openingHour)), pointer);
+    writeJsonAtomic(safeResolve(workspaceRoot, pointerRelativePath(openingHour)), pointer);
     logger?.info("recon.published", {
       ...base,
       result: "ok",
@@ -253,15 +263,21 @@ export function listReconFiles(saveDir: string): string[] {
   return walk(reconDir).sort();
 }
 
-export function findReconRecovery(saveDir: string): {
+export function findReconRecovery(
+  saveDir: string,
+  options: { workspaceRoot?: string } = {},
+): {
   orphanFiles: string[];
   tempFiles: string[];
 } {
-  const reconDir = join(saveDir, RECON_DIR);
+  const workspaceRoot = workspaceRootFor(saveDir, options.workspaceRoot);
+  const reconDir = join(workspaceRoot, RECON_DIR);
   if (!existsSync(reconDir)) return { orphanFiles: [], tempFiles: [] };
   const referencedNodes = new Set<string>();
   const nodeFiles: string[] = [];
   const tempFiles: string[] = [];
+  const outputPath = (full: string): string =>
+    relative(resolve(saveDir), full).split(sep).join("/");
   const walk = (dir: string): void => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const full = join(dir, entry.name);
@@ -270,16 +286,17 @@ export function findReconRecovery(saveDir: string): {
         continue;
       }
       if (!entry.isFile()) continue;
-      const relativePath = full.slice(saveDir.length + 1).split("\\").join("/");
+      const relativePath = outputPath(full);
       if (entry.name.startsWith(".") && entry.name.endsWith(".tmp")) {
         tempFiles.push(relativePath);
         continue;
       }
-      if (relativePath.startsWith(`${NODES_DIR}/`)) {
-        nodeFiles.push(relativePath);
+      const insideRecon = relative(workspaceRoot, full).split(sep).join("/");
+      if (insideRecon.startsWith(`${NODES_DIR}/`)) {
+        nodeFiles.push(insideRecon);
         continue;
       }
-      if (/^recon\/H\d+\.json$/.test(relativePath)) {
+      if (/^recon\/H\d+\.json$/.test(insideRecon)) {
         try {
           const pointer = readJsonFile<Partial<ReconPointer>>(full);
           if (pointer && typeof pointer.nodePath === "string") {
@@ -292,9 +309,11 @@ export function findReconRecovery(saveDir: string): {
     }
   };
   walk(reconDir);
+  const prefix = relative(resolve(saveDir), resolve(workspaceRoot)).split(sep).join("/");
   return {
     orphanFiles: nodeFiles
       .filter((file) => !referencedNodes.has(file))
+      .map((file) => (prefix ? `${prefix}/${file}` : file))
       .sort(),
     tempFiles: tempFiles.sort(),
   };

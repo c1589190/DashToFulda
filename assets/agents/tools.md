@@ -1,0 +1,1 @@
+seat_briefing 读取本席授权清单、已知情况及可达路网，recon_receipt 核对已发布观察，intelligence_query 查询本席认知，formation_query 查询编制，place_query 查地名，command_candidate_validate 校验候选，command_preview 预演已提交意图。只允许查询当前任职授权资料。不要将候选预演当作已发布战果。

@@ -14,9 +14,11 @@
     "test:core": "npm run build && node scripts/run-tests.mjs core",
     "test:scenario": "npm run build && node scripts/run-tests.mjs scenario",
     "test:integration": "npm run build && node scripts/run-tests.mjs integration",
+    "test:r2:live": "npm run build && node scripts/accept-r2-live.mjs",
     "scenario:pack": "python3 scripts/package_scenario.py",
     "play": "npm run build && node dist/src/demo/play.js",
     "play:mob1980": "tsc -p tsconfig.json && node dist/src/demo/play.js --mob1980",
+    "care": "npm run build && node dist/src/care/cli.js",
     "demo": "npm run build && node dist/src/demo/run-demo.js",
     "viewer": "npm run build && node dist/src/viewer/run-viewer.js",
     "orbat:sample": "npm run build && node scripts/generate-orbat-sample.mjs",
@@ -25,7 +27,9 @@
     "mcp": "npm run build && node dist/src/mcp/serve.js",
     "llm:check": "npm run build && node scripts/check-llm.mjs",
     "audit:legacy": "python scripts/audit_legacy_equipment.py",
-    "mcp:stdio": "npm run build && node dist/src/mcp/serve.js --stdio"
+    "mcp:stdio": "npm run build && node dist/src/mcp/serve.js --stdio",
+    "operations:sample": "npm run build && node scripts/operations-sample.mjs",
+    "timeline:sample": "npm run build && node scripts/timeline-sample.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",

@@ -200,6 +200,12 @@ console.log(diagnostic.ok, diagnostic.unassignedNodeIds, diagnostic.totalStrengt
 
 其他编制操作入口：`createNode`、`updateNode`、`deleteNode`（默认拒绝删除根节点或有下属节点，`{cascade:true}` 删除子树）、`moveNode`、`attachSubtree`、`cloneSubtree`、`instantiateTemplate`、`getAncestors`、`getDescendants`、`getDirectChildren`、`queryByEchelon`、`compareNodeToStandard`、`compareDocumentToStandard`、`summarizeNode`、`summarizeFormationDocument`。
 
+### R2 六维只读视图（合成验证）
+
+`src/deployment/combat-power.ts` 的 `readFormationCombatView` 从指定战局摘要读取装备与人员定义。`deployed` 按当前有效部署去重，`permanent` 按永久隶属汇总直属余额，`ideal` 使用独立满编树，缺少满编资料时不偷用当前余额。同一编制按本级、最近编制上级、剧本默认解析整组训练；补入新人员按人数加权，换装不变更训练。六维只乘直属训练一次。
+
+传入已授权 `visibleNodeIds` 可在全树解析后裁剪明细，不会因不可见上级而改变获准节点战力。`contributions` 保留直属节点、库存和配员依据；部署级聚合损失无法唯一归属时标记 `UNALLOCATED_LOSS`，不返回可用的战力合计。归建不产生新账。编制和部署均保持只读，按各时间线快照查询。此视图尚未接入玩家工作台或正式 R2 结算。
+
 ## 6. 军事符号渲染接口
 
 `src/orbat/symbols.ts` 使用 `milsymbol@3.0.6`（MIT）生成 15 位 SIDC SVG：

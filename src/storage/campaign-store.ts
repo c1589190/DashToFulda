@@ -9,6 +9,9 @@ import { hydrateState, serializeStateForStorage, writeStateResources, type State
 import { findReconRecovery } from "./recon-store.js";
 import { computeResultDigest } from "../simulation/signing.js";
 import { verifyHistoryReconBinding } from "./recon-binding.js";
+import { findTimelineRecovery } from "../timeline/recovery.js";
+import { verifyFrozenReconOrders } from "../reconnaissance/freeze.js";
+import { loadCombatManifest } from "./combat-resources.js";
 import type { CurrentPointer, LoadedCampaign, RecoveryReport, RoundHistoryFile, StateSnapshotFile } from "./types.js";
 
 const POINTER = "current.json";
@@ -58,15 +61,22 @@ export function readCurrentPointer(saveDir: string): CurrentPointer {
     throw new CommitError("INVALID_POINTER", "当前版本指针无法解析");
   }
   const pointer = value as Partial<CurrentPointer>;
-  if (
+  const commonInvalid =
     !pointer ||
-    pointer.schemaVersion !== 1 ||
+    (pointer.schemaVersion !== 1 && pointer.schemaVersion !== 2) ||
     typeof pointer.campaignId !== "string" ||
     typeof pointer.hour !== "number" ||
     typeof pointer.statePath !== "string" ||
     !Array.isArray(pointer.historyPaths) ||
-    !pointer.historyPaths.every((item) => typeof item === "string")
-  ) {
+    !pointer.historyPaths.every((item) => typeof item === "string");
+  const timelineInvalid =
+    pointer?.schemaVersion === 2 &&
+    (pointer.formatVersion !== 1 ||
+      typeof pointer.formalBranchId !== "string" ||
+      typeof pointer.formalNodeId !== "string" ||
+      typeof pointer.formalRevision !== "number" ||
+      typeof pointer.activeWorkspace !== "string");
+  if (commonInvalid || timelineInvalid) {
     throw new CommitError("INVALID_POINTER", "当前版本指针字段无效");
   }
   return pointer as CurrentPointer;
@@ -106,6 +116,10 @@ export function initializeStore(
   logger?: Logger,
   resources?: StateResourceBundle,
 ): CurrentPointer {
+  if (initialState.combatRules) {
+    const manifest = loadCombatManifest(saveDir, initialState.combatRules);
+    if (manifest.version === "R2" && !manifest.synthetic && (!initialState.formations.metadata?.activeSeats || !manifest.rules.r2Campaign)) throw new Error("RULES_NOT_READY：R2 需要锁定分区席位和规则");
+  }
   writeStateResources(saveDir, resources);
   const opening: StateSnapshotFile = {
     schemaVersion: 1,
@@ -134,8 +148,17 @@ export function initializeStore(
   return pointer;
 }
 
-function findRecovery(saveDir: string, pointer: CurrentPointer): RecoveryReport {
-  const referenced = new Set<string>([pointer.statePath, ...pointer.historyPaths]);
+function findRecovery(
+  saveDir: string,
+  pointer: CurrentPointer,
+  extraReferenced: string[] = [],
+): RecoveryReport {
+  const referenced = new Set<string>([
+    pointer.statePath,
+    ...pointer.historyPaths,
+    ...pointer.historyPaths.map(path => path.replace(/^history\/round-\d+-(\d+)-/, (_,hour) => `states/H${Number(hour)}-`)),
+    ...extraReferenced,
+  ]);
   const orphanFiles: string[] = [];
   for (const file of [
     ...listFilesRecursive(saveDir, STATES_DIR),
@@ -188,11 +211,27 @@ export function loadPublishedCampaign(
   ) {
     throw new CommitError("STORAGE_READ_ERROR", "当前状态缺少战局身份或时钟不一致");
   }
-  const baseRecovery = findRecovery(saveDir, pointer);
-  const reconRecovery = findReconRecovery(saveDir);
+  const timelineRecovery = findTimelineRecovery(saveDir, pointer);
+  const baseRecovery = findRecovery(saveDir, pointer, timelineRecovery.referencedPaths);
+  const reconRecovery =
+    pointer.schemaVersion === 2
+      ? { orphanFiles: [], tempFiles: [] }
+      : findReconRecovery(saveDir);
   const recovery: RecoveryReport = {
-    orphanFiles: [...new Set([...baseRecovery.orphanFiles, ...reconRecovery.orphanFiles])].sort(),
-    tempFiles: [...new Set([...baseRecovery.tempFiles, ...reconRecovery.tempFiles])].sort(),
+    orphanFiles: [
+      ...new Set([
+        ...baseRecovery.orphanFiles,
+        ...reconRecovery.orphanFiles,
+        ...timelineRecovery.orphanFiles,
+      ]),
+    ].sort(),
+    tempFiles: [
+      ...new Set([
+        ...baseRecovery.tempFiles,
+        ...reconRecovery.tempFiles,
+        ...timelineRecovery.tempFiles,
+      ]),
+    ].sort(),
   };
   if (options.log !== false) {
     if (recovery.orphanFiles.length > 0 || recovery.tempFiles.length > 0) {
@@ -244,6 +283,31 @@ export function parseRoundHistory(
   ) {
     throw new CommitError("STORAGE_READ_ERROR", "轮次历史字段无效");
   }
+  if (history.frozenRecon) {
+    try {
+      verifyFrozenReconOrders(history.frozenRecon);
+    } catch {
+      throw new CommitError("STORAGE_READ_ERROR", "轮次历史侦察原令摘要不一致");
+    }
+    if (
+      history.frozenRecon.campaignId !== history.campaignId ||
+      history.frozenRecon.turn !== history.openingHour
+    ) {
+      throw new CommitError("STORAGE_READ_ERROR", "轮次历史侦察原令时窗不一致");
+    }
+  }
+  if (history.reconRefereeInput) {
+    if (
+      history.reconRefereeInput.turn !== history.openingHour ||
+      history.reconRefereeInput.targetTurn !== history.closingHour
+    ) {
+      throw new CommitError("STORAGE_READ_ERROR", "轮次历史侦察裁定时窗不一致");
+    }
+  }
+  if ((history.rulesVersion === "R2" || history.r2) &&
+      (!history.refereeInput || digestOf(history.refereeInput) !== history.refereeDigest)) {
+    throw new CommitError("STORAGE_READ_ERROR", "R2 轮次裁判输入与已签署依据不一致");
+  }
   history.stateAfter = hydrateState(saveDir, history.stateAfter);
   if (history.reconPublication?.result) {
     const { result } = history.reconPublication;
@@ -261,10 +325,12 @@ export function parseRoundHistory(
     ...(history.reconDigest ? { reconDigest: history.reconDigest } : {}),
     phases: history.phases,
     candidateState: history.stateAfter,
+    ...(history.combatAdjudication ? { combatAdjudication: history.combatAdjudication } : {}),
     events: history.events,
     ...(history.rulesVersion ? { rulesVersion: history.rulesVersion } : {}),
     ...(history.rulesDigest ? { rulesDigest: history.rulesDigest } : {}),
     ...(history.r1 ? { r1: history.r1 } : {}),
+    ...(history.r2 ? { r2: history.r2 } : {}),
   });
   if (expected !== history.digest) {
     throw new CommitError("STORAGE_READ_ERROR", "轮次历史摘要不一致");

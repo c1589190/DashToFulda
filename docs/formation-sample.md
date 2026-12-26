@@ -31,6 +31,14 @@
 | `unknown` | 可带 `note` | 不计入合计，不自动补零；进入 `missing[]` 缺报标记 |
 | `ambiguous` | 可带 `note`/`value` | 旧资料口径歧义，不计入合计；进入 `missing[]` 标记 |
 
+## R2 合成战力定义
+
+[合成规则清单](../tests/fixtures/combat-power.json)演示如何把 `equipment`、`personnel` 定义作为开局版本化组件绑定。它使用虚构型号 ID 和试推分值，正式目录未被替换。可用 `npm run build && node --test dist/tests/formation-combat-definition.test.js` 检查示例、计量与覆盖缺口。
+
+- 装备先取 `templates` 的用途和六维向量，乘 `models` 中的 `weight`（缺省 1），再对 `overrides` 逐维覆盖；覆盖填 0 就是 0。乘员、容量及护甲/穿甲游戏分值独立于权重。`measure` 可为 `vehicle`（辆）、`team`（组）、`round`（发）、`item`（件）。有武器组与弹药就分别建目录 ID，`round` 不贡献武器组战力。
+- 人员 `templates` 按兵种类型提供 `personnelPerUnit` 和六维向量，已含普通个人装备。`defaultTraining` 为可选的剧本默认组合，`level` 取 1–4，`progress` 取整数 0–99；不要用装备型号填补训练资料。
+- `equipmentCombatCoverage` 以目录 ID 汇出计量和缺口：未知或歧义保留来源节点；缺模型且可能有实际数量时标记需复核；确定为零不生成虚假的非零贡献。定义和库存分开保存。
+
 ## 汇总结果
 
 `summarizeNode(tree, nodeId)` 与 `summarizeFormationDocument(doc)` 返回：

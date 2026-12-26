@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "version": "R2",
+  "synthetic": true,
+  "rules": { "version": "R2" },
+  "components": [
+    {
+      "kind": "equipment",
+      "version": "synthetic-platoon.1",
+      "visibility": "scenario",
+      "value": {
+        "schemaVersion": 1,
+        "basis": "TODO-050 合成机步排试推值，无历史性能含义",
+        "templates": {
+          "vehicle": { "role": "vehicle", "vector": { "antiArmor": 6, "infantry": 5, "fireSupport": 0, "airDefense": 0, "breakthrough": 6, "defense": 3 } },
+          "team": { "role": "weapon-team", "vector": { "antiArmor": 7, "infantry": 0, "fireSupport": 0, "airDefense": 0, "breakthrough": 0, "defense": 2 } },
+          "round": { "role": "ammunition", "vector": { "antiArmor": 0, "infantry": 0, "fireSupport": 0, "airDefense": 0, "breakthrough": 0, "defense": 0 } }
+        },
+        "models": {
+          "demo-ifv": { "template": "vehicle", "measure": "vehicle", "crew": 3, "capacity": 6, "armor": 3, "penetration": 7.5, "basis": "合成车组，每件一辆" },
+          "demo-at-team": { "template": "team", "measure": "team", "crew": 2, "penetration": 8, "basis": "只计可操作组；操作人员来自下车人员" },
+          "demo-round": { "template": "round", "measure": "round", "crew": 0, "basis": "库存弹药；每件一发，不产生武器组战力" }
+        }
+      }
+    },
+    {
+      "kind": "personnel",
+      "version": "synthetic-platoon.1",
+      "visibility": "scenario",
+      "value": {
+        "schemaVersion": 1,
+        "basis": "TODO-050 合成基数，人员的普通个人装备已计入",
+        "defaultTraining": { "level": 2, "progress": 72 },
+        "templates": {
+          "mechanizedInfantry": { "personnelPerUnit": 10, "vector": { "antiArmor": 0, "infantry": 5, "fireSupport": 0, "airDefense": 0, "breakthrough": 2, "defense": 4 } }
+        }
+      }
+    }
+  ]
+}

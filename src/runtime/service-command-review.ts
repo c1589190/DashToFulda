@@ -6,6 +6,8 @@ import {
   requireSeatId,
   ordinaryAuth,
 } from "./core.js";
+import { projectReconReceipts } from '../reconnaissance/receipt.js';
+import { loadPublishedRecon } from '../storage/recon-store.js';
 import { loadPreviewBaseline } from "./command-preview-baseline.js";
 import type { RunContext } from "./core.js";
 import { RuntimeError, toRuntimeError } from "./errors.js";
@@ -75,6 +77,7 @@ function previewKey(input: {
   });
 }
 
+import {previewRules} from './r2-preview.js';
 function previewForVersion(input: {
   deps: RunContext["deps"];
   state: CampaignState;
@@ -101,6 +104,7 @@ function previewForVersion(input: {
   const cached = cache.get(key);
   if (cached) return { result: cached, cached: true };
   const result = buildCommandPreviewResult({
+    r2: previewRules(input.deps.saveDir,input.state),
     estimates: input.estimates,
     state: input.state,
     round: input.round,
@@ -157,7 +161,7 @@ export class DecisionRuntimeCommandReviewService extends DecisionRuntimeCommandS
         );
       let baseline: ReturnType<typeof loadPreviewBaseline> | undefined;
       let baselineError: string | undefined;
-      if (input.includePreview !== false) {
+      if (input.includePreview !== false || intents.some(i => i.stage === 'recon' && round.reconConfig.rules?.observationKm)) {
         try {
           baseline = loadPreviewBaseline(this.deps, round);
         } catch (error) {
@@ -167,12 +171,19 @@ export class DecisionRuntimeCommandReviewService extends DecisionRuntimeCommandS
       const state = baseline?.state;
       const rulesVersion = baseline?.rulesVersion;
       const rulesDigest = baseline?.rulesDigest;
+      // 仅从同轮、同摘要的发布件取本席已交付回执；未发布候选不能推断战场事实。
+      const recon = round.reconPublication && intents.some(i => i.stage === 'recon')
+        ? loadPublishedRecon(this.deps.saveDir, round.openingHour)?.publication : undefined;
       const views = intents.map((intent) => {
         const current = intent.versions.find((item) => item.version === intent.currentVersion);
         const intake = intent.intakeId ? round.intake[intent.intakeId] : undefined;
         const link = inspectIntentIntakeLink(round, intent);
+        const receipt = intent.stage === 'recon' && intent.status === 'frozen' && link.state === 'valid' &&
+          recon && recon.signature.digest === round.reconPublication?.digest
+          ? projectReconReceipts(recon.result, intent.seat).find(item => item.requestId === current?.candidate?.id)
+          : undefined;
         let preview: CommandPreviewResult | undefined;
-        if (state && rulesVersion && rulesDigest && current) {
+        if (input.includePreview !== false && state && rulesVersion && rulesDigest && current) {
           const perspective = buildPreviewPerspective({
             auth,
             seat: intent.seat,
@@ -199,6 +210,16 @@ export class DecisionRuntimeCommandReviewService extends DecisionRuntimeCommandS
               .filter(item => item.contentDigest === version.contentDigest),
           })),
           currentCandidate: current?.candidate ? structuredClone(current.candidate) : null,
+          ...(intent.stage === 'recon' ? {
+            ...(current?.candidate?.method === 'point-observation' && !current.validationErrorCode && link.state === 'valid' ? {
+              observationKm: round.reconConfig.rules?.observationKm?.['point-observation'],
+              observers: ((current.candidate.force as {unitIds?: string[]})?.unitIds ?? []).flatMap(id => {
+                const unit = state?.units[id];
+                return unit && unit.side === intent.seat.split(':')[0] && unit.location ? [{ ...unit.location }] : [];
+              }),
+            } : {}),
+            ...(receipt && recon ? { reconReceipt: receipt, decisionEffectiveHour: recon.result.decisionEffectiveHour } : {}),
+          } : {}),
           assessments: current
             ? assessmentsForVersion(round, intent.intentId, current.version)
             : [],

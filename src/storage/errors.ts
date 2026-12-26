@@ -22,6 +22,7 @@ export type CommitErrorCode =
   | "RECON_NOT_PUBLISHED"
   | "STORAGE_READ_ERROR"
   | "INVALID_POINTER"
+  | "FORMAL_LINE_LOCKED"
   | "COMMIT_INTERRUPTED";
 
 export class CommitError extends Error {

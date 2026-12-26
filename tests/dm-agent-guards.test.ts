@@ -20,6 +20,19 @@ function setup() {
 
 const decision = { complete: true, candidate: { id: "dm-choice", kind: "none" } };
 
+test('默认席位研判能超过旧的八步和十二次请求，不影响显式预算', async () => {
+  const { service, first } = setup();
+  let calls = 0;
+  const executor = new DeliberationExecutor({ service, seats: [first], model: { generate() {
+    calls++;
+    return calls <= 12 ? { complete: false, memory: { facts: [`核对第 ${calls} 项`] } } : { ...decision, submit: true };
+  } } });
+  const run = await executor.runStage({ stage: 'recon' });
+  assert.ok(run.metrics.modelCalls > 12);
+  assert.equal(run.metrics.budgetExhausted, false);
+  assert.equal(run.counts.completed, 1);
+});
+
 test("全席排队也不能超过全局预算，单独登记研判不等于完成交单", async () => {
   const { service, seats } = setup();
   const executor = new DeliberationExecutor({ service, seats, concurrency: 1, maxModelCalls: 2,

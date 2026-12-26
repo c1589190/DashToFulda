@@ -49,6 +49,7 @@ import {
 export type { GroupPreviewScope } from "./command-preview-group-selection.js";
 
 export function buildGroupPreview(input: {
+  r2?: import('../simulation/r2-campaign-rules.js').R2CampaignRules;
   campaignId: string;
   state: CampaignState;
   round: RoundWorkFile;
@@ -63,6 +64,7 @@ export function buildGroupPreview(input: {
   reconPublication?: import('../reconnaissance/index.js').ReconPublication;
   selectionDigest?: string;
   refereeInput?: RefereeInput;
+  resourceRoot?: string;
 }): CommandPreviewGroupResult {
   const { state, round, stage, scope } = input;
   const { members, excluded } = selectGroupMembers({
@@ -399,7 +401,7 @@ export function buildGroupPreview(input: {
         continue;
       }
       const type = String(action.type ?? "").toLowerCase();
-      if (!MOVE_ACTION_TYPES.has(type)) {
+      if (!input.r2 && !MOVE_ACTION_TYPES.has(type)) {
         const code =
           type.includes("recon") || type.includes("scout")
             ? "RECON_PENDING_RULING"
@@ -430,6 +432,7 @@ export function buildGroupPreview(input: {
         continue;
       }
       const outcome = previewMovementAction({
+        r2:input.r2, seat:item.intent.seat,
         state: working,
         round,
         action,
@@ -625,6 +628,7 @@ export function buildGroupPreview(input: {
         const virtual = buildVirtualFrozen(round, validMembers, state);
         const trialResult = runTrial(structuredClone(state), virtual, input.refereeInput, {
           reconPublication: input.reconPublication,
+          ...(input.resourceRoot ? { resourceRoot: input.resourceRoot } : {}),
           trialId: `preview-H${String(round.openingHour).padStart(3, "0")}`,
         });
         overlayTrialOutcome(result, trialResult);

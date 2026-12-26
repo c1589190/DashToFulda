@@ -8,6 +8,7 @@ import { registerCommandTools } from "./tools-commands.js";
 import { registerSharedTools } from "./tools-shared.js";
 import { registerAdjudicationTools } from "./tools-adjudication.js";
 import { registerDeliberationTools } from "./tools-deliberation.js";
+import { registerTimelineTools } from "./tools-timeline.js";
 
 export function createDecisionMcpServer(
   service: DecisionRuntimeService,
@@ -30,5 +31,6 @@ export function createDecisionMcpServer(
   registerDeliberationTools(server, run, service);
   registerGmTools(server, run, service);
   registerCommandTools(server, run, service);
+  registerTimelineTools(server, run, service);
   return server;
 }

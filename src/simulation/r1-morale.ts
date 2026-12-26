@@ -1,7 +1,7 @@
 import type { CampaignState } from "../model/campaign.js";
 import type { MoraleLevel, R1Rules } from "./r1-types.js";
 import { TrialError } from "./errors.js";
-import { ensureR1UnitProfile, moraleModifier, weightedStrengthTotals } from "./r1-units.js";
+import { moraleModifier, refreshR1CombatPower, weightedStrengthTotals } from "./r1-units.js";
 import type { RefereeInput } from "./types.js";
 
 export const MORALE_ORDER: readonly MoraleLevel[] = [
@@ -161,8 +161,8 @@ export function settleMorale(
   const records: MoraleChangeRecord[] = [];
   for (const unitId of Object.keys(state.units).sort()) {
     const unit = state.units[unitId]!;
-    const profile = ensureR1UnitProfile(state, unitId, rules, referee);
     const totals = weightedStrengthTotals(state, unitId, rules, referee);
+    const profile = state.r1!.units![unitId]!;
     const explicit = map.get(unitId);
     const delta = explicit?.delta ?? 0;
     if (explicit && !Number.isInteger(delta)) {
@@ -177,20 +177,8 @@ export function settleMorale(
       ...(profile.temporaryModifiers ?? {}),
       morale: result.powerModifier,
     };
-    const base = profile.baseCombatPower ?? profile.initialCombatPower;
-    if (base !== undefined) {
-      profile.currentCombatPower = Math.max(
-        0,
-        base *
-          (1 + result.powerModifier) *
-          (1 + (profile.temporaryModifiers.supply ?? 0)),
-      );
-      const rawUnit = unit as unknown as Record<string, unknown>;
-      rawUnit.currentCombatPower = profile.currentCombatPower;
-    }
-    const rawUnit = unit as unknown as Record<string, unknown>;
-    rawUnit.morale = result.morale;
-    state.r1!.units![unitId] = profile;
+    refreshR1CombatPower(unit, profile, rules);
+    unit.morale = result.morale;
     if (
       explicit !== undefined ||
       result.thresholdApplied ||

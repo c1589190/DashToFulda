@@ -1,3 +1,4 @@
+import { reconPanel } from './recon-preview.js';
 import { button, card, el, resultPanel, seatLabel } from './command-cards.js';
 import { seatName, sideName } from './intel-detail.js';
 
@@ -8,9 +9,10 @@ export function readWorkbenchToken() {
     url.searchParams.delete('token');
     history.replaceState(null, '', url.pathname + url.search + url.hash);
   }
+  // 本机默认使用服务端身份；显式角色链接只在本标签页内沿用。
   try {
     if (explicit !== null) sessionStorage.setItem('dashToFuldaToken', explicit || 'invalid');
-    return sessionStorage.getItem('dashToFuldaToken') ?? localStorage.getItem('dashToFuldaToken') ?? '';
+    return sessionStorage.getItem('dashToFuldaToken') ?? '';
   } catch { return explicit === null ? '' : explicit || 'invalid'; }
 }
 
@@ -28,6 +30,7 @@ export function installCommandReview({ box, win, toggle, token, campaignId, loca
   let hour, latest, data, request, seat = '', stage = '', sequence = 0;
   const versions = new Map();
   const headers = token ? { Authorization: `Bearer ${token}` } : {};
+  const canShow = () => live() || (stage === 'recon' && data?.round.published);
   const live = () => data?.round.openingHour === hour && hour === data?.officialHour && !data.round.published;
   function clear() {
     sequence++;
@@ -82,7 +85,7 @@ export function installCommandReview({ box, win, toggle, token, campaignId, loca
   }
   function preview(scope, container, intent, version) {
     clear();
-    if (!live() || (version && version.version !== intent.currentVersion)) return;
+    if (!canShow() || (version && version.version !== intent.currentVersion)) return;
     box.querySelector('.review-trials').open = false;
     const single = scope === 'single';
     const params = single ? { intentId: intent.intentId, intentVersion: version.version } : { scope, stage };
@@ -90,6 +93,16 @@ export function installCommandReview({ box, win, toggle, token, campaignId, loca
     if (scope === 'side') params.side = seat.split(':')[0];
     const busy = el('small', '正在预演…', 'review-busy');
     container.append(busy);
+    if (stage === 'recon') return get('commands', { stage, includePreview: false, openingHour: data.round.openingHour }, fresh => {
+      if (fresh.campaignId !== campaignId || fresh.round.openingHour !== data.round.openingHour || fresh.officialHour !== data.officialHour) throw Error('战局已变化，请刷新');
+      const rows = fresh.intents.filter(i => single ? i.intentId === intent.intentId : scope === 'seat' ? i.seat === seat : scope === 'side' ? i.seat.startsWith(params.side + ':') : true);
+      if (!rows.length || rows.some(i => !data.intents.some(old => old.intentId === i.intentId && old.contentDigest === i.contentDigest && old.status === i.status))) throw Error('申请已变化，请刷新');
+      busy.remove();
+      const panel = reconPanel(rows, locate, onPreview);
+      container.append(panel);
+      panel.scrollIntoView({ block:'nearest' });
+      box.dataset.official = 'false';
+    });
     return get(single ? 'command-preview' : 'command-preview-group', params, result => {
       const current = new Map(data.intents.map(item => [item.intentId, item]));
       const matches = member => {
@@ -161,7 +174,7 @@ export function installCommandReview({ box, win, toggle, token, campaignId, loca
     for (const [scope, title] of [['seat', '本席'], ['side', '本方'], ['campaign', '全局']]) {
       if (scope !== 'seat' && !data.canReviewCampaign) continue;
       const run = button(`${title}预演`, `run-${scope}`, () => preview(scope, joint));
-      run.disabled = !live() || (!seat && scope !== 'campaign');
+      run.disabled = !canShow() || (!seat && scope !== 'campaign');
       if (run.disabled) run.title = live() ? '请先选择席位' : '历史节点只读';
       controls.append(run);
     }
@@ -176,7 +189,7 @@ export function installCommandReview({ box, win, toggle, token, campaignId, loca
     if (!filtered.length) box.append(el('p', '该阶段暂无命令记录', 'review-empty'));
     for (const intent of filtered) {
       const create = () => card(intent, versions.get(intent.intentId) ?? intent.currentVersion, {
-        live: live(), locate,
+        live: canShow(), locate,
         run: (record, version, target) => preview('single', target, record, version),
         select(value) {
           clear();
@@ -203,5 +216,10 @@ export function installCommandReview({ box, win, toggle, token, campaignId, loca
   });
   window.addEventListener('pageshow', event => { if (event.persisted && !win.hidden) load(); });
   window.addEventListener('pagehide', discard);
-  return { clear() { if (data) clear(); }, changeNode(next, isLatest) { hour = next; latest = isLatest; stage = seat = ''; load(); } };
+  return {
+    clear() { if (data) clear(); },
+    changeNode(next, isLatest, recon = false) {
+      hour = next; latest = isLatest; stage = recon ? 'recon' : ''; seat = ''; load();
+    },
+  };
 }

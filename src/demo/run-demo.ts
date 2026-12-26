@@ -1,11 +1,10 @@
 import { execFileSync } from "node:child_process";
-import { rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { executeScenarioRound } from "../campaign/service.js";
 import {
-  Logger,
-  RotatingFileSink,
+  runtimeLogger,
 } from "../logging/index.js";
 import { loadPublishedCampaign, loadPublishedChain, initializeStore } from "../storage/campaign-store.js";
 import { digestOf } from "../storage/digest.js";
@@ -31,19 +30,19 @@ function summarizeSave(saveDir: string): {
 
 function main(): void {
   const root = process.cwd();
-  const runtimeDir = resolve(root, ".runtime/demo");
+  mkdirSync(resolve(root,'.runtime'),{recursive:true});
+  const defaultDemo = resolve(root, '.runtime/demo');
+  const runtimeDir = existsSync(defaultDemo) ? mkdtempSync(`${defaultDemo}-`) : defaultDemo;
   const config = readStartup();
   for (const path of [config.saveDir, config.preview.saveDir, config.assetsDir]) {
     if (resolve(path) === runtimeDir || resolve(path).startsWith(runtimeDir + sep)) {
-      throw new Error('演示会重建 .runtime/demo，请将正式存档、试验存档和剧本放在该目录之外');
+      throw new Error('请将正式存档、试验存档和剧本放在演示目录之外');
     }
   }
   const scenario = configuredScenario(config);
   const logsDir = resolve(config.logDir);
-  rmSync(runtimeDir, { recursive: true, force: true });
-  const sink = new RotatingFileSink({ dir: logsDir, baseName: "demo" });
-  const debug = process.env.DASHTOFULDA_LOG_DEBUG === "1";
-  const logger = new Logger({ sink, level: debug ? "debug" : "info", debug });
+  if (runtimeDir === defaultDemo) mkdirSync(runtimeDir);
+  const logger = runtimeLogger(logsDir, 'demo');
 
 
   const officialDir = resolve(runtimeDir, "official");
@@ -94,7 +93,7 @@ function main(): void {
   );
   console.log(`一致性校验：通过（连续结果、恢复结果与两条历史记录一致）`);
   console.log(`演示存档：${officialDir}`);
-  console.log("离线复盘：运行 npm run viewer（默认读取上述演示存档）");
+  console.log(`离线复盘：npm run viewer -- --save "${officialDir}"`);
   console.log(`日志：${logsDir}（轮转上限默认 1 MiB × 3 份，含当前文件）`);
   void continuousOutcomes;
 }

@@ -14,12 +14,23 @@ export interface LogSummary {
   [key: string]: string | number | boolean;
 }
 
-export interface LogFields {
+interface RunMetrics {
+  formalState?: 'changed' | 'unchanged' | 'unknown';
+  attempt?: number;
+  usageTokens?: number;
+  usageKnown?: boolean;
+  repetitions?: number;
+}
+
+export interface LogFields extends RunMetrics {
   operation?: string;
   result?: LogResult;
   campaignId?: string;
   gameHour?: number;
   trialId?: string;
+  branchId?: string;
+  nodeId?: string;
+  replayId?: string;
   phase?: string;
   conflictPhase?: string;
   durationMs?: number;
@@ -30,7 +41,7 @@ export interface LogFields {
   debug?: LogSummary;
 }
 
-export interface LogRecord {
+export interface LogRecord extends RunMetrics {
   ts: string;
   level: LogLevel;
   event: string;
@@ -39,6 +50,9 @@ export interface LogRecord {
   campaignId?: string;
   gameHour?: number;
   trialId?: string;
+  branchId?: string;
+  nodeId?: string;
+  replayId?: string;
   phase?: string;
   conflictPhase?: string;
   durationMs?: number;
@@ -59,6 +73,7 @@ export interface LogSink {
 }
 
 export interface LoggerOptions {
+  directory?: string;
   sink: LogSink;
   level?: LogLevel;
   /** 逐单位细节开关；默认关闭，仅在显式打开时保留 debug 白名单字段。 */

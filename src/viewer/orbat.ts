@@ -4,12 +4,23 @@ import { extractSubtree } from '../formations/subtree.js';
 import { withFormationIndex } from '../formations/validate.js';
 import { normalizeEquipmentCatalog } from '../formations/equipment.js';
 import { loadPublishedChain } from '../storage/campaign-store.js';
+import { readTimelineView, branchLineage, nodeStateForView } from '../timeline/store.js';
 import { buildOrbatViewData } from '../orbat/view-data.js';
 
-export function publishedOrbat(saveDir: string, hour: number, rootId: string) {
+function publishedState(saveDir: string, hour: number, nodeId?: string) {
+  if (nodeId) {
+    const view = readTimelineView(saveDir);
+    // 公开编制只允许按当前正式链查找，不能借节点 ID 读取候选分支。
+    const node = branchLineage(view, view.formalBranch).find(n => n.nodeId === nodeId && n.hour === hour);
+    return node && nodeStateForView(saveDir, view, node);
+  }
   const chain = loadPublishedChain(saveDir);
-  const state = chain.openingState.hour === hour ? chain.openingState
+  return chain.openingState.hour === hour ? chain.openingState
     : chain.rounds.find(r => r.history.closingHour === hour)?.history.stateAfter;
+}
+
+export function publishedOrbat(saveDir: string, hour: number, rootId: string, nodeId?: string) {
+  const state = publishedState(saveDir, hour, nodeId);
   if (!state) return null;
   const byNode = new Map(Object.values(state.units).map(u => [u.formationNodeId, u]));
   const root = byNode.get(rootId) ?? state.formations.nodes.find(n => n.id === rootId && n.metadata?.offMap);

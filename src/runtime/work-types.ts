@@ -1,6 +1,6 @@
 import type { SeatId, Side } from "../model/types.js";
 import type { FrozenOrders } from "../orders/types.js";
-import type { FrozenReconOrders } from "../reconnaissance/types.js";
+import type { FrozenReconOrders, ReconRefereeInput } from "../reconnaissance/types.js";
 import type { GmSignature } from "../simulation/signing.js";
 import type { RefereeInput, TrialResult } from "../simulation/types.js";
 import type { R1RulingInput } from "../simulation/r1-types.js";
@@ -322,6 +322,7 @@ export interface SeatLetterRecord {
 }
 
 export interface RoundWorkFile {
+  interactiveDice?: import('./dice-session.js').DiceSession;
   review?: import('./review.js').RoundReview;
   schemaVersion: 1;
   campaignId: string;
@@ -338,6 +339,7 @@ export interface RoundWorkFile {
   /** 可选：按回合保存的语义审核意见；旧存档缺省为空。 */
   commandAssessments?: Record<string, CommandIntentAssessment>;
   frozenRecon?: FrozenReconOrders;
+  reconRefereeInput?: ReconRefereeInput;
   reconPublication?: ReconPublicationRef;
   frozenOrders?: FrozenOrders;
   inquiries: InquiryRecord[];

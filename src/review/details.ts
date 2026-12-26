@@ -1,3 +1,4 @@
+import { battleReviews, unopposedFronts } from './battle-location.js';
 import { PUBLIC_INTENTS } from "../orders/types.js";
 import type { RoundHistoryFile } from "../storage/types.js";
 import type { CampaignState } from "../model/campaign.js";
@@ -25,13 +26,17 @@ export function unitDetails(state: CampaignState, nodeId: string) {
 }
 
 // Expose only the numeric and identifying fields required by the referee review.
-export function projectTrace(history: RoundHistoryFile) {
+export function projectTrace(history: RoundHistoryFile, refereeReview = false) {
   const air = history.phases.find((p) => p.phase === "3A")?.outcome;
   const ground = history.phases.find((p) => p.phase === "3B")?.outcome;
   const strike = history.phases.find((p) => p.phase === "3C")?.outcome;
   if (!air || !ground || !strike) return null;
+  const reviews = battleReviews(history.r2, refereeReview ? history.frozenOrders : undefined);
   return {
+    ...(refereeReview && history.r2?.coverage ? {groundContacts:unopposedFronts(history.r2)}:{}),
     from: history.openingHour,
+    ...(history.reconPublication && history.reconPublication.signature.digest === history.reconDigest ?
+      { reconHour: history.reconPublication.result.decisionEffectiveHour } : {}),
     to: history.closingHour,
     trial: history.trialId,
     seats: Object.keys(history.frozenOrders.decisions).length,
@@ -68,6 +73,7 @@ export function projectTrace(history: RoundHistoryFile) {
     moves: ground.movements.map(({ unitId, startHour, endHour }) => ({ unitId, startHour, endHour })),
     engagements: ground.engagements.map(
       ({ id, theater, attackerUnit, defenderUnit, startHour, endHour, shareIds, site, combatants }) => ({
+        ...reviews.get(id),
         ...(site ? { site: { name: site.name, lon: site.lon, lat: site.lat } } : {}),
         ...(combatants
           ? {

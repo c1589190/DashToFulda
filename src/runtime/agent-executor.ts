@@ -14,6 +14,7 @@ import {
   type ExecutorCounters,
   type SeatAgentResult,
 } from "./agent-executor-types.js";
+import { jobSeat } from './agent-job-fence.js';
 import { runAgentSeat } from "./agent-seat.js";
 
 export type {
@@ -47,9 +48,9 @@ export class DeliberationExecutor {
     this.seats = options.seats;
     this.model = options.model ?? createOfflineSeatModel();
     this.concurrency = Math.max(1, options.concurrency ?? 2);
-    this.maxCallsPerSeat = Math.max(1, options.maxModelCallsPerSeat ?? 8);
-    this.maxTotalCalls = Math.max(1, options.maxModelCalls ?? 1000);
-    this.maxSteps = Math.max(1, options.maxStepsPerSeat ?? 8);
+    this.maxCallsPerSeat = Math.max(1, options.maxModelCallsPerSeat ?? Infinity);
+    this.maxTotalCalls = Math.max(1, options.maxModelCalls ?? Infinity);
+    this.maxSteps = Math.max(1, options.maxStepsPerSeat ?? Infinity);
     this.waitTimeoutMs = Math.max(0, options.waitTimeoutMs ?? 500);
     this.maxWaitTimeoutMs = Math.max(0, options.maxWaitTimeoutMs ?? 30_000);
     this.maxCycles = Math.max(1, options.maxCycles ?? 6);
@@ -98,7 +99,7 @@ export class DeliberationExecutor {
       await Promise.all(
         runSeats.map(async ({ config, chatWake }) => {
           if (chatWake) counters.chatWakes += 1;
-          const result = await runAgentSeat({
+          const result = await jobSeat.run(config.seat,runAgentSeat,{
             service: this.service,
             config,
             model: this.model,
@@ -203,7 +204,8 @@ export class DeliberationExecutor {
     };
     this.logger?.info("agent.stage.completed", {
       operation: "runtime",
-      result: "ok",
+      result: summary.counts.pending ? 'failed' : 'completed',
+      ...(summary.counts.pending ? {errorCode:'AGENT_STAGE_INCOMPLETE'} : {}),
       campaignId: this.service.store.readCampaign()?.campaignId,
       ...(input.openingHour !== undefined ? { gameHour: input.openingHour } : {}),
       phase: input.stage,

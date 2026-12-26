@@ -143,8 +143,27 @@ test('八席 MCP 独立局 · 双阶段收单、翻译、审核、采纳、重�
       assert.match(await evaluate<string>(`q('.review-nav summary').textContent`), /H\+0 → H\+4/);
       assert.match(await evaluate<string>(`q('.review-warning').textContent`), action === '#prev' ? /历史节点只读/ : /下一轮尚未开启/);
       assert.equal(await evaluate(`q('#review-seat').options.length`), env.scenario.meta.seats.length + 1);
+      if (action === '#prev') {
+        assert.equal(await evaluate(`q('#review-stage').value`), 'recon');
+        assert.equal(await evaluate(`q('#timeline button.active').dataset.hour`), '0.25');
+        await waitFor(`q('#stage #intel[open] #i-node')?.value==='0-recon' && q('#i-mode').textContent.includes('侦察发布')`);
+        assert.equal(await evaluate(`q('#i-tabs [aria-pressed=true]').dataset.tab`), 'contacts');
+        assert.equal(await evaluate(`q('#timeline button.active').getBoundingClientRect().width > 0`), true);
+        assert.equal(await evaluate(`!!q('#review .preview-run:enabled')`), true);
+        await evaluate(`q('#prev').click()`);
+        assert.equal(await evaluate(`q('#intel').open`), false);
+        await waitFor(`q('#review').dataset.state==='ready' && q('#review-stage').value==='orders'`);
+      }
       assert.equal(await evaluate(`!!q('.command-intent') && !q('#review .preview-run:enabled')`), true);
     }
+    await evaluate(`q('#review-toggle').click();q('#branch-toggle').click()`);
+    await waitFor(`q('#branch-desk [data-recon-index]') && !q('#branch-desk').hasAttribute('aria-busy')`);
+    assert.equal(await evaluate(`q('#branch-desk [data-recon-index] strong').textContent`), 'H+0.25');
+    await evaluate(`q('#branch-desk [data-recon-index]').click()`);
+    await waitFor(`q('#stage #intel[open]:not(.i-loading)') && q('#i-node').value==='0-recon'`);
+    assert.equal(await evaluate(`q('#current-time').textContent`), 'H+4');
+    await evaluate(`q('#next').click()`);
+    assert.equal(await evaluate(`q('#intel').open`), false);
     assert.deepEqual(browser.getExceptions(), []);
   });
   const recovered = env.restart();

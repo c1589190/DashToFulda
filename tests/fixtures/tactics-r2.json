@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "basis": "路线图 L–M 合成验证；全部数值为游戏试推配置",
+  "efficiency": 0.8,
+  "sourceCap": 0.3,
+  "targetCap": 0.3,
+  "focuses": {
+    "armor": { "basis": "在已有暴露的抽象装甲类别之间重新分配损失份额", "weights": { "armor": 2, "infantry": 1 } }
+  },
+  "enhancements": {
+    "fireSupply": { "basis": "合成规则：额外携行库存换取有限火力发挥", "cost": "supply", "target": "fireSupport", "pointsPerUnit": 0.5 }
+  },
+  "presets": [
+    { "id": "balanced" },
+    { "id": "armor-first", "priority": ["armor", "engineer"] },
+    { "id": "infantry-first", "priority": ["infantry", "antiArmor"] },
+    { "id": "fire-cover", "priority": ["artillery"], "exchange": [["breakthrough", "fireSupport", 20]], "cost": { "supply": 10 }, "fallback": "balanced" },
+    { "id": "anti-armor-ambush", "priority": ["antiArmor", "infantry"], "exchange": [["infantry", "antiArmor", 20]], "focus": "armor" },
+    { "id": "breakthrough", "priority": ["engineer", "armor"], "exchange": [["defense", "breakthrough", 20]], "limit": { "actionMinutes": 90 } },
+    { "id": "hold-position", "priority": ["infantry", "engineer"], "exchange": [["breakthrough", "defense", 20]] },
+    { "id": "preserve", "reserve": 40 }
+  ]
+}

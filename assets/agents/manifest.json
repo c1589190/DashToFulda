@@ -1,0 +1,6 @@
+{
+  "version":1,
+  "public":["combat","tactics","tools"],
+  "internal":["dm","ga","gm","protocol","recon","orders","hq","ground","draft","confirmation","observation","central"],
+  "campaigns":{"fulda-central":"central"}
+}

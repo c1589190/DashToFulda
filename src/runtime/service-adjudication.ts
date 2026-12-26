@@ -1,3 +1,4 @@
+import { configureDice,diceChoice,diceProjection } from './dice-session.js';
 import { performance } from "node:perf_hooks";
 import { RuntimeError, toRuntimeError } from "./errors.js";
 import { readCurrentPointer } from "../storage/campaign-store.js";
@@ -33,6 +34,7 @@ import {
   type PublishRoundInput,
   type ReportDeliverInput,
 } from "./publication.js";
+import { runR2Review, type R2ReviewInput } from "./r2-review.js";
 import { diffTrialResults, trialSummary, buildReviewSummary } from "./trial-diff.js";
 import type { RoundWorkFile } from "./work-types.js";
 import { DecisionRuntimeCommandPreviewGroupService } from "./service-command-preview-group.js";
@@ -117,6 +119,38 @@ export class DecisionRuntimeAdjudicationService extends DecisionRuntimeCommandPr
       input,
       (ctx) => saveAdjudicationDraft(ctx, input, ctx.round),
     );
+  }
+
+  runR2Adjudication(principal: Principal, input: R2ReviewInput) {
+    const hour = this.roundFor(input);
+    const campaign = this.store.readCampaign();
+    if (!campaign) throw new RuntimeError("WORK_NOT_INITIALIZED", "DM–GM 工作存档尚未初始化");
+    const auth = this.ordinaryAuth(campaign, principal);
+    if (!auth.gm || this.store.readRound(hour)?.review?.judgeId !== auth.participant.id) {
+      throw new RuntimeError("PERMISSION_DENIED", "仅本轮在任主裁可提交 R2 重裁");
+    }
+    return this.roundOp(principal, hour, "r2_adjudication_trial", input, ctx => runR2Review(ctx, input, ctx.round));
+  }
+
+  diceStatus(principal:Principal,openingHour:number) {
+    const campaign=this.store.readCampaign();
+    if(!campaign || !this.ordinaryAuth(campaign,principal).host) throw new RuntimeError('PERMISSION_DENIED','仅主持可查看骰点');
+    return diceProjection(this.store.readRound(openingHour));
+  }
+
+  setInteractiveDice(principal:Principal,input:{openingHour:number;operationId:string;enabled:boolean}) {
+    return this.roundOp(principal,input.openingHour,'dice_configure',input,ctx=>configureDice(ctx,ctx.round,input.enabled));
+  }
+
+  submitDice(principal:Principal,input:{openingHour:number;operationId:string;choice:unknown}) {
+    return this.roundOp(principal,input.openingHour,'dice_submit',input,ctx=>{
+      if(!ctx.auth.host)throw new RuntimeError('PERMISSION_DENIED','仅主持可提交骰点');
+      const parsed=diceChoice.safeParse(input.choice);
+      if(!parsed.success)throw new RuntimeError('INVALID_RUNTIME_INPUT','请提交 1–100 的整数或选择自动掷骰');
+      const session=ctx.round.interactiveDice;
+      if(!session?.resume || session.pending?.eventId!==parsed.data.eventId)throw new RuntimeError('VERSION_CONFLICT','该事件已处理或已过期');
+      return runRoundTrial(ctx,session.resume,ctx.round,parsed.data);
+    });
   }
 
   runTrial(principal: Principal, input: TrialRunInput) {
@@ -256,7 +290,7 @@ export class DecisionRuntimeAdjudicationService extends DecisionRuntimeCommandPr
     );
   }
 
-  exportReport(principal: Principal, input: { openingHour?: number; seat: ModelSeatId }) {
+  exportReport(principal: Principal, input: { openingHour?: number; seat: ModelSeatId; expectedDigest?: string }) {
     const started = performance.now();
     const campaign = this.store.readCampaign();
     if (!campaign) throw new RuntimeError("WORK_NOT_INITIALIZED", "DM–GM 工作存档尚未初始化");

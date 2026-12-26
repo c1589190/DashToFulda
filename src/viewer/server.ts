@@ -10,6 +10,7 @@ import { TheaterAtlas } from '../terrain/atlas.js';
 import { TerrainRaster } from "../terrain/raster.js";
 import type { DecisionRuntimeService } from "../runtime/service.js";
 import type { Principal } from "../runtime/types.js";
+import { diceRequest } from './dice.js';
 import { handleRuntimeApi } from "../runtime/http-api.js";
 
 export interface ViewerServerOptions {
@@ -22,6 +23,9 @@ export interface ViewerServerOptions {
   port?: number;
   /** 可选：GM 工作台实时进度与操作接口，与 MCP 共用同一战役应用服务。 */
   runtime?: DecisionRuntimeService;
+  readOnly?: boolean;
+  instanceId?: string;
+  prepare?: (options: ViewerServerOptions) => void;
 }
 
 export interface RunningViewer {
@@ -47,12 +51,30 @@ const STATIC_FILES: Record<string, { file: string; contentType: string }> = {
   "/orbat/details.js": { file: "orbat/details.js", contentType: "text/javascript; charset=utf-8" },
   "/formation-window.js": { file: "formation-window.js", contentType: "text/javascript; charset=utf-8" },
   "/formation-window.css": { file: "formation-window.css", contentType: "text/css; charset=utf-8" },
+  "/recon-preview.js": { file: "recon-preview.js", contentType: "text/javascript; charset=utf-8" },
+  "/battle-table.js": { file: "battle-table.js", contentType: "text/javascript; charset=utf-8" },
+  "/battle-map.js": { file: "battle-map.js", contentType: "text/javascript; charset=utf-8" },
+  "/battle-front.js": { file: "battle-front.js", contentType: "text/javascript; charset=utf-8" },
   "/battles.js": { file: "battles.js", contentType: "text/javascript; charset=utf-8" },
   "/dossier.js": { file: "dossier.js", contentType: "text/javascript; charset=utf-8" },
   "/workspace.js": { file: "workspace.js", contentType: "text/javascript; charset=utf-8" },
   "/review-desk.js": { file: "review-desk.js", contentType: "text/javascript; charset=utf-8" },
   "/review-history.js": { file: "review-history.js", contentType: "text/javascript; charset=utf-8" },
+  "/review-r2-effects.js": { file: "review-r2-effects.js", contentType: "text/javascript; charset=utf-8" },
   "/review-desk.css": { file: "review-desk.css", contentType: "text/css; charset=utf-8" },
+  ...Object.fromEntries(['timeline-desk', 'timeline-editor', 'timeline-operations', 'timeline-power', 'timeline-view'].map(name => [
+    `/${name}.js`, { file: `${name}.js`, contentType: 'text/javascript; charset=utf-8' },
+  ])),
+  '/timeline-desk.css': { file: 'timeline-desk.css', contentType: 'text/css; charset=utf-8' },
+  '/r2-orders.html': { file: 'r2-orders.html', contentType: 'text/html; charset=utf-8' },
+  '/r2-orders.js': { file: 'r2-orders.js', contentType: 'text/javascript; charset=utf-8' },
+  '/tactics.html': { file: 'tactics.html', contentType: 'text/html; charset=utf-8' },
+  '/tactics.js': { file: 'tactics.js', contentType: 'text/javascript; charset=utf-8' },
+  '/tactics.css': { file: 'tactics.css', contentType: 'text/css; charset=utf-8' },
+  '/rules.html': { file: 'rules.html', contentType: 'text/html; charset=utf-8' },
+  '/rules.js': { file: 'rules.js', contentType: 'text/javascript; charset=utf-8' },
+  '/operations.js': {file:'operations.js',contentType:'text/javascript; charset=utf-8'},
+  '/operations.css': {file:'operations.css',contentType:'text/css; charset=utf-8'},
   "/chat-desk.js": { file: "chat-desk.js", contentType: "text/javascript; charset=utf-8" },
   "/chat-desk.css": { file: "chat-desk.css", contentType: "text/css; charset=utf-8" },
   "/atlas.js": { file: "atlas.js", contentType: "text/javascript; charset=utf-8" },
@@ -74,6 +96,8 @@ const STATIC_FILES: Record<string, { file: string; contentType: string }> = {
   "/layers.json": { file: "layers.json", contentType: "application/json" },
   "/counter-index.js": { file: "counter-index.js", contentType: "text/javascript; charset=utf-8" },
   "/cartography.js": { file: "cartography.js", contentType: "text/javascript; charset=utf-8" },
+  '/dice.js': {file:'dice.js',contentType:'text/javascript; charset=utf-8'},
+  '/dice.css': {file:'dice.css',contentType:'text/css; charset=utf-8'},
   "/app.js": { file: "app.js", contentType: "text/javascript; charset=utf-8" },
   "/style.css": { file: "style.css", contentType: "text/css; charset=utf-8" },
 };
@@ -95,12 +119,20 @@ function queryNumber(url: URL, key: string): number | undefined {
   return Number.isFinite(value) ? value : Number.NaN;
 }
 
-export function createViewerServer(options: ViewerServerOptions): Server {
+export function createViewerServer(options: ViewerServerOptions, server = createServer()): Server {
   const saveDir = resolve(options.saveDir);
   const terrainDir = resolve(options.terrainDir ?? resolve(process.cwd(), "assets", "terrain"));
   const scenarioDir = resolve(options.scenarioDir ?? resolve(process.cwd(), "assets", "scenario"));
   const viewerAssetsDir = resolve(options.viewerAssetsDir ?? resolve(process.cwd(), "assets", "viewer"));
   const attachGroups = commandGroups(scenarioDir);
+  const paletteFile = resolve(scenarioDir, 'counter-colors.json');
+  const palette = existsSync(paletteFile) ? JSON.parse(readFileSync(paletteFile, 'utf8')) : null;
+  const seats = Object.fromEntries(Object.entries(palette?.seats ?? {}).flatMap(([id, entry]) => {
+    const style = entry as {label?: string; color?: string} | null;
+    if (!/^(blue|red):[\w-]+$/.test(id) || typeof style?.label !== 'string' ||
+      typeof style.color !== 'string' || !/^#[\da-f]{6}$/i.test(style.color)) return [];
+    return [[id, {color:style.color, label:style.label.slice(0,32)}]];
+  }));
   const atlasDir = resolve(options.atlasDir ?? (
     existsSync(resolve('.runtime/atlas/manifest.json')) ? '.runtime/atlas' : 'assets/atlas'
   ));
@@ -109,12 +141,16 @@ export function createViewerServer(options: ViewerServerOptions): Server {
     const ip = address.replace(/^::ffff:/, '');
     return ip === '::1' || (isIPv4(ip) && ip.startsWith('127.'));
   };
-  function localReviewer(req: IncomingMessage): Principal | undefined {
+  function localReviewer(req: IncomingMessage, hostOnly = false): Principal | undefined {
     if (!(viewerHost === 'localhost' || local(viewerHost)) || !local(req.socket.localAddress) ||
         !local(req.socket.remoteAddress) || !/^(localhost|127(?:\.\d+){3}|\[::1\])(:\d+)?$/i.test(req.headers.host ?? '') ||
         (req.headers['sec-fetch-site'] && !['same-origin', 'none'].includes(String(req.headers['sec-fetch-site'])))) return;
-    const appointment = options.runtime?.store.readCampaign()?.appointments.find(item =>
-      item.status === 'active' && (item.role === 'host' || item.role === 'gm'));
+    if (hostOnly && (options.readOnly || req.headers['x-fulda-workbench'] !== 'local' ||
+        req.headers['sec-fetch-site'] !== 'same-origin' ||
+        (req.method === 'POST' && req.headers.origin !== `http://${req.headers.host}`))) return;
+    const appointments = options.runtime?.store.readCampaign()?.appointments ?? [];
+    const appointment = appointments.find(item => item.status === 'active' && item.role === 'host') ??
+      (!hostOnly ? appointments.find(item => item.status === 'active' && item.role === 'gm') : undefined);
     if (appointment) return { participantId: appointment.participantId };
   }
   const atlas = existsSync(resolve(atlasDir, 'manifest.json')) ? new TheaterAtlas(atlasDir) : undefined;
@@ -131,12 +167,30 @@ export function createViewerServer(options: ViewerServerOptions): Server {
     });
   }
 
-  return createServer((req: IncomingMessage, res: ServerResponse) => {
+  return server.on('request', (req: IncomingMessage, res: ServerResponse) => {
+    if (options.instanceId && req.method === 'GET' && req.url === '/api/instance') {
+      res.writeHead(204, {'Cache-Control':'no-store', 'X-Fulda-Instance':options.instanceId});
+      res.end();
+      return;
+    }
     const method = req.method ?? "GET";
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     const pathname = url.pathname;
+    if(pathname==='/api/interactive-dice') {
+      const host=localReviewer(req,true);
+      if(!host || !options.runtime || options.readOnly){sendJson(res,403,{errorCode:'HOST_REQUIRED'});return;}
+      void diceRequest(req,options.runtime,host).then(result=>sendJson(res,200,result),err=>{
+        const code=err?.code??err?.message;
+        sendJson(res,409,{errorCode:typeof code==='string'&&/^[A-Z_0-9]{2,64}$/.test(code)?code:'DICE_REQUEST_FAILED'});
+      });
+      return;
+    }
     if (options.runtime && pathname.startsWith("/api/runtime/")) {
-      void handleRuntimeApi(req, res, options.runtime, () => localReviewer(req));
+      if (options.readOnly && (method !== 'GET' || pathname.startsWith('/api/runtime/timeline/') || pathname.startsWith('/api/runtime/operations/'))) {
+        sendJson(res, method === 'GET' ? 403 : 405, { errorCode: 'READ_ONLY', message: '请在正式主持工作台管理时间线' });
+        return;
+      }
+      void handleRuntimeApi(req, res, options.runtime, hostOnly => localReviewer(req, hostOnly));
       return;
     }
     if (method !== "GET") {
@@ -186,9 +240,13 @@ export function createViewerServer(options: ViewerServerOptions): Server {
       return;
     }
 
+    const branchId = url.searchParams.get('branch') || undefined;
+    if (branchId && (pathname === '/api/intelligence' || pathname === '/api/projection') && !localReviewer(req,true)) {
+      sendJson(res,403,{errorCode:'HOST_REQUIRED'}); return;
+    }
     if (pathname === '/api/intelligence') {
       try {
-        const frame = intelligenceFrame(saveDir, url.searchParams.get('node') ?? '', url.searchParams.get('view') ?? '');
+        const frame = intelligenceFrame(saveDir, url.searchParams.get('node') ?? '', url.searchParams.get('view') ?? '',branchId);
         if (frame) attachGroups(frame.campaignId, frame.units);
         sendJson(res, frame ? 200 : 404, frame ?? {errorCode:'UNKNOWN_INTEL_VIEW'});
       } catch {
@@ -200,7 +258,7 @@ export function createViewerServer(options: ViewerServerOptions): Server {
       try {
         const hour = queryNumber(url, 'hour');
         const root = url.searchParams.get('root');
-        const data = hour === undefined || !root ? null : publishedOrbat(saveDir, hour, root);
+        const data = hour === undefined || !root ? null : publishedOrbat(saveDir, hour, root, url.searchParams.get('node') ?? undefined);
         if (data) sendJson(res, 200, data);
         else sendJson(res, 404, { errorCode: 'UNKNOWN_NODE' });
       } catch {
@@ -211,12 +269,14 @@ export function createViewerServer(options: ViewerServerOptions): Server {
     if (pathname === "/api/projection") {
       try {
         const projection = buildViewerProjection({
+          refereeReview: !options.readOnly && Boolean(localReviewer(req)), branchId,
           saveDir,
           terrainDir,
           scenarioDir,
         });
         for (const node of projection.nodes) attachGroups(projection.campaignId, node.state.units);
-        sendJson(res, 200, { ...projection, commandReview: Boolean(options.runtime?.store.readCampaign()) });
+        const commandReview = !branchId && Boolean(options.runtime?.store.readCampaign());
+        sendJson(res, 200, { ...projection, counterColors: palette?.campaignId === projection.campaignId ? seats : {}, commandReview, timelineDesk: commandReview && !options.readOnly && Boolean(localReviewer(req)) });
       } catch {
         sendJson(res, 503, {
           errorCode: "SAVE_NOT_READY",
@@ -280,16 +340,20 @@ export function createViewerServer(options: ViewerServerOptions): Server {
 
 export function listenViewerServer(options: ViewerServerOptions): Promise<RunningViewer> {
   const host = options.host ?? "127.0.0.1";
-  const server = createViewerServer(options);
+  const server = createServer();
   return new Promise((resolvePromise, reject) => {
     server.once("error", reject);
     server.listen(options.port ?? 4173, host, () => {
+      try {
+        options.prepare?.(options);
+        createViewerServer(options, server);
+      } catch(e) { server.close(); reject(e); return; }
       const address = server.address();
       const port = typeof address === "object" && address ? address.port : (options.port ?? 4173);
       resolvePromise({
         server,
         port,
-        url: `http://${host}:${port}/`,
+        url: `http://${host==='::1'?'[::1]':host}:${port}/`,
         close: () =>
           new Promise<void>((done, fail) => {
             server.close((error) => (error ? fail(error) : done()));

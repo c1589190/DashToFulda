@@ -11,7 +11,7 @@ const progress = {
   "in-progress": "进行中",
 };
 
-export function installIntel(grid, vectors, selectedHour, south) {
+export function installIntel(grid, vectors, selectedKey, south, branch) {
   const dialog = document.createElement("dialog");
   dialog.id = "intel";
   dialog.setAttribute("aria-label", "GM 情报态势");
@@ -173,7 +173,8 @@ export function installIntel(grid, vectors, selectedHour, south) {
     selected = null;
     try {
       const res = await fetch(
-        sample ? "/intel-sample.json" : `/api/intelligence?${new URLSearchParams({ node, view })}`,
+        sample ? "/intel-sample.json" : `/api/intelligence?${new URLSearchParams({ node, view, ...(branch?{branch}:{}) })}`,
+        branch && !sample ? {headers:{'x-fulda-workbench':'local'}} : undefined,
       );
       if (!res.ok) throw Error();
       const frame = await res.json();
@@ -190,14 +191,18 @@ export function installIntel(grid, vectors, selectedHour, south) {
           delete frame.links;
         }
       } else {
+        if (frame.activeSeats) for (const option of $('view').options) {
+          option.hidden = option.value.includes(':') && !frame.activeSeats.includes(option.value);
+        }
         $("node").replaceChildren(
           ...frame.frames.map((f) => new Option(`${time(f.hour)} · ${f.recon ? "侦察" : "正式"}`, f.key)),
         );
         $("node").value = node;
       }
-      $("node").hidden = sample;
-      $("node").disabled = sample;
+      $("node").hidden = sample || dialog.classList.contains('i-inline');
+      $("node").disabled = $("node").hidden;
       $("sample").textContent = sample ? "返回战局" : "查看样例";
+      if (dialog.classList.contains('i-inline') && tab === 'tasks' && !frame.tasks.length) tab = 'contacts';
       editor.load(frame);
       data = editor.current();
       dialog.classList.remove("i-loading");
@@ -213,35 +218,51 @@ export function installIntel(grid, vectors, selectedHour, south) {
       }
     }
   }
-  document.getElementById("intel-toggle").onclick = async () => {
-    dialog.classList.add("i-loading");
-    dialog.showModal();
+  let initializing;
+  async function open(inline) {
+    const ticket = ++request;
+    const key = selectedKey();
+    dialog.classList.toggle('i-inline', inline);
+    dialog.classList.add('i-loading');
+    $('sample').hidden = $('node').hidden = inline;
+    $('mode').textContent = '读取情报…';
+    if (!dialog.open) {
+      (inline ? document.getElementById('stage') : document.body).append(dialog);
+      if (inline) dialog.show(); else dialog.showModal();
+    }
     try {
       if (!map) {
-        map = await intelMap(
+        initializing ??= intelMap(
           $("map"),
           grid,
           vectors,
           (id) => choose(id, false),
           (p) => editor.place(p),
         );
+        const ready = await initializing;
+        if (ticket !== request || !dialog.open) return;
+        map = ready;
         editor = intelEditor($("edit"), map, (id) => {
           data = editor.current();
           choose(id);
         }, south);
       }
       sample = false;
-      tab = "contacts";
-      await load(String(selectedHour()));
+      tab = inline ? 'tasks' : 'contacts';
+      await load(key);
     } catch {
-      $("note").textContent = "地图加载失败，请关闭后重试。";
+      initializing = undefined;
+      if (ticket === request) $('note').textContent = '地图加载失败，请关闭后重试。';
     }
-  };
-  $("close").onclick = () => dialog.close();
-  dialog.onclose = () => {
+  }
+  function close() {
     request++;
     editor?.close();
-  };
+    dialog.close();
+  }
+  document.getElementById('intel-toggle').onclick = () => dialog.open ? close() : open(false);
+  $('close').onclick = close;
+  dialog.onclose = () => { if (!dialog.open) { request++; editor?.close(); } };
   $("sample").onclick = () => {
     sample = !sample;
     load($("node").value);
@@ -249,7 +270,7 @@ export function installIntel(grid, vectors, selectedHour, south) {
   $("node").onchange =
     $("view").onchange =
     $("refresh").onclick =
-      () => load($("node").value || String(selectedHour()));
+      () => load(dialog.classList.contains('i-inline') ? selectedKey() : $('node').value || selectedKey());
   $("minus").onclick = () => map.magnify(0.7);
   $("plus").onclick = () => map.magnify(1.4);
   $("fit").onclick = () => map.reset();
@@ -281,4 +302,8 @@ export function installIntel(grid, vectors, selectedHour, south) {
       render();
     };
   for (const c of dialog.querySelectorAll("[data-layer]")) c.onchange = () => map.layer(c.dataset.layer, c.checked);
+  return { changeNode(recon) {
+    if (recon) void open(true);
+    else if (dialog.open && dialog.classList.contains('i-inline')) close();
+  } };
 }

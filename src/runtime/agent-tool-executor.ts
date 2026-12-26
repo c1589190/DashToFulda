@@ -20,7 +20,7 @@ export interface CommandToolBudget {
 }
 
 export const DEFAULT_COMMAND_TOOL_BUDGET: CommandToolBudget = {
-  maxModelRequests: 4,
+  maxModelRequests: Infinity,
   maxToolCalls: 8,
   maxToolResultBytes: 32 * 1024,
   maxDurationMs: 60_000,
@@ -32,7 +32,7 @@ export function resolveCommandToolBudget(input?: Partial<CommandToolBudget>): Co
     typeof value === "number" && Number.isSafeInteger(value) && value >= min
       ? value
       : undefined;
-  const maxModelRequests = valid(merged.maxModelRequests, 1);
+  const maxModelRequests = merged.maxModelRequests === Infinity ? Infinity : valid(merged.maxModelRequests, 1);
   const maxToolCalls = valid(merged.maxToolCalls, 0);
   const maxToolResultBytes = valid(merged.maxToolResultBytes, 1);
   const maxDurationMs = valid(merged.maxDurationMs, 1);

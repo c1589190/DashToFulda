@@ -6,5 +6,6 @@
   "preview": { "saveDir": ".runtime/fulda-1980-mob-v1", "port": 4174 },
   "mcp": { "host": "127.0.0.1", "port": 8765 },
   "viewer": { "saveDir": ".runtime/demo/official", "host": "127.0.0.1", "port": 4173 },
-  "groundPowerBonusPct": { "blue": 0, "red": 0 }
+  "groundPowerBonusPct": { "blue": 0, "red": 0 },
+  "combatRules": { "schemaVersion": 1, "version": "traditional", "synthetic": false, "rules": {} }
 }

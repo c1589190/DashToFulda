@@ -43,6 +43,18 @@ export function buildLogRecord(
       fields.result && ALLOWED_RESULTS.has(fields.result) ? fields.result : "ok",
   };
 
+  for (const key of ['attempt', 'usageTokens', 'repetitions'] as const) {
+    const number = fields[key];
+    if (typeof number === 'number' && Number.isSafeInteger(number) && number >= 0) record[key] = number;
+  }
+  if (typeof fields.usageKnown === 'boolean') record.usageKnown = fields.usageKnown;
+  if (fields.usageKnown === false) delete record.usageTokens;
+  const state = fields.formalState;
+  if (state === 'changed' || state === 'unchanged' || state === 'unknown') record.formalState = state;
+  else if (typeof fields.counts?.officialStateChanged === 'boolean') record.formalState = fields.counts.officialStateChanged ? 'changed' : 'unchanged';
+  else if (event === 'commit.committed' || (event === 'timeline.timeline_activate' && record.result === 'ok')) record.formalState = 'changed';
+  else if (event === 'commit.duplicate' || event === 'commit.rejected') record.formalState = 'unchanged';
+  else if (level === 'error' || level === 'warn') record.formalState = 'unknown';
   if (fields.campaignId) {
     record.campaignId = safeIdentifier(fields.campaignId, "campaign");
   }
@@ -51,6 +63,15 @@ export function buildLogRecord(
   }
   if (fields.trialId) {
     record.trialId = safeIdentifier(fields.trialId, "trial");
+  }
+  if (fields.branchId) {
+    record.branchId = safeIdentifier(fields.branchId, "branch");
+  }
+  if (fields.nodeId) {
+    record.nodeId = safeIdentifier(fields.nodeId, "node");
+  }
+  if (fields.replayId) {
+    record.replayId = safeIdentifier(fields.replayId, "replay");
   }
   if (fields.phase) {
     record.phase = safeIdentifier(fields.phase, "unknown");

@@ -136,6 +136,7 @@ export function finalizeCommandPreview(result: CommandPreviewResult): CommandPre
 }
 
 export function buildCommandPreviewResult(input: {
+  r2?: import('../simulation/r2-campaign-rules.js').R2CampaignRules;
   state: CampaignState;
   round: RoundWorkFile;
   intent: CommandInterpretation;
@@ -177,7 +178,7 @@ export function buildCommandPreviewResult(input: {
     return finalizeCommandPreview(result);
   }
   if (intent.stage === "orders") {
-    previewOrders(state, round, intent, version, result, input.estimates);
+    previewOrders(state, round, intent, version, result, input.estimates, input.r2);
   } else {
     previewRecon(state, intent, version, result, round);
   }

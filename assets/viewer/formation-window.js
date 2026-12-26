@@ -22,7 +22,7 @@ export function formationWindow({ win, box, toggle }, nodes) {
     status = get("[role=status]"),
     level = get("select"),
     locate = get("[data-action=locate]");
-  let hour,
+  let hour, timelineNodeId,
     root,
     mode = "table",
     view,
@@ -59,7 +59,7 @@ export function formationWindow({ win, box, toggle }, nodes) {
       const q = search.value.trim().toLowerCase();
       const rows = get("tbody");
       rows.replaceChildren();
-      const state = nodes.find((n) => n.hour === hour)?.state;
+      const state = nodes.find(n => n.hour === hour && n.nodeId === timelineNodeId)?.state;
       const units = [...(state?.units ?? []), ...(state?.reserves ?? [])];
       for (const u of units) {
         if (![u.name, u.id, u.symbol?.label].join(" ").toLowerCase().includes(q)) continue;
@@ -114,7 +114,7 @@ export function formationWindow({ win, box, toggle }, nodes) {
   locate.onclick = () => view?.locateSelected();
   async function load() {
     const table = mode === "table";
-    const next = `H${hour}-${root}`;
+    const next = `H${hour}-${timelineNodeId || 'legacy'}-${root}`;
     const title = heading.querySelector("h2");
     title.textContent = table ? "单位总表" : "单位编制";
     get(".unit-table").hidden = !table;
@@ -138,7 +138,7 @@ export function formationWindow({ win, box, toggle }, nodes) {
     status.textContent = "正在读取编制…";
     try {
       const res = await fetch(
-        `/api/orbat?hour=${hour}&root=${encodeURIComponent(root)}`,
+        `/api/orbat?hour=${hour}&root=${encodeURIComponent(root)}` + (timelineNodeId ? `&node=${encodeURIComponent(timelineNodeId)}` : ''),
       );
       if (!res.ok) throw Error();
       const json = await res.json();
@@ -179,7 +179,8 @@ export function formationWindow({ win, box, toggle }, nodes) {
     load();
   };
   window.addEventListener("campaign:selection", ({ detail }) => {
-    const changed = hour !== detail.hour;
+    const changed = hour !== detail.hour || timelineNodeId !== detail.timelineNodeId;
+    timelineNodeId = detail.timelineNodeId;
     hour = detail.hour;
     if (changed && !win.hidden) load();
   });

@@ -15,7 +15,12 @@ import {
   makeReceipt,
 } from "./core.js";
 import type { RunContext, ServiceDeps } from "./core.js";
+import { getHostCombatRules, previewHostCombatRules } from "./host-combat-rules.js";
 import { WorkStore } from "./store.js";
+import { seatR2Power } from "./r2-power-projection.js";
+import { orderTacticCatalog, previewOrderTactics, setOrderTactic, setOrderTacticBatch, type SetOrderTacticInput,
+  type PreviewOrderTacticInput, type SetOrderTacticBatchInput } from "./order-tactics.js";
+import type { SeatId } from "../model/types.js";
 import type { CampaignWorkFile, OperationReceipt, Principal } from "./types.js";
 import {
   participantAssign,
@@ -35,11 +40,14 @@ import type { Side } from "../model/types.js";
 
 export interface DecisionRuntimeOptions {
   saveDir: string;
+  authorityRoot?: string;
   logger?: Logger;
   now?: () => string;
   translationModel?: import("./command-translation.js").CommandTranslationModel;
   assessmentModel?: import("./command-assessment.js").CommandAssessmentModel;
   commandToolBudget?: Partial<CommandToolBudget>;
+  timelineFaultInjector?: import("../timeline/types.js").TimelineFaultInjector;
+  commitFaultInjector?: ServiceDeps["commitFaultInjector"];
 }
 
 export interface BootstrapHostInput {
@@ -61,7 +69,7 @@ export class DecisionRuntimeServiceBase {
   readonly store: WorkStore;
 
   constructor(options: DecisionRuntimeOptions) {
-    const store = new WorkStore(options.saveDir);
+    const store = new WorkStore(options.saveDir,{authorityRoot:options.authorityRoot});
     this.store = store;
     this.deps = {
       saveDir: options.saveDir,
@@ -71,6 +79,8 @@ export class DecisionRuntimeServiceBase {
       ...(options.translationModel ? { translationModel: options.translationModel } : {}),
       ...(options.assessmentModel ? { assessmentModel: options.assessmentModel } : {}),
       ...(options.commandToolBudget ? { commandToolBudget: options.commandToolBudget } : {}),
+      ...(options.timelineFaultInjector ? { timelineFaultInjector: options.timelineFaultInjector } : {}),
+      ...(options.commitFaultInjector ? { commitFaultInjector: options.commitFaultInjector } : {}),
     };
   }
 
@@ -245,6 +255,40 @@ export class DecisionRuntimeServiceBase {
       if (method !== 'review_act') this.requireOrdinaryAccess(principal, ctx.round);
       return handler(ctx);
     });
+  }
+
+  private tacticContext(principal: Principal): RunContext {
+    const campaign = this.store.readCampaign();
+    if (!campaign) throw new RuntimeError("WORK_NOT_INITIALIZED", "DM–GM 工作存档尚未初始化");
+    return { deps: this.deps, campaign, auth: this.ordinaryAuth(campaign, principal) };
+  }
+
+  getSeatCombatPower(principal: Principal, input: { seat: SeatId; deploymentId: string }) {
+    return seatR2Power(this.tacticContext(principal), input);
+  }
+
+  getCommandTactics(principal: Principal, input: { seat: SeatId }) {
+    return orderTacticCatalog(this.tacticContext(principal), input.seat);
+  }
+
+  getCombatRules(principal: Principal) {
+    return getHostCombatRules(this.tacticContext(principal));
+  }
+
+  previewCombatRules(principal: Principal, input: { selection?: unknown }) {
+    return previewHostCombatRules(this.tacticContext(principal), input);
+  }
+
+  previewCommandTactics(principal: Principal, input: PreviewOrderTacticInput) {
+    return previewOrderTactics(this.tacticContext(principal), input);
+  }
+
+  setCommandTacticBatch(principal: Principal, input: SetOrderTacticBatchInput) {
+    return this.campaignOp(principal, "command_tactic_set_batch", input, ctx => setOrderTacticBatch(ctx, input));
+  }
+
+  setCommandTactic(principal: Principal, input: SetOrderTacticInput) {
+    return this.campaignOp(principal, "command_tactic_set", input, ctx => setOrderTactic(ctx, input));
   }
 
   assignParticipant(principal: Principal, input: AssignParticipantInput) {

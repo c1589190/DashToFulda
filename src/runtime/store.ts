@@ -1,6 +1,8 @@
 import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { serializeStateForStorage, hydrateState } from '../storage/resources.js';
 import { readJsonFile, writeJsonAtomic } from "../storage/io.js";
+import { activeWorkspaceRoot, workspaceWorkDir } from "../storage/workspace.js";
 import { RuntimeError } from "./errors.js";
 import type { CampaignWorkFile } from "./types.js";
 import type { RoundWorkFile, TrialResultFile } from "./work-types.js";
@@ -20,16 +22,25 @@ function stripReceiptCredentials(file: CampaignWorkFile): CampaignWorkFile {
 }
 
 export class WorkStore {
-  readonly rootDir: string;
   readonly saveDir: string;
+  private readonly workspaceRoot?: string;
 
-  constructor(saveDir: string) {
+  private readonly authorityRoot?:string;
+  constructor(saveDir: string, options: { workspaceRoot?: string; authorityRoot?:string } = {}) {
+    this.authorityRoot=options.authorityRoot;
     this.saveDir = resolve(saveDir);
-    this.rootDir = join(this.saveDir, "work");
+    if (options.workspaceRoot) this.workspaceRoot = resolve(options.workspaceRoot);
+  }
+
+  /** 随正式入口切换解析当前工作区，分支显式传入独立根目录。 */
+  get rootDir(): string {
+    return this.workspaceRoot
+      ? workspaceWorkDir(this.workspaceRoot)
+      : workspaceWorkDir(activeWorkspaceRoot(this.saveDir));
   }
 
   get campaignPath(): string {
-    return join(this.rootDir, "campaign.json");
+    return join(this.authorityRoot ?? this.saveDir, "work", "campaign.json");
   }
 
   roundPath(openingHour: number): string {
@@ -74,7 +85,8 @@ export class WorkStore {
   }
 
   writeCampaign(file: CampaignWorkFile): void {
-    mkdirSync(this.rootDir, { recursive: true });
+    if(this.authorityRoot) throw Error('BRANCH_AUTHORITY_READ_ONLY');
+    mkdirSync(join(this.saveDir, "work"), { recursive: true });
     if (!Array.isArray(file.memories)) file.memories = [];
     // 首次调用仍返回新凭据，收据和后续重试只保留任职信息。
     writeJsonAtomic(this.campaignPath, stripReceiptCredentials(structuredClone(file)));
@@ -165,6 +177,7 @@ export class WorkStore {
     ) {
       throw new RuntimeError("WORK_STORAGE_ERROR", "试算工作存档字段无效");
     }
+    raw.result.candidateState = hydrateState(this.saveDir,raw.result.candidateState);
     return raw;
   }
 
@@ -173,6 +186,7 @@ export class WorkStore {
     mkdirSync(join(this.rootDir, "rounds", `H${padHour(file.openingHour)}`, "trials"), {
       recursive: true,
     });
-    writeJsonAtomic(path, file);
+    const candidateState = serializeStateForStorage(this.saveDir,file.result.candidateState);
+    writeJsonAtomic(path, {...file,result:{...file.result,candidateState}});
   }
 }

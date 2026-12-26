@@ -2,8 +2,7 @@ import { readStartup } from '../config/startup.js';
 import { resolve } from "node:path";
 import { executeScenarioRound } from "../campaign/service.js";
 import {
-  Logger,
-  RotatingFileSink,
+  runtimeLogger,
 } from "../logging/index.js";
 import { loadPublishedChain } from "../storage/campaign-store.js";
 import { digestOf } from "../storage/digest.js";
@@ -23,12 +22,7 @@ async function main(): Promise<void> {
   if (!round) {
     throw new Error(`未知轮次索引：${roundIndexArg}`);
   }
-  const sink = new RotatingFileSink({
-    dir: resolve(config.logDir),
-    baseName: "demo-continue",
-  });
-  const debug = process.env.DASHTOFULDA_LOG_DEBUG === "1";
-  const logger = new Logger({ sink, level: debug ? "debug" : "info", debug });
+  const logger = runtimeLogger(config.logDir, 'demo-continue');
   const outcome = executeScenarioRound({
     saveDir,
     round,

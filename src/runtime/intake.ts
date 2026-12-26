@@ -5,6 +5,7 @@ import type { SeatId } from "../model/types.js";
 import { seatSide } from "../model/types.js";
 import type { RunContext } from "./core.js";
 import { RuntimeError } from "./errors.js";
+import { assertCurrentOrderTactics } from "./order-tactics.js";
 import { actorSnapshot } from "./intake-build.js";
 import { requireSeatControl } from "./agent-seat-guard.js";
 import { recordImplicitSubmission } from "./deliberation.js";
@@ -92,7 +93,10 @@ export function confirmIntakeActionCore(ctx: RunContext, input: ActionConfirmInp
   const now = ctx.deps.now();
   const actor: Actor = { id: ctx.auth.participant.id, role: "dm", seat };
   if (record.stage === "orders") {
-    validateSingleOrder(current.candidate as unknown as OrderCandidate, loadOfficialState(ctx.deps.saveDir));
+    const candidate = current.candidate as unknown as OrderCandidate;
+    const state = loadOfficialState(ctx.deps.saveDir);
+    validateSingleOrder(candidate, state);
+    assertCurrentOrderTactics(ctx, state, candidate);
   }
   record.confirmation = {
     candidateId: record.candidateId,

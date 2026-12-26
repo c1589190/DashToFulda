@@ -120,6 +120,7 @@ export interface StrikeInput extends Partial<import("./r1-types.js").R1StrikeExt
 }
 
 export interface RefereeInput {
+  adjudicationSource?: import("../model/combat-rules.js").AdjudicationSource;
   turn: number;
   targetTurn: number;
   synthetic: boolean;
@@ -137,6 +138,12 @@ export interface RefereeInput {
   rulings?: import("./r1-types.js").R1RulingInput[];
   events?: import("./r1-types.js").R1EventInput[];
   dice?: Record<string, import("./r1-types.js").DicePairInput>;
+  /** 分支主持选择；原轮证据由时间线服务读取，不能由客户端代填。 */
+  r2Replay?: import("./r2-campaign-replay.js").R2ReplaySelection;
+  r2Adjudications?: import("./r2-campaign-adjudication.js").R2AdjudicationInput;
+  /** 仅分支重推使用：首次需骰事件的主持来源判定。 */
+  replayDice?: { newEvents: Array<{ eventId: string; purpose: string; basis: string;
+    separation?: { basisRef: string; atSecond: number } }> };
 }
 
 export interface FrozenAirShare extends AirShare {
@@ -312,6 +319,7 @@ export interface TrialEvent {
 }
 
 export interface TrialResult {
+  combatAdjudication?: import("../model/combat-rules.js").CombatAdjudication;
   trialId: string;
   campaignId: string;
   openingHour: number;
@@ -328,4 +336,5 @@ export interface TrialResult {
   rulesVersion?: string;
   rulesDigest?: string;
   r1?: import("./r1-types.js").R1TrialSummary;
+  r2?: import("./r2-ground-phase.js").R2TrialSummary;
 }

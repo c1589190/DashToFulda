@@ -1,6 +1,7 @@
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, unlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { performance } from "node:perf_hooks";
+import { fencedWrite } from './agent-job-fence.js';
 import { readJsonFile, writeJsonAtomic } from "../storage/io.js";
 import { ordinaryAuth, inputDigest, makeReceipt, replayReceipt, requireOperationId } from "./core.js";
 import type { RunContext, ServiceDeps } from "./core.js";
@@ -194,7 +195,7 @@ export function executeChatOp<T>(
       result,
       openingHour,
     );
-    writeChatRound(deps.store, chat);
+    fencedWrite(operationId,requestDigest,true,()=>writeChatRound(deps.store, chat));
     const rawCounts =
       result && typeof result === "object"
         ? (result as { counts?: Record<string, unknown> }).counts

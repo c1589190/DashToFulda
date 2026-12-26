@@ -2,7 +2,8 @@ import { readStartup, type Startup } from '../config/startup.js';
 import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
-import { listenViewerServer } from "./server.js";
+import { launchViewer,startupPolicy } from './startup.js';
+import { runtimeLogger } from '../logging/index.js';
 import { DecisionRuntimeService } from "../runtime/service.js";
 
 function parseArgs(argv: string[], defaults: Startup['viewer']): {
@@ -46,7 +47,8 @@ async function main(): Promise<void> {
   const runtime = existsSync(workFile)
     ? new DecisionRuntimeService({ saveDir: args.saveDir })
     : undefined;
-  const running = await listenViewerServer({
+  const running = await launchViewer({
+    readOnly: true,
     saveDir: args.saveDir,
     terrainDir: resolve(scenarioAssets, "terrain"),
     scenarioDir: resolve(scenarioAssets, 'scenario'),
@@ -54,7 +56,7 @@ async function main(): Promise<void> {
     host: args.host,
     port: args.port,
     ...(runtime ? { runtime } : {}),
-  });
+  },startupPolicy(),runtimeLogger(config.logDir,'campaign'));
   console.log(`DashToFulda 只读复盘已启动：${running.url}`);
   console.log(`读取存档：${args.saveDir}`);
   console.log("页面仅展示已发布节点与真实地形样例；按 Ctrl+C 结束。");
@@ -69,6 +71,7 @@ async function main(): Promise<void> {
     });
     child.unref();
   }
+  if (running.reused) return;
   const shutdown = (): void => {
     running.close().finally(() => process.exit(0));
   };

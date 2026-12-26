@@ -6,6 +6,7 @@ import { assessEngagementIntelligence } from "../intelligence/assessment.js";
 import { IntelligenceError, type EngagementIntelligenceOutcome, type ReportDraft } from "../intelligence/types.js";
 import { applyLoss, validGeoPoint } from "./ground-loss.js";
 import { TrialError } from "./errors.js";
+import { r1DiceEffect } from "./r1-dice-effect.js";
 import { lossFactor, validateIntensity } from './r1-intensity.js';
 import {
   assertDecisionTime,
@@ -247,15 +248,14 @@ function diceMultiplierFor(
   dice: { modifier: number; appliedTo: string } | undefined,
 ): number {
   if (!dice) return 1;
-  const target = dice.appliedTo.toLowerCase();
-  if (target === "advance" || target === "speed" || target === "推进") return 1;
-  if (target === "attacker-loss" || target === "attacker") {
+  const target = r1DiceEffect(dice.appliedTo);
+  if (target === "advance") return 1;
+  if (target === "attacker") {
     return side === "red" ? 1 + dice.modifier : 1;
   }
-  if (target === "defender-loss" || target === "defender") {
+  if (target === "defender") {
     return side === "blue" ? 1 + dice.modifier : 1;
   }
-  if (target === "loss" || target === "both" || target === "") return 1 + dice.modifier;
   return 1 + dice.modifier;
 }
 
@@ -296,16 +296,24 @@ function consumeShareForEngagement(
   return share;
 }
 
-function initialPowerOverride(
-  engagement: EngagementInput & R1EngagementExtension,
-  side: "attacker" | "defender",
-): number | undefined {
-  const raw = engagement as Record<string, unknown>;
-  const value =
-    side === "attacker"
-      ? raw.attackerPower ?? raw.attackerBasePower
-      : raw.defenderPower ?? raw.defenderBasePower;
-  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+function engagementPower(
+  state: CampaignState, engagement: EngagementInput & R1EngagementExtension,
+  side: "attacker" | "defender", rules: R1Rules, referee: RefereeInput,
+): ReturnType<typeof currentUnitCombatPower> {
+  const key = `${side}Power`;
+  const value = engagement[key] ?? engagement[`${side}BasePower`];
+  const source = `engagements.${engagement.id}.${key}`;
+  if (typeof value === "number" && Number.isFinite(value) && value >= 0 &&
+      typeof engagement.basis === "string" && engagement.basis.trim()) {
+    return { value, overrideSource: source };
+  }
+  const derived = currentUnitCombatPower(state, engagement[`${side}Unit`], rules, referee);
+  if (value !== undefined && value !== derived.value) {
+    throw new TrialError("NEEDS_RULING", "3B", "交战战力覆盖缺少有效数值或依据", {
+      missing: [`${source}.basis`],
+    });
+  }
+  return derived;
 }
 
 function processLossSide(
@@ -691,25 +699,10 @@ export function runR1Engagements(
 
       // 战力计算（在扣损前，使用当前基础战力 × 士气/修正 × 地形防御）。
       const terrain = engagement.terrain ?? engagement.terrainType;
-      const attackerOverride = initialPowerOverride(engagement, "attacker");
-      const defenderOverride = initialPowerOverride(engagement, "defender");
-      let attackerBase: number;
-      let defenderBase: number;
-      try {
-        attackerBase =
-          attackerOverride ??
-          currentUnitCombatPower(working, attacker.id, rules, referee);
-        defenderBase =
-          defenderOverride ??
-          currentUnitCombatPower(working, defender.id, rules, referee);
-      } catch (error) {
-        if (error instanceof TrialError && error.code === "NEEDS_RULING") {
-          throw new TrialError("NEEDS_RULING", "3B", error.message, {
-            ...(error.missing ? { missing: error.missing } : {}),
-          });
-        }
-        throw error;
-      }
+      const attackerReading = engagementPower(working, engagement, "attacker", rules, referee);
+      const defenderReading = engagementPower(working, engagement, "defender", rules, referee);
+      const attackerBase = attackerReading.value;
+      const defenderBase = defenderReading.value;
       const attackerMods = sumModifiers(
         engagement.attackerMultipliers ?? engagement.attackerPowerMultipliers,
       );
@@ -890,11 +883,13 @@ export function runR1Engagements(
             base: attackerBase,
             effective: attackerPower,
             multipliers: attackerMods.values,
+            ...(attackerReading.overrideSource ? { overrideSource: attackerReading.overrideSource } : {}),
           },
           defender: {
             base: defenderBase,
             effective: defenderPower,
             multipliers: [...defenderMods.values, defenderTerrain],
+            ...(defenderReading.overrideSource ? { overrideSource: defenderReading.overrideSource } : {}),
           },
         },
       };

@@ -1,10 +1,9 @@
-import { determineExit } from './victory.js';
+import { determineExit, determineControl } from './victory.js';
 import { enterReinforcements } from './reinforcement-entry.js';
 import { randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import type { Logger } from "../logging/logger.js";
-import type { LogSummary } from "../logging/types.js";
-import { cloneCampaignState, type CampaignState } from "../model/campaign.js";
+import type { CampaignState } from "../model/campaign.js";
 import { OrderError, verifyFrozenOrders, type FrozenOrders } from "../orders/index.js";
 import { digestOf } from "../storage/digest.js";
 import { runAirPhase } from "./air-phase.js";
@@ -13,7 +12,14 @@ import { transitionFacilities } from "./facilities.js";
 import { runGroundPhase } from "./ground-phase.js";
 import { runStrikePhase } from "./strike-phase.js";
 import { resolveTrialRecon } from "./trial-recon.js";
+import { approvedShares } from "../orders/air-orders.js";
+import { campaignAdjudications } from "./r2-campaign-adjudication.js";
+import { campaignReplayDecisions, type R2CampaignReplaySource } from "./r2-campaign-replay.js";
+import { groundR2, type R2TrialSummary } from "./r2-ground-phase.js";
+import { computeResultDigest, markVerifiedR2Trial } from "./signing.js";
 import { runR1Trial } from "./r1-trial.js";
+import { safeCombatLogBinding, selectCombatRules } from "./combat-selection.js";
+import { asTrialError, createPhaseRunner } from "./phase-runner.js";
 import { logCombatIntel, recordAirEvent, recordGroundEvents, recordStrikeEvents } from "./trial-events.js";
 import type {
   ReconPublication,
@@ -23,7 +29,6 @@ import type {
   AirPhaseOutcome,
   FrozenAirShare,
   GroundPhaseOutcome,
-  PhaseResult,
   RefereeInput,
   StrikePhaseOutcome,
   TimeWindow,
@@ -35,6 +40,7 @@ import type {
 export const ROUND_HOURS = 4;
 
 export interface RunTrialOptions {
+  dice?: import('./interactive-dice.js').DiceGate;
   trialId?: string;
   logger?: Logger;
   /** 已发布且经 GM 签署的本轮前置侦察节点。 */
@@ -43,15 +49,12 @@ export interface RunTrialOptions {
   reconConstraints?: ReconTrialConstraints;
   /** 存档目录：R1 私有工作稿与规则摘要绑定使用。 */
   saveDir?: string;
+  /** 只读预演可解析规则资源，不建立原骰或裁判草稿。 */
+  resourceRoot?: string;
   draftStore?: import("./r1-draft-store.js").R1DraftStore;
-}
-
-function asTrialError(error: unknown, phase: TrialPhase | "summary"): TrialError {
-  if (error instanceof TrialError) return error;
-  if (error instanceof OrderError) {
-    return new TrialError("INVALID_ORDERS", phase, "冻结原令校验失败");
-  }
-  return new TrialError("INVALID_REFEREE_INPUT", phase, "试算输入无效");
+  /** 独立审签重算或只读预演不得补造骰稿。 */
+  r2ReviewOnly?: boolean;
+  r2ReplaySource?: R2CampaignReplaySource;
 }
 
 function countSummary(
@@ -75,20 +78,27 @@ export function runTrial(
   referee: RefereeInput,
   options: RunTrialOptions = {},
 ): TrialResult {
-  if (
-    referee.rulesVersion !== undefined ||
-    (referee.r1 as { rulesVersion?: string } | undefined)?.rulesVersion !== undefined
-  ) {
+  const trialId = options.trialId ?? `trial-${openingState.hour}-${randomUUID().slice(0, 8)}`;
+  let selected;
+  try {
+    selected = selectCombatRules(openingState, referee, options.resourceRoot ?? options.saveDir);
+  } catch (error) {
+    const failure = asTrialError(error, "summary");
+    options.logger?.warn("trial.failed", {
+      operation: "trial", result: "failed", phase: "summary", trialId,
+      campaignId: openingState.campaignId, gameHour: openingState.hour,
+      errorCode: failure.code, counts: {
+        officialStateChanged: false,
+        ...safeCombatLogBinding(openingState),
+      },
+    });
+    throw failure;
+  }
+  if (selected.version === "R1") {
     return runR1Trial(openingState, frozenOrders, referee, {
-      ...(options.trialId ? { trialId: options.trialId } : {}),
-      ...(options.logger ? { logger: options.logger } : {}),
-      ...(options.reconPublication ? { reconPublication: options.reconPublication } : {}),
-      ...(options.reconConstraints ? { reconConstraints: options.reconConstraints } : {}),
-      ...(options.saveDir ? { saveDir: options.saveDir } : {}),
-      ...(options.draftStore ? { draftStore: options.draftStore } : {}),
+      ...options, trialId, ...(selected.audit ? { combatAdjudication: selected.audit } : {}),
     });
   }
-  const trialId = options.trialId ?? `trial-${openingState.hour}-${randomUUID().slice(0, 8)}`;
   const logger = options.logger;
   const campaignId = openingState.campaignId;
   const openingHour = openingState.hour;
@@ -128,66 +138,15 @@ export function runTrial(
       options.reconPublication,
       options.reconConstraints,
     );
-    const working = resolved.working;
+    let working = resolved.working;
+    if (selected.r2 && !options.reconPublication) throw new TrialError("RECON_VERSION_MISMATCH", "summary", "R2 试算必须绑定已发布前置侦察节点");
     const reconciler = resolved.constraints;
     const events: TrialEvent[] = [];
 
-    const runPhase = <P extends TrialPhase>(
-      phase: P,
-      task: () => PhaseResult<P>["outcome"],
-    ): PhaseResult<P> => {
-      currentPhase = phase;
-      logger?.info("trial.phase.start", {
-        ...logBase,
-        operation: "trial",
-        result: "started",
-        phase,
-      });
-      const phaseStarted = performance.now();
-      try {
-        const outcome = task();
-        const durationMs = performance.now() - phaseStarted;
-        const counts: LogSummary =
-          phase === "3A"
-            ? { shares: (outcome as AirPhaseOutcome).shares.length }
-            : phase === "3B"
-              ? {
-                  movements: (outcome as GroundPhaseOutcome).movements.length,
-                  engagements: (outcome as GroundPhaseOutcome).engagements.length,
-                }
-              : {
-                  strikes: (outcome as StrikePhaseOutcome).strikes.length,
-                  facilityDamages: (outcome as StrikePhaseOutcome).facilityDamages.length,
-                };
-        logger?.info("trial.phase.complete", {
-          ...logBase,
-          operation: "trial",
-          result: "ok",
-          phase,
-          durationMs,
-          counts,
-        });
-        return {
-          phase,
-          window: { ...window },
-          durationMs,
-          outcome,
-        } as PhaseResult<P>;
-      } catch (error) {
-        const trialError = asTrialError(error, phase);
-        logger?.warn("trial.phase.failed", {
-          ...logBase,
-          operation: "trial",
-          result: "failed",
-          phase,
-          ...(trialError.conflictPhase ? { conflictPhase: trialError.conflictPhase } : {}),
-          durationMs: performance.now() - phaseStarted,
-          errorCode: trialError.code,
-          counts: { officialStateChanged: false },
-        });
-        throw trialError;
-      }
-    };
+    const runPhase = createPhaseRunner(window, logger, {
+      ...logBase,
+      ...(selected.audit ? { counts: { rulesVersion: selected.audit.version, rulesDigest: selected.audit.manifestDigest } } : {}),
+    }, phase => { currentPhase = phase; });
 
     logger?.info("trial.started", {
       ...logBase,
@@ -196,7 +155,8 @@ export function runTrial(
     });
 
     const phase3A = runPhase("3A", () => {
-      const outcome = runAirPhase(referee, working, window, {
+      const airReferee = selected.r2 ? { ...referee, air: { ...referee.air, shares: approvedShares(frozenOrders) } } : referee;
+      const outcome = runAirPhase(airReferee, working, window, {
         ...(reconciler
           ? {
               reconConsumedEffectiveSorties: reconciler.reconConsumedEffectiveSorties,
@@ -210,7 +170,18 @@ export function runTrial(
     const shareIndex = new Map<string, FrozenAirShare>();
     for (const share of phase3A.outcome.shares) shareIndex.set(share.shareId, share);
 
+    let r2: R2TrialSummary | undefined;
     const phase3B = runPhase("3B", () => {
+      if (selected.r2) {
+        if (referee.r2Replay && !options.r2ReplaySource) throw new TrialError("INVALID_REFEREE_INPUT", "3B", "重推选择必须绑定已核对的来源节点");
+        const replay = options.r2ReplaySource && campaignReplayDecisions(options.r2ReplaySource, referee.r2Replay, frozenOrders);
+        const settled = groundR2((options.saveDir ?? options.resourceRoot)!, working, frozenOrders, window, selected.r2, shareIndex,
+          reconciler, options.r2ReviewOnly === true || !options.saveDir, options.r2ReplaySource?.draftWorkspace, replay, campaignAdjudications(referee.r2Adjudications),options.dice);
+        working = settled.state;
+        r2 = settled.summary;
+        recordGroundEvents(events, settled.outcome);
+        return settled.outcome;
+      }
       const outcome = runGroundPhase(working, referee, window, shareIndex, {
         ...(reconciler?.decisionEffectiveHour !== undefined
           ? { decisionEffectiveHour: reconciler.decisionEffectiveHour }
@@ -243,7 +214,8 @@ export function runTrial(
         working.commandAssignments[decision.transfer.nodeId] = decision.transfer.toSeat;
       }
     }
-    const verdict = determineExit(working,phase3B.outcome.movements);
+    const verdict = selected.r2?.cityControl ? determineControl(working, selected.r2.cityControl, window.endHour, !!selected.r2.groundFronts)
+      : determineExit(working,phase3B.outcome.movements);
     if(verdict) working.victory=verdict;
     working.hour = window.endHour;
     enterReinforcements(working, window.endHour);
@@ -260,6 +232,8 @@ export function runTrial(
       ...(options.reconPublication ? { reconDigest: options.reconPublication.signature.digest } : {}),
       phases: [phase3A, phase3B, phase3C],
       candidateState: working,
+      ...(selected.audit ? { combatAdjudication: selected.audit } : {}),
+      ...(r2 ? { r2, rulesVersion: "R2", rulesDigest: referee.rulesDigest } : {}),
       events,
     };
     const counts = countSummary(phase3A.outcome, phase3B.outcome, phase3C.outcome);
@@ -287,4 +261,15 @@ export function runTrial(
     });
     throw trialError;
   }
+}
+
+/** 首次签署和正式写入各自从期初、原令和已发布侦察重算，不生成新骰稿。 */
+export function verifyR2Trial(saveDir: string, opening: CampaignState, frozen: FrozenOrders, referee: RefereeInput,
+  candidate: TrialResult, publication?: ReconPublication, r2ReplaySource?: R2CampaignReplaySource) {
+  if (candidate.rulesVersion !== "R2") return;
+  const expected = runTrial(opening, frozen, referee, { saveDir, r2ReviewOnly: true, reconPublication: publication, trialId: candidate.trialId, r2ReplaySource });
+  if (computeResultDigest(expected) !== computeResultDigest(candidate)) {
+    throw new TrialError("RULES_DIGEST_MISMATCH", "summary", "R2 审签复算与候选执行记录不符");
+  }
+  markVerifiedR2Trial(candidate);
 }

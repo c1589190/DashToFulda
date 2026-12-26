@@ -8,6 +8,7 @@ import type { ReconCampaignState } from "../reconnaissance/types.js";
 import type { R1CampaignState } from "../simulation/r1-types.js";
 import type { MobilizationState } from "../mobilization/types.js";
 import type { ReforgerState } from "../reforger/types.js";
+import type { CombatRuleRef } from "./combat-rules.js";
 
 export interface UnitLosses {
   personnel: number;
@@ -61,9 +62,17 @@ export interface AirbaseState {
 }
 
 export interface CampaignState {
-  victory?: { hour: number; unitIds: string[]; winner: Side | "draw" };
+  combatPowerRulings?: import("../deployment/combat-power-ruling.js").CombatPowerRuling[];
+  victory?: { hour: number; unitIds: string[]; winner: Side | "draw"; cities?: string[] };
   campaignId: string;
   scenarioVersion?: string;
+  combatRules?: CombatRuleRef;
+  /** 隔离 R2 的强制脱离任务。仅保存未完成项；路线从原规则包核验。 */
+  r2PendingWithdrawals?: Array<{ deploymentId: string; actionId: string; diceDigest: string; atSecond: number;
+    laneId?: string; elapsed: number }>;
+  /** 已付清窗口且尚未脱离的实际对位。分面清单与原骰只存按轮历史。 */
+  r2GroundContacts?: Array<{red:string;blue:string;openingHour:number;contest:string;face:string;
+    batch:string;diceDigest:string;settledSecond:number}>;
   groundPowerBonusPct?: { blue: number; red: number };
   reinforcementPlan?: Record<string, {hour:number; lat:number; lon:number; basis:string}>;
   /** 正式游戏时钟，以 H+0 起算的小时数表示。 */

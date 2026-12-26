@@ -23,7 +23,7 @@ import {
   type ScenarioRound,
 } from "../scenario/index.js";
 import {
-  runTrial,
+  runTrial, verifyR2Trial,
 } from "../simulation/trial.js";
 import {
   signTrial,
@@ -41,6 +41,7 @@ import {
   signReconResult,
   type FrozenReconOrders,
   type ReconPublication,
+  type ReconRefereeInput,
   type ReconRules,
 } from "../reconnaissance/index.js";
 
@@ -78,6 +79,8 @@ export interface PublishReconRoundOptions {
 
 export interface PublishReconRoundOutcome {
   reconPublication: ReconPublication;
+  frozenRecon?: FrozenReconOrders;
+  reconRefereeInput?: ReconRefereeInput;
   status: "published" | "duplicate" | "recovered";
 }
 
@@ -161,7 +164,12 @@ function ensureReconPublication(
         officialStateChanged: false,
       },
     });
-    return { reconPublication: existing.publication, status: "recovered" };
+    return {
+      reconPublication: existing.publication,
+      frozenRecon,
+      reconRefereeInput: structuredClone(round.recon.referee),
+      status: "recovered",
+    };
   }
   const result = runReconnaissance(state, frozenRecon, round.recon.referee, {
     ...(rules ? { rules } : {}),
@@ -180,6 +188,8 @@ function ensureReconPublication(
   });
   return {
     reconPublication: published.publication,
+    frozenRecon,
+    reconRefereeInput: structuredClone(round.recon.referee),
     status: published.status === "published" ? "published" : "recovered",
   };
 }
@@ -212,9 +222,14 @@ export function executeScenarioRound(
       `轮次输入时钟 ${round.turn} 与正式期初 ${state.hour} 不一致`,
     );
   }
-  const reconPublication = round.recon
-    ? ensureReconPublication(state, saveDir, round, options, logger).reconPublication
-    : loadPublishedRecon(saveDir, state.hour)?.publication;
+  if (state.combatRules?.version === "R2" && (!options.gmSigner?.id || options.gmSigner.id === "gm-synthetic")) {
+    throw new Error("RULES_NOT_READY：R2 发布必须使用主持人授权的正式战役服务");
+  }
+  const reconOutcome = round.recon
+    ? ensureReconPublication(state, saveDir, round, options, logger)
+    : undefined;
+  const reconPublication = reconOutcome?.reconPublication ??
+    (round.recon ? undefined : loadPublishedRecon(saveDir, state.hour)?.publication);
   const { candidates, confirmations } = materializeScenarioOrders(round, logger);
   const frozenOrders = freezeOrders(
     {
@@ -249,6 +264,7 @@ export function executeScenarioRound(
     saveDir,
   });
   const signer: GmSigner = options.gmSigner ?? { id: "gm-synthetic", role: "gm" };
+  verifyR2Trial(saveDir, state, frozenOrders, refereeInput, result, reconPublication);
   const signature = signTrial(result, signer, options.now, logger);
   const commit = commitTrial({
     saveDir,
@@ -256,6 +272,8 @@ export function executeScenarioRound(
     signature,
     frozenOrders,
     refereeInput,
+    ...(reconOutcome?.frozenRecon ? { frozenRecon: reconOutcome.frozenRecon } : {}),
+    ...(reconOutcome?.reconRefereeInput ? { reconRefereeInput: reconOutcome.reconRefereeInput } : {}),
     ...(reconPublication ? { reconPublication } : {}),
     logger,
     ...(options.faultInjector ? { faultInjector: options.faultInjector } : {}),

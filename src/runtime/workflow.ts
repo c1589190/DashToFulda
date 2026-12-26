@@ -26,6 +26,7 @@ import { loadOfficialState } from "./core.js";
 import { RuntimeError } from "./errors.js";
 import { intakeCandidates, markIntakeFrozen } from "./intake.js";
 import { markCommandIntentsFrozen } from "./command-intent.js";
+import { verifyConfirmedOrderTactics } from "./order-tactics.js";
 import type { RoundWorkFile } from "./work-types.js";
 
 export function requireRoundVersion(round: RoundWorkFile, expected: unknown): void {
@@ -179,6 +180,7 @@ export function publishReconRound(
     });
     status = published.status === "published" ? "published" : "recovered";
   }
+  round.reconRefereeInput = structuredClone(referee);
   round.reconPublication = {
     digest: publication.signature.digest,
     requestDigest: publication.requestDigest,
@@ -243,6 +245,8 @@ export function freezeOrdersRound(
 export function previewFrozenOrders(ctx: RunContext, round: RoundWorkFile) {
   const state = loadOfficialState(ctx.deps.saveDir);
   const materialized = intakeCandidates(ctx, round, "orders");
+  const candidates = materialized.candidates as unknown as OrderCandidate[];
+  for (const candidate of candidates) verifyConfirmedOrderTactics(ctx.deps.saveDir, state, candidate);
   const reconDigest =
     round.reconPublication?.digest ??
     loadPublishedRecon(ctx.deps.saveDir, round.openingHour)?.publication.signature.digest;
@@ -253,7 +257,7 @@ export function previewFrozenOrders(ctx: RunContext, round: RoundWorkFile) {
     {
       campaignId: round.campaignId,
       turn: round.openingHour,
-      candidates: materialized.candidates as unknown as OrderCandidate[],
+      candidates,
       confirmations: materialized.confirmations as unknown as OrderConfirmation[],
       tree: state.formations,
       assignments: state.commandAssignments,

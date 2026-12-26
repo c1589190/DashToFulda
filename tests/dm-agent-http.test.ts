@@ -9,7 +9,7 @@ import { setupRuntime } from "./runtime-helpers.js";
 for (const apiFormat of ["chat_completions", "responses"]) {
   test(`本机模拟 ${apiFormat} 接口按席选模，分别请求研判和交单`, async (t) => {
     const { service, host } = setupRuntime(`agent-${apiFormat}`);
-    const seat = "blue:hq";
+    const seat = apiFormat === "responses" ? "blue:hq" : "blue:fulda";
     const dm = service.assignParticipant(host, {
       operationId: "appoint", displayName: "测试席", kind: "agent", role: "dm", seat,
     });
@@ -42,7 +42,11 @@ for (const apiFormat of ["chat_completions", "responses"]) {
       assert.ok(!call.body.includes(dm.credential!));
       const body = JSON.parse(call.body);
       assert.equal(body.model, "seat-choice");
-      const context = JSON.parse((responses ? body.input : body.messages)[1].content);
+      const messages = responses ? body.input : body.messages;
+      assert.match(messages[0].content, /本阶段只提交侦察请求/);
+      assert.match(messages[0].content, /必须省略 airOrders/);
+      assert.doesNotMatch(messages[0].content, /总部地面待命|空数组表示不出动|kind:'hold'|正式阶段可交/);
+      const context = JSON.parse(messages[1].content);
       assert.equal(context.mode, i === 0 ? "deliberate" : "decide");
       if (i === 1) assert.equal(context.activity.seats[0].memo, "已核对");
     }

@@ -18,7 +18,7 @@ const rules: Array<[RegExp, string]> = [
   [/^recon\/nodes\/H[\w-]+$/, 'kind publication'],
   [/^recon\/H\d+$/, 'openingHour digest nodePath publishedAt'],
   [/^drafts\/H[\w-]+$/, 'openingHour rulesBindings dice rulings decisions changes updatedAt'],
-  [/^(?:branches\/[\w-]+\/replay-dice\/replay-[\w-]+\/)?drafts\/r2-[a-f0-9]{64}$/, 'contest table roll outcome digest origin ruling parameterSource'],
+  [/^(?:branches\/[\w-]+\/replay-dice\/replay-[\w-]+\/)?drafts\/r2-[a-f0-9]{64}$/, 'contest table roll outcome digest origin ruling parameterSource submission'],
   [
     /^replay-inputs\/replay-[\w-]+$/,
     'replayId stepIndex sourceNodeId refereeInput sourceOrders frozenRecon reconRefereeInput updatedAt',
@@ -45,7 +45,7 @@ const rules: Array<[RegExp, string]> = [
   ],
   [
     /^work\/rounds\/H\d+$/,
-    'review openingHour targetHour phase version createdAt updatedAt reconConfig intake commandInterpretations commandAssessments frozenRecon reconRefereeInput reconPublication frozenOrders inquiries responses escalations disclosures tasks drafts trials signed published reportDeliveries deliberations deliberationControl letters nextSequence receipts',
+    'review openingHour targetHour phase version createdAt updatedAt reconConfig intake commandInterpretations commandAssessments frozenRecon reconRefereeInput reconPublication frozenOrders inquiries responses escalations disclosures tasks drafts trials interactiveDice signed published reportDeliveries deliberations deliberationControl letters nextSequence receipts',
   ],
   [/^work\/rounds\/H\d+\/trials\/[\w-]+$/, 'openingHour trialId frozenOrdersDigest refereeInput result'],
 ];

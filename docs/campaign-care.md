@@ -21,7 +21,7 @@
 
 | 用途 | 预览命令 | 范围 |
 |---|---|---|
-| 主持备份 | `npm run care -- export SAVE backup HOST_ID -` | 包含私令、分支、账目、待处理业务及规则清单/私有卡库，须私密传输；不带旧登录授权材料 |
+| 主持备份 | `npm run care -- export SAVE backup HOST_ID -` | 包含私令、分支、账目、待处理业务、规则清单和私有卡库，以及 R2 [交互待骰与原骰提交记录](combat/interactive-dice.md)。须私密传输；不带旧登录授权材料 |
 | 诊断 | `npm run care -- export SAVE diagnostic HOST_ID -` | 配置目录中本局的[诊断报告](logging.md) |
 | 席位 | `npm run care -- export SAVE seat DM_ID blue:fulda` | 末轮已签投影；R1 提供己方单位编号和人数，R2 提供本席已核销的行动、行程与投入回执。需有效任命 |
 | 公开 | `npm run care -- export SAVE public public REPORT_ID` | 只读正式线指定已签发布轮的公开战报标题、摘要；R1 分方战报名不公开。合成 R2 可用轮次简讯 ID |

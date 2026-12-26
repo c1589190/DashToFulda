@@ -2,16 +2,61 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
-import { handoff, type Scope } from '../src/care/handoff.js';
+import { handoff, restore, type Scope } from '../src/care/handoff.js';
 import { inventory } from '../src/care/files.js';
+import { openDecisionRuntime } from '../src/runtime/service.js';
 import { loadPublishedChain } from '../src/storage/campaign-store.js';
 import { listenViewerServer } from '../src/viewer/server.js';
 import { makeTempDir } from './helpers.js';
 import { createR2CampaignSample, openR2Round, publishR2Recon, submitR2Order } from './r2-campaign-helpers.js';
-import { a } from './r2-isolated-helpers.js';
+import { a, b } from './r2-isolated-helpers.js';
 
 const scopeFor = (openingHour: number): Scope => ({ kind: 'public', recipient: 'public', reportId: `r2-round-h${openingHour}` });
 const publicNote = 'R2 合成推演公开轮次简讯：仅公布游戏时钟，不含战况。';
+
+test('主持备份可恢复待骰和已签原骰，重新授权且公开简讯不含交互数据', async () => {
+  const { saveDir, service, host, tokens, seatIds, principals, referee } = createR2CampaignSample({ groundFronts: { radius: 16 } });
+  const base = makeTempDir('r2-dice-backup');
+  async function roundTrip(root: string, token: string, name: string) {
+    const target = join(base, name), dest = join(base, name + '-restored');
+    const scope: Scope = { kind: 'backup', recipient: host.participantId };
+    const before = inventory(root).version;
+    const { approval } = await handoff(root, token, scope);
+    const { receipt } = await handoff(root, token, scope, undefined, { target, approval: approval! });
+    const { credential } = restore(target, dest, receipt!);
+    assert.equal(inventory(root).version, before);
+    const runtime = openDecisionRuntime({ saveDir: dest });
+    assert.throws(() => runtime.authenticate(token));
+    return { runtime, dest, credential, principal: runtime.authenticate(credential) };
+  }
+  openR2Round(service, host, 16);
+  for (const seat of seatIds) submitR2Order(service, principals[seat]!, seat, 16, 'recon');
+  publishR2Recon(service, host, 16);
+  for (const seat of seatIds) submitR2Order(service, principals[seat]!, seat, 16, 'orders', seat === 'blue:fulda' ? {
+    actionId: 'intercept', type: 'move', targetUnit: a, parameters: { routeLaneIds: ['blue-route-1'], engagementAuthorization: 'active' },
+  } : seat === 'red:fulda' ? { actionId: 'defend', type: 'defend', targetUnit: b } : undefined);
+  service.freezeOrders(host, { operationId: 'freeze' });
+  service.setInteractiveDice(host, { openingHour: 16, operationId: 'interactive', enabled: true });
+  assert.equal(service.runTrial(host, { operationId: 'trial', refereeInput: referee(16) }).status, 'awaiting_dice');
+  const pending = service.diceStatus(host, 16).pending!;
+  assert.ok(pending.map);
+  const copy = await roundTrip(saveDir, tokens.host!, 'waiting');
+  const { runtime, principal } = copy;
+  assert.deepEqual(runtime.diceStatus(principal, 16).pending, pending);
+  const choice = { eventId: pending.eventId, mode: 'manual', roll: 50 };
+  assert.equal(runtime.submitDice(principal, { openingHour: 16, operationId: 'roll', choice }).status, 'completed');
+  runtime.signTrial(principal, { operationId: 'sign' });
+  runtime.publishRound(principal, { operationId: 'publish' });
+  const saved = await roundTrip(copy.dest, copy.credential, 'published');
+  const results = saved.runtime.diceStatus(saved.principal, 16).results;
+  assert.equal(results.length, 1);
+  assert.equal(results[0]!.eventId, pending.eventId);
+  assert.equal(results[0]!.roll, 50);
+  assert.equal(loadPublishedChain(saved.dest).rounds[0]!.history.digest, loadPublishedChain(copy.dest).rounds[0]!.history.digest);
+  const { preview } = await handoff(saved.dest, saved.credential, scopeFor(16));
+  assert.deepEqual(preview, { openingHour: 16, closingHour: 20, notice: publicNote });
+  assert.equal(service.diceStatus(host, 16).status, 'awaiting_dice');
+});
 
 test('公开 R2 简讯只来自指定已签发布轮；重新审批、隔离席位与只读入口', async t => {
   const { saveDir, service, host, seatIds, principals, tokens, referee } = createR2CampaignSample();

@@ -98,7 +98,11 @@ if(fronts){
   config.play.port=continuation?4223:midline?4203:4193;config.preview.port=config.play.port+1;
   config.viewer.port=config.play.port+2;config.mcp.port=continuation?8815:midline?8795:8785;
 }
-if(fronts && process.argv.includes('--stdout')) process.stdout.write(JSON.stringify(config));
+if ((!fronts || continuation) && !process.argv.includes('--legacy-withdrawal')) {
+  const {centralRetreat}=await import('./central-retreat.mjs');
+  rules.r2Campaign.retreat=await centralRetreat(lanes,hubs);
+}
+if(process.argv.includes('--stdout')) process.stdout.write(JSON.stringify(config));
 else {
 writeFileSync(`config/${name}.json`,JSON.stringify(config,null,1)+'\n');
 console.log('部署',entities.length,'编制',state.formations.nodes.length,'型号',Object.keys(equipment.models).length,'路段',lanes.length);

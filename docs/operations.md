@@ -37,6 +37,8 @@ V3 主持入口为 `http://127.0.0.1:4223`。存档、预演和日志分别保�
 
 旧中点线版继续使用 `node scripts/build-central.mjs --ground-fronts-v2`、`config/central-fronts-v2.json`、`.runtime/central-fronts-v2/` 和端口 `4203`；旧周长版继续使用 `--ground-fronts`、`config/central-fronts.json`、`.runtime/central-fronts/` 和端口 `4193`；默认 `config/central.json` 继续使用临时距离规则。旧线请用原配置恢复，不要将新配置指向旧局或待骰目录。
 
+默认距离版与 V3 的新局按道路和地形耗时自动选择己方撤退枢纽；可在[席位原令](tactical-actions.md#r2-机动事项与选路合成试推)指定退点。沿用旧版未启用枢纽的中央战区时，请用原配置；若需恢复原生成器默认值，可执行 `node scripts/build-central.mjs --legacy-withdrawal --stdout > .runtime/central-legacy.json`，旧 V3 另加 `--ground-fronts-v3`。请先创建 `.runtime/` 并确保输出文件名未占用。用 `DASHTOFULDA_CONFIG=.runtime/central-legacy.json npm run play` 恢复；自定义规则须恢复对应原件。禁止在待骰、试算或已签署的存档上改规则。
+
 选择积极接战并给出可通行路线。双方仅自卫、尚未识别或未能展开时不会自动掷骰。逐面提交 RD100；缺退路请在签署前核对对应群的撤退依据。参数、复算和限制见[地面覆盖试推](combat/ground-fronts.md)。
 
 [交互待骰](combat/interactive-dice.md#等待判定时看战斗面)时，本机主持可点击时间线上的金色「试算时刻 · 待掷骰」核对战斗面并在窗口底部输入骰点，正式时间保持期初。发布后选择轮末节点，点击地图上的交叉剑或「本节点战斗」，同一地点有多条记录时再选一场。眼睛图标表示未交火的接触。
@@ -172,5 +174,5 @@ npm run timeline:sample -- .runtime/timeline-practice --serve
 
 - 剧本版本来自 `assets/scenario/scenario.json`。v0.3.0 默认采用[1980 动员方案](mob1980.md)，12 个母建制从 H+0 按分段曲线动员。新局加载 `mob1980.json`，存档续用开局计划。六支美军返德增援按[仓库与换装计划](reforger-pomcus.md)领取装备；其余 17 项场外增援按原计划入场。
 - 资料核查：[兵力补齐标准](unit-completion.md)、[编制样例](formation-sample.md)、[地形配准](terrain-sample.md)、[动员规则](mobilization-rules.md)、[动员字段](formation-mobilization.md)、[动员资料](mobilization-research.md)。人员装备数据包含估算，核对历史实有及 R1 初值时请查对应来源。
-- `npm run scenario:pack -- --central` 打包双席中央战区测试剧本（附 R2 配置、Agent 文档和基础编制），不加 `--central` 则打包原八席剧本。需要 Python 3，输出 ZIP 和 SHA-256 到 `.runtime/releases/`。本次[测试剧本包](../releases/fulda-central-scenario-1.0.0.zip)与[校验文件](../releases/fulda-central-scenario-1.0.0.zip.sha256)随仓库保存。按包内 `INSTALL.md` 安装，配套引擎和完整战区地图取自相应仓库版本。发布前核对[资源许可](../THIRD_PARTY_NOTICES.md)。
+- `npm run scenario:pack -- --central` 打包双席中央战区测试剧本（附 R2 配置、Agent 文档和基础编制），不加 `--central` 则打包原八席剧本。需要 Python 3，输出 ZIP 和 SHA-256 到 `.runtime/releases/`。随仓库保存的 [1.0.0 测试剧本包](../releases/fulda-central-scenario-1.0.0.zip)与[校验文件](../releases/fulda-central-scenario-1.0.0.zip.sha256)保留旧版单段撤退规则。试用枢纽撤退请使用当前仓库配置新开局，或从当前版本重新打包到独立目录。按包内 `INSTALL.md` 安装，配套引擎和完整战区地图取自相应仓库版本。发布前核对[资源许可](../THIRD_PARTY_NOTICES.md)。
 - [历史发行 v0.1.0](https://github.com/c1589190/DashToFulda/releases/tag/scenario-fulda-1980-v0.1.0) 含剧本 ZIP 和校验文件。将两者放在同一目录运行 `sha256sum -c fulda-1980-scenario-0.1.0.zip.sha256`。该命令中的文件名对应这一历史版本。

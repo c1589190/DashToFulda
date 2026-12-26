@@ -15,6 +15,7 @@ import type { R2ContactWindow } from "./r2-contacts.js";
 import type { R2IsolatedEncounter } from "./r2-isolated-round.js";
 import { readR2MovementOptions } from "./r2-movement-orders.js";
 import { scheduleR2Movement } from "./r2-movement-schedule.js";
+import { r2Destination } from './r2-campaign-route.js';
 import { bindOrderedAdvance, isolatedLane, lanePath } from "./r2-isolated-routes.js";
 
 const status = z.enum(["red", "blue", "contested"]);
@@ -56,9 +57,14 @@ export function isolatedOperations(input: unknown, opening: CampaignState, froze
       return { id, points: share.effectiveSorties * points };
     });
     const command: R2AftermathSide = { deploymentId: entity.id, actionId, authorized: [] };
-    const withdrawal = lanes.filter(row => row.withdrawalFor === entity.side && row.passable &&
+    const withdrawal = formal?.config.retreat ? [] : lanes.filter(row => row.withdrawalFor === entity.side && row.passable &&
       row.from.lon === entity.location.lon && row.from.lat === entity.location.lat);
-    if (withdrawal.length === 1) {
+    if (formal?.config.retreat) {
+      const parameters = action.parameters;
+      const destination = action.type === 'withdraw' ? parameters?.destination ?? parameters?.to ?? parameters?.targetPosition ??
+        lanes.find(l => l.id === options.routeLaneIds?.at(-1))?.to : undefined;
+      command.withdrawalDestination = options.withdrawalDestination ?? r2Destination.optional().parse(destination);
+    } else if (withdrawal.length === 1) {
       const lane = withdrawal[0]!;
       command.withdrawalRoute = { mode: "withdraw", proofRef: lane.id, path: lanePath(lane, contact.toSecond) };
     }

@@ -101,13 +101,23 @@ export function chooseR2Route(input: {
         (estimate && distanceToAreaKm(point, { kind: "point", point: estimate }) <= estimate.errorRadiusKm);
     }) ? weight : 0;
   };
+  const route = fastestPath(input.from, new Set([input.to]), byNode, risk);
+  if (!route) return invalid("没有通往原令终点的可行路线");
+  return { source: "selected" as const, routeLaneIds: route.lanes, durationSeconds: route.durationSeconds };
+}
+
+/** 非负代价、多目标同一次搜索。等时按完整路段 ID 序列稳定裁决。 */
+export function fastestPath(from: string, goals: ReadonlySet<string>, byNode: ReadonlyMap<string, R2RouteLane[]>,
+  risk: (lane: R2RouteLane) => number = () => 0) {
+  const opening: RouteLabel = { node: from, lanes: [], durationSeconds: 0, score: 0 };
   const best = new Map([[opening.node, opening]]);
   const pending = new Map([[opening.node, opening]]);
   while (pending.size) {
     const current = [...pending.values()].reduce((a, b) => compareLabel(a, b) <= 0 ? a : b);
     pending.delete(current.node);
-    if (current.node === input.to) return { source: "selected" as const, routeLaneIds: current.lanes, durationSeconds: current.durationSeconds };
+    if (goals.has(current.node)) return current;
     for (const lane of byNode.get(current.node) ?? []) {
+      if (!lane.passable) continue;
       const next = extend(current, lane, risk(lane));
       const prior = best.get(next.node);
       if (!prior || compareLabel(next, prior) < 0) {
@@ -116,7 +126,7 @@ export function chooseR2Route(input: {
       }
     }
   }
-  return invalid("没有通往原令终点的可行路线");
+  return undefined;
 }
 
 function extend(previous: RouteLabel, lane: R2RouteLane, risk: number): RouteLabel {

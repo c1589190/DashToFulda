@@ -18,6 +18,7 @@ import { isolatedOperations, reviewIsolatedContact, verifyContactSequence } from
 import { ROUND_HOURS } from "./trial.js";
 import { bindR2MotionDirective, reassessLane, resumeWithdrawals } from "./r2-isolated-routes.js";
 import { rewindTravel, type ScheduledTravelLeg } from "./r2-scheduled-travel.js";
+import { retreatContext } from './r2-retreat.js';
 import type { CampaignState } from "../model/campaign.js";
 import type { SeatId } from "../model/types.js";
 import { verifyFrozenOrders } from "../orders/freeze.js";
@@ -104,7 +105,8 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
   const openingDigest = digestOf(opening);
   const receipts = [];
   const bands=formal?.config.groundFronts?.version==='ground-fronts-v3' ? formal.config.groundFronts.durationBands : undefined;
-  if(formal && (bands || (manifest.rules.r2Campaign as R2CampaignRules|undefined)?.groundFronts?.version==='ground-fronts-v3')) {
+  const originalRules = manifest.rules.r2Campaign as R2CampaignRules | undefined;
+  if(formal && (bands || originalRules?.groundFronts?.version==='ground-fronts-v3' || formal.config.retreat || originalRules?.retreat)) {
     const locked=r2CampaignRules.safeParse(manifest.rules.r2Campaign);
     if(!locked.success || digestOf(locked.data)!==digestOf(formal.config)) return invalid('GROUND_VERSION_CONFLICT');
   }
@@ -112,7 +114,7 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
   const nodeLosses=groundLossSettlement(end,catalog);
   const operations = isolatedOperations(formal ? undefined : manifest.rules.isolatedOperations, opening, frozen, closingHour, formal);
   const carryOver: ScheduledTravelLeg[] = [];
-  const resumed = resumeWithdrawals(structuredClone(opening), frozen, ready, operations.lanes, end, formal ? row => carryOver.push(row) : undefined);
+  const resumed = resumeWithdrawals(structuredClone(opening), frozen, ready, operations.lanes, end, formal ? row => carryOver.push(row) : undefined, formal?.config);
   let working = formal ? rewindTravel(resumed.state, carryOver) : resumed.state;
   const movement = formal && createR2CampaignMovement(working, frozen, formal.config, ready, end, formal.recon,
     new Map(resumed.receipts.map(row => [row.deploymentId, row])), {catalog,capable:(state,id)=>{
@@ -289,7 +291,10 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
     const motionRulings = new Map(motion.map(row => {
       const unit = findDeploymentEntity(document, row.deploymentId);
       if (!unit || !parties.has(row.deploymentId)) return invalid("R2_EFFECT_MOTION_SOURCE_CONFLICT");
-      return [row.deploymentId, bindR2MotionDirective(row, operations.lanes, unit, contact.toSecond)];
+      const bound = formal?.config.retreat && row.mode === 'withdraw' ?
+        { authority: row.authority, position: row.position, withdrawalLaneIds: row.laneIds } :
+        bindR2MotionDirective(row, operations.lanes, unit, contact.toSecond);
+      return [row.deploymentId, bound];
     }));
     if (motion.length !== motionRulings.size) return invalid("R2_EFFECT_MOTION_SOURCE_CONFLICT");
     const controlRulings = [...(event.controlRulings ?? []), ...(retention?.execution?.control ?? [])];
@@ -304,12 +309,13 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
       a: a.command, b: b.command, reinforcements: booked.filter(item => item.value !== a && item.value !== b)
         .map(({ row, value }) => ({ ...value.command, side: row.side })),
       ...(prior ? {continued:event.fire.series} : {}),
+      ...(formal?.config.retreat ? {retreat:retreatContext(formal.config,document.entities,parties,ground,snapshot?.disks)} : {}),
       objectives, delay: event.delay, organizationRuling: event.organizationRuling, motionRulings, controlRulings,
       retainedOrganization: retention?.organization },
       (state, deploymentId, proofRef) => { reassessLane(state, operations.lanes, deploymentId, proofRef, true); },
       movement ? leg => trail.push(leg) : undefined);
     const { state, ...effectsReceipt } = result;
-    if(ground?.meeting && result.outcome.endsWith('-decisive')) {
+    if(!formal?.config.retreat && ground?.meeting && result.outcome.endsWith('-decisive')) {
       const retreat=result.outcome==='a-decisive'?'b':'a';
       if(booked.some(({row})=>row.side===retreat && !motionRulings.has(row.deploymentId))) effectsReceipt.reviewable=false;
     }

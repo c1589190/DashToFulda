@@ -43,7 +43,8 @@ export function seatContext(runtime,dm,stage,openingHour=0) {
     if(!brief.reconnaissance.published||brief.atHour!==decisionHour||!brief.movementOptions?.length)throw Error('NO_RECON_OR_ROUTES');
     context.receipt=runtime.getReconReceipt(dm,{openingHour,seat});
     context.publication=brief.reconnaissance.publicationDigest;
-    context.movementOptions=brief.movementOptions.map(({unitId,availableRoutes})=>({unitId,availableRoutes}));
+    context.movementOptions=brief.movementOptions.map(({unitId,availableRoutes,retreat})=>({unitId,availableRoutes,
+      ...(retreat?{retreatHubs:retreat.hubs,pendingRetreat:retreat.pending}:{})}));
     context.destinations=[...new Map(brief.movementOptions.flatMap(o=>o.destinations.map(p=>[`${p.lon}:${p.lat}`,p]))).values()];
   }
   return context;

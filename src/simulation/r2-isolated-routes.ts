@@ -15,6 +15,8 @@ import { digestOf } from "../storage/digest.js";
 import { r2PointAt } from "./r2-contacts.js";
 import type { ScheduledTravelLeg } from "./r2-scheduled-travel.js";
 import { readR2MovementOptions } from "./r2-movement-orders.js";
+import { retreatLegs } from './r2-retreat.js';
+import type { R2CampaignRules } from './r2-campaign-rules.js';
 
 const point = z.strictObject({ lon: z.number().min(-180).max(180), lat: z.number().min(-90).max(90) });
 const side = z.enum(["blue", "red"]);
@@ -85,7 +87,7 @@ function frozenWithdrawal(frozen: FrozenOrders, unit: DeploymentEntity, second: 
 
 /** 在独立工作副本上，先清算上轮败退，再允许该部署开始本轮接战。 */
 export function resumeWithdrawals(opening: CampaignState, frozen: FrozenOrders, rules: ReadinessRules, lanes: Lane[], end: number,
-  capture?: (leg: ScheduledTravelLeg) => void) {
+  capture?: (leg: ScheduledTravelLeg) => void, config?: R2CampaignRules) {
   let state = opening;
   const start = readinessSecond(state.hour), receipts = [];
   const remaining: NonNullable<CampaignState["r2PendingWithdrawals"]> = [];
@@ -94,6 +96,40 @@ export function resumeWithdrawals(opening: CampaignState, frozen: FrozenOrders, 
     if (!unit?.readiness || unit.id !== task.deploymentId || unit.readiness.settledSecond !== start ||
         !Number.isSafeInteger(task.elapsed) || task.elapsed < 0 || task.atSecond + task.elapsed !== start ||
         !task.diceDigest || !task.actionId || (!task.laneId && task.elapsed)) return invalid("强制脱离的部署、来源或剩余时间冲突");
+    if (!!task.plan !== !!config?.retreat) return invalid('R2_RETREAT_PLAN_INVALID');
+    if (task.plan) {
+      const { plan } = task;
+      if (!config?.retreat || task.elapsed >= plan.seconds || task.laneId !== plan.laneIds?.[0]) return invalid('R2_RETREAT_PLAN_INVALID');
+      const legs = retreatLegs(config, unit.side, plan, task.atSecond);
+      const steps = [];
+      for (const { proofRef, path, stopsInTransit } of legs) {
+        if (path.toSecond <= start || path.fromSecond >= end) continue;
+        const current = findDeploymentEntity(state.deployments!, unit.id)!;
+        const fromSecond = Math.max(start, path.fromSecond), toSecond = Math.min(end, path.toSecond);
+        const from = fromSecond === path.fromSecond ? path.from : r2PointAt(path, fromSecond);
+        if (current.location.lon !== from.lon || current.location.lat !== from.lat) return invalid('R2_RETREAT_POSITION_CONFLICT');
+        const result = advanceReadiness(current.readiness!, rules, { id: `withdraw:${digestOf([task, fromSecond])}`,
+          activity: 'move', action: plan.kind === 'rout' ? 'rout' : 'withdraw', fromSecond, toSecond });
+        if (result.status !== 'completed') return invalid('战备或通路不足以执行上轮强制脱离');
+        const arrived = toSecond === path.toSecond && !stopsInTransit;
+        const to = toSecond === path.toSecond ? path.to : r2PointAt(path, toSecond);
+        capture?.({ deploymentId: unit.id, actionId: task.actionId, laneId: proofRef, mode: 'withdraw', retreat: plan,
+          path: { fromSecond, toSecond, from, to }, toSecond, endPosition: to, arrived,
+          before: structuredClone(current.readiness!), after: structuredClone(result.state) });
+        current.readiness = result.state;
+        state = moveDeployment(state, unit.id, to, { readinessAtSecond: toSecond });
+        const route = reassessLane(state, lanes, unit.id, proofRef, arrived);
+        steps.push({ laneId: proofRef, fromSecond, toSecond, arrived, to, route, supply: result.supply });
+      }
+      const last = steps.at(-1);
+      if (!last) return invalid('R2_RETREAT_PLAN_INVALID');
+      const elapsed = last.toSecond - task.atSecond, complete = elapsed === plan.seconds;
+      if (!complete) remaining.push({ ...task, elapsed });
+      receipts.push({ deploymentId: unit.id, diceDigest: task.diceDigest, actionId: task.actionId,
+        laneId: last.laneId, fromSecond: start, toSecond: last.toSecond, arrived: last.arrived, route: last.route,
+        retreat: { kind: plan.kind, complete, position: last.to, steps } });
+      continue;
+    }
     const command = task.laneId ? undefined : frozenWithdrawal(frozen, unit, start);
     const lane = lanes.find(row => row.id === (task.laneId ?? command?.laneId));
     if (!lane?.passable || lane.access?.side !== unit.side || (lane.withdrawalFor && lane.withdrawalFor !== unit.side) || task.elapsed >= lane.durationSeconds) return invalid("强制脱离缺少可走的剩余路段");

@@ -6,7 +6,7 @@ const point = p => `${p.lon.toFixed(5)}, ${p.lat.toFixed(5)}`;
 function clearExport() { exported = undefined; $('download').disabled = true; $('report').textContent = ''; }
 function reset() {
   session = draft = writing = confirmId = undefined;
-  $('unit').replaceChildren(); $('route').replaceChildren(); $('tactic').replaceChildren(); $('receipt').textContent = '';
+  $('unit').replaceChildren(); $('route').replaceChildren(); $('retreat').replaceChildren(); $('tactic').replaceChildren(); $('receipt').textContent = '';
   for (const el of $('orders').querySelectorAll('select, input')) el.disabled = false;
   $('orders').hidden = $('export').hidden = true;
   clearExport();
@@ -33,13 +33,30 @@ async function work(handler) {
 }
 const unit = () => session.brief.movementOptions.find(row => row.unitId === $('unit').value);
 function renderAction() {
-  const selected = unit(), move = $('kind').value === 'move';
-  $('route').replaceChildren(); $('route-field').hidden = !move;
-  for (const target of selected?.destinations ?? []) add($('route'), `自动选路 → ${point(target)}`, JSON.stringify({ destination:target }));
-  for (const lane of selected?.availableRoutes ?? []) if (!lane.withdrawalOnly) {
+  const selected = unit(), retreat = selected?.retreat;
+  $('withdraw-option').hidden = !retreat;
+  if (!retreat && $('kind').value === 'withdraw') $('kind').value = 'move';
+  const withdraw = $('kind').value === 'withdraw', move = $('kind').value === 'move';
+  const pending = retreat?.pending;
+  $('pending-retreat').hidden = !pending;
+  $('pending-retreat').textContent = pending ? `先完成上轮${pending.kind === 'rout' ? '溃退' : '撤退'}，剩余 ${pending.remainingSeconds} 秒，终点 ${point(pending.destination)}。` : '';
+  $('retreat-field').hidden = !retreat || withdraw;
+  if ($('retreat').dataset.unit !== selected?.unitId || !$('retreat').options.length) {
+    $('retreat').dataset.unit = selected?.unitId ?? '';
+    $('retreat').replaceChildren();
+    add($('retreat'), '自动选最快己方补给中心', '');
+    for (const target of retreat?.destinations ?? []) {
+      const hub = retreat.hubs.find(h => h.point.lon === target.lon && h.point.lat === target.lat);
+      add($('retreat'), `${hub?.id ?? '指定端点'} · ${point(target)}`, JSON.stringify(target));
+    }
+  }
+  $('route').replaceChildren(); $('route-field').hidden = !move && !withdraw;
+  if (withdraw) add($('route'), '自动选最快己方补给中心', '{}');
+  for (const target of (withdraw ? retreat : selected)?.destinations ?? []) add($('route'), `自动选路 → ${point(target)}`, JSON.stringify({ destination:target }));
+  for (const lane of selected?.availableRoutes ?? []) if (move && !lane.withdrawalOnly) {
     add($('route'), `指定 ${lane.id} → ${point(lane.arrival)}（${lane.seconds} 秒）`, JSON.stringify({ routeLaneIds:[lane.id] }));
   }
-  $('fire-field').hidden = !selected?.contactFireAvailable || $('kind').value === 'defend' || !['screen','active'].includes($('authorization').value);
+  $('fire-field').hidden = withdraw || !selected?.contactFireAvailable || $('kind').value === 'defend' || !['screen','active'].includes($('authorization').value);
   if ($('fire-field').hidden) $('fire').checked = false;
   $('record').disabled = !!draft || !selected || move && !$('route').options.length;
 }
@@ -81,9 +98,10 @@ $('orders').onsubmit = event => {
   void work(async () => {
     if (draft) return;
     const type = $('kind').value, targetUnit = unit().unitId;
-    const route = type === 'move' ? JSON.parse($('route').value) : {};
+    const route = type === 'move' || type === 'withdraw' ? JSON.parse($('route').value) : {};
     const preset = $('tactic').value;
     const parameters = { ...route, engagementAuthorization:$('authorization').value, ...(preset ? { tacticSelection:{ preset } } : {}),
+      ...(!$('retreat-field').hidden && $('retreat').value ? {withdrawalDestination:JSON.parse($('retreat').value)} : {}),
       ...($('fire').checked ? { contactFire:true } : {}) };
     const shape = JSON.stringify({ type,targetUnit,parameters });
     if (writing && writing.shape !== shape) throw Error('上次登记未确认，请先恢复原表单内容并重试。');

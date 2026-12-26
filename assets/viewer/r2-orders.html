@@ -13,8 +13,10 @@
 <form id="orders" hidden>
   <h2>登记一项原令</h2><p>先登记版本，再确认入队。确认后，由主持人统一冻结。</p>
   <label>部署<select id="unit" required></select></label>
-  <label>事项<select id="kind"><option value="move">机动</option><option value="defend">驻守</option><option value="screen">牵制</option></select></label>
+  <label>事项<select id="kind"><option value="move">机动</option><option id="withdraw-option" value="withdraw" hidden>撤退</option><option value="defend">驻守</option><option value="screen">牵制</option></select></label>
+  <p id="pending-retreat" hidden></p>
   <label id="route-field">路线或目的地<select id="route"></select></label>
+  <label id="retreat-field" hidden>战后撤退地点<select id="retreat"></select></label>
   <label>本次战术<select id="tactic"></select></label>
   <label>接战授权<select id="authorization"><option value="self-defense">自卫</option><option value="avoid">避战</option><option value="screen">牵制</option><option value="active">积极接战</option></select></label>
   <label id="fire-field" hidden><input id="fire" type="checkbox">申请规则包允许的有限牵制</label>

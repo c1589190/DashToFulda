@@ -5,7 +5,8 @@ import type { GeoPoint } from "../model/types.js";
 import { readinessActionGate } from "../readiness/access.js";
 import { advanceReadiness, applyReadinessEffect } from "../readiness/advance.js";
 import { assertReadinessSecond, readinessSecond, ReadinessError } from "../readiness/model.js";
-import type { ReadinessRules } from "../readiness/rules.js";
+import { organizationBand, type ReadinessRules } from "../readiness/rules.js";
+import { planRetreat, retreatLegs, type RetreatContext } from './r2-retreat.js';
 import { digestOf } from "../storage/digest.js";
 import { r2PointAt, validateR2Trajectories, type R2ContactWindow, type R2TrajectorySegment } from "./r2-contacts.js";
 import { parseR2DiceDraft, r2DraftOutcome, type R2DiceDraft } from "./r2-draft-store.js";
@@ -15,7 +16,7 @@ import type { ScheduledTravelLeg } from "./r2-scheduled-travel.js";
 import type { R2Outcome } from "./r2-probability.js";
 
 export type R2FollowUpMode = "advance" | "pursue" | "counter" | "withdraw";
-type RouteLeg = { path: R2TrajectorySegment; proofRef: string };
+type RouteLeg = { path: R2TrajectorySegment; proofRef: string; stopsInTransit?: boolean };
 type RouteRefresh = (state: CampaignState, deploymentId: string, proofRef: string) => void;
 export interface R2AftermathSide {
   deploymentId: string;
@@ -23,11 +24,13 @@ export interface R2AftermathSide {
   /** 冻结原令或独立裁定中已有的行动授权。 */
   authorized: readonly R2FollowUpMode[];
   route?: RouteLeg & { mode: R2FollowUpMode; remaining?: readonly RouteLeg[] };
-  /** 由剧本预先指定的败退路线，不能借用主动推进路线。 */
+  withdrawalDestination?: GeoPoint;
+  /** 旧版由剧本预先指定的败退路线，不能借用主动推进路线。 */
   withdrawalRoute?: { mode: "withdraw"; path: R2TrajectorySegment; proofRef: string };
 }
-export type R2BoundMotion = { authority: R2EffectAuthority; position?: GeoPoint; route?: R2AftermathSide["route"] };
+export type R2BoundMotion = { authority: R2EffectAuthority; position?: GeoPoint; route?: R2AftermathSide["route"]; withdrawalLaneIds?: string[] };
 export interface R2AftermathInput {
+  retreat?: RetreatContext;
   dice: R2DiceDraft;
   /** 仅由可核验的同场续战依据提供。已处理过的部署不重复兑现战果。 */
   continued?: string;
@@ -88,13 +91,25 @@ function settleSide(opening: CampaignState, rules: ReadinessRules, input: R2Afte
   const eligible = paid ? [] : permits[outcome][side].filter(mode => mode === "withdraw" || command.authorized.includes(mode) || directive?.route?.mode === mode);
   const required = permits[outcome].required === side;
   const ruleRoute = required ? command.withdrawalRoute ?? (command.route?.mode === "withdraw" ? command.route : undefined) : command.route;
-  const route = directive ? directive.route : ruleRoute;
+  const context = input.retreat;
+  const dynamic = !paid && context && (directive ? !!directive.withdrawalLaneIds : required);
+  const rout = dynamic && organizationBand(rules, organization.state.organization).morale === 'collapse';
+  const plan = dynamic && context ? planRetreat(context.config, entity.side, entity.location, {
+    destination: command.withdrawalDestination, rout: rout ? context.zones.get(entity.id) : undefined,
+    ruling: directive?.withdrawalLaneIds,
+  }) : undefined;
+  let route: R2AftermathSide['route'] = directive ? directive.route : ruleRoute;
+  if (plan && context) {
+    if (context.config.distanceModel) plan.disengagingFrom = context.opponents.get(entity.id);
+    const [first, ...remaining] = retreatLegs(context.config, entity.side, plan, start);
+    route = { mode: 'withdraw', ...first!, remaining };
+  }
   if (directive && (required && route?.mode !== "withdraw" || route && !eligible.includes(route.mode))) {
     throw new ReadinessError("NEEDS_RULING", "R2_EFFECT_MOTION_CONFLICT");
   }
   const defer = (elapsed: number) => {
     state.r2PendingWithdrawals = [...(state.r2PendingWithdrawals ?? []), { deploymentId: entity.id, actionId: command.actionId,
-      diceDigest: input.dice.digest, atSecond: start, elapsed, ...(route ? { laneId: route.proofRef } : {}) }];
+      diceDigest: input.dice.digest, atSecond: start, elapsed, ...(route ? { laneId: route.proofRef } : {}), ...(plan ? { plan } : {}) }];
   };
   const common = { deploymentId: entity.id, actionId: command.actionId, eligible,
     organization: { effectId, before, after: organization.state.organization, points,
@@ -108,9 +123,11 @@ function settleSide(opening: CampaignState, rules: ReadinessRules, input: R2Afte
       throw new ReadinessError("NEEDS_RULING", "R2_EFFECT_POSITION_UNREACHED");
     }
     return { ...common, status, reason, ended, ...(route ? { mode: route.mode, proofRef } : {}), ...(legs.length ? { legs } : {}), position,
+      ...(plan ? { retreat: plan } : {}),
       ...(supply.length ? { supply } : {}), ...(directive ? { ruling: directive.authority, ruleMotion: ruleRoute ? { mode: ruleRoute.mode, proofRef: ruleRoute.proofRef } : null } : {}) };
   };
   if (paid) return { state, receipt: receipt('paused','continued-fire') };
+  if (dynamic && !plan) return { state, receipt: receipt('needs-ruling', 'withdrawal-route-required') };
   if (start === input.roundEndSecond) {
     if (required) defer(0);
     return { state, receipt: receipt("pending", "round-window-ended") };
@@ -120,12 +137,12 @@ function settleSide(opening: CampaignState, rules: ReadinessRules, input: R2Afte
   }
   if (!route.proofRef || route.path.fromSecond !== start || !at(route.path.from, entity.location) ||
       (required && at(route.path.from, route.path.to))) return invalid();
-  const remaining = "remaining" in route ? route.remaining ?? [] : [];
+  const remaining = route.remaining ?? [];
   const chain = [route, ...remaining];
-  if (remaining.length && (route.mode === "withdraw" || !refresh || new Set(chain.map(row => row.proofRef)).size !== chain.length ||
+  if (remaining.length && (route.mode === "withdraw" && !plan || !refresh || new Set(chain.map(row => row.proofRef)).size !== chain.length ||
       chain.some((leg, index) => !leg.proofRef || (index > 0 && chain[index - 1]!.path.toSecond !== leg.path.fromSecond)))) return invalid();
   validateR2Trajectories([{ deploymentId: entity.id, side: entity.side, actionId: command.actionId, segments: chain.map(leg => leg.path) }]);
-  const action = route.mode === "withdraw" ? "withdraw" : route.mode === "counter" ? "attack" : "move";
+  const action = rout ? 'rout' : route.mode === "withdraw" ? "withdraw" : route.mode === "counter" ? "attack" : "move";
   let gate: ReturnType<typeof readinessActionGate>;
   try { gate = readinessActionGate(entity.readiness, rules, action); } catch (error) {
     if (!(error instanceof ReadinessError) || error.code !== "NEEDS_RULING") throw error;
@@ -142,19 +159,20 @@ function settleSide(opening: CampaignState, rules: ReadinessRules, input: R2Afte
     unit.readiness = result.state;
     supply.push(...result.supply);
     end = result.state.settledSecond;
-    const arrived = end === leg.path.toSecond;
+    const finished = end === leg.path.toSecond;
+    const arrived = finished && !leg.stopsInTransit;
     if (end > leg.path.fromSecond) {
-      const endPosition = arrived ? leg.path.to : r2PointAt(leg.path, end);
-      capture?.({ deploymentId: entity.id, actionId: command.actionId, laneId: leg.proofRef, mode: route.mode, path: leg.path,
+      const endPosition = finished ? leg.path.to : r2PointAt(leg.path, end);
+      capture?.({ deploymentId: entity.id, actionId: command.actionId, laneId: leg.proofRef, mode: route.mode, path: leg.path, retreat: plan,
         toSecond: end, endPosition, arrived, before: structuredClone(beforeTravel), after: structuredClone(result.state) });
       state = moveDeployment(state, entity.id, endPosition, { readinessAtSecond: end });
       proofRef = leg.proofRef;
     }
-    if (remaining.length) legs.push({ proofRef: leg.proofRef, fromSecond: leg.path.fromSecond, toSecond: end, arrived });
+    if (remaining.length || plan) legs.push({ proofRef: leg.proofRef, fromSecond: leg.path.fromSecond, toSecond: end, arrived });
     reason = result.reason;
     stopped = result.status === "blocked";
-    complete = arrived && index === chain.length - 1;
-    if (!arrived) break;
+    complete = finished && index === chain.length - 1;
+    if (!finished) break;
     if (!complete && end < input.roundEndSecond) refresh!(state, entity.id, leg.proofRef);
   }
   if (required && !complete) defer(end - start);

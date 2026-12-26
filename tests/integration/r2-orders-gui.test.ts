@@ -9,7 +9,7 @@ import { forkFromOpening, upgradeEnv } from '../timeline-helpers.js';
 test("R2 座席页面在窄屏登记自动选路原令，桌面查发布回执，越权和只读不可录入", async t => {
   const executable = findChromium();
   if (!executable || typeof WebSocket === "undefined") return t.skip("缺少 Chromium 或 WebSocket");
-  const env = createR2CampaignSample();
+  const env = createR2CampaignSample({retreat:true});
   const { service, host } = env;
   openR2Round(service, host, 16);
   for (const seat of env.seatIds) submitR2Order(service, env.principals[seat]!, seat, 16, "recon");
@@ -37,6 +37,8 @@ test("R2 座席页面在窄屏登记自动选路原令，桌面查发布回执�
   await js(`q('#unit').value=${JSON.stringify(a)}; q('#unit').dispatchEvent(new Event('change')); const route=q('#route');
     route.value=Array.from(route.options).find(row=>JSON.parse(row.value).destination?.lon===10.06).value;
     q('#authorization').value='avoid';`);
+  assert.equal(await js(`return !q('#retreat-field').hidden && !q('#withdraw-option').hidden && q('#retreat').value===''`),true);
+  await js(`q('#retreat').value=Array.from(q('#retreat').options).find(o=>o.text.includes('west')).value`);
   assert.equal(await js(`return q('#tactic')?.value`), '');
   await js(`q('#tactic').value='preserve'; q('#record').click()`);
   await browser.waitFor("!document.querySelector('#confirm').disabled && !document.querySelector('#orders').inert", 15000);
@@ -45,7 +47,10 @@ test("R2 座席页面在窄屏登记自动选路原令，桌面查发布回执�
   for (const seat of env.seatIds) if (seat !== "blue:fulda") submitR2Order(service, env.principals[seat]!, seat, 16, "orders", seat === "red:fulda" ?
     { actionId: "red-gui-private", type: "defend", targetUnit: b } : undefined);
   service.freezeOrders(host, { operationId: "r2-orders-gui-freeze" });
-  const binding = service.store.readRound(16)!.frozenOrders!.decisions['blue:fulda']!.actions![0]!.parameters!.tacticBinding;
+  const parameters = service.store.readRound(16)!.frozenOrders!.decisions['blue:fulda']!.actions![0]!.parameters!;
+  assert.deepEqual(parameters.withdrawalDestination,{lon:9.96,lat:0});
+  assert.deepEqual(parameters.destination,{lon:10.06,lat:0});
+  const binding = parameters.tacticBinding;
   assert.equal((binding as { preset: string }).preset, 'preserve');
   assert.equal((binding as { source: string }).source, 'explicit');
   assert.equal(service.runTrial(host, { operationId: "r2-orders-gui-trial", refereeInput: env.referee(16) }).status, "completed");

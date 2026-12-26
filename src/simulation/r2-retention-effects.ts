@@ -7,7 +7,7 @@ import type { R2ControlDirective, R2EffectAuthority, R2MotionDirective } from ".
 import type { R2RetentionChoice } from "./r2-retention.js";
 
 type Motion = { deploymentId: string; position: GeoPoint; ended: number; status: string; mode?: R2FollowUpMode;
-  proofRef?: string; legs?: Array<{ proofRef: string }>; organization: { points: number }; supply?: SupplyFlowReceipt[] };
+  proofRef?: string; retreat?: {laneIds:string[]}; legs?: Array<{ proofRef: string }>; organization: { points: number }; supply?: SupplyFlowReceipt[] };
 type Control = { objectiveId: string; status: string; owner?: string };
 type Delay = { actionId: string; complete: boolean };
 type Supply = { stock: Array<Partial<Record<SupplyItem, number>>>; engagement: SupplyFlowReceipt[][]; movement: SupplyFlowReceipt[][] };
@@ -42,7 +42,7 @@ export function deriveR2RetainedExecution(choice: R2RetentionChoice, original: R
   const motion: R2MotionDirective[] = (["a", "b"] as const).filter(side => choice.effects.includes(`${side}.position`)).flatMap(side =>
     [original.effects.motion[side], ...(original.effects.reinforcementMotion ?? []).filter(row => row.side === side)].map(row => {
       const fields = { deploymentId: row.deploymentId, position: row.position, authority };
-      const laneIds = [...new Set(row.legs?.length ? row.legs.map(leg => leg.proofRef) : row.proofRef ? [row.proofRef] : [])];
+      const laneIds = row.retreat?.laneIds ?? [...new Set(row.legs?.length ? row.legs.map(leg => leg.proofRef) : row.proofRef ? [row.proofRef] : [])];
       return row.mode && laneIds.length && (row.ended > original.contact.toSecond || row.status === "pending")
         ? { ...fields, mode: row.mode, laneIds } : { ...fields, mode: "hold" as const };
     }));

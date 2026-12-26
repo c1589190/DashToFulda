@@ -8,6 +8,8 @@ export type R2EngagementAuthorization = z.infer<typeof r2EngagementAuthorization
 export const movementOptions = z.object({
   engagementAuthorization: r2EngagementAuthorization.default("self-defense"),
   routeLaneIds: z.array(z.string().min(1)).min(1).max(50).optional(),
+  // 独立于本轮行动目标，供战后被迫撤退时使用。
+  withdrawalDestination: z.strictObject({lon:z.number().min(-180).max(180),lat:z.number().min(-90).max(90)}).optional(),
   // 旧原令未声明射击时不添加字段；只有显式 true 才是牵制请求。
   contactFire: z.boolean().optional(),
 });

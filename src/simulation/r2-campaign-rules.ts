@@ -33,8 +33,17 @@ const groundFrontRules = z.discriminatedUnion('version', [
 ]);
 export type GroundFrontVersion = z.infer<typeof groundFrontRules>['version'];
 
-/** 在开局清单中锁定；无城市配置的旧局保留原判。 */
+/** 新局锁定枢纽和逐段耗时；无此字段的存档使用原版单段撤退。 */
+const retreatRules = z.strictObject({
+  version: z.literal('hub-v1'),
+  hubs: z.array(z.strictObject({ id: z.string().min(1).max(80), side: z.enum(['red','blue']),
+    point: z.strictObject({lon:z.number().min(-180).max(180),lat:z.number().min(-90).max(90)}),
+    available: z.boolean().optional() })).min(2).max(100),
+  // 已按道路、地形折算的整段通行秒数。开局锁定，不在复算时重新读取图集。
+  seconds: z.record(z.string(), z.int().positive()),
+});
 export const r2CampaignRules = z.strictObject({ schemaVersion: z.literal(1), enabled: z.literal(true),
+  retreat: retreatRules.optional(),
   scene: z.enum(["plain", "city", "forest", "mountain", "river"]), engagementSeconds: z.int().positive().max(14400),
   pointsPerEffectiveSortie: z.number().finite().positive(), lanes: z.array(isolatedLane).max(2000),
   cityControl: cityControl.optional(), distanceModel: z.literal('range-v1').optional(),
@@ -50,7 +59,16 @@ export const r2CampaignRules = z.strictObject({ schemaVersion: z.literal(1), ena
   openingRoutes: z.record(z.string().min(1), z.strictObject({ nodeId: z.string().min(1), normalCapacity: z.number().positive(), graph: z.unknown() })).optional(),
 }).refine(settings => !(settings.distanceModel && settings.groundFronts) && (settings.distanceModel || Object.values(settings.contactFireProfiles ?? {}).every(p=>p.rangeKm<=8)) &&
   new Set(settings.lanes.map(row => row.id)).size === settings.lanes.length &&
-  new Set(settings.objectives.map(row => row.id)).size === settings.objectives.length);
+  new Set(settings.objectives.map(row => row.id)).size === settings.objectives.length).refine(({retreat,lanes}) => {
+    if (!retreat) return true;
+    const {hubs,seconds}=retreat;
+    return new Set(hubs.map(h=>h.id)).size===hubs.length &&
+      new Set(hubs.map(h=>`${h.point.lon},${h.point.lat}`)).size===hubs.length &&
+      ['red','blue'].every(side=>hubs.some(h=>h.side===side)) &&
+      hubs.every(h=>lanes.some(l=>l.access?.side===h.side && (!l.withdrawalFor || l.withdrawalFor===h.side) &&
+        l.to.lon===h.point.lon && l.to.lat===h.point.lat)) &&
+      Object.keys(seconds).length===lanes.length && lanes.every(l=>Object.hasOwn(seconds,l.id));
+  }, '枢纽或撤退路段耗时缺失、重复或与本方路网不匹配');
 export type R2CampaignRules = z.infer<typeof r2CampaignRules>;
 
 /** 按开局规则包的抽象通路图核算，不向旧局或无图部署补造可达性。 */

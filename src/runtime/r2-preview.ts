@@ -2,7 +2,9 @@ import type {CampaignState} from '../model/campaign.js';
 import type {SeatId} from '../model/types.js';
 import {loadCombatManifest} from '../storage/combat-resources.js';
 import {r2CampaignRules,type R2CampaignRules} from '../simulation/r2-campaign-rules.js';
-import {bindCampaignRoute,r2Destination} from '../simulation/r2-campaign-route.js';
+import {bindCampaignRoute,r2Destination,validWithdrawalDestination} from '../simulation/r2-campaign-route.js';
+import {pendingRetreat} from '../simulation/r2-retreat.js';
+import {r2PointAt} from '../simulation/r2-contacts.js';
 import {movementOptions} from '../simulation/r2-movement-orders.js';
 import {haversineKm} from '../intelligence/contact.js';
 import type {MovementPreviewOptions,MovementPreviewOutcome} from './command-preview-movement.js';
@@ -19,7 +21,8 @@ export function previewR2(options:MovementPreviewOptions,seat:SeatId,config:R2Ca
     const before=unit.location;
     const stationary=['attack','defend','hold','delay','screen'].includes(action.type);
     if(!stationary&&!['move','advance','march','withdraw','redeploy'].includes(action.type))return fail;
-    const {engagementAuthorization:authorization,routeLaneIds}=movementOptions.parse(parameters);
+    const {engagementAuthorization:authorization,routeLaneIds,withdrawalDestination}=movementOptions.parse(parameters);
+    if(withdrawalDestination && !validWithdrawalDestination(config,unit.side,withdrawalDestination))return fail;
     const targets=[parameters.destination,parameters.to,parameters.targetPosition].filter(t=>t!==undefined);
     if(targets.length>1 || (stationary&&(routeLaneIds||targets.length)) || action.conditions?.length || action.dependencies?.length)return fail;
     if(action.type==='delay' && (!Number.isSafeInteger(parameters.delaySeconds)||Number(parameters.delaySeconds)<=0))return fail;
@@ -28,10 +31,23 @@ export function previewR2(options:MovementPreviewOptions,seat:SeatId,config:R2Ca
     const start=Math.max(decision,action.startHour??0,action.earliestEffectiveHour??0);
     const end=Math.min(round.targetHour,action.endHour??round.targetHour);
     if(end<=start)return fail;
-    const lanes=stationary?[]:bindCampaignRoute({state,seat,side:unit.side,config,second:Math.round(decision*3600),
-      from:before,authorization,destination,routeLaneIds,withdraw:action.type==='withdraw'}).lanes;
-    const plannedRoute=[before,...lanes.map(l=>l.to)], route=[before];
-    let left=Math.round((end-start)*3600),distanceKm=0,remainingKm=0;
+    const pending=pendingRetreat(state,config,unit.side,unit.id);
+    const origin=pending?.paths.at(-1)?.to ?? before;
+    const leftAt=Math.max(Math.round(start*3600),pending?.until ?? 0);
+    const lanes=stationary || pending?.kind==='rout' || leftAt>=Math.round(end*3600) ? [] :
+      bindCampaignRoute({state,seat,side:unit.side,config,second:Math.round(decision*3600),
+        from:origin,authorization,destination,routeLaneIds,withdraw:action.type==='withdraw'}).lanes;
+    const route=[before],plannedRoute=[before];
+    let left=Math.round(end*3600)-leftAt,distanceKm=0,remainingKm=0;
+    const closing=Math.round(round.targetHour*3600);
+    for(const path of pending?.paths ?? []){
+      const from=plannedRoute.at(-1)!;
+      plannedRoute.push(path.to);
+      if(path.fromSecond>=closing){remainingKm+=haversineKm(from,path.to);continue;}
+      const to=path.toSecond<=closing?path.to:r2PointAt(path,closing);
+      route.push(to);distanceKm+=haversineKm(from,to);remainingKm+=haversineKm(to,path.to);
+    }
+    plannedRoute.push(...lanes.map(l=>l.to));
     for(const lane of lanes){
       const f=Math.min(1,left/lane.durationSeconds);
       const {from,to}=lane;

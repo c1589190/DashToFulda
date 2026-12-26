@@ -21,7 +21,7 @@ import { allNoneReconReferee, RECON_RULES, TOKENS } from "./runtime-helpers.js";
 import { buildTimelineRounds, openTimelineRuntime } from "./timeline-helpers.js";
 
 export const playerSeats = ["blue:fulda", "red:fulda"] as const;
-export function createR2CampaignSample(options: { redWithdrawal?: boolean; fuldaH0?: boolean; groundFronts?:boolean | {radius:number;meleeLossMultiplier?:number;durationBands?:[number,number][]} } = {}) {
+export function createR2CampaignSample(options: { retreat?: boolean; redWithdrawal?: boolean; fuldaH0?: boolean; groundFronts?:boolean | {radius:number;meleeLossMultiplier?:number;durationBands?:[number,number][]} } = {}) {
   // 保留原有规则算例的公里距离；工作台演练从富尔达附近开局。
   const routePoint = (lon: number) => options.fuldaH0
     ? { lon: 9.64 + (lon - 10) / Math.cos(50.56 * Math.PI / 180), lat: 50.56 }
@@ -47,6 +47,8 @@ export function createR2CampaignSample(options: { redWithdrawal?: boolean; fulda
   if(typeof options.groundFronts==='object') radii[a]={km:options.groundFronts.radius,source:'estimate'};
   const lockedRules = { readiness, dynamicGround, tactics: fixture("tactics-r2"),
     r2Campaign: { schemaVersion: 1, enabled: true, scene: "plain", engagementSeconds: 120, deploymentSeconds: 20, pointsPerEffectiveSortie: 1, lanes, openingRoutes,
+      ...(options.retreat ? {retreat:{version:'hub-v1',hubs:[{id:'west',side:'blue',point:routePoint(9.96)},
+        {id:'east',side:'red',point:routePoint(10.12)}],seconds:Object.fromEntries(lanes.map(l=>[l.id,5400]))}} : {}),
       ...(options.groundFronts ? {groundFronts:{latitude:0,minimumKm:5,discoveryKm:20,pointWeightKm:0.1,maxLengthKm:2*Math.PI*30,
         radii,...(options.groundFronts===true ? {version:'ground-fronts-v1'} : {
           ...(options.groundFronts.durationBands ? {version:'ground-fronts-v3',durationBands:options.groundFronts.durationBands} : {version:'ground-fronts-v2'}),

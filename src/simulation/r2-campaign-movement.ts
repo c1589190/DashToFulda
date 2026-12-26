@@ -4,7 +4,7 @@ import type { CampaignState } from "../model/campaign.js";
 import type { GeoPoint, SeatId } from "../model/types.js";
 import { canCommand, effectiveSeat } from "../formations/assignment.js";
 import { R2TravelConflict, scheduledTravel, type ScheduledTravelLeg } from "./r2-scheduled-travel.js";
-import { bindCampaignRoute, r2Destination, type CampaignLane as Lane } from "./r2-campaign-route.js";
+import { bindCampaignRoute, r2Destination, validWithdrawalDestination, type CampaignLane as Lane } from "./r2-campaign-route.js";
 import { campaignContactEvidence, checkCampaignContact, contactReportChanges } from "./r2-campaign-contact.js";
 import type { FrozenOrders } from "../orders/types.js";
 import { advanceReadiness } from "../readiness/advance.js";
@@ -43,8 +43,11 @@ export interface Action {
   contactNotes?: Array<{ second: number; reason: string }>;
 }
 
+type Resumed = ReadonlyMap<string, { actionId: string; fromSecond: number; toSecond: number;
+  retreat?: { kind: string; complete: boolean; position: GeoPoint } }>;
+
 function actionsFor(state: CampaignState, frozen: FrozenOrders, rules: R2CampaignRules, closing: number,
-  recon?: ReconTrialConstraints, resumed: ReadonlyMap<string, { actionId: string; fromSecond: number; toSecond: number }> = new Map()) {
+  recon?: ReconTrialConstraints, resumed: Resumed = new Map()) {
   const doc = ensureDeploymentDocument(state);
   const plans = new Map<string, Action>();
   for (const decision of Object.values(frozen.decisions)) {
@@ -67,13 +70,23 @@ function actionsFor(state: CampaignState, frozen: FrozenOrders, rules: R2Campaig
           !canCommand(state.formations, state.commandAssignments, decision.seat, id)) missing("R2_ACTION_DEPLOYMENT_CONFLICT");
         const options = readR2MovementOptions(decision, action.actionId, id);
         const resume = resumed.get(entity.id);
-        if (resume?.actionId === action.actionId && action.type === "withdraw") {
+        if (options.withdrawalDestination && !validWithdrawalDestination(rules, entity.side, options.withdrawalDestination)) {
+          missing('R2_WITHDRAWAL_DESTINATION_INVALID');
+        }
+        if (resume?.retreat && (!resume.retreat.complete || resume.retreat.kind === 'rout' ||
+            resume.toSecond >= Math.min(closing, readinessSecond(action.endHour ?? closing / 3600)))) {
+          plans.set(entity.id, { id: action.actionId, seat: decision.seat, deploymentId: entity.id, type: action.type,
+            candidateId: decision.candidateId, candidateVersion: decision.version, from: resume.fromSecond, until: resume.toSecond,
+            stopped: 'forced-withdrawal', authorization: 'avoid', lanes: [], leg: 0, elapsed: 0, encounters: [] });
+          continue;
+        }
+        if (!resume?.retreat && resume?.actionId === action.actionId && action.type === "withdraw") {
           plans.set(entity.id, { id: action.actionId, seat: decision.seat, deploymentId: entity.id, type: action.type,
             candidateId: decision.candidateId, candidateVersion: decision.version, from: resume.fromSecond, until: resume.toSecond,
             started: resume.fromSecond, ended: resume.toSecond, authorization: options.engagementAuthorization, lanes: [], leg: 0, elapsed: 0, encounters: [] });
           continue;
         }
-        const from = readinessSecond(Math.max(state.hour, entity.readiness.settledSecond / 3600, recon?.decisionEffectiveHour ?? state.hour,
+        const from = readinessSecond(Math.max(state.hour, (resume?.retreat ? resume.toSecond : entity.readiness.settledSecond) / 3600, recon?.decisionEffectiveHour ?? state.hour,
           decision.earliestEffectiveHour ?? state.hour, action.earliestEffectiveHour ?? state.hour, action.startHour ?? state.hour));
         const until = Math.min(closing, readinessSecond(action.endHour ?? closing / 3600));
         if (until <= from) missing("R2_ACTION_WINDOW_EMPTY");
@@ -88,7 +101,7 @@ function actionsFor(state: CampaignState, frozen: FrozenOrders, rules: R2Campaig
         }
         const route = moving.has(action.type) ? bindCampaignRoute({ state, config: rules, side: entity.side, seat: decision.seat,
           second: Math.min(from, readinessSecond(Math.max(state.hour, decision.decisionHour ?? recon?.decisionEffectiveHour ?? state.hour))),
-          from: entity.location, destination: destination.data, routeLaneIds: options.routeLaneIds,
+          from: resume?.retreat?.position ?? entity.location, destination: destination.data, routeLaneIds: options.routeLaneIds,
           authorization: options.engagementAuthorization, withdraw: action.type === "withdraw" }) : undefined;
         plans.set(entity.id, { id: action.actionId, seat: decision.seat, deploymentId: entity.id, type: action.type,
           candidateId: decision.candidateId, candidateVersion: decision.version,
@@ -109,19 +122,22 @@ function actionsFor(state: CampaignState, frozen: FrozenOrders, rules: R2Campaig
 }
 
 export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenOrders, config: R2CampaignRules, rules: ReadinessRules,
-  closing: number, recon?: ReconTrialConstraints, resumed?: ReadonlyMap<string, { actionId: string; fromSecond: number; toSecond: number }>, context?:GroundContext) {
+  closing: number, recon?: ReconTrialConstraints, resumed?: Resumed, context?:GroundContext) {
   const actions = actionsFor(opening, frozen, config, closing, recon, resumed);
   const travel = scheduledTravel(config, rules);
   const travelers = new Map<string, Action>();
   function queueTravel(state: CampaignState, legs: readonly ScheduledTravelLeg[]) {
     travel.add(legs);
+    const queued = new Set<string>();
     for (const leg of legs) {
+      if (leg.retreat && queued.has(leg.deploymentId)) continue;
+      queued.add(leg.deploymentId);
       const unit = findDeploymentEntity(state.deployments!, leg.deploymentId)!;
       const original = actions.get(unit.id);
       const seat = original?.seat ?? effectiveSeat(state.formations, state.commandAssignments, unit.formationNodeId) ?? `${unit.side}:hq`;
       travelers.set(unit.id, { seat, id: leg.actionId, type: leg.mode === "withdraw" ? "withdraw" : original?.type ?? "move",
         deploymentId: unit.id, from: leg.path.fromSecond, until: travel.until(unit.id)!, candidateId: original?.candidateId ?? "",
-        authorization: leg.mode === "withdraw" ? "avoid" : original?.authorization ?? "self-defense", contactFire: original?.contactFire,
+        authorization: leg.mode === "withdraw" ? "avoid" : original?.authorization ?? "self-defense", contactFire: leg.retreat ? false : original?.contactFire,
         priority: original?.priority, lanes: [], leg: 0, elapsed: 0, encounters: [] });
     }
   }
@@ -285,6 +301,8 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
         return ([[red, blue, redPath, bluePath], [blue, red, bluePath, redPath]] as const).flatMap(([actor, target, line, other]) => {
           const ownTravel = travel.active(actor.deploymentId, cursor) ?? travel.arrival(actor.deploymentId, cursor);
           const targetTravel = travel.active(target.deploymentId, cursor) ?? travel.arrival(target.deploymentId, cursor);
+          // 与刚结算的同一对位保持接触，不等于又发生一次拦截。新对位仍按原规则复核。
+          if (ranged && (travel.leaving(ownTravel, target.deploymentId) || travel.leaving(targetTravel, actor.deploymentId))) return [];
           const passive = ranged && !attacks(actor) && !attacks(target) && !standoffs.has(pair);
           if ((!passive && !initiates(actor) && !attacks(actor)) || fronts.held(actor.deploymentId) && !targetTravel) return [];
           const profile = config.contactFireProfiles && Object.hasOwn(config.contactFireProfiles, actor.deploymentId)

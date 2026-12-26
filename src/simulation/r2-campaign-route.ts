@@ -4,7 +4,7 @@ import type { GeoPoint, SeatId, Side } from "../model/types.js";
 import { ReadinessError } from "../readiness/model.js";
 import type { R2CampaignRules } from "./r2-campaign-rules.js";
 import type { R2EngagementAuthorization } from "./r2-movement-orders.js";
-import { chooseR2Route } from "./r2-route.js";
+import { chooseR2Route, fastestPath, type R2RouteLane } from "./r2-route.js";
 
 export type CampaignLane = R2CampaignRules["lanes"][number];
 export const r2Destination = z.object({ lon: z.number().min(-180).max(180), lat: z.number().min(-90).max(90) });
@@ -26,15 +26,54 @@ export function resumeLanes(lanes: CampaignLane[], point: GeoPoint) {
   });
 }
 
+/** 先按锁定的整段撤退成本计时，再从实到点截取剩余部分。 */
+export function withdrawalLanes(config: R2CampaignRules, side: Side, from: GeoPoint) {
+  const allowed = campaignLanes(config, side, true);
+  return resumeLanes(allowed.map(lane => ({ ...lane, durationSeconds: config.retreat!.seconds[lane.id]! })), from);
+}
+
+export function validWithdrawalDestination(config: R2CampaignRules, side: Side, target: GeoPoint) {
+  return !!config.retreat && campaignLanes(config, side, true).some(lane => node(lane.to) === node(target));
+}
+
+export function availableHubs(config: R2CampaignRules, side: Side) {
+  return config.retreat!.hubs.filter(hub => hub.side === side && hub.available !== false);
+}
+
+/** exit 给出首次脱离秒数时，路段就地截断并通向同一个虚拟终点。 */
+export function fastestWithdrawal(lanes: CampaignLane[], from: GeoPoint, destinations: GeoPoint[],
+  exit?: (lane: CampaignLane) => number | undefined) {
+  const edges = new Map<string, R2RouteLane[]>();
+  const goals = new Set(exit ? ['exit'] : destinations.map(node));
+  // 强制撤离必须产生实际位移，当前位置不能作为一条零长度退路。
+  goals.delete(node(from));
+  for (const lane of lanes) {
+    const seconds = exit?.(lane);
+    const key = node(lane.from);
+    const outgoing = edges.get(key) ?? [];
+    outgoing.push({ id: lane.id, passable: lane.passable, from: key, to: seconds !== undefined ? 'exit' : node(lane.to),
+      durationSeconds: seconds ?? lane.durationSeconds });
+    edges.set(key, outgoing);
+  }
+  return fastestPath(node(from), goals, edges);
+}
+
 export function bindCampaignRoute(input: { state: CampaignState; config: R2CampaignRules; side: Side; seat: SeatId;
   from: GeoPoint; second: number; authorization: R2EngagementAuthorization; withdraw: boolean;
   destination?: GeoPoint; routeLaneIds?: readonly string[] }) {
-  const permitted = campaignLanes(input.config, input.side, input.withdraw);
-  const lanes = input.config.cityControl ? resumeLanes(permitted,input.from) : permitted;
+  const weighted = input.withdraw && input.config.retreat;
+  const permitted = weighted ? withdrawalLanes(input.config, input.side, input.from) : campaignLanes(input.config, input.side, input.withdraw);
+  const lanes = !weighted && (input.config.cityControl || input.config.retreat) ? resumeLanes(permitted,input.from) : permitted;
   const byId = new Map(lanes.map(lane => [lane.id, lane]));
   const ids = input.routeLaneIds;
   if (ids && (ids.length > 50 || new Set(ids).size !== ids.length || ids.some(id => !byId.has(id)))) {
     throw new ReadinessError("NEEDS_RULING", "R2_ACTION_ROUTE_UNVERIFIED");
+  }
+  if (weighted && !ids) {
+    const goals = input.destination ? [input.destination] : availableHubs(input.config, input.side).map(h => h.point);
+    const route = fastestWithdrawal(lanes, input.from, goals);
+    if (!route) throw new ReadinessError('NEEDS_RULING', 'R2_ACTION_ROUTE_UNVERIFIED');
+    return { lanes: route.lanes.map(id => byId.get(id)!), source: 'selected' as const, plannedSeconds: route.durationSeconds };
   }
   const to = input.destination ?? (ids?.length ? byId.get(ids.at(-1)!)?.to : undefined);
   if (!to || !ids && node(input.from) === node(to)) throw new ReadinessError("NEEDS_RULING", "R2_ACTION_DESTINATION_REQUIRED");

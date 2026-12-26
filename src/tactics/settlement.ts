@@ -27,6 +27,8 @@ export interface TacticSettlementInput {
   chosen: TacticWindowPlan;
   alternatives?: Partial<Record<"balanced" | "preserve", TacticWindowPlan>>;
   retainedStock?: TacticWindowReceipt["stock"];
+  /** 同一场已经付过的战术不重新购买强化；续战沿用原表，仅重算实际暴露。 */
+  paidTactics?: readonly string[];
 }
 
 function executePlan(state: OperationalReadiness, ready: ReadinessRules, rules: TacticRules,
@@ -50,7 +52,9 @@ function executePlan(state: OperationalReadiness, ready: ReadinessRules, rules: 
     throw new TacticUnavailable("capacity");
   }
   const exchange = settleTacticExchange(base, card, rules);
-  const priced = priceTacticEnhancement(card, rules, state, base, exchange, input.scope.toSecond - input.scope.fromSecond);
+  const priced = input.paidTactics?.includes(card.digest)
+    ? { result:exchange.result, stock:{}, organization:0, reservedSeconds:0, enhancements:[] }
+    : priceTacticEnhancement(card, rules, state, base, exchange, input.scope.toSecond - input.scope.fromSecond);
   if (priced.enhancements.some(row => input.inactive?.includes(row.target))) throw new TacticUnavailable("capacity");
   return { base, exposedShares, result: priced.result, exchange: exchange.receipts, enhancements: priced.enhancements,
     stock: priced.stock, organization: priced.organization, reservedSeconds: priced.reservedSeconds,

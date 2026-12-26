@@ -29,6 +29,8 @@ export interface R2AftermathSide {
 export type R2BoundMotion = { authority: R2EffectAuthority; position?: GeoPoint; route?: R2AftermathSide["route"] };
 export interface R2AftermathInput {
   dice: R2DiceDraft;
+  /** 仅由可核验的同场续战依据提供。已处理过的部署不重复兑现战果。 */
+  continued?: string;
   effects?: R2EffectRules;
   distanceIntensity?: number;
   groupIntensity?: ReadonlyMap<string,number>;
@@ -70,16 +72,20 @@ function settleSide(opening: CampaignState, rules: ReadinessRules, input: R2Afte
   const overridden = input.organizationRuling?.[side];
   const retained = input.retainedOrganization?.get(entity.id);
   if (retained !== undefined && (overridden !== undefined || !Number.isFinite(retained) || retained < 0 || retained > 100)) return invalid();
-  const points = retained ?? overridden ?? rulePoints;
+  const paid=!!input.continued && opening.r2GroundSeries?.some(s=>s.dice.digest===input.dice.digest &&
+    s.paid.some(p=>p.deploymentId===entity.id));
+  if(paid && (overridden!==undefined || retained || input.motionRulings?.has(entity.id))) return invalid();
+  const points = paid ? 0 : retained ?? overridden ?? rulePoints;
   if (overridden !== undefined && (!Number.isFinite(overridden) || overridden < 0 || overridden > 100 ||
       !input.organizationRuling?.basis.trim() || !input.organizationRuling.refereeId.trim() || !Number.isFinite(Date.parse(input.organizationRuling.decidedAt)))) return invalid();
   const before = entity.readiness.organization;
-  const organization = applyReadinessEffect(entity.readiness, rules, { id: effectId, kind: "organization-loss", atSecond: start, points });
+  const organization = paid ? {state:entity.readiness,duplicate:false} :
+    applyReadinessEffect(entity.readiness, rules, { id: effectId, kind: "organization-loss", atSecond: start, points });
   if (organization.duplicate) return invalid();
   entity.readiness = organization.state;
   let state: CampaignState = { ...opening, deployments: document };
   const directive = input.motionRulings?.get(entity.id);
-  const eligible = permits[outcome][side].filter(mode => mode === "withdraw" || command.authorized.includes(mode) || directive?.route?.mode === mode);
+  const eligible = paid ? [] : permits[outcome][side].filter(mode => mode === "withdraw" || command.authorized.includes(mode) || directive?.route?.mode === mode);
   const required = permits[outcome].required === side;
   const ruleRoute = required ? command.withdrawalRoute ?? (command.route?.mode === "withdraw" ? command.route : undefined) : command.route;
   const route = directive ? directive.route : ruleRoute;
@@ -104,6 +110,7 @@ function settleSide(opening: CampaignState, rules: ReadinessRules, input: R2Afte
     return { ...common, status, reason, ended, ...(route ? { mode: route.mode, proofRef } : {}), ...(legs.length ? { legs } : {}), position,
       ...(supply.length ? { supply } : {}), ...(directive ? { ruling: directive.authority, ruleMotion: ruleRoute ? { mode: ruleRoute.mode, proofRef: ruleRoute.proofRef } : null } : {}) };
   };
+  if (paid) return { state, receipt: receipt('paused','continued-fire') };
   if (start === input.roundEndSecond) {
     if (required) defer(0);
     return { state, receipt: receipt("pending", "round-window-ended") };
@@ -162,7 +169,10 @@ export function applyR2Aftermath(opening: CampaignState, rules: ReadinessRules, 
   for (const second of [fromSecond, toSecond, input.roundEndSecond]) assertReadinessSecond(second);
   const dice = parseR2DiceDraft(input.dice);
   if (opening.combatRules?.version !== "R2" || opening.combatRules.digest !== dice.contest.rulesDigest ||
-      dice.contest.campaignId !== opening.campaignId || dice.contest.openingSecond !== readinessSecond(opening.hour) ||
+      dice.contest.campaignId !== opening.campaignId || (input.continued ?
+        input.continued!==dice.contest.engagementId || !opening.r2GroundSeries?.some(s=>s.dice.digest===dice.digest && s.settledSecond<=fromSecond) ||
+        dice.contest.openingSecond>readinessSecond(opening.hour) || fromSecond<readinessSecond(opening.hour) :
+        dice.contest.openingSecond !== readinessSecond(opening.hour)) ||
       fromSecond < dice.contest.openingSecond || toSecond <= fromSecond || toSecond > input.roundEndSecond ||
       input.a.deploymentId === input.b.deploymentId) return invalid();
   const outcome = r2DraftOutcome(dice);

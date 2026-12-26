@@ -37,6 +37,8 @@ export function meleeLossAmount(state:CampaignState, pool:R2SharedLossPool, mult
 /** 聚合同部署、同类型预算，先兑现整数再把小数归回稳定的直属来源。所有更新只发生在试算副本。 */
 export function applyR2SharedLossBatch(opening: CampaignState, input: {
   atSecond: number; eventId: string; pools: readonly R2SharedLossPool[];
+  /** 节点总结算时若新增预算的实投上限已由早段用尽，仍记本段已处理。 */
+  checkpointEmpty?: boolean;
 }, catalog?: EquipmentCatalog) {
   assertReadinessSecond(input.atSecond);
   if (opening.combatRules?.version !== "R2" || !input.eventId) return invalid();
@@ -54,7 +56,7 @@ export function applyR2SharedLossBatch(opening: CampaignState, input: {
     return { state: opening, duplicate: true as const, receipts: [] };
   }
   if ((last && input.atSecond < last.atSecond) || opening.lossLedger?.records.some(record => record.id.startsWith(`r2-pool-${digestOf(input.eventId)}-`))) return invalid();
-  if (!pools.length) return { state: opening, duplicate: false as const, receipts: [] };
+  if (!pools.length && !input.checkpointEmpty) return { state: opening, duplicate: false as const, receipts: [] };
   const nodes = validateFormationTree(opening.formations);
   const document = ensureDeploymentDocument(opening);
   const remainders = { ...opening.lossLedger?.r2Remainders };

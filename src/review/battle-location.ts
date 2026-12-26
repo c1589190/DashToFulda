@@ -46,6 +46,8 @@ function review(summary: R2TrialSummary, event: R2TrialSummary['engagements'][nu
       outcome: event.effects.outcome, weights: event.dice.table.weights, cells: event.dice.table.cells,
       ...(orders ? {
         ...(map ? {front:map.front} : {}),
+        ...(event.duration ? {duration:{continued:event.fire.series!==event.contest,seconds:event.duration.seconds,
+          cumulative:event.duration.cumulative,factor:event.duration.factor}} : {}),
         distance: event.distance, series:event.fire.series, scene: event.scene, mechanisms: event.sceneEvidence, intensity: event.intensity.level,
         ruling: event.dice.ruling?.mode, rulingBasis: event.dice.ruling?.basis, originalWeights: event.weightSelection?.rules,
         forces: event.commitments.map((entry, index) => {

@@ -4,6 +4,7 @@
 /.runtime/
 /config/central-fronts.json
 /config/central-fronts-v2.json
+/config/central-fronts-v3.json
 /saves/
 /logs/
 /coverage/

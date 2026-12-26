@@ -70,7 +70,9 @@ export interface CampaignState {
   /** 隔离 R2 的强制脱离任务。仅保存未完成项；路线从原规则包核验。 */
   r2PendingWithdrawals?: Array<{ deploymentId: string; actionId: string; diceDigest: string; atSecond: number;
     laneId?: string; elapsed: number }>;
-  /** 已付清窗口且尚未脱离的实际对位。分面清单与原骰只存按轮历史。 */
+  /** 节点版按仍在接触的战斗保存一份续算依据，不内嵌往轮历史。 */
+  r2GroundSeries?: import('../simulation/r2-ground-continuation.js').GroundSeries[];
+  /** 已付清窗口且尚未脱离的实际对位。分面清单只存按轮历史。 */
   r2GroundContacts?: Array<{red:string;blue:string;openingHour:number;contest:string;face:string;
     batch:string;diceDigest:string;settledSecond:number}>;
   groundPowerBonusPct?: { blue: number; red: number };

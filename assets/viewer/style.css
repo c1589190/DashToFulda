@@ -146,7 +146,7 @@ main {
 #battle-map.inspecting > div > div {max-height:none;height:100%;overscroll-behavior:contain;padding-right:4px}
 #battle-map .battle-close {justify-self:end;font-size:20px;line-height:1;width:32px;height:32px;padding:0;color:var(--gold)}
 .front-key {padding:9px 10px;background:#132124b8;border:1px solid #ffffff24;border-radius:5px;line-height:1.45;font-variant-numeric:tabular-nums}
-.front-key strong {color:#ffdc75;font-size:13px}
+.front-key strong {display:block;color:#ffdc75;font-size:13px}
 .front-key div, .front-key summary {margin-top:6px;border-top:1px solid #ffffff18;padding-top:5px}
 .front-key summary {cursor:pointer;color:var(--cyan)}
 #battle-map .front-zoom {color:#ffdc75}

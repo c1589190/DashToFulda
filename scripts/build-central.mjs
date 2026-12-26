@@ -71,9 +71,10 @@ const saveDir='.runtime/central/game';
 const config={assetsDir:'assets',saveDir,logDir:'.runtime/central/logs',sector,play:{host:'127.0.0.1',port:4183},preview:{saveDir:'.runtime/central/preview',port:4184},
   viewer:{host:'127.0.0.1',port:4185,saveDir},mcp:{host:'127.0.0.1',port:8775},groundPowerBonusPct:{blue:0,red:0},
   combatRules:{schemaVersion:1,version:'R2',synthetic:false,rules,components}};
-const midline=process.argv.includes('--ground-fronts-v2');
+const continuation=process.argv.includes('--ground-fronts-v3');
+const midline=continuation || process.argv.includes('--ground-fronts-v2');
 const fronts=midline || process.argv.includes('--ground-fronts');
-const name=midline?'central-fronts-v2':fronts?'central-fronts':'central';
+const name=continuation?'central-fronts-v3':midline?'central-fronts-v2':fronts?'central-fronts':'central';
 if(fronts){
   const table=JSON.parse(readFileSync('assets/scenario/combat-radii.json','utf8'));
   const radii={};
@@ -86,13 +87,16 @@ if(fronts){
   }
   for(const e of entities)radii[e.formationNodeId]??={km:5,source:'estimate'};
   delete rules.r2Campaign.distanceModel;
-  rules.r2Campaign.groundFronts={...(midline ? {version:'ground-fronts-v2',meleeLossMultiplier:3} : {version:'ground-fronts-v1'}),
+  // 试推用累计有效交火秒数与系数；数据点不触发调度。
+  const durationBands=[[0,0],[900,0.3],[1800,0.5],[3600,0.8],[7200,1.2],[14400,1.8]];
+  rules.r2Campaign.groundFronts={...(continuation ? {version:'ground-fronts-v3',meleeLossMultiplier:3,durationBands} :
+    midline ? {version:'ground-fronts-v2',meleeLossMultiplier:3} : {version:'ground-fronts-v1'}),
     latitude:50.75,minimumKm:5,discoveryKm:20,maxLengthKm:2*Math.PI*30,pointWeightKm:0.1,radii};
   const root=`.runtime/${name}`;
   config.saveDir=config.viewer.saveDir=`${root}/game`;
   config.logDir=`${root}/logs`; config.preview.saveDir=`${root}/preview`;
-  config.play.port=midline?4203:4193;config.preview.port=config.play.port+1;
-  config.viewer.port=config.play.port+2;config.mcp.port=midline?8795:8785;
+  config.play.port=continuation?4223:midline?4203:4193;config.preview.port=config.play.port+1;
+  config.viewer.port=config.play.port+2;config.mcp.port=continuation?8815:midline?8795:8785;
 }
 if(fronts && process.argv.includes('--stdout')) process.stdout.write(JSON.stringify(config));
 else {

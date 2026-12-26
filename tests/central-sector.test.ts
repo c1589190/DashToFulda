@@ -75,11 +75,11 @@ test('双席续推：H+4 初稿使用本轮时窗，旧轮命令不得沿用',as
   assert.throws(()=>supplement(context,'orders',{...order,actions:[{...action,startHour:0.25,endHour:4}]}),/CHECK_TIME/);
 });
 
-for(const fronts of [undefined,'ground-fronts-v1','ground-fronts-v2'] as const) test(`中央战区：${fronts??'range-v1'} 双席、城市胜负、六维交战、发布重载`,async t=>{
-  const midline=fronts==='ground-fronts-v2';
+for(const fronts of [undefined,'ground-fronts-v1','ground-fronts-v2','ground-fronts-v3'] as const) test(`中央战区：${fronts??'range-v1'} 双席、城市胜负、六维交战、发布重载`,async t=>{
+  const node=fronts==='ground-fronts-v3',midline=node || fronts==='ground-fronts-v2';
   const root=makeTempDir('central-sector');
   const file=fronts?join(root,'config.json'):'config/central.json';
-  if(fronts) writeFileSync(file,execFileSync(process.execPath,['scripts/build-central.mjs',midline?'--ground-fronts-v2':'--ground-fronts','--stdout']));
+  if(fronts) writeFileSync(file,execFileSync(process.execPath,['scripts/build-central.mjs',midline?`--${fronts}`:'--ground-fronts','--stdout']));
   const config=readStartup(file);
   const saveDir=join(root,'game');
   openGame(config,saveDir);
@@ -202,7 +202,18 @@ for(const fronts of [undefined,'ground-fronts-v1','ground-fronts-v2'] as const) 
   assert.ok(result.r2);
   if(fronts) {
     assert.ok(result.r2.coverage?.length);
-    assert.equal(result.r2.engagements.length,1);
+    if(node) {
+      assert.equal(service.diceStatus(host,0).results.length,1);
+      assert.equal(new Set(result.r2.engagements.map(e=>e.dice.digest)).size,1);
+      const [first,next]=result.r2.engagements;
+      assert.equal(result.r2.engagements.length,2);
+      assert.equal(first!.duration!.seconds,900);
+      assert.equal(first!.fire.ground!.meleeLossMultiplier,undefined);
+      assert.equal(next!.fire.ground!.meleeLossMultiplier,3);
+      assert.ok(next!.contact.fromSecond>first!.contact.toSecond);
+      assert.equal(next!.duration!.cumulative,900+14400-next!.contact.fromSecond); // 途中行军不计交火
+      assert.equal(result.candidateState.lossLedger!.r2LastBatch!.atSecond,14400);
+    } else assert.equal(result.r2.engagements.length,1);
     assert.equal(result.r2.groundVersion,fronts);
     assert.equal(result.r2.engagements[0]!.distance?.model,fronts);
     assert.equal(result.r2.engagements[0]!.distance!.km>10,true);
@@ -210,12 +221,12 @@ for(const fronts of [undefined,'ground-fronts-v1','ground-fronts-v2'] as const) 
   assert.ok(result.r2.engagements.length>0);
   t.diagnostic(JSON.stringify({model:result.r2.groundVersion??result.r2.distanceModel,
     contacts:result.r2.coverage ? new Set(result.r2.coverage.flatMap(c=>c.faces.map(f=>f.id))).size : undefined,
-    contests:result.r2.engagements.length,dice:result.r2.engagements.filter(e=>e.dice.roll!==undefined).length,
+    contests:result.r2.engagements.length,dice:new Set(result.r2.engagements.filter(e=>e.dice.roll!==undefined).map(e=>e.dice.digest)).size,
     detachments:result.r2.coverage?.flatMap(c=>c.groups.flatMap(g=>g.deploymentIds.filter(id=>id!==g.source))).length??0,
     stopped:result.r2.actions.filter(a=>a.status==='stopped').length,pending:result.r2.engagements.filter(e=>!e.effects.reviewable).length,
     lost:result.r2.engagements.flatMap(e=>e.losses.filter(l=>!l.equipmentId)).reduce((n,l)=>n+l.whole,0)}));
   assert.equal(new Set(result.r2.engagements.map(e=>e.fire.series)).size,1);
-  assert.ok(result.r2.engagements.every(e=>e.distance?.direct && e.contact.toSecond-e.contact.fromSecond<=900));
+  assert.ok(result.r2.engagements.every(e=>e.distance?.direct && (node || e.contact.toSecond-e.contact.fromSecond<=900)));
   assert.equal(result.combatAdjudication?.synthetic,false);
   service.signTrial(host,{operationId:'sign'});
   service.publishRound(host,{operationId:'publish'});
@@ -251,14 +262,23 @@ for(const fronts of [undefined,'ground-fronts-v1','ground-fronts-v2'] as const) 
           await browser.waitFor(`(()=>{
             const canvas=document.querySelector('#map'), dpr=Math.min(devicePixelRatio,2);
             return document.querySelector('#selected-time')?.textContent==='H+4' && innerWidth===${width} &&
-              canvas?.dataset.battleMarkers==='1' && canvas.width===Math.round(canvas.clientWidth*dpr) &&
+              ${node?'+canvas?.dataset.battleMarkers>0':"canvas?.dataset.battleMarkers==='1'"} && canvas.width===Math.round(canvas.clientWidth*dpr) &&
               canvas.height===Math.round(canvas.clientHeight*dpr);
           })()`);
           const view=await browser.evaluate(`(()=>{
             const q=s=>document.querySelector(s), canvas=q('#map'), data=canvas.dataset;
-            const before=data.view, rect=canvas.getBoundingClientRect();
-            // 从可悬停的真实图标进入，不用“本节点战斗”绕过画布命中测试。
-            find:for(let y=12;y<rect.height;y+=24) for(let x=12;x<rect.width;x+=24) {
+            const before=data.view, markers=data.battleMarkers, rect=canvas.getBoundingClientRect();
+            if(${node}) {
+              q('#battle-count').click();
+              const list=[...document.querySelectorAll('#battle-map > div > div > button')];
+              if(!list[0]?.textContent.includes('同场 1/2') || !list[1]?.textContent.includes('同场 2/2'))return '未按原骰合场';
+              list[1].click();
+              const header=q('#battle-map .front-key')?.innerText;
+              if(!header?.includes('续战') || !header.includes('白刃战'))return '缺少续战说明';
+              q('#battle-map > div > button').click();
+            }
+            // 单段用真实图标，多段从同场列表选择续战后切回首次交火。
+            find:for(let y=12;!${node} && y<rect.height;y+=24) for(let x=12;x<rect.width;x+=24) {
               const p={clientX:x+rect.left,clientY:y+rect.top};
               canvas.dispatchEvent(new PointerEvent('pointermove',p));
               if(canvas.title==='查看战斗详情') { canvas.dispatchEvent(new MouseEvent('click',p)); break find; }
@@ -278,10 +298,10 @@ for(const fronts of [undefined,'ground-fronts-v1','ground-fronts-v2'] as const) 
             table.querySelector('button').click();
             const restored=data.view===full;
             q('#battle-map [aria-label="关闭战斗详情"]').click();
-            return [...shown,zoomed,restored,data.view===before,data.battleMarkers,data.frontGroups,data.frontArcs,q('#battle-map > div').hidden];
+            return [...shown,zoomed,restored,data.view===before,data.battleMarkers===markers,data.frontGroups,data.frontArcs,q('#battle-map > div').hidden];
           })()`);
           assert.deepEqual(view,[true,true,'0','2',String(front.disks.length),String(front.arcs.length),String(front.disks.length),true,front.disks.length,true,
-            true,true,true,'1','0','0',true]);
+            true,true,true,true,'0','0',true]);
         }
         assert.deepEqual(browser.getExceptions(),[]);
       } finally { await browser.close(); }

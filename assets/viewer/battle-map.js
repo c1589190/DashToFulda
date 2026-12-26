@@ -25,7 +25,7 @@ export function battleMap(stage, locate, clear, inspect) {
   const [count, panel] = root.children;
   const [prev, next, all, close, body] = panel.children;
   let events = [], groups = [], node, current, pending;
-  const reasons={NO_OPPOSITION:'无有效对抗',NO_DEPLOYMENT_WINDOW:'来不及展开',GRAZING:'短暂相切',UNAVAILABLE:'无可投入单位',
+  const reasons={MOVING:'沿原令继续机动',REINFORCEMENT:'等待增援展开或接替',NO_OPPOSITION:'无有效对抗',NO_DEPLOYMENT_WINDOW:'来不及展开',GRAZING:'短暂相切',UNAVAILABLE:'无可投入单位',
     NO_IDENTIFICATION:'无有效识别',NO_INITIATOR:'无人获准主动开火',NOT_READY:'战备不足',NO_GROUND_POWER:'无有效地面战力'};
   const unit = id => node.state.units.find(u => u.id===id && !u.hidden && u.visible!==false);
   const name = id => unit(id)?.name ?? id;

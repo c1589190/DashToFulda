@@ -159,7 +159,7 @@ export function groundFronts(input: readonly GroundDisk[], maxLength = tau*30, v
   const ids = new Map<string,number>();
   for (const ring of trace(arcs)) {
     const sources = [...new Set(ring.flatMap(a=>a.owners.map(o=>o.id)))].sort();
-    const sides=version==='ground-fronts-v2' ? groups.filter(g=>g.some(c=>sources.includes(c.id))) : undefined;
+    const sides=version!=='ground-fronts-v1' ? groups.filter(g=>g.some(c=>sources.includes(c.id))) : undefined;
     const contained=sides?.some(group=>group.every(c=>!uncovered.has(c.id)));
     const line=sides && !contained ? groundMidline(ring,sides.flat()) : undefined;
     const key = digestOf(sides ? [sources,contained?'contained':line?'midline':'ring'] : sources), index = ids.get(key) ?? 0;

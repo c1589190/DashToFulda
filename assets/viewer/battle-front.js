@@ -61,6 +61,13 @@ export function frontLegend(box, review, name) {
   const header=document.createElement('strong');
   header.textContent=`接战位置 · H+${Number((front.second/3600).toFixed(3))}　战斗面 ${front.segment+1}/${front.segments} · ${front.length ? front.length.toFixed(3)+' km' : '点接触'}`;
   legend.append(header);
+  if(review.duration) {
+    const {continued,seconds,cumulative,factor}=review.duration;
+    const duration=document.createElement('strong');
+    const time=s=>`${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+    duration.textContent=`${continued?'续战 · 沿用首次战果':'首次交火'}　有效 ${time(seconds)} · 累计 ${time(cumulative)} · 新增战损系数 ${Number(factor.toFixed(4))}`;
+    legend.append(duration);
+  }
   if(front.meleeLossMultiplier!==undefined) {
     const melee=document.createElement('strong');
     melee.textContent=`白刃战 · 双方实投人员和装备战损预算 ×${front.meleeLossMultiplier}（上限为实投）`;

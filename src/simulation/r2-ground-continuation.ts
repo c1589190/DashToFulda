@@ -1,0 +1,116 @@
+import type { CampaignState } from '../model/campaign.js';
+import type { Side } from '../model/types.js';
+import { ReadinessError } from '../readiness/model.js';
+import { digestOf } from '../storage/digest.js';
+import type { TacticWindowReceipt } from '../tactics/settlement.js';
+import { parseR2DiceDraft, type R2DiceDraft } from './r2-draft-store.js';
+import type { GroundLock } from './r2-ground-scheduler.js';
+
+type Pair = { red:string; blue:string };
+export const pairId=(red:string,blue:string)=>JSON.stringify([red,blue]);
+export interface GroundSeries {
+  dice:R2DiceDraft;
+  attack:Side;
+  effectiveSeconds:number;
+  settledSecond:number;
+  lossEvent:string;
+  paid:{deploymentId:string; tactics:string[]}[];
+  digest:string;
+}
+function conflict():never { throw new ReadinessError('NEEDS_RULING','GROUND_CONTINUATION_CONFLICT'); }
+function ambiguous():never { throw new ReadinessError('NEEDS_RULING','GROUND_LINEAGE_AMBIGUOUS'); }
+const root=(s:GroundSeries)=>s.dice.contest.engagementId;
+const links=(state:CampaignState,id:string)=>state.r2GroundContacts?.filter(p=>p.contest===id) ?? [];
+function checksum(state:CampaignState,{digest:_,...basis}:GroundSeries) {
+  return digestOf([basis,links(state,basis.dice.contest.engagementId)]);
+}
+
+/** 一轮入口只校验一次；未签副本内的新时段要到节点总结算才会有核销行。 */
+export function checkGroundSeries(state:CampaignState, enabled:boolean) {
+  const contacts=state.r2GroundContacts ?? [], series=state.r2GroundSeries ?? [];
+  if(!enabled) { if(series.length) conflict(); return; }
+  const ids=new Set<string>();
+  for(const entry of series) {
+    const dice=parseR2DiceDraft(entry.dice), id=root(entry), last=entry.settledSecond;
+    const pairs=links(state,id);
+    if(ids.has(id) || !pairs.length || entry.digest!==checksum(state,entry) ||
+      dice.contest.campaignId!==state.campaignId || dice.contest.rulesDigest!==state.combatRules?.digest ||
+      !Number.isSafeInteger(last) || last>state.hour*3600 || !Number.isSafeInteger(entry.effectiveSeconds) ||
+      entry.effectiveSeconds<=0 || entry.effectiveSeconds>last-dice.contest.openingSecond ||
+      !state.lossLedger?.r2BatchDigests?.[digestOf(entry.lossEvent)] ||
+      pairs.some(p=>p.diceDigest!==dice.digest || p.openingHour*3600!==dice.contest.openingSecond || p.settledSecond>last)) conflict();
+    ids.add(id);
+  }
+  if(contacts.some(p=>!ids.has(p.contest)) || new Set(contacts.map(p=>pairId(p.red,p.blue))).size!==contacts.length) conflict();
+}
+
+export function retainGroundContacts(state:CampaignState,pairs:Pair[]) {
+  if(!state.r2GroundContacts) return;
+  const present=new Set(pairs.map(p=>pairId(p.red,p.blue)));
+  const retained=state.r2GroundContacts.filter(p=>present.has(pairId(p.red,p.blue)));
+  if(retained.length===state.r2GroundContacts.length) return;
+  if(retained.length) state.r2GroundContacts=retained;
+  else delete state.r2GroundContacts;
+  if(state.r2GroundSeries) {
+    const remaining=state.r2GroundSeries.filter(s=>links(state,root(s)).length);
+    for(const s of remaining) s.digest=checksum(state,s);
+    if(remaining.length) state.r2GroundSeries=remaining;
+    else delete state.r2GroundSeries;
+  }
+}
+
+/** 不靠几何面编号、命令编号或数组次序找原骰。一个来源不能同时交给两个面。 */
+export function matchGroundSeries(state:CampaignState,pairs:Pair[],claimed:Set<string>) {
+  const keys=new Set(pairs.map(p=>pairId(p.red,p.blue)));
+  const old=state.r2GroundContacts?.filter(p=>keys.has(pairId(p.red,p.blue))) ?? [];
+  if(!old.length) return;
+  const id=old[0]!.contest;
+  if(claimed.has(id) || old.some(p=>p.contest!==id)) return ambiguous();
+  claimed.add(id);
+  return state.r2GroundSeries?.find(s=>root(s)===id) ?? conflict();
+}
+
+export function previousGroundSeries(state:CampaignState,id:string,series:string|undefined,from:number) {
+  if(id===series) return;
+  const prior=state.r2GroundSeries?.find(s=>root(s)===series);
+  if(!prior || prior.settledSecond>from) return conflict();
+  return prior;
+}
+
+function actualPairs(state:CampaignState,lock:GroundLock) {
+  const red=new Set(state.deployments!.entities.filter(e=>e.side==='red').map(e=>e.id));
+  return lock.matchups.filter(m=>red.has(m.deploymentId)).flatMap(m=>m.opponents.map(blue=>({red:m.deploymentId,blue})));
+}
+
+export function verifyExposedSeries(state:CampaignState,lock:GroundLock,prior:GroundSeries|undefined) {
+  const actual=actualPairs(state,lock);
+  const exact=matchGroundSeries(state,actual,new Set());
+  if(exact===prior) return;
+  // 正面接替时旧接触对可能已不上场。只有仍在同面且有一端实际接续才能沿用，不能复制到新分遣面。
+  if(exact || !prior || !links(state,root(prior)).some(old=>actual.some(p=>p.red===old.red || p.blue===old.blue))) ambiguous();
+}
+
+export function settleGroundContact(state:CampaignState,lock:GroundLock,dice:R2DiceDraft,settledSecond:number,
+  node?:{attack:Side;effectiveSeconds:number;lossEvent:string;commitments:TacticWindowReceipt[]}) {
+  const contest=dice.contest.engagementId;
+  for(const {red,blue} of actualPairs(state,lock)) {
+    const rows=state.r2GroundContacts??=[];
+    const row={red,blue,openingHour:dice.contest.openingSecond/3600,contest,face:lock.face.id,batch:lock.batch,diceDigest:dice.digest,settledSecond};
+    const old=node && rows.find(p=>p.red===red && p.blue===blue);
+    if(old) Object.assign(old,row);
+    else rows.push(row);
+  }
+  if(!node) return;
+  const all=state.r2GroundSeries??=[];
+  const existing=all.find(s=>root(s)===contest);
+  const paid=existing?.paid ?? [];
+  for(const {scope:{deploymentId},effectiveDigest} of node.commitments) {
+    let unit=paid.find(p=>p.deploymentId===deploymentId);
+    if(!unit) paid.push(unit={deploymentId,tactics:[]});
+    if(!unit.tactics.includes(effectiveDigest)) unit.tactics.push(effectiveDigest);
+  }
+  const basis={dice,attack:node.attack,settledSecond,effectiveSeconds:node.effectiveSeconds,lossEvent:node.lossEvent,paid,digest:''};
+  basis.digest=checksum(state,basis);
+  if(existing) Object.assign(existing,basis);
+  else all.push(basis);
+}

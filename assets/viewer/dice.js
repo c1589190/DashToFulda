@@ -115,7 +115,7 @@ export function installDice(locate,unitName){
       const label=r=>`第 ${r.number} 骰 · ${r.mode==='manual'?'手动':'自动'} ${r.roll} → ${names[outcomes.indexOf(r.outcome)]}`;
       add(history,'summary',label(last)+' · 查看核销');
       for(const r of [...data.results].reverse()){
-        add(history,'b',label(r));add(history,'div',`双方损失 ${r.personnel} 人 · 装备 ${r.equipment} 件`);
+        add(history,'b',label(r));add(history,'div',r.pendingLoss?'战损待本节点总结算':`双方损失 ${r.personnel} 人 · 装备 ${r.equipment} 件`);
         add(history,'small',`主战组织度 ${r.organization.map(([a,b],i)=>`${i?'守':'攻'} ${num(a)} → ${num(b)}`).join(' / ')}`);
       }
     }

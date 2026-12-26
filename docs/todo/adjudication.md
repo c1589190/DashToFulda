@@ -46,7 +46,7 @@ GM 可在**参数**层调整[战力](platoon.md#gm-power)、地形修正或烈�
 <a id="ground-coverage"></a>
 ### 地面作战覆盖与战斗面（TODO-009，独立试推）
 
-- **试推进度**：[独立新局](../operations.md#独立试推地面战斗面)已接入分面、实编分遣、逐面判定和主持复盘。跨评估窗增量、拆并歧义及跨分支保留项见[任务 3.3](../../openspec/changes/automate-movement-engagements/tasks.md)。
+- **试推进度**：[独立新局](../operations.md#独立试推地面战斗面)已接入分面、实编分遣、逐面判定和主持复盘。[V3](../combat/ground-fronts.md#v3-节点续战)沿用同场原骰，在四小时总结算中按有效时长补算战损。复杂拆并及跨分支保留项仍待扩大验证，见[任务 3.3](../../openspec/changes/automate-movement-engagements/tasks.md)。
 
 - **问题**：现行 `range-v1` 用统一距离判据；同一部署同时只能占用一场交战。同一战斗群多处接敌时，主持人需要看清每个战斗面的来源、实投与判定。关联[接战范围与穿插](#todo-049)、[战术卡](tactics.md#todo-052)和[机动接战任务 3.3](../../openspec/changes/automate-movement-engagements/tasks.md)。
 - **已确认的初版范围**：只考虑地面作战。保留作战半径，以部署位置为圆心，半径对应的圆盘就是作战覆盖范围。六维共用该范围，各维数值与效果仍分别计算。同色连通区域合为战斗群，异色接触形成战斗面；微小接触也计入。考虑嵌套边界，超过最大边长时等距分段判定。

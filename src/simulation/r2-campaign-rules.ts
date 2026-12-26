@@ -23,9 +23,13 @@ const groundParameters = {
   radii:z.record(z.string().min(1), z.strictObject({ km:z.number().nonnegative(),
     source:z.enum(['formation','scenario','estimate']), discoveryKm:z.number().nonnegative().optional() })),
 };
+// 累计秒数、累计系数。首点强制为零，允许平台，纯线性只需两个点。
+const durationBands = z.array(z.tuple([z.int().nonnegative(), z.number().nonnegative()])).min(2).max(128)
+  .refine(rows => rows.every(([t,k],i) => i ? t>rows[i-1]![0] && k>=rows[i-1]![1] : t===0 && k===0));
 const groundFrontRules = z.discriminatedUnion('version', [
   z.strictObject({version:z.literal('ground-fronts-v1'), ...groundParameters}),
   z.strictObject({version:z.literal('ground-fronts-v2'), ...groundParameters, meleeLossMultiplier:z.number().min(1).max(100).default(3)}),
+  z.strictObject({version:z.literal('ground-fronts-v3'), ...groundParameters, meleeLossMultiplier:z.number().min(1).max(100).default(3), durationBands}),
 ]);
 export type GroundFrontVersion = z.infer<typeof groundFrontRules>['version'];
 

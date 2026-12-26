@@ -12,6 +12,8 @@ import type { Action } from './r2-campaign-movement.js';
 import type { R2CampaignRules } from './r2-campaign-rules.js';
 import type { R2TrajectorySegment } from './r2-contacts.js';
 import { groundScan } from './r2-ground-scan.js';
+import { matchGroundSeries, pairId, retainGroundContacts } from './r2-ground-continuation.js';
+import { groundChanges } from './r2-ground-reinforcement.js';
 import { localContact, weightedGroundDistance, groundDistance } from './r2-distance.js';
 import { assignGroundGroups, type GroundGroup } from './r2-ground-allocation.js';
 import type { GroundDisk, GroundFace } from './r2-ground-fronts.js';
@@ -34,12 +36,13 @@ export interface GroundContext {
   card:(action:Action)=>import('../tactics/compiler.js').CompiledTactic['instructions'];
   capable:(state:CampaignState,id:string)=>boolean;
 }
-const pairId=(red:string,blue:string)=>JSON.stringify([red,blue]);
 function ruling(code:string):never { throw new ReadinessError('NEEDS_RULING',code); }
 export function groundScheduler(config:R2CampaignRules, rules:ReadinessRules, frozen:FrozenOrders, context:GroundContext,
   actions:Map<string,Action>, fronts:ReturnType<typeof openR2Fronts>, closing:number) {
   const settings=config.groundFronts!;
+  const node=settings.version==='ground-fronts-v3';
   const used=new Set<string>(), origins=new Map<string,string>();
+  let bookedAt=-1;
   const records:{second:number;latitude:number;faces:GroundFace[];groups:GroundGroup[];contests:string[];disks:ReturnType<typeof groundScan>['disks'];
     reserves:string[]; ledger:GroundLedger[]; notes:Record<string,string>;batch?:string}[]=[];
   function schedule(state:CampaignState, paths:Map<string,R2TrajectorySegment>, second:number, until:number,
@@ -48,6 +51,8 @@ export function groundScheduler(config:R2CampaignRules, rules:ReadinessRules, fr
     const scan=groundScan(units,moving,second,until,settings);
     retainGroundContacts(state,scan.pairs);
     const settled=new Set(state.r2GroundContacts?.map(p=>pairId(p.red,p.blue)));
+    const changes=node && groundChanges(fronts,scan,second,paths,config.deploymentSeconds);
+    if(node && bookedAt!==second) { used.clear();bookedAt=second; }
     const active=new Map<string,Action>();
     const entity=(id:string)=>units.find(u=>u.id===id)!;
     const key=(red:string,blue:string)=>pairId(origins.get(red)??red,origins.get(blue)??blue);
@@ -57,16 +62,21 @@ export function groundScheduler(config:R2CampaignRules, rules:ReadinessRules, fr
     const eligible=scan.pairs.flatMap(p=>{
       const skip=(reason:string):never[]=>{notes[pairId(p.red,p.blue)]=reason;return [];};
       if(p.grazing) return skip('GRAZING');
-      if(settled.has(pairId(p.red,p.blue))) return skip('ALREADY_SETTLED');
-      if(used.has(key(p.red,p.blue)) || fronts.held(p.red) || fronts.held(p.blue)) return skip('ALREADY_BOOKED');
+      const existing=settled.has(pairId(p.red,p.blue));
+      if(existing && !node) return skip('ALREADY_SETTLED');
+      const left=fronts.held(p.red),right=fronts.held(p.blue);
+      if(used.has(key(p.red,p.blue)) || (left || right) && (!node || left?.id===right?.id)) return skip('ALREADY_BOOKED');
       const red=actor(p.red,second),blue=actor(p.blue,second);
       if(!red || !blue || !state.units[p.red]?.personnel || !state.units[p.blue]?.personnel) return skip('UNAVAILABLE');
+      // 首次拦截已用去评估时间；执行获准的剩余路线时不把几何接触计作驻战。
+      if(existing && [red,blue].some(a=>actions.get(a.deploymentId)!==a ||
+        paths.has(a.deploymentId) && (a.encounters.length || a.type==='withdraw'))) return skip('MOVING');
       const observe=(a:Action,b:Action,local:boolean)=>{
         if(a.authorization!=='active' || ['withdraw','screen'].includes(a.type)) return;
         const target=entity(b.deploymentId);
         if(local) return localContact(key(p.red,p.blue),target.formationNodeId,second);
         const report=campaignContactEvidence(state,a,target.formationNodeId,second,target.location);
-        const deploy=paths.has(a.deploymentId)||paths.has(b.deploymentId)?config.deploymentSeconds:0;
+        const deploy=[a,b].some(row=>paths.has(row.deploymentId) && row.deployedAt!==second) ? config.deploymentSeconds : 0;
         if(!report || !deploy) return report;
         return campaignContactEvidence(state,a,target.formationNodeId,second+deploy,target.location)?.basisRef===report.basisRef ? report : undefined;
       };
@@ -80,10 +90,17 @@ export function groundScheduler(config:R2CampaignRules, rules:ReadinessRules, fr
         !checkCampaignContact(state,rules,other,{...check,underAttack:true,resourceRef:other.deploymentId,
           observation:{...evidence,targetRef:first.deploymentId}}).direct) return skip('NOT_READY');
       if(actions.get(red.deploymentId)!==red || actions.get(blue.deploymentId)!==blue) return ruling('GROUND_TRAVEL_CONFLICT');
+      if(changes && (changes.arrival(p,red,blue) || [red,blue].some(a=>(a.deployedAt ?? 0)>second))) return skip('REINFORCEMENT');
       active.set(p.red,red);active.set(p.blue,blue);
-      return [{...p,attack:r?'red' as const:'blue' as const,meeting:!!r&&!!b,basis:evidence.basisRef}];
+      const report=node && !((r && p.redSees) || (b && p.blueSees)) ?
+        state.intelligence?.reports.find(row=>row.id===evidence.basisRef) : undefined;
+      // 情报有效期含末秒；到期时重验其他报告，不能直接付至节点。
+      const identifiedUntil=report?.validUntilHour===undefined ? closing : Math.floor(report.validUntilHour*3600)+1;
+      return [{...p,attack:r?'red' as const:'blue' as const,meeting:!!r&&!!b,basis:evidence.basisRef,identifiedUntil}];
     });
-    for(const p of eligible) if(!scan.faces.some(f=>f.pairs.some(q=>q.red===p.red && q.blue===p.blue))) {
+    if(changes && changes.close()) return {state,boundary:second,booked:true};
+    const associated=node && eligible.length ? [...eligible,...(state.r2GroundContacts ?? [])] : eligible;
+    for(const p of associated) if(!scan.faces.some(f=>f.pairs.some(q=>q.red===p.red && q.blue===p.blue))) {
       // 内含圆可能双方都不贡献并集外弧。只在同一对覆盖群内唯一归面，不能靠遍历顺序猜。
       const connected=(id:string)=>scan.groups.find(g=>g.includes(id))!;
       const red=connected(p.red), blue=connected(p.blue);
@@ -100,8 +117,10 @@ export function groundScheduler(config:R2CampaignRules, rules:ReadinessRules, fr
       const pairs=eligible.filter(p=>face.pairs.some(q=>q.red===p.red && q.blue===p.blue));
       if(!pairs.length) return [];
       const ids=[...new Set(pairs.flatMap(p=>[p.red,p.blue]))].sort();
-      const from=second+(ids.some(id=>paths.has(id))?config.deploymentSeconds:0);
-      const to=Math.min(closing,from+Math.min(900,config.engagementSeconds),...ids.map(id=>active.get(id)!.until));
+      const moving=ids.some(id=>paths.has(id) && active.get(id)!.deployedAt!==second);
+      const from=second+(moving?config.deploymentSeconds:0);
+      const limit=node && !moving ? closing : from+Math.min(900,config.engagementSeconds);
+      const to=Math.min(closing,limit,...pairs.map(p=>p.identifiedUntil),...ids.map(id=>active.get(id)!.until));
       if(from>=to) { notes[face.id]='NO_DEPLOYMENT_WINDOW';return []; }
       return [{face,pairs,ids,from,to}];
     });
@@ -147,20 +166,22 @@ export function groundScheduler(config:R2CampaignRules, rules:ReadinessRules, fr
     const batch=digestOf([settings.version,frozen.turn,second,groups,ledger,plans.map(p=>[p.face.id,p.from,p.to])]);
     record.batch=batch;
     const support=new Set<string>();
-    const exclusive=new Set<string>();
+    const exclusive=new Set<string>(),claimed=new Set<string>();
     for(const {face,pairs,from,to} of plans) {
       for(const p of pairs) used.add(key(p.red,p.blue));
       const assigned=groups.filter(g=>g.face===face.id && g.deploymentIds.length);
       const actual=pairs.filter(p=>[p.red,p.blue].every(id=>assigned.some(g=>g.source===id)));
       const roster=assigned.filter(g=>actual.some(p=>p.red===g.source || p.blue===g.source));
-      const lead=actual[0];
-      if(!lead) { notes[face.id]='NO_OPPOSITION';continue; }
+      if(!actual.length) { notes[face.id]='NO_OPPOSITION';continue; }
+      const prior=node ? matchGroundSeries(state,face.pairs,claimed) : undefined;
+      // 新到的部署不能只因 ID 排在前面就把原有主力挤出正面。
+      const lead=(prior && actual.find(p=>settled.has(pairId(p.red,p.blue)))) || actual[0]!;
       notes[face.id]='CONTEST';
       const meeting=actual.some(p=>p.meeting || p.attack!==lead.attack);
       const sources=roster.flatMap(g=>g.deploymentIds.map(deploymentId=>{
         const action=actions.get(deploymentId)!;
         const ref=JSON.stringify([action.seat,action.id]);
-        const first=!support.has(ref);support.add(ref);
+        const first=!support.has(ref) && !prior;support.add(ref);
         return {deploymentId,source:g.source,node:g.node,implicit:!!action.implicit,support:first};
       }));
       const matchups=sources.map(({source,deploymentId})=>{
@@ -171,7 +192,7 @@ export function groundScheduler(config:R2CampaignRules, rules:ReadinessRules, fr
         return {deploymentId,opponents:rows.flatMap(r=>r.enemy.deploymentIds),distance:weightedGroundDistance(rows)};
       });
       const lock:GroundLock={batch,face,groups:roster,sources,meeting,latitude:settings.latitude,matchups,distance:lead.receipt};
-      if(settings.version==='ground-fronts-v2' && face.contained) lock.meleeLossMultiplier=settings.meleeLossMultiplier;
+      if(settings.version!=='ground-fronts-v1' && face.contained) lock.meleeLossMultiplier=settings.meleeLossMultiplier;
       const basisRef=digestOf([batch,face.id,actual.map(p=>p.basis)]);
       const id=`r2-${digestOf([batch,face.id,sources.map(s=>[s.source,s.deploymentId,actions.get(s.deploymentId)!.id])]).slice(0,24)}`;
       // 首位必须是同一条有效接触对的两端；两边各取最小 ID 可能把互不接触者列为主力。
@@ -181,7 +202,8 @@ export function groundScheduler(config:R2CampaignRules, rules:ReadinessRules, fr
         return {deploymentId,actionId:action.id,seat:action.seat,arrivedSecond:second,readySecond:from,untilSecond:action.until,
           observedSecond:second,basisRef,priority:action.priority??0,evidence:{observedFireFraction:1}};
       });
-      const a=parties(lead.attack),b=parties(lead.attack==='red'?'blue':'red');
+      const attack=prior?.attack ?? lead.attack;
+      const a=parties(attack),b=parties(attack==='red'?'blue':'red');
       const objectives=config.objectives.flatMap(goal=>{
         const claimants=(['a','b'] as const).filter(side=>(side==='a'?a:b).some(p=>actions.get(p.deploymentId)?.objectives?.includes(goal.id)));
         if(!claimants.length) return [];
@@ -190,7 +212,7 @@ export function groundScheduler(config:R2CampaignRules, rules:ReadinessRules, fr
         return [{...goal,claimants}];
       });
       fronts.start({id,contact:{fromSecond:from,toSecond:to},scene:config.scene,intensity:{intent:'deliberate'},objectives,
-        fire:{basisRef,knownSecond:second,series:id,ground:lock},a:a[0]!,b:b[0]!},a[0]!,b[0]!);
+        fire:{basisRef,knownSecond:second,series:prior?.dice.contest.engagementId ?? id,ground:lock},a:a[0]!,b:b[0]!},a[0]!,b[0]!);
       for(const row of a.slice(1)) fronts.attach(id,'a',row);
       for(const row of b.slice(1)) fronts.attach(id,'b',row);
       contests.push(id);
@@ -204,14 +226,6 @@ export function groundScheduler(config:R2CampaignRules, rules:ReadinessRules, fr
     if(state.r2GroundContacts) retainGroundContacts(state,groundScan(state.deployments!.entities,new Map(),closing,closing+1,settings).pairs);
   }
   return {schedule,records,finish};
-}
-
-function retainGroundContacts(state:CampaignState,pairs:{red:string;blue:string}[]) {
-  if(!state.r2GroundContacts) return;
-  const present=new Set(pairs.map(p=>pairId(p.red,p.blue)));
-  const retained=state.r2GroundContacts.filter(p=>present.has(pairId(p.red,p.blue)));
-  if(retained.length) state.r2GroundContacts=retained;
-  else delete state.r2GroundContacts;
 }
 
 /** 正面容量与战术回退可能只让部分编组上场。仅按实际对位份额计距离、核销和接战记忆。 */
@@ -232,11 +246,4 @@ export function exposedGroundMatchups(lock:GroundLock, disks:GroundDisk[], share
     });
     return [{deploymentId,opponents:active,distance:weightedGroundDistance(rows)}];
   });
-}
-
-export function settleGroundContact(state:CampaignState,lock:GroundLock,contest:string,diceDigest:string,settledSecond:number) {
-  const red=new Set(state.deployments!.entities.filter(e=>e.side==='red').map(e=>e.id));
-  for(const m of lock.matchups) if(red.has(m.deploymentId)) for(const blue of m.opponents) {
-    (state.r2GroundContacts??=[]).push({red:m.deploymentId,blue,openingHour:state.hour,contest,face:lock.face.id,batch:lock.batch,diceDigest,settledSecond});
-  }
 }

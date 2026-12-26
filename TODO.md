@@ -20,7 +20,7 @@
 | 编号 | 功能 | 状态 | 归入的旧编号 |
 | --- | --- | --- | --- |
 | TODO-008 | [选择裁判模式并标明结果来源](docs/todo/adjudication.md#todo-008) | [规则包基础已验证](openspec/changes/introduce-versioned-combat-rules/tasks.md)；[GM 五种裁判方式](docs/todo/adjudication.md#gm-modes)待实施 | 013 |
-| TODO-009 | [自动发现途中接触并逐项复核](docs/todo/adjudication.md#todo-009) | [途中接敌](openspec/changes/automate-movement-engagements/)已接入试推；[地面覆盖与战斗面](docs/todo/adjudication.md#ground-coverage)可独立试推中点线与白刃战，跨窗续战及复杂重推待验 | 010–012 |
+| TODO-009 | [自动发现途中接触并逐项复核](docs/todo/adjudication.md#todo-009) | [途中接敌](openspec/changes/automate-movement-engagements/)已接入试推；[地面覆盖与战斗面](docs/todo/adjudication.md#ground-coverage)可独立试推节点增量续战，复杂拆并、跨分支保留项及全战役待验 | 010–012 |
 | TODO-014 | [在工作台分步主持完整回合](docs/todo/game-master.md#todo-014) | 待处理 | 015、017 |
 | TODO-048 | [跨轮记录和应用士气与包围效果](docs/todo/adjudication.md#todo-048) | [R1 修复](openspec/changes/fix-r1-corrected-morale-power/tasks.md)及 [R2 合成战役战备](openspec/changes/implement-operational-readiness/tasks.md)已验证；待正式剧本校准 | — |
 | TODO-049 | [缩小接战触发范围，让部队能够穿插](docs/todo/adjudication.md#todo-049) | [合成局机动与接战](openspec/changes/automate-movement-engagements/)已接入，待扩大剧本覆盖 | — |

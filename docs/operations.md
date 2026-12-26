@@ -23,17 +23,19 @@
 
 ### 独立试推地面战斗面
 
-新版在局部交叠处画双方中点线，完全包含时保留整圈。首次试推在仓库根目录执行以下命令（Bash）。生成器会覆盖 `config/central-fronts-v2.json`，自定参数请另存配置。首次启动前确认 `.runtime/central-fronts-v2/game` 尚未使用；已有目录按原档续推。
+V3 在局部交叠处画双方中点线，完全包含时保留整圈，并支持跨节点续战。首次试推在仓库根目录执行以下命令（Bash）。生成器会覆盖 `config/central-fronts-v3.json`，自定参数请另存配置。首次启动前确认 `.runtime/central-fronts-v3/game` 尚未使用；已有目录按原档续推。
 
 ```bash
 npm run build
-node scripts/build-central.mjs --ground-fronts-v2
-DASHTOFULDA_CONFIG=config/central-fronts-v2.json npm run play
+node scripts/build-central.mjs --ground-fronts-v3
+DASHTOFULDA_CONFIG=config/central-fronts-v3.json npm run play
 ```
 
-新版主持入口为 `http://127.0.0.1:4203`。存档、预演和日志分别保存在 `.runtime/central-fronts-v2/` 下的 `game`、`preview`、`logs`。完全包含且实际交火时显示「白刃战」，双方实投人员及装备战损预算默认 ×3；可在开局前设置 `combatRules.rules.r2Campaign.groundFronts.meleeLossMultiplier`。不额外投骰，也不自动封锁退路。
+V3 主持入口为 `http://127.0.0.1:4223`。存档、预演和日志分别保存在 `.runtime/central-fronts-v3/` 下的 `game`、`preview`、`logs`。完全包含且实际交火时显示「白刃战」，双方实投人员及装备战损预算默认 ×3；可在开局前设置 `combatRules.rules.r2Campaign.groundFronts.meleeLossMultiplier`。不额外投骰，也不自动封锁退路。
 
-旧周长版继续使用 `--ground-fronts`、`config/central-fronts.json`、`.runtime/central-fronts/` 和端口 `4193`；默认 `config/central.json` 继续使用临时距离规则。旧线请用原配置恢复，不要将新配置指向旧局或待骰目录。
+仍在同一场交火的部队沿用首次战果，续段不弹新骰。四小时节点只结算新增有效交火的战损。发布后点「本节点战斗」，从同场各段核对接敌位置、有效时长、累计时长和新增系数。开局前可以调整[试推时长表](combat/ground-fronts.md#v3-节点续战)。
+
+旧中点线版继续使用 `node scripts/build-central.mjs --ground-fronts-v2`、`config/central-fronts-v2.json`、`.runtime/central-fronts-v2/` 和端口 `4203`；旧周长版继续使用 `--ground-fronts`、`config/central-fronts.json`、`.runtime/central-fronts/` 和端口 `4193`；默认 `config/central.json` 继续使用临时距离规则。旧线请用原配置恢复，不要将新配置指向旧局或待骰目录。
 
 选择积极接战并给出可通行路线。双方仅自卫、尚未识别或未能展开时不会自动掷骰。逐面提交 RD100；缺退路请在签署前核对对应群的撤退依据。参数、复算和限制见[地面覆盖试推](combat/ground-fronts.md)。
 

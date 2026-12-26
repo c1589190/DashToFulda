@@ -17,7 +17,7 @@ export interface DiceEvent extends DiceScene {
 }
 export interface DiceResult {
   eventId:string;number:number;mode:'manual'|'auto';roll:number;outcome:string;personnel:number;equipment:number;
-  organization:number[][];
+  organization:number[][]; pendingLoss?:true;
 }
 export class AwaitingDice extends Error {
   constructor(readonly event:DiceEvent){super('AWAITING_DICE');}
@@ -43,10 +43,16 @@ export class DiceGate {
         submission:{eventId,mode:choice.mode,actor:this.actor,at:this.at}};
     };
   }
-  settled(record:R2DiceDraft,outcome:string,losses:readonly {equipmentId?:string;whole:number}[],organization:number[][]){
+  nodeLosses(record:R2DiceDraft,losses:readonly {equipmentId?:string;whole:number}[]) {
+    const result=this.results.find(row=>row.eventId===record.submission?.eventId);
+    if(!result) return; // 上一节点的原骰不在本轮结果中。
+    delete result.pendingLoss;
+    for(const row of losses) result[row.equipmentId?'equipment':'personnel']+=row.whole;
+  }
+  settled(record:R2DiceDraft,outcome:string,losses:readonly {equipmentId?:string;whole:number}[],organization:number[][],pendingLoss=false){
     if(!record.submission || record.roll===undefined)return;
     const {eventId,mode}=record.submission;
-    this.results.push({eventId,number:this.results.length+1,mode,roll:record.roll,outcome,organization,
+    this.results.push({eventId,number:this.results.length+1,mode,roll:record.roll,outcome,organization,...(pendingLoss?{pendingLoss:true as const}:{}),
       personnel:losses.reduce((s,l)=>s+(l.equipmentId?0:l.whole),0),equipment:losses.reduce((s,l)=>s+(l.equipmentId?l.whole:0),0)});
   }
 }

@@ -1,14 +1,16 @@
 import { z } from "zod";
 import { ensureDeploymentDocument, findDeploymentEntity } from "../deployment/deployments.js";
 import { formationCombatView } from '../deployment/combat-power.js';
-import { applyR2SharedLossBatch, meleeLossAmount } from "../deployment/r2-shared-loss.js";
+import { groundLossSettlement } from './r2-ground-loss.js';
+import { groundDuration } from './r2-ground-duration.js';
+import { checkGroundSeries, previousGroundSeries, verifyExposedSeries, retainGroundContacts, settleGroundContact } from './r2-ground-continuation.js';
 import { COMBAT_DIMENSIONS, loadFormationCombatDefinitions, readFormationEquipmentCatalog } from "../formations/combat-definition.js";
-import { exposedGroundMatchups, settleGroundContact } from './r2-ground-scheduler.js';
+import { exposedGroundMatchups } from './r2-ground-scheduler.js';
 import { groundBattleMap } from './r2-ground-fronts.js';
 import { createR2CampaignMovement } from "./r2-campaign-movement.js";
 import type { campaignAdjudications } from "./r2-campaign-adjudication.js";
 import type { campaignReplayDecisions } from "./r2-campaign-replay.js";
-import type { R2CampaignRules } from "./r2-campaign-rules.js";
+import { r2CampaignRules, type R2CampaignRules } from "./r2-campaign-rules.js";
 import type { ReconTrialConstraints } from "../reconnaissance/integration.js";
 import type { FrozenAirShare } from "./types.js";
 import { commitmentPlanner } from "./r2-commitment.js";
@@ -32,15 +34,15 @@ import { applyR2Aftermath, type R2AftermathInput, type R2AftermathSide } from ".
 import { rangeV1, rangedPower } from './r2-distance.js';
 import { haversineKm } from '../intelligence/contact.js';
 import { evaluateR2Contest, type R2WeightRuling } from "./r2-contest.js";
-import type { R2ContestRuling, R2OriginalDice, R2ParameterRevision } from "./r2-draft-store.js";
+import { r2DraftOutcome, type R2ContestRuling, type R2OriginalDice, type R2ParameterRevision } from "./r2-draft-store.js";
 import { allocateBattleLine, battleMembers, type R2BattleMember } from "./r2-battle-line.js";
 import { assertR2ExposureExclusive } from "./r2-frontage.js";
 import { r2IntensityRules, selectR2Intensity, type R2IntensityFacts, type R2IntensityOverride } from "./r2-intensity.js";
-import { rawR2LossBudget, r2EffectBudget, r2EffectRules } from "./r2-loss-budget.js";
+import { r2EffectBudget, r2EffectRules } from "./r2-loss-budget.js";
 import { r2ProbabilityRules } from "./r2-probability.js";
-import { assertRetainedR2Debits, recordR2LossInputs, retainedR2Losses, type R2RetainedEffects } from "./r2-retention.js";
+import type { R2RetainedEffects } from "./r2-retention.js";
 import { verifyR2RetainedExecution } from "./r2-retention-effects.js";
-import { applyR2LossChoices, type R2ControlDirective, type R2EffectAuthority, type R2LossChoice, type R2MotionDirective } from "./r2-effect-rulings.js";
+import type { R2ControlDirective, R2EffectAuthority, R2LossChoice, R2MotionDirective } from "./r2-effect-rulings.js";
 import { r2SceneRules } from "./r2-scene.js";
 
 const legacy = z.strictObject({ scene: r2SceneRules, probability: r2ProbabilityRules, intensity: r2IntensityRules });
@@ -101,6 +103,13 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
   const tacticRules = parseTacticRules(manifest.rules.tactics);
   const openingDigest = digestOf(opening);
   const receipts = [];
+  const bands=formal?.config.groundFronts?.version==='ground-fronts-v3' ? formal.config.groundFronts.durationBands : undefined;
+  if(formal && (bands || (manifest.rules.r2Campaign as R2CampaignRules|undefined)?.groundFronts?.version==='ground-fronts-v3')) {
+    const locked=r2CampaignRules.safeParse(manifest.rules.r2Campaign);
+    if(!locked.success || digestOf(locked.data)!==digestOf(formal.config)) return invalid('GROUND_VERSION_CONFLICT');
+  }
+  checkGroundSeries(opening,!!bands);
+  const nodeLosses=groundLossSettlement(end,catalog);
   const operations = isolatedOperations(formal ? undefined : manifest.rules.isolatedOperations, opening, frozen, closingHour, formal);
   const carryOver: ScheduledTravelLeg[] = [];
   const resumed = resumeWithdrawals(structuredClone(opening), frozen, ready, operations.lanes, end, formal ? row => carryOver.push(row) : undefined);
@@ -124,11 +133,17 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
     if (!planned) break;
     const event = formal?.adjudications?.apply(planned) ?? planned;
     const contact = { fromSecond: event.contact.fromSecond, toSecond: event.contact.toSecond };
-    const source = formal?.replay?.lookup(event);
+    const prior=bands && previousGroundSeries(working,event.id,event.fire.series,contact.fromSecond);
+    const source = formal?.replay?.lookup(event,prior?.dice);
     const retention = source?.retention ?? retentions.get(event.id);
     const members = battleMembers(event);
     const facts = { intent: event.intensity.intent, reinforcements: 0, exposedFraction: 1 };
-    const level = () => selectR2Intensity(parsed.data.intensity, { ...facts, durationSeconds: contact.toSecond - contact.fromSecond }, event.intensityOverride).level;
+    // 节点版由时长表唯一表述时长增长；烈度门槛在同一基准时长下比较实际投入、意图和增援。
+    const intensitySeconds=bands ? formal!.config.engagementSeconds : contact.toSecond-contact.fromSecond;
+    const intensity = () => selectR2Intensity(parsed.data.intensity,{...facts,durationSeconds:intensitySeconds},event.intensityOverride);
+    const level = () => intensity().level;
+    if(prior && (event.ruling || source?.ruling || source?.inherited || event.weightRuling || event.parameterRevision || event.terrainRuling ||
+      event.organizationRuling || event.motionRulings || event.controlRulings || retention)) return invalid('GROUND_CONTINUATION_RULING_CONFLICT');
     const document = ensureDeploymentDocument(working);
     const location = (id:string)=>findDeploymentEntity(document,id)!.location;
     const ground=formal?.config.groundFronts ? event.fire.ground : undefined;
@@ -181,6 +196,7 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
         const tactic = settleTacticWindow(atContact, ready, tacticRules, card, { scope, actionId: side.actionId,
           inactive: antiArmor ? inactive : [...inactive, "antiArmor"],
           ...(ground ? {distanceIntensity:distanceFor(entity.id)!.intensity} : {}),
+          ...(prior ? {paidTactics:prior.paid.find(p=>p.deploymentId===entity.id)?.tactics} : {}),
           pools: chosen.actualPools, chosen, alternatives, intensity, retainedStock: retention?.execution?.supply?.stock.get(side.deploymentId) });
         const effective = tactic.receipt.fallback ? alternatives[tactic.receipt.fallback.preset] : chosen;
         if (!tactic.receipt.exposedShares) return undefined;
@@ -230,6 +246,7 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
     };
     const booked = preview();
     if(ground && matchups) ground.matchups=matchups;
+    if(bands && ground) verifyExposedSeries(working,ground,prior);
     const a = booked.find(item => item.row.deploymentId === event.a.deploymentId)?.value;
     const b = booked.find(item => item.row.deploymentId === event.b.deploymentId)?.value;
     if (!a || !b) return invalid("R2_FRONTAGE_LEAD_NOT_EXPOSED");
@@ -240,7 +257,7 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
       ...(ground ? {opponents:matchup(value.entity.id)?.opponents} : {}),
       ...(distance ? {receipts:value.window.receipts.map(receipt=>({...receipt,result:rangedPower(receipt.result,distanceFor(value.entity.id)!)}))} : {}),
       facing: side === "a" ? b.effective.armor : a.effective.armor, exposedArmor: value.effective.armor }));
-    const interactive = formal?.dice?.draw({...contact,scene:event.scene,distance,
+    const interactive = prior ? undefined : formal?.dice?.draw({...contact,scene:event.scene,distance,
       ...(ground ? {front:{batch:ground.batch,segment:ground.face.segment,segments:ground.face.segments,length:ground.face.length}}:{}),forces:booked.map(({row,value})=>{
       const action=frozen.decisions[row.seat]?.actions?.find(item=>item.actionId===row.actionId);
       const binding=action?.parameters?.tacticBinding as {preset?:string;card?:unknown}|undefined;
@@ -249,7 +266,9 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
         name:working.units[value.entity.formationNodeId]?.name ?? row.deploymentId,shares:receipt.exposedShares,
         tactic:receipt.fallback?.preset ?? binding?.preset ?? (binding?.card?'custom':'balanced')};
     })},ground && snapshot ? ()=>groundBattleMap(snapshot,ground) : undefined);
-    const evaluated = evaluateR2Contest(formal?.workspace ?? saveDir, parsed.data, { ...contact, scene: event.scene,
+    const evaluated = prior ? {status:'contest' as const,intensity:intensity(),evidence:[],weightSelection:undefined,
+      dice:{record:prior.dice,outcome:r2DraftOutcome(prior.dice)}} :
+      evaluateR2Contest(formal?.workspace ?? saveDir, parsed.data, { ...contact, scene: event.scene, intensitySeconds,
       anchor: { campaignId: opening.campaignId, openingSecond: start, openingDigest, rulesDigest: binding.digest, engagementId: event.id },
       exchangedFire: true, defending: true, a: { posture: ground?.meeting?'meeting':"attack", windows: windows("a") }, b: { posture: ground?.meeting?'meeting':"defense", windows: windows("b") },
       grouped: booked.length > 2 || booked.some(({ row }) => row.fromSecond !== contact.fromSecond || row.toSecond !== contact.toSecond),
@@ -257,30 +276,15 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
       parameterRevision: event.parameterRevision }, interactive ?? draw, source?.inherited ?? originals.get(event.id), reviewOnly);
     if (evaluated.status !== "contest") return invalid("没有成立的共同战果，请重新核对合成事件输入");
     const effects = r2EffectBudget(evaluated.dice.outcome, effectRules);
-    const pools = booked.flatMap(({ row, value }) => {
-      const { effective: plan, window } = value;
-      const paid = window.receipts[0]!;
-      const duration = contact.toSecond - contact.fromSecond;
-      const seconds = row.toSecond - row.fromSecond - paid.reservedSeconds;
-      const raw = rawR2LossBudget(plan.losses.map((pool, index) => {
-        const group = pool.focusGroup;
-        const original = plan.lossBudget[group];
-        if (!original || !Object.hasOwn(paid.lossBudget, group)) return invalid("未核实的损失侧重预算");
-        const focusWeight = paid.lossBudget[group]! / original;
-        return { id: String(index), categoryFactor: 1, focusWeight,
-          exposure: pool.sources.reduce((sum, row) => sum + row.exposedCount, 0) * seconds / duration };
-      }), effects[row.side].lossRate, evaluated.intensity.multiplier * (distanceFor(row.deploymentId)?.intensity ?? 1));
-      return plan.losses.map((pool, index) => {
-        const result = { deploymentId: row.deploymentId, equipmentId: pool.equipmentId,
-          sources: pool.sources.map(row => ({ ...row, exposedShareSeconds: row.exposedCount * seconds })), amount: raw[String(index)]! };
-        if (ground?.meleeLossMultiplier !== undefined) result.amount = meleeLossAmount(working, result, ground.meleeLossMultiplier, catalog);
-        return result;
-      });
-    });
+    const ordered = [a, b, ...booked.map(item => item.value).filter(row => row !== a && row !== b)];
+    const commitments = ordered.map(row => row.window.receipts[0]!);
+    const duration=bands && ground && groundDuration(bands,prior?.effectiveSeconds ?? 0,ground,commitments,event.id,evaluated.dice.record.digest,contact.toSecond);
     const parties = new Map(booked.map(item => [item.row.deploymentId, item.row.side]));
-    const adoptedPools = applyR2LossChoices(retainedR2Losses(retention, pools, parties), parties, event.lossRuling?.chosen);
-    const loss = applyR2SharedLossBatch({ ...working, deployments: document }, { eventId: evaluated.dice.record.digest, atSecond: contact.toSecond, pools: adoptedPools }, catalog);
-    assertRetainedR2Debits(retention, loss.receipts);
+    const loss=nodeLosses.record({...working,deployments:document},{...contact,duration,parties,retention,chosen:event.lossRuling?.chosen,
+      diceDigest:evaluated.dice.record.digest,melee:ground?.meleeLossMultiplier,
+      rows:booked.map(({row,value})=>({paid:value.window.receipts[0]!,rate:effects[row.side].lossRate,
+        plan:{losses:value.effective.losses,lossBudget:value.effective.lossBudget},
+        multiplier:evaluated.intensity.multiplier*(distanceFor(row.deploymentId)?.intensity ?? 1)}))});
     const motion = [...(event.motionRulings ?? []), ...(retention?.execution?.motion ?? [])];
     const motionRulings = new Map(motion.map(row => {
       const unit = findDeploymentEntity(document, row.deploymentId);
@@ -289,7 +293,7 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
     }));
     if (motion.length !== motionRulings.size) return invalid("R2_EFFECT_MOTION_SOURCE_CONFLICT");
     const controlRulings = [...(event.controlRulings ?? []), ...(retention?.execution?.control ?? [])];
-    const objectives = [...event.objectives ?? []];
+    const objectives = prior ? [] : [...event.objectives ?? []];
     for (const choice of controlRulings) if (!objectives.some(row => row.id === choice.objectiveId)) {
       const target = formal?.config.objectives.find(row => row.id === choice.objectiveId);
       if (!target) return invalid("R2_EFFECT_CONTROL_TARGET_UNKNOWN");
@@ -299,6 +303,7 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
     const result = applyR2Aftermath(loss.state, ready, { dice: evaluated.dice.record, effects: effectRules, distanceIntensity:distance?.intensity, groupIntensity:ground && new Map(ground.matchups.map(m=>[m.deploymentId,m.distance.intensity])), contact, roundEndSecond: end,
       a: a.command, b: b.command, reinforcements: booked.filter(item => item.value !== a && item.value !== b)
         .map(({ row, value }) => ({ ...value.command, side: row.side })),
+      ...(prior ? {continued:event.fire.series} : {}),
       objectives, delay: event.delay, organizationRuling: event.organizationRuling, motionRulings, controlRulings,
       retainedOrganization: retention?.organization },
       (state, deploymentId, proofRef) => { reassessLane(state, operations.lanes, deploymentId, proofRef, true); },
@@ -309,9 +314,10 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
       if(booked.some(({row})=>row.side===retreat && !motionRulings.has(row.deploymentId))) effectsReceipt.reviewable=false;
     }
     working = state;
-    if(ground) settleGroundContact(working,ground,event.id,evaluated.dice.record.digest,contact.toSecond);
-    formal?.dice?.settled(evaluated.dice.record,result.outcome,loss.receipts,
-      [result.motion.a,result.motion.b].map(m=>[m.organization.before,m.organization.after]));
+    if(ground) settleGroundContact(working,ground,evaluated.dice.record,contact.toSecond,duration && {
+      attack:a.entity.side,effectiveSeconds:duration.cumulative,lossEvent:duration.lossEvent,commitments});
+    if(!prior) formal?.dice?.settled(evaluated.dice.record,result.outcome,loss.receipts,
+      [result.motion.a,result.motion.b].map(m=>[m.organization.before,m.organization.after]),!!duration);
     movement?.settle(event, working, result.outcome, new Set(booked.map(item => item.row.deploymentId)));
     const motions = [...Object.values(effectsReceipt.motion), ...(effectsReceipt.reinforcementMotion ?? [])];
     for (const motion of motions) {
@@ -323,8 +329,6 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
       working = rewindTravel(working, trail);
       movement.queueTravel(working, trail);
     }
-    const ordered = [a, b, ...booked.map(item => item.value).filter(row => row !== a && row !== b)];
-    const commitments = ordered.map(row => row.window.receipts[0]!);
     const supply = { stock: commitments.map(row => row.stock), engagement: commitments.map(row => paidSupply.get(row.scope.deploymentId)!),
       movement: motions.map(row => row.supply ?? []) };
     verifyR2RetainedExecution(retention?.execution, { contact, effects: effectsReceipt, supply, commitments });
@@ -338,12 +342,18 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
       intensity: evaluated.intensity, ...(event.terrainRuling ? { terrainRuling: event.terrainRuling } : {}),
       ...(event.lossRuling ? { lossRuling: event.lossRuling } : {}), ...(event.weightRuling ? { weightSelection: evaluated.weightSelection } : {}),
       ...(a.effective.selection.ruling || b.effective.selection.ruling ? { powerSelections: [a.effective.selection, b.effective.selection] } : {}),
-      lossInputs: recordR2LossInputs(adoptedPools), ...(retention ? { retention: { ...retention.choice, sourceId: retention.sourceId,
+      ...(duration ? {duration} : {}),lossInputs: loss.inputs, ...(retention ? { retention: { ...retention.choice, sourceId: retention.sourceId,
         sourceRoundDigest: retention.sourceRoundDigest } } : {}),
-      ...(retention || event.lossRuling ? { ruleLossInputs: recordR2LossInputs(pools) } : {}), losses: loss.receipts, effects: effectsReceipt });
+      ...(retention || event.lossRuling ? { ruleLossInputs: loss.ruleInputs } : {}), losses: loss.receipts, effects: effectsReceipt });
   }
   formal?.replay?.finish();
   formal?.adjudications?.finish();
+  working=nodeLosses.finish(working);
+  if(bands) {
+    retainGroundContacts(working,(working.r2GroundContacts ?? []).filter(p=>working.units[p.red]?.personnel && working.units[p.blue]?.personnel));
+    checkGroundSeries({...working,hour:closingHour},true);
+    if(formal?.dice) for(const row of receipts) formal.dice.nodeLosses(row.dice,row.losses);
+  }
   const document = ensureDeploymentDocument(working);
   for (const entity of document.entities) if (entity.readiness) entity.readiness = advance(entity.readiness, ready, end, `end:${digestOf([openingDigest, entity.id])}`);
   return { kind: "r2-isolated" as const, campaignId: opening.campaignId, openingDigest, openingHour: opening.hour, ordersDigest: frozen.digest,

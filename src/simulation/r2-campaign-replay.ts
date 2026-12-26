@@ -54,7 +54,7 @@ export function campaignReplayDecisions(source: R2CampaignReplaySource, input: R
     conflict("R2_REPLAY_SELECTION_INVALID");
   }
   const used = new Set<string>();
-  function lookup(event: R2IsolatedEncounter): { inherited?: R2OriginalDice; ruling?: R2ContestRuling; retention?: R2RetainedEffects } {
+  function lookup(event: R2IsolatedEncounter, prior?:R2OriginalDice['record']): { inherited?: R2OriginalDice; ruling?: R2ContestRuling; retention?: R2RetainedEffects } {
     const pair = pairKey(event.a, event.b);
     const matching = original!.engagements.filter(row => pairKey(row.effects.motion.a, row.effects.motion.b) === pair);
     const candidates = matching.filter(row => event.fire.ground || row.fire.ground ?
@@ -67,8 +67,15 @@ export function campaignReplayDecisions(source: R2CampaignReplaySource, input: R
     if (used.has(old.contest) || old.effects.motion.a.deploymentId !== event.a.deploymentId) return conflict("R2_REPLAY_LINEAGE_AMBIGUOUS");
     used.add(old.contest);
     const record = parseR2DiceDraft(old.dice);
-    if (record.contest.engagementId !== old.contest || record.contest.campaignId !== frozen.campaignId ||
-        record.contest.openingSecond !== history.openingHour * 3600 || record.digest !== old.effects.diceDigest) conflict("R2_REPLAY_DICE_INVALID");
+    if (record.contest.campaignId !== frozen.campaignId || record.digest !== old.effects.diceDigest) conflict('R2_REPLAY_DICE_INVALID');
+    if (event.fire.ground && event.fire.series!==event.id) {
+      if (!prior || (record.digest!==prior.digest && record.digest!==prior.origin?.diceDigest) ||
+          original!.groundVersion!=='ground-fronts-v3' || old.fire.series!==event.fire.series || record.contest.engagementId!==event.fire.series ||
+          record.contest.openingSecond>history.openingHour*3600 || requested.has(old.contest)) conflict('R2_REPLAY_CONTINUATION_CONFLICT');
+      // 续段无独立裁定来源。即使重推模式为独立，也只允许在首次锁表处改判。
+      return {};
+    }
+    if (record.contest.engagementId !== old.contest || record.contest.openingSecond !== history.openingHour * 3600) conflict('R2_REPLAY_DICE_INVALID');
     const choice = choices.get(old.contest);
     const outcome = choice?.effects.includes("outcome");
     const inherited: R2OriginalDice = { nodeId: source.nodeId, roundDigest: history.digest, ordersDigest: history.ordersDigest, record,

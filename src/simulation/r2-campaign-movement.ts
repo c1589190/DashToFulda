@@ -33,6 +33,7 @@ export interface Action {
   candidateId: string; candidateVersion?: number; tacticDigest?: string;
   authorization: R2EngagementAuthorization; lanes: Lane[]; leg: number; elapsed: number;
   stopped?: string; started?: number; ended?: number; encounters: string[];
+  deployedAt?: number;
   objectives?: string[]; delaySeconds?: number; priority?: number;
   route?: { source: "selected" | "specified"; plannedSeconds: number };
   contactFire?: boolean;
@@ -140,7 +141,7 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
     (initiates(row) || ranged && ['defend','hold','delay'].includes(row.type));
   const pairId = (red: { actionId: string; deploymentId: string }, blue: { actionId: string; deploymentId: string }) =>
     digestOf([red.actionId, red.deploymentId, blue.actionId, blue.deploymentId]);
-  const observationSeats = new Set([...actions.values()].filter(row => initiates(row) &&
+  const observationSeats = new Set([...actions.values()].filter(row => (initiates(row) || config.groundFronts?.version==='ground-fronts-v3') &&
     (row.authorization === "active" || row.authorization === "screen" && row.contactFire)).map(row => row.seat));
   const observationChanges = contactReportChanges(opening, observationSeats).filter(second => second > cursor && second < closing);
   const actor = (id: string, second: number) => {
@@ -238,6 +239,7 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
         }
         if (unit.readiness!.settledSecond > cursor) boundary = Math.min(boundary, unit.readiness!.settledSecond);
         else if (action.firing && action.firing.until > cursor) boundary = Math.min(boundary, action.firing.until);
+        else if (action.deployedAt && action.deployedAt > cursor) boundary = Math.min(boundary,action.deployedAt);
         else if (!blocked.has(action.deploymentId) && !fronts.held(action.deploymentId) && action.lanes[action.leg]) boundary = Math.min(boundary, cursor + action.lanes[action.leg]!.durationSeconds - action.elapsed);
       }
       const paths = new Map<string, R2TrajectorySegment>();
@@ -247,7 +249,8 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
         const trip = travel.active(unit.id, cursor);
         if (trip) return [{ deploymentId: unit.id, actionId: action.id, side: unit.side,
           segments: [{ fromSecond: cursor, toSecond: boundary, from: unit.location, to: travel.pointAt(trip, boundary), corridor: travel.corridor(trip) }] }];
-        const lane = blocked.has(unit.id) || travel.arrival(unit.id, cursor) || fronts.held(unit.id) || action.firing && action.firing.until > cursor ? undefined : action.lanes[action.leg];
+        const lane = blocked.has(unit.id) || travel.arrival(unit.id, cursor) || fronts.held(unit.id) ||
+          (action.deployedAt ?? 0)>cursor || action.firing && action.firing.until > cursor ? undefined : action.lanes[action.leg];
         const segment = { fromSecond: cursor, toSecond: boundary, from: unit.location,
           to: lane ? r2PointAt(lanePath(lane, cursor - action.elapsed), boundary) : unit.location, ...(lane?.corridor ? { corridor: lane.corridor } : {}) };
         if (lane) paths.set(unit.id, segment);
@@ -408,7 +411,8 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
       action.ended = member.toSecond;
       const moved = (findDeploymentEntity(state.deployments!, action.deploymentId)?.readiness?.settledSecond ?? event.contact.toSecond) > event.contact.toSecond;
       const defeated = side === "a" ? outcome.startsWith("b-") : outcome.startsWith("a-");
-      if (moved || defeated) action.stopped = defeated ? "combat-disengagement" : "combat-movement";
+      const stationaryDefense=config.groundFronts?.version==='ground-fronts-v3' && !moved && !action.lanes[action.leg] && !outcome.endsWith('-decisive');
+      if (moved || defeated && !stationaryDefense) action.stopped = defeated ? "combat-disengagement" : "combat-movement";
     }
   }
   return { next, settle, queueTravel, movements, coverage:ground?.records, receipts: (state: CampaignState) => [...actions.values()].filter(row=>!row.implicit || row.encounters.length).map(row => {

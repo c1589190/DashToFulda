@@ -25,8 +25,8 @@ export function groundScan(units:DeploymentEntity[], paths:ReadonlyMap<string,R2
     const same=a.disk.side===b.disk.side;
     let grazing=false;
     const limits=new Set(same?[radius]:[radius,a.discovery,b.discovery]);
-    // 内切（含等半径同心）是 V2 进入或离开整圈接触的边界，不新增取骰资格。
-    if(rules.version==='ground-fronts-v2') limits.add(Math.abs(a.disk.radius-b.disk.radius));
+    // 内切（含等半径同心）是中点线版本进入或离开整圈接触的边界，不新增取骰资格。
+    if(rules.version!=='ground-fronts-v1') limits.add(Math.abs(a.disk.radius-b.disk.radius));
     if(moving) for(const limit of limits) {
       const cut=r2RangeWindow(a.path,b.path,window,limit,true,rules.latitude);
       if(!cut) continue;

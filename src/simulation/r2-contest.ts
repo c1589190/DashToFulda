@@ -39,7 +39,7 @@ export function evaluateR2Contest(saveDir: string, rules: { scene: R2SceneRules;
   input: Omit<SceneWindow, "posture" | "windows"> & {
     anchor: R2DiceAnchor; exchangedFire: boolean; defending: boolean; a: SideWindow; b: SideWindow;
     intensity: Omit<R2IntensityFacts, "durationSeconds">; override?: R2IntensityOverride; ruling?: R2ContestRuling; weightRuling?: R2WeightRuling;
-    grouped?: boolean; parameterRevision?: R2ParameterRevision;
+    grouped?: boolean; parameterRevision?: R2ParameterRevision; intensitySeconds?:number;
   }, draw?: import('./interactive-dice.js').DiceDraw, inherited?: R2OriginalDice, reviewOnly = false) {
   if (!input.defending) return { status: "check-control" as const };
   if (!input.exchangedFire) return { status: "no-contest" as const };
@@ -85,7 +85,7 @@ export function evaluateR2Contest(saveDir: string, rules: { scene: R2SceneRules;
   const contest = classifyR2Contest({ exchangedFire: input.exchangedFire, defending: input.defending,
     aExposed: a.exposureSeconds > 0, bExposed: b.exposureSeconds > 0, a: a.weight, b: b.weight }, rules.probability);
   if (contest.status !== "contest") return { status: contest.status };
-  const intensity = selectR2Intensity(rules.intensity, { ...input.intensity, durationSeconds: toSecond - fromSecond }, input.override);
+  const intensity = selectR2Intensity(rules.intensity, { ...input.intensity, durationSeconds: input.intensitySeconds ?? toSecond - fromSecond }, input.override);
   const selected = weightRulingSchema.optional().safeParse(input.weightRuling);
   if (!selected.success) throw new ReadinessError("NEEDS_RULING", "指定交战权重或裁定来源无效");
   const adopted = { a: selected.data?.a ?? a.weight, b: selected.data?.b ?? b.weight };

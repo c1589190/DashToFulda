@@ -2,6 +2,8 @@ import { pendingOrActivePowerRuling } from '../deployment/combat-power-ruling.js
 import { reassessLane } from './r2-isolated-routes.js';
 import { deployFormationNode } from '../deployment/state-ops.js';
 import { deploymentStrength } from '../deployment/strength.js';
+import type { DeploymentEntity, StrengthSummary } from '../deployment/types.js';
+import { campaignLanes, transitRatio } from './r2-campaign-route.js';
 import type { CampaignState } from '../model/campaign.js';
 import { MATERIALS, ReadinessError, type CarryingCapacity, type Material } from '../readiness/model.js';
 import { supplyAccounts } from '../readiness/supply.js';
@@ -31,6 +33,32 @@ export function groundQuotas(people:number, commit:number, targets:GroundTarget[
 }
 
 function missing(code:string):never { throw new ReadinessError('NEEDS_RULING',code); }
+// 分遣队没有自己的开局条目。跨轮留在路上时按实到点反查本方锁定通路，
+// 只能合并同图、同节点、同容量的等价依据，不能拿母体当前所在位置或任意一条路代替。
+function stationaryAccess(config:R2CampaignRules,entity:DeploymentEntity,second:number) {
+  const previous=entity.readiness?.route;
+  if(!previous || previous.evaluatedSecond>second) return missing('GROUND_ROUTE_REASSESSMENT_REQUIRED');
+  const opening=config.openingRoutes?.[entity.id];
+  if(opening && previous.source.revision===(opening.graph as {revision?:string})?.revision) return opening;
+  if(!opening && (!entity.metadata?.groundGroup || typeof entity.metadata.groundSource!=='string')) {
+    return missing('GROUND_ROUTE_REASSESSMENT_REQUIRED');
+  }
+  const proofs=new Map<string,NonNullable<R2CampaignRules['openingRoutes']>[string]>();
+  for(const lane of campaignLanes(config,entity.side,true)) {
+    const {graph,arrival,transit,normalCapacity}=lane.access!;
+    if((graph as {revision?:string})?.revision!==previous.source.revision) continue;
+    const arrived=lane.to.lon===entity.location.lon && lane.to.lat===entity.location.lat;
+    if(!arrived && transitRatio(lane,entity.location)===undefined) continue;
+    const proof={graph,nodeId:arrived?arrival:transit,normalCapacity};
+    proofs.set(digestOf(proof),proof);
+  }
+  const [proof]=proofs.values();
+  if(!proof || proofs.size!==1) return missing('GROUND_ROUTE_REASSESSMENT_REQUIRED');
+  const current=assessReadinessRoutes(proof.graph,{...proof,second:previous.evaluatedSecond});
+  if(digestOf(current)!==digestOf(previous)) return missing('GROUND_ROUTE_REASSESSMENT_REQUIRED');
+  return proof;
+}
+
 export interface GroundGroup {
   id:string; face:string; source:string; node:string; quota:number; people:number; deploymentIds:string[];
   reason?:string;
@@ -98,13 +126,8 @@ export function assignGroundGroups(input:CampaignState, source:string, targets:G
     for(const id of deferred) available.add(id);
   }
   let reserve=total;
-  const access=config.openingRoutes?.[source];
-  if(assignments.length) {
-    state={...input,deployments:structuredClone(input.deployments!)};
-    if (!lane && (!access || !entity.readiness.route || entity.readiness.route.source.revision!==(access.graph as {revision?:string})?.revision)) {
-      return missing('GROUND_ROUTE_REASSESSMENT_REQUIRED');
-    }
-  }
+  const access=assignments.length && !lane ? stationaryAccess(config,entity,second) : undefined;
+  if(assignments.length) state={...input,deployments:structuredClone(input.deployments!)};
   for(const {nodeId,group} of assignments) {
     const parent=state.deployments!.entities.find(e=>e.id===source)!;
     const ready=parent.readiness!;
@@ -127,11 +150,28 @@ export function assignGroundGroups(input:CampaignState, source:string, targets:G
   for(const group of groups) if(group.people<group.quota) group.reason='INDIVISIBLE_SOURCE';
   const ids=[source,...groups.flatMap(g=>g.deploymentIds)];
   const after=ids.map(id=>deploymentStrength(state,id,{catalog}));
-  if(after.reduce((n,s)=>n+s.personnel.knownValue,0)!==total || Object.entries(balance.equipment).some(([key,value])=>
-    after.reduce((n,s)=>n+(s.equipment[key]?.knownValue??0),0)!==value.knownValue)) return missing('GROUND_BALANCE_MISMATCH');
+  checkGroundBalance(balance,after);
   for(const {item,stock} of supplyAccounts(entity.readiness)) for(const field of ['balance','capacity'] as const) {
     const sum=ids.reduce((n,id)=>n+supplyAccounts(state.deployments!.entities.find(e=>e.id===id)!.readiness!).find(r=>r.item===item)!.stock[field],0);
     if(Math.abs(sum-stock[field])>1e-8) return missing('GROUND_SUPPLY_MISMATCH');
   }
-  return {state,groups,reserve};
+  return {state,groups,reserve,estimatedSplit:balance.personnel.estimatedValue>0};
+}
+
+/** 相同总人数仍可能来自重复节点，或已知与估算来源串账。 */
+export function checkGroundBalance(balance:StrengthSummary,after:StrengthSummary[]) {
+  const included=new Set(balance.includedNodeIds);
+  const allocated=after.flatMap(s=>s.includedNodeIds);
+  if(included.size!==balance.includedNodeIds.length || allocated.length!==included.size ||
+      new Set(allocated).size!==included.size || allocated.some(id=>!included.has(id))) {
+    return missing('GROUND_BALANCE_MISMATCH');
+  }
+  const models=new Set([...Object.keys(balance.equipment),...after.flatMap(s=>Object.keys(s.equipment))]);
+  for(const field of ['total','knownValue','estimatedValue'] as const) {
+    if(after.reduce((n,s)=>n+s.personnel[field],0)!==balance.personnel[field]) return missing('GROUND_BALANCE_MISMATCH');
+    for(const key of models) {
+      const sum=after.reduce((n,s)=>n+(s.equipment[key]?.[field]??0),0);
+      if(sum!==(balance.equipment[key]?.[field]??0)) return missing('GROUND_BALANCE_MISMATCH');
+    }
+  }
 }

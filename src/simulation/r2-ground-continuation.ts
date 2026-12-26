@@ -5,6 +5,7 @@ import { digestOf } from '../storage/digest.js';
 import type { TacticWindowReceipt } from '../tactics/settlement.js';
 import { parseR2DiceDraft, type R2DiceDraft } from './r2-draft-store.js';
 import type { GroundLock } from './r2-ground-scheduler.js';
+import type { GroundFace } from './r2-ground-fronts.js';
 
 type Pair = { red:string; blue:string };
 export const pairId=(red:string,blue:string)=>JSON.stringify([red,blue]);
@@ -57,6 +58,31 @@ export function retainGroundContacts(state:CampaignState,pairs:Pair[]) {
     if(remaining.length) state.r2GroundSeries=remaining;
     else delete state.r2GroundSeries;
   }
+}
+
+/** 先按未脱离且本刻有资格的对位认原场，再决定几何切段中的唯一承接面。
+ * 只有同环、所有对位共同覆盖，且已有段仍在或各对位的最长接触段一致时才能消歧。 */
+export function continuationSegments(state:CampaignState,faces:GroundFace[],eligible:Pair[]) {
+  const active=new Set(eligible.map(p=>pairId(p.red,p.blue)));
+  const owners=new Map<string,string>();
+  for(const series of state.r2GroundSeries ?? []) {
+    const old=links(state,root(series)).filter(p=>active.has(pairId(p.red,p.blue)));
+    if(!old.length) continue;
+    const lengths=old.map(p=>new Map(faces.flatMap(f=>{
+      const row=f.pairs.find(q=>p.red===q.red && p.blue===q.blue);
+      return row ? [[f,row.length] as const] : [];
+    })));
+    const candidates=[...new Set(lengths.flatMap(m=>[...m.keys()]))];
+    if(candidates.length<2) continue;
+    if(new Set(candidates.map(f=>f.ring)).size!==1) return ambiguous();
+    const common=candidates.filter(f=>lengths.every(m=>m.has(f)));
+    const previous=common.filter(f=>old.every(p=>p.face===f.id));
+    const maxima=lengths.map(m=>Math.max(...m.values()));
+    const best=previous.length ? previous : common.filter(f=>lengths.every((m,i)=>maxima[i]!-m.get(f)!<=1e-8));
+    if(best.length!==1) return ambiguous();
+    for(const p of old) owners.set(pairId(p.red,p.blue),best[0]!.id);
+  }
+  return owners;
 }
 
 /** 不靠几何面编号、命令编号或数组次序找原骰。一个来源不能同时交给两个面。 */

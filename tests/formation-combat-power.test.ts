@@ -4,6 +4,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { directCombatContribution } from "../src/formations/combat-contribution.js";
 import { defineFormationCombat } from "../src/formations/combat-definition.js";
+import { withFormationIndex } from '../src/formations/validate.js';
 import { normalizeEquipmentCatalog } from "../src/formations/equipment.js";
 import { writeStateResources } from "../src/storage/resources.js";
 import { addTrainedPersonnel, resolveFormationTraining } from "../src/formations/combat-training.js";
@@ -134,6 +135,20 @@ test("锁定剧本目录将装备别名解析为同一直属余额与战力；�
   assert.equal(stock["Demo vehicle"]?.value, 4);
   unlinkSync(join(saveDir, "resources", "catalog", `${digest}.json`));
   assert.throws(() => power("detached"));
+});
+
+test('同次只读核算区分缺省训练，裁剪结果不污染后续查询，写入后重取训练', () => {
+  const state = division();
+  for (const n of state.formations.nodes) delete n.training;
+  const query = (level: number) => formationCombatView(state, 'b1', { ...definitions, defaultTraining: { level, progress: 0 } }, { scope: 'deployed' }).contributions[0]!.training!;
+  withFormationIndex(state.formations, () => {
+    const first = query(2);
+    first.multiplier = 0;
+    assert.equal(query(2).multiplier, 2);
+    assert.equal(query(3).multiplier, 3);
+  });
+  state.formations.nodes.find(n => n.id === 'b1')!.training = { level: 1, progress: 35 };
+  assert.equal(query(3).multiplier, 1.35);
 });
 
 test("部署级混合训练损失保持未分配；只读查询既不猜损失归属也不改变原账", () => {

@@ -1,5 +1,5 @@
-import { findDeploymentEntity } from "../deployment/deployments.js";
-import { moveDeployment } from "../deployment/state-ops.js";
+import { ensureDeploymentDocument, findDeploymentEntity } from "../deployment/deployments.js";
+import { moveDeployments } from "../deployment/state-ops.js";
 import type { CampaignState } from "../model/campaign.js";
 import type { GeoPoint } from "../model/types.js";
 import { advanceReadiness } from "../readiness/advance.js";
@@ -21,22 +21,28 @@ export class R2TravelConflict extends ReadinessError {
   }
 }
 
-function place(state: CampaignState, id: string, location: GeoPoint, readiness: OperationalReadiness) {
-  const unit = findDeploymentEntity(state.deployments!, id)!;
-  unit.readiness = structuredClone(readiness);
-  const next = moveDeployment(state, id, location, { readinessAtSecond: readiness.settledSecond });
-  findDeploymentEntity(next.deployments!, id)!.readiness = structuredClone(readiness);
+type Placement = { id: string; location: GeoPoint; readiness: OperationalReadiness };
+
+// 同一事件边界只刷新一次投影。保留各自行程核过的时刻和通路，不把同步移动当成共用战备。
+function place(state: CampaignState, rows: Placement[]) {
+  if (!rows.length) return state;
+  const deployments = ensureDeploymentDocument(state);
+  const moves = rows.map(({ id, location, readiness }) => {
+    findDeploymentEntity(deployments, id)!.readiness = structuredClone(readiness);
+    return { id, location, readinessAtSecond: readiness.settledSecond };
+  });
+  const next = moveDeployments({ ...state, deployments }, moves);
+  for (const { id, readiness } of rows) findDeploymentEntity(next.deployments, id)!.readiness = structuredClone(readiness);
   return next;
 }
 
 /** Undo only the speculative travel projection. Session-owned state stays at the first leg's departure. */
 export function rewindTravel(state: CampaignState, legs: readonly ScheduledTravelLeg[]) {
-  const seen = new Set<string>();
-  for (const leg of legs) if (!seen.has(leg.deploymentId)) {
-    seen.add(leg.deploymentId);
-    state = place(state, leg.deploymentId, leg.path.from, leg.before);
+  const first = new Map<string, Placement>();
+  for (const leg of legs) if (!first.has(leg.deploymentId)) {
+    first.set(leg.deploymentId, { id: leg.deploymentId, location: leg.path.from, readiness: leg.before });
   }
-  return state;
+  return place(state, [...first.values()]);
 }
 
 export function scheduledTravel(config: R2CampaignRules, rules: ReadinessRules) {
@@ -63,6 +69,7 @@ export function scheduledTravel(config: R2CampaignRules, rules: ReadinessRules) 
   const pointAt = (leg: ScheduledTravelLeg, second: number) => second === leg.toSecond ? leg.endPosition : r2PointAt(leg.path, second);
   function advance(state: CampaignState, start: number, second: number, onMove: (leg: ScheduledTravelLeg, from: GeoPoint, to: GeoPoint) => void) {
     if (start >= second) return state;
+    const steps: (Placement & { leg: ScheduledTravelLeg; before: GeoPoint })[] = [];
     for (const [id, legs] of schedules) {
       const leg = active(id, start);
       if (!leg) continue;
@@ -75,11 +82,15 @@ export function scheduledTravel(config: R2CampaignRules, rules: ReadinessRules) 
         fromSecond: leg.path.fromSecond, toSecond: second, activity: "move", action: leg.retreat?.kind === 'rout' ? 'rout' : leg.mode === "withdraw" ? "withdraw" : "move",
       }).state;
       if (readiness.settledSecond !== second) throw new R2TravelConflict(second, leg.laneId, leg.mode);
-      state = place(state, id, after, readiness);
-      onMove(leg, before, after);
+      if (second === leg.toSecond && legs[0] !== leg) throw new R2TravelConflict(second, leg.laneId, leg.mode);
+      steps.push({ id, location: after, readiness, leg, before });
+    }
+    state = place(state, steps);
+    for (const { id, leg, before, location } of steps) {
+      onMove(leg, before, location);
       if (second === leg.toSecond) {
         reassessLane(state, config.lanes, id, leg.laneId, leg.arrived);
-        if (legs[0] !== leg) throw new R2TravelConflict(second, leg.laneId, leg.mode);
+        const legs = schedules.get(id)!;
         legs.shift();
         if (!legs.length) { schedules.delete(id); arrivals.set(id, leg); }
       }

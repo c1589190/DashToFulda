@@ -130,7 +130,8 @@ export function deploymentStrength(
   deploymentIdOrNodeId: string,
   options: StrengthOptions & { logger?: import("../logging/logger.js").Logger } = {},
 ): StrengthSummary & { deploymentId: string } {
-  const doc = ensureDeploymentDocument(state);
+  // 纯查询：不必为每个分遣队再复制整份部署和战备账。
+  const doc = state.deployments ?? ensureDeploymentDocument(state);
   validateDeployments(state.formations, doc, options.logger);
   const entity = findDeploymentEntity(doc, deploymentIdOrNodeId);
   if (!entity) {
@@ -206,8 +207,7 @@ export function cumulativeLossesForDeployment(
   deploymentId: string,
   nodeIds?: readonly string[],
 ): { personnel: number; equipment: Record<string, number> } {
-  const doc = ensureDeploymentDocument(state);
-  const ids = nodeIds ?? includedNodeIds(state.formations, doc, deploymentId);
+  const ids = nodeIds ?? includedNodeIds(state.formations, state.deployments ?? ensureDeploymentDocument(state), deploymentId);
   const included = new Set(ids);
   const equipment: Record<string, number> = {};
   let totalPersonnel = 0;

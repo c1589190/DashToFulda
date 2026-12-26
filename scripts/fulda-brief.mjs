@@ -37,7 +37,9 @@ export function seatContext(runtime,dm,stage,openingHour=0) {
   if(brief.stage!==stage||brief.phase!==`${stage}_intake`||brief.officialHour!==openingHour||brief.openingHour!==openingHour)throw Error('WRONG_PHASE');
   const decisionHour=openingHour+rules.decisionEffectiveMinutes/60;
   const {seat,intelligence,commandableUnits}=brief;
-  const units=commandableUnits.map(({id,name,location,personnel,equipment})=>({id,name,location,personnel,equipmentTotal:Object.values(equipment).reduce((s,n)=>s+n,0)}));
+  // 侦察按实际部署观察；正式原令和路线以编制节点为受令对象。分遣后两个编号可能不同。
+  const units=commandableUnits.map(({id,formationNodeId,name,location,personnel,equipment})=>({
+    id:stage==='orders'?formationNodeId:id,name,location,personnel,equipmentTotal:Object.values(equipment).reduce((s,n)=>s+n,0)}));
   const context={seat,openingHour,decisionHour,targetHour:brief.targetHour,previousRound:brief.previousRound,authorizedUnitIds:units.map(u=>u.id),units,intelligence};
   if(stage==='orders') {
     if(!brief.reconnaissance.published||brief.atHour!==decisionHour||!brief.movementOptions?.length)throw Error('NO_RECON_OR_ROUTES');

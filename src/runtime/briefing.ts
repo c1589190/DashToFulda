@@ -202,7 +202,7 @@ export function buildSeatBriefing(
     }
   })();
   const movementOptions = state.combatRules?.version === "R2" && stage === "orders"
-    ? projectR2Routes(ctx.deps.saveDir, state, side, commandableUnits.map(unit => unit.id)) : undefined;
+    ? projectR2Routes(ctx.deps.saveDir, state, side, commandableUnits.map(unit => unit.formationNodeId)) : undefined;
   const airbases = Object.values(state.airbases)
     .filter((airbase) => airbase.side === side)
     .sort((a, b) => a.id.localeCompare(b.id))

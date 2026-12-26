@@ -6,6 +6,7 @@ import type { OperationalReadiness, RouteAccess, SupplyAvailability } from "../s
 import { assessReadinessRoutes, type ReadinessGraph } from "../src/readiness/routes.js";
 import { initializeReadiness, organizationBand, parseReadinessRules } from "../src/readiness/rules.js";
 import { carryHours, supplyFlows } from "../src/readiness/supply.js";
+import { splitDeploymentReadiness } from "../src/readiness/formation.js";
 import { digestOf } from "../src/storage/digest.js";
 
 const hour = 3600;
@@ -17,6 +18,17 @@ const balance = (state: OperationalReadiness) => {
   assert.equal(state.supply.mode, "simplified");
   return state.supply.reserve.balance;
 };
+
+test('满载连续分遣：容量差的舍入尾差不制造超载，仍拒绝真实超额',()=>{
+  const capacity=61.10769230769231, reserve=7.043356643356644;
+  const source=initializeReadiness(rules,0,{supply:{mode:'simplified',reserve:{capacity,balance:capacity}}});
+  source.flowShares={reserve:capacity/72};
+  const {parent,child}=splitDeploymentReadiness(source,{mode:'simplified',reserve},0);
+  assert.equal(balance(child),reserve);
+  assert.equal(balance(parent)+balance(child),capacity);
+  assert.equal(parent.flowShares!.reserve!+child.flowShares!.reserve!,source.flowShares.reserve);
+  assert.throws(()=>splitDeploymentReadiness(child,{mode:'simplified',reserve:reserve+1e-9},0),/超过/);
+});
 
 test("六档组织度上下界和唯一 R2 倍率；运动越界后首战按当时状态，安全休整才恢复", () => {
   const bounds = [0, 15, 35, 55, 75, 90];

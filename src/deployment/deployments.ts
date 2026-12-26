@@ -4,7 +4,7 @@ import { echelonInfo } from "../formations/echelon.js";
 import type { FormationTree } from "../formations/model.js";
 import type { CommandAssignments } from "../formations/assignment.js";
 import { effectiveSeat } from "../formations/assignment.js";
-import { collectSubtreeNodes } from "../formations/subtree.js";
+import { buildChildrenMap, collectSubtreeNodes } from "../formations/subtree.js";
 import {
   DeploymentError,
   type DeploymentDocument,
@@ -57,24 +57,27 @@ export function resolveDeployments(state: DeploymentStateView, logger?: Logger):
   return doc.entities;
 }
 
+// 只复用 withFormationIndex 同一次只读遍历的树结构；部署锚点在每次分遣后都须重取。
+const subtreeIndexes = new WeakMap<ReturnType<typeof validateFormationTree>, {
+  children: Map<string, string[]>; order: Map<string, number>;
+}>();
+
 function collectSubtreeExcludingAnchors(
   tree: FormationTree,
   entities: DeploymentEntity[],
   rootNodeId: string,
   skipRootAnchor: boolean,
 ): string[] {
-  validateFormationTree(tree);
-  const anchors = new Map(entities.map((item) => [item.formationNodeId, item.id]));
+  const nodes = validateFormationTree(tree);
+  let index = subtreeIndexes.get(nodes);
+  if (!index) {
+    index = { children: buildChildrenMap(tree), order: new Map(tree.nodes.map((node, i) => [node.id, i])) };
+    subtreeIndexes.set(nodes, index);
+  }
+  const { children, order } = index;
+  const anchors = new Set(entities.map(item => item.formationNodeId));
   const result: string[] = [];
   const stack = [rootNodeId];
-  const children = new Map<string, string[]>();
-  for (const node of tree.nodes) {
-    if (node.parent_id) {
-      const list = children.get(node.parent_id) ?? [];
-      list.push(node.id);
-      children.set(node.parent_id, list);
-    }
-  }
   while (stack.length) {
     const current = stack.pop()!;
     if (current !== rootNodeId || skipRootAnchor) {
@@ -84,7 +87,6 @@ function collectSubtreeExcludingAnchors(
     for (const childId of children.get(current) ?? []) stack.push(childId);
   }
   // 保持编制树顺序，便于稳定汇总与测试。
-  const order = new Map(tree.nodes.map((node, index) => [node.id, index]));
   return result.sort((left, right) => (order.get(left) ?? 0) - (order.get(right) ?? 0));
 }
 

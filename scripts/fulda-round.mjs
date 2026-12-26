@@ -13,6 +13,11 @@ process.umask(0o077);
 const args = process.argv.slice(2);
 const interactive = args.at(-1)==='--interactive';
 if(interactive)args.pop();
+let retryFailed;
+if(args.at(-2)==='--retry-failed') {
+  retryFailed=args.pop();args.pop();
+  if(interactive || args[0]!=='--settle' || !/^[A-Za-z0-9_.-]{1,64}$/.test(retryFailed)) throw Error('INVALID_RETRY');
+}
 const [mode,id,from='0',flag,branch,extra]=args;
 if(flag!==undefined && (flag!=='--branch'||!branch||!id||mode==='--new')) throw Error('INVALID_BRANCH');
 const openingHour = Number(from);
@@ -63,7 +68,7 @@ const profiles = read('seats.json'), assistants = read('ga.json');
 const dm = seat => runtime.authenticate(profiles[seat].token);
 const ga = seat => runtime.authenticate(assistants[seat]);
 const round = () => runtime.store.readRound(openingHour);
-const env = {runtime,host,saveDir,authorityRoot,state,round,dm,ga,root:workspace,profileRoot:root,interactive};
+const env = {runtime,host,saveDir,authorityRoot,state,round,dm,ga,root:workspace,profileRoot:root,interactive,retryFailed};
 async function main() {
   if (mode === '--view') {
     const server = await listenViewerServer({saveDir,runtime,atlasDir,host:'127.0.0.1',port:0});

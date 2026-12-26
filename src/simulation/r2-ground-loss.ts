@@ -1,4 +1,4 @@
-import { applyR2SharedLossBatch, meleeLossAmount } from '../deployment/r2-shared-loss.js';
+import { applyR2SharedLossBatch, deferR2SharedLossBatch, meleeLossAmount } from '../deployment/r2-shared-loss.js';
 import type { EquipmentCatalog } from '../formations/equipment.js';
 import type { CampaignState } from '../model/campaign.js';
 import { ReadinessError } from '../readiness/model.js';
@@ -24,6 +24,7 @@ export function groundLossSettlement(end:number,catalog?:EquipmentCatalog) {
   const key=(id:string,item?:string)=>JSON.stringify([id,item]);
   function record(state:CampaignState,input:LossRequest) {
     const {duration,parties,retention,melee,chosen}=input;
+    const settle=duration ? deferR2SharedLossBatch(state,parties.keys()) : applyR2SharedLossBatch;
     const receipts:Debits=[], inputs:R2RetainablePool[]=[], ruleInputs:R2RetainablePool[]=[];
     function apply(current:CampaignState) {
       const pools=input.rows.flatMap(({plan,paid,rate,multiplier})=>{
@@ -51,7 +52,7 @@ export function groundLossSettlement(end:number,catalog?:EquipmentCatalog) {
         });
       });
       const adopted=applyR2LossChoices(retainedR2Losses(retention,pools,parties),parties,chosen);
-      const result=applyR2SharedLossBatch(current,{eventId:duration?.lossEvent ?? input.diceDigest,
+      const result=settle(current,{eventId:duration?.lossEvent ?? input.diceDigest,
         atSecond:duration ? end : input.toSecond,pools:adopted,checkpointEmpty:!!duration},catalog);
       assertRetainedR2Debits(retention,result.receipts);
       if(duration) for(const row of result.receipts) {

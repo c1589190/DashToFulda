@@ -1,14 +1,14 @@
 import { knownCombatQuantity } from "../formations/combat-contribution.js";
 import { canonicalEquipmentKey, type EquipmentCatalog } from "../formations/equipment.js";
-import { validateFormationTree } from "../formations/validate.js";
+import { validateFormationTree, withFormationIndex } from "../formations/validate.js";
 import type { CampaignState } from "../model/campaign.js";
 import { assertReadinessSecond, ReadinessError } from "../readiness/model.js";
 import { R2_LOSS_PRECISION } from "../simulation/r2-loss-budget.js";
 import { digestOf } from "../storage/digest.js";
-import { ensureDeploymentDocument, includedNodeIds } from "./deployments.js";
+import { effectiveDeploymentForNode, ensureDeploymentDocument, includedNodeIds } from "./deployments.js";
 import { applyDirectBatch, type LossRequest } from "./ledger.js";
 import { distributeR2IntegerLoss } from "./r2-loss-distribution.js";
-import type { R2LossRemainder } from "./types.js";
+import type { DeploymentDocument, R2LossRemainder } from "./types.js";
 
 export interface R2SharedLossPool {
   deploymentId: string;
@@ -34,12 +34,50 @@ export function meleeLossAmount(state:CampaignState, pool:R2SharedLossPool, mult
   return Math.min(exposed-Math.floor(carried/R2_LOSS_PRECISION),pool.amount*multiplier);
 }
 
-/** 聚合同部署、同类型预算，先兑现整数再把小数归回稳定的直属来源。所有更新只发生在试算副本。 */
-export function applyR2SharedLossBatch(opening: CampaignState, input: {
+type Batch = {
   atSecond: number; eventId: string; pools: readonly R2SharedLossPool[];
   /** 节点总结算时若新增预算的实投上限已由早段用尽，仍记本段已处理。 */
   checkpointEmpty?: boolean;
-}, catalog?: EquipmentCatalog) {
+};
+type Exposure = Map<string, { root: string; members: Set<string> }>;
+
+/** V3 在交火时锁定归属。只给当段核销闭包使用，不接收外部指定的节点清单。 */
+export function deferR2SharedLossBatch(state: CampaignState, deployments: Iterable<string>) {
+  const doc = state.deployments ?? ensureDeploymentDocument(state);
+  const scope: Exposure = new Map();
+  withFormationIndex(state.formations, () => {
+    for (const id of deployments) {
+      const entity = doc.entities.find(row => row.id === id);
+      if (!entity) return invalid();
+      scope.set(id, { root: entity.formationNodeId, members: new Set(includedNodeIds(state.formations, doc, id)) });
+    }
+  });
+  return (current: CampaignState, input: Batch, catalog?: EquipmentCatalog) => {
+    if (current.campaignId !== state.campaignId || current.hour !== state.hour) return invalid();
+    return withFormationIndex(current.formations, () => applyBatch(current, input, catalog, scope));
+  };
+}
+
+/** 实投后才分离的节点必须逐级回溯到当时的部署。直属余额另在扣账时按当前部署核对。 */
+function detachedFrom(state: CampaignState, doc: DeploymentDocument, nodeId: string, original: string) {
+  const nodes = validateFormationTree(state.formations);
+  let unit = effectiveDeploymentForNode(state.formations, doc, nodeId)?.deployment;
+  while (unit && unit.id !== original) {
+    const parent = nodes.get(unit.formationNodeId)?.parent_id;
+    if (!parent || !unit.metadata?.groundGroup) return false;
+    const owner = effectiveDeploymentForNode(state.formations, doc, parent)?.deployment;
+    if (!owner || unit.metadata.groundSource !== owner.id) return false;
+    unit = owner;
+  }
+  return unit?.id === original;
+}
+
+export function applyR2SharedLossBatch(opening: CampaignState, input: Batch, catalog?: EquipmentCatalog) {
+  return withFormationIndex(opening.formations, () => applyBatch(opening, input, catalog));
+}
+
+/** 聚合同部署、同类型预算，先兑现整数再把小数归回稳定的直属来源。所有更新只发生在试算副本。 */
+function applyBatch(opening: CampaignState, input: Batch, catalog?: EquipmentCatalog, scope?: Exposure) {
   assertReadinessSecond(input.atSecond);
   if (opening.combatRules?.version !== "R2" || !input.eventId) return invalid();
   const pools = input.pools.map(pool => ({ ...pool,
@@ -70,12 +108,16 @@ export function applyR2SharedLossBatch(opening: CampaignState, input: {
     const amountUnits = Math.round(pool.amount * R2_LOSS_PRECISION);
     if (!Number.isFinite(pool.amount) || pool.amount < 0 || !validCount(amountUnits) || poolIds.has(poolKey) || !pool.sources.length) return invalid();
     poolIds.add(poolKey);
+    const atFire = scope?.get(pool.deploymentId);
+    if (scope && (!atFire || !document.entities.some(e => e.id === pool.deploymentId && e.formationNodeId === atFire.root))) return invalid();
     const included = new Set(includedNodeIds(opening.formations, document, pool.deploymentId));
     let total = amountUnits, exposedCount = 0;
     const sources = pool.sources.map(row => {
       const node = nodes.get(row.nodeId);
       const key = digestOf([row.nodeId, item]);
-      if (!node || !included.has(row.nodeId) || seen.has(key) || !validCount(row.exposedCount) || row.exposedCount <= 0 ||
+      if (atFire && !atFire.members.has(row.nodeId)) return invalid();
+      if (!included.has(row.nodeId) && !(atFire && detachedFrom(opening, document, row.nodeId, pool.deploymentId))) return invalid();
+      if (!node || seen.has(key) || !validCount(row.exposedCount) || row.exposedCount <= 0 ||
           !validCount(row.exposedShareSeconds) || row.exposedShareSeconds <= 0) return invalid();
       seen.add(key);
       const quantities = equipmentId === undefined ? [node.direct.personnel] : Object.entries(node.direct.equipment ?? {})

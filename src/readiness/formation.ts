@@ -50,15 +50,17 @@ export function splitDeploymentReadiness(source: OperationalReadiness, capacity:
     }
     if (source.flowShares) {
       const share = source.flowShares[row.item] ?? 1;
-      const allocated = original.capacity ? share * requested / original.capacity : 0;
+      const allocated = original.capacity ? Math.min(share, share * requested / original.capacity) : 0;
       (child.flowShares ??= {})[row.item] = allocated;
       parent.flowShares![row.item] = share - allocated;
     }
     const retainedCapacity = original.capacity - requested;
     const proportional = original.capacity === 0 ? 0 : original.balance * (requested / original.capacity);
-    const balance = Math.max(original.balance - retainedCapacity, Math.min(requested, original.balance, proportional));
+    // 满载时 balance - (capacity - requested) 可能比 requested 多一个舍入尾差。
+    // 分别在本方容量内取值，避免拆分出超载库存；不放宽余额校验。
+    const balance = Math.min(requested, original.balance, Math.max(original.balance - retainedCapacity, proportional));
     original.capacity = retainedCapacity;
-    original.balance -= balance;
+    original.balance = Math.min(retainedCapacity, original.balance - balance);
     childAccounts[index]!.stock.capacity = requested;
     childAccounts[index]!.stock.balance = balance;
   }

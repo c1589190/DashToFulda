@@ -117,7 +117,8 @@ function applyToCopy(working: DeploymentStateView, request: LossRequest, options
     if (!tree.has(request.formationNodeId)) {
       throw new DeploymentError("UNKNOWN_FORMATION_NODE", `编制节点不存在：${request.formationNodeId}`);
     }
-    const doc = ensureDeploymentDocument(working);
+    // 批量扣账已经复制并校验部署，逐笔只读其归属；数量仍在工作编制上顺序核减。
+    const doc = working.deployments ?? ensureDeploymentDocument(working);
     if (!batch) validateDeployments(working.formations, doc, options.logger);
     const plan = validateDirectLoss(working, doc, request.formationNodeId, amounts, options.catalog);
     applyDirectLossPlan(plan);

@@ -21,6 +21,7 @@ import type {
   CommandPreviewWarning,
 } from "./command-intent-types.js";
 import { buildAirPreview, contactAreasFor } from "./command-preview-effects.js";
+import { r2OrderUnit } from './r2-preview.js';
 import {
   MOVE_ACTION_TYPES,
   parseGeoPoint,
@@ -344,7 +345,7 @@ export function buildGroupPreview(input: {
     }
     const actions = Array.isArray(candidate.actions) ? candidate.actions : [];
     for (const unitId of candidateUnits) {
-      const unit = working.units[unitId];
+      const unit = input.r2 ? r2OrderUnit(working,unitId) : working.units[unitId];
       if (!unit) {
         result.errors.push({
           code: "MISSING_UNIT",

@@ -15,13 +15,19 @@ export function campaignLanes(config: R2CampaignRules, side: Side, withdraw = fa
     (!lane.withdrawalFor || withdraw && lane.withdrawalFor === side));
 }
 
+/** 只接受严格位于原路段内部的实到点；端点需另核抵达通路。 */
+export function transitRatio(l: CampaignLane, point: GeoPoint) {
+  const dx=l.to.lon-l.from.lon, dy=l.to.lat-l.from.lat;
+  const ratio=((point.lon-l.from.lon)*dx+(point.lat-l.from.lat)*dy)/(dx*dx+dy*dy);
+  if (ratio>0 && ratio<1 && Math.hypot(l.from.lon+dx*ratio-point.lon,l.from.lat+dy*ratio-point.lat)<=1e-9) return ratio;
+}
+
 /** 分区局可在已验证路段中途跨轮。只截取精确共线的可走方向，保留原路段 ID 和通行限制。 */
 export function resumeLanes(lanes: CampaignLane[], point: GeoPoint) {
   if (lanes.some(l=>node(l.from)===node(point))) return lanes;
   return lanes.map(l=>{
-    const dx=l.to.lon-l.from.lon, dy=l.to.lat-l.from.lat;
-    const ratio=((point.lon-l.from.lon)*dx+(point.lat-l.from.lat)*dy)/(dx*dx+dy*dy);
-    if (!(ratio>0 && ratio<1) || Math.hypot(l.from.lon+dx*ratio-point.lon,l.from.lat+dy*ratio-point.lat)>1e-9) return l;
+    const ratio=transitRatio(l,point);
+    if (ratio===undefined) return l;
     return {...l,from:point,durationSeconds:Math.max(1,Math.round(l.durationSeconds*(1-ratio)))};
   });
 }

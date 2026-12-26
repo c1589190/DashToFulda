@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { openGame, readStartup } from "../src/config/startup.js";
-import { deployFormationNode, moveDeployment, reattachFormation } from "../src/deployment/state-ops.js";
+import { deployFormationNode, moveDeployment, moveDeployments, reattachFormation } from "../src/deployment/state-ops.js";
 import { currentCombatPowerRuling } from "../src/deployment/combat-power-ruling.js";
 import { syncUnitProjection } from "../src/deployment/projection.js";
 import { combatSelectionSchema } from "../src/model/combat-rules.js";
@@ -190,6 +190,20 @@ test("主持战力裁定锁定预览，跨重启保存在修正节点，席位�
   assert.equal(env.restart().previewTimelineCorrection(env.host, cancel).valid, true);
   assert.equal(loadPublishedCampaign(saveDir).state.combatPowerRulings, undefined);
   assert.ok(readTimelineStateRef(saveDir, readTimelineView(saveDir).nodes.get(applied.node.nodeId)!.stateRef).combatPowerRulings?.length);
+});
+
+test("同批实到位置与逐支过账一致，异时、重复部署或末项无效不改变输入", () => {
+  const { state } = syntheticOpening();
+  const moves = [blue, red].map((id, i) => ({ id, location: { lon: i, lat: 0 }, readinessAtSecond: i }));
+  ready(state, red).settledSecond = 1;
+  const before = structuredClone(state);
+  const reference = moves.reduce((s, row) => moveDeployment(s, row.id, row.location, { readinessAtSecond: row.readinessAtSecond }), state);
+  assert.deepEqual(moveDeployments(state, moves), reference);
+  assert.deepEqual(moveDeployments(state, [...moves].reverse()), reference);
+  assert.throws(() => moveDeployments(state, [...moves, moves[0]!]), { code: 'DUPLICATE_DEPLOYMENT' });
+  assert.throws(() => moveDeployments(state, [moves[0]!, { ...moves[1]!, readinessAtSecond: 0 }]), { code: 'READINESS_CONFLICT' });
+  assert.throws(() => moveDeployments(state, [moves[0]!, { ...moves[1]!, location: { lon: 181, lat: 0 } }]), { code: 'INVALID_LOCATION' });
+  assert.deepEqual(state, before);
 });
 
 test("席位只读战备不暴露对手或主持依据，移动后须重新核对通路；R1 读档保持旧路径", () => {

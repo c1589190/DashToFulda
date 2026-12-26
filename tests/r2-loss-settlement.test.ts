@@ -3,7 +3,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { applyR2DirectLossBatch } from "../src/deployment/r2-loss-settlement.js";
 import { distributeR2IntegerLoss } from "../src/deployment/r2-loss-distribution.js";
-import { applyR2SharedLossBatch } from "../src/deployment/r2-shared-loss.js";
+import { applyR2SharedLossBatch, deferR2SharedLossBatch } from "../src/deployment/r2-shared-loss.js";
 import { deployFormationNode, reattachFormation } from "../src/deployment/state-ops.js";
 import { deploymentStrength } from "../src/deployment/strength.js";
 import { ensureDeploymentDocument } from "../src/deployment/deployments.js";
@@ -90,6 +90,38 @@ test("共享池分遣、耗尽、换装、补充、读档及归建都按稳定�
   assert.equal((carry(child)?.remainderUnits ?? 0) + (carry(blue)?.remainderUnits ?? 0), 200_000);
   assert.equal(deploymentStrength(current, blue).equipment.tank!.total, parentAmount - 1);
   assert.equal(current.lossLedger!.records.filter(row => row.source === "r2-rules").reduce((sum, row) => sum + (row.equipment.tank ?? 0), 0), 2);
+});
+
+test('节点核损按交火时归属分池，逐级核实再分遣后直属余额，不能借用已分离子树', () => {
+  let s: CampaignState = state();
+  for (const [id, parent_id] of [['wing',blue],['team','wing']] as const) {
+    s.formations.nodes.push({ id, parent_id, side:'blue', direct:{personnel:{status:'known',value:4}} });
+  }
+  s=syncUnitProjection({...s,deployments:ensureDeploymentDocument(s)});
+  const original=deferR2SharedLossBatch(s,[blue]);
+  const split=(current:CampaignState,id:string,source:string)=>deployFormationNode(current,{
+    id,nodeId:id,location:current.units[blue]!.location!,metadata:{groundGroup:'face',groundSource:source},
+  });
+  const first=split(s,'wing',blue), next=deferR2SharedLossBatch(first,[blue,'wing']);
+  const final=split(first,'team','wing');
+  const input=(eventId:string,deploymentId:string,count:number)=>({eventId,atSecond:14400,pools:[{deploymentId,amount:1.5,
+    sources:[{nodeId:'team',exposedCount:count,exposedShareSeconds:count*60}]}]});
+  const old=input('old',blue,4);
+  assert.throws(()=>applyR2SharedLossBatch(final,old),{code:'NEEDS_RULING'});
+  assert.throws(()=>next(final,old),{code:'NEEDS_RULING'});
+  const forged=structuredClone(final);
+  forged.deployments!.entities.find(e=>e.id==='team')!.metadata!.groundSource=blue;
+  assert.throws(()=>original(forged,old),{code:'NEEDS_RULING'});
+  const paid=original(final,old);
+  assert.equal(personnel(paid.state,'team'),3);
+  assert.equal(paid.state.lossLedger!.records.at(-1)!.targetDeploymentId,'team');
+  assert.equal(original(paid.state,old).duplicate,true);
+  assert.throws(()=>next(paid.state,input('new','wing',4)),{code:'NEEDS_RULING'});
+  const second=next(paid.state,input('new','wing',3));
+  assert.equal(second.receipts[0]!.whole,2);
+  assert.equal(second.receipts[0]!.checkpoint.remainderUnits,0);
+  assert.equal(personnel(second.state,'team'),1);
+  assert.equal(personnel(final,'team'),4);
 });
 
 test("保留原损失后 4 辆只剩 3 辆，下一场不能声明四辆暴露", () => {

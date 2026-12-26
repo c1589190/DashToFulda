@@ -8,7 +8,8 @@ import {parseReadinessRules} from '../src/readiness/rules.js';
 import {applyLoss} from '../src/deployment/ledger.js';
 import {reattachFormation} from '../src/deployment/state-ops.js';
 import {projectR2Receipts} from '../src/review/r2-projection.js';
-import {assignGroundGroups,groundQuotas} from '../src/simulation/r2-ground-allocation.js';
+import {deploymentStrength} from '../src/deployment/strength.js';
+import {assignGroundGroups,checkGroundBalance,groundQuotas} from '../src/simulation/r2-ground-allocation.js';
 import {r2PointAt} from '../src/simulation/r2-contacts.js';
 import {groundScan} from '../src/simulation/r2-ground-scan.js';
 import {r2CampaignRules} from '../src/simulation/r2-campaign-rules.js';
@@ -221,6 +222,37 @@ test('分遣按容量分摊需求和补入，重载同地按人归建，聚合�
   assert.throws(()=>assignGroundGroups(damaged,a,[{id:'west',length:10},{id:'east',length:10}],0.8,state.hour*3600,config),/UNRESOLVED_AGGREGATE_LOSS/);
   delete config.openingRoutes![a];
   assert.throws(split,/GROUND_ROUTE_REASSESSMENT_REQUIRED/);
+});
+
+test('分遣守恒：全估算、混合来源和已有直属战损；拒绝重复、遗漏和同总量串账',()=>{
+  for(const mixed of [false,true]) {
+    const {state,config}=trial();
+    for(const n of state.formations.nodes.filter(n=>[a,'one','two'].includes(n.id))) {
+      const status=mixed && n.id==='one' ? 'known' : 'estimated';
+      n.direct.personnel.status=status;
+      n.direct.equipment={tank:{status,value:4}};
+    }
+    const damaged=applyLoss(state,{id:'direct',formationNodeId:'two',personnel:2,equipment:{tank:1}}).state;
+    const before=deploymentStrength(damaged,a);
+    const split=()=>assignGroundGroups(damaged,a,[{id:'east',length:1},{id:'west',length:1}],0.84,state.hour*3600,config);
+    const result=split();
+    assert.deepEqual(result,split());
+    const ids=[a,...result.groups.flatMap(g=>g.deploymentIds)];
+    assert.equal(ids.length,3);
+    const after=ids.map(id=>deploymentStrength(result.state,id));
+    assert.equal(before.personnel.total,98);assert.equal(before.personnel.estimatedValue,mixed?58:98);
+    assert.equal(before.equipment.tank!.total,11);assert.equal(before.equipment.tank!.estimatedValue,mixed?7:11);
+    checkGroundBalance(before,after);
+    for(const bad of ['duplicate','missing','people','equipment','model']) {
+      const rows=structuredClone(after), root=rows[0]!;
+      if(bad==='duplicate') rows[1]!.includedNodeIds=[...root.includedNodeIds];
+      if(bad==='missing') rows.pop();
+      if(bad==='people') {root.personnel.estimatedValue--;root.personnel.knownValue++;}
+      if(bad==='equipment') {root.equipment.tank!.knownValue++;root.equipment.tank!.estimatedValue--;}
+      if(bad==='model') root.equipment.extra={...root.equipment.tank!};
+      assert.throws(()=>checkGroundBalance(before,rows),/GROUND_BALANCE_MISMATCH/);
+    }
+  }
 });
 
 test('同刻按方向发现，扫描跨过圆边的首秒',()=>{

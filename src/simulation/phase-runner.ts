@@ -20,7 +20,7 @@ export function asTrialError(error: unknown, phase: TrialPhase | "summary"): Tri
     missing: [`R2_TACTIC_${error.reason.replace('-', '_').toUpperCase()}`],
   });
   if (error instanceof ReadinessError) return Object.assign(new TrialError("NEEDS_RULING", phase, "请复核 R2 行动资格、通路或战备依据",
-    { missing: [/^R2_[A-Z_]+$/.test(error.message) ? error.message : error.code] }), { cause: error });
+    { missing: [/^(?:R2|GROUND)_[A-Z_]+$/.test(error.message) ? error.message : error.code] }), { cause: error });
   return new TrialError("INVALID_REFEREE_INPUT", phase, "试算输入无效");
 }
 

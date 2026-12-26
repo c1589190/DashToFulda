@@ -265,16 +265,29 @@ export function moveDeployment<T extends DeploymentStateView & { formations: For
   location: GeoPoint,
   options: DeployNodeOptions = {},
 ): T {
+  return moveDeployments(state, [{ id: deploymentIdOrNodeId, location }], options);
+}
+
+/** 同一段机动的实到点在独立副本上逐个验权、核时，全部通过后一次刷新投影与守恒账。 */
+export function moveDeployments<T extends DeploymentStateView & { formations: FormationTree }>(
+  state: T, moves: readonly { id: string; location: GeoPoint; readinessAtSecond?: number }[],
+  options: DeployNodeOptions = {},
+): T {
   const doc = ensureDeploymentDocument(state);
   validateDeployments(state.formations, doc, options.logger);
-  const entity = findDeploymentEntity(doc, deploymentIdOrNodeId);
-  if (!entity) throw new DeploymentError("UNKNOWN_DEPLOYMENT", `部署实体不存在：${deploymentIdOrNodeId}`);
-  assertReforgerDeployGate(state, entity.formationNodeId);
-  if (entity.readiness && (entity.location.lat !== location.lat || entity.location.lon !== location.lon)) {
-    requireReadinessCheckpoint(entity.readiness, options.readinessAtSecond ?? readinessSecond(state.hour ?? 0));
-    delete entity.readiness.route;
+  const moved = new Set<string>();
+  for (const { id, location, readinessAtSecond } of moves) {
+    const entity = findDeploymentEntity(doc, id);
+    if (!entity) throw new DeploymentError("UNKNOWN_DEPLOYMENT", `部署实体不存在：${id}`);
+    if (moved.has(entity.id)) throw new DeploymentError("DUPLICATE_DEPLOYMENT", "同批不能重复移动同一部署", entity.id);
+    moved.add(entity.id);
+    assertReforgerDeployGate(state, entity.formationNodeId);
+    if (entity.readiness && (entity.location.lat !== location.lat || entity.location.lon !== location.lon)) {
+      requireReadinessCheckpoint(entity.readiness, readinessAtSecond ?? options.readinessAtSecond ?? readinessSecond(state.hour ?? 0));
+      delete entity.readiness.route;
+    }
+    entity.location = { ...location };
   }
-  entity.location = { ...location };
   validateDeployments(state.formations, doc, options.logger);
   const next = syncUnitProjection(
     { ...state, deployments: doc },
@@ -289,7 +302,7 @@ export function moveDeployment<T extends DeploymentStateView & { formations: For
     operation: "deployment",
     result: "ok",
     counts: { entities: doc.entities.length },
-    debug: { unitId: entity.id },
+    ...(moved.size === 1 ? { debug: { unitId: moved.values().next().value! } } : {}),
   });
   return next as T;
 }

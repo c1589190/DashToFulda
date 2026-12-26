@@ -13,6 +13,13 @@ export function previewRules(saveDir:string,state:CampaignState) {
   if(state.combatRules?.version!=='R2')return;
   return r2CampaignRules.parse(loadCombatManifest(saveDir,state.combatRules).rules.r2Campaign);
 }
+/** R2 冻结的是编制节点；预演只读取本视角中由该节点独立部署的实体，不能回退到母部署。 */
+export function r2OrderUnit(state:CampaignState,nodeId:string) {
+  const entity=state.deployments?.entities.find(row=>row.formationNodeId===nodeId);
+  const unit=entity && state.units[entity.id];
+  return unit?.formationNodeId===nodeId ? unit : undefined;
+}
+
 /** 仅预演通路与可用时窗。接触、战损、补给中断只能由冻结后的战役试算决定。 */
 export function previewR2(options:MovementPreviewOptions,seat:SeatId,config:R2CampaignRules):MovementPreviewOutcome {
   const {unit,action,parameters,state,round}=options;

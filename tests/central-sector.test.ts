@@ -19,6 +19,7 @@ import {randomUUID} from 'node:crypto';
 import {resumeLanes} from '../src/simulation/r2-campaign-route.js';
 import {publicDocuments} from '../src/runtime/agent-library.js';
 import {asTrialError} from '../src/simulation/phase-runner.js';
+import {ReadinessError} from '../src/readiness/model.js';
 import {TacticUnavailable} from '../src/tactics/budget.js';
 
 test('中央战区：半途续行只用原通路剩余时长，战术不可执行时保留原因',()=>{
@@ -33,6 +34,10 @@ test('中央战区：半途续行只用原通路剩余时长，战术不可执�
   const blocked=asTrialError(new TacticUnavailable('capacity'),'3B');
   assert.equal(blocked.code,'NEEDS_RULING');
   assert.match(JSON.stringify(blocked),/R2_TACTIC_CAPACITY/);
+  for(const reason of ['GROUND_BALANCE_MISMATCH','GROUND_LINEAGE_AMBIGUOUS','GROUND_含私令的文本']) {
+    const error=asTrialError(new ReadinessError('NEEDS_RULING',reason),'3B');
+    assert.deepEqual(error.missing,[reason.includes('文本')?'NEEDS_RULING':reason]);
+  }
 });
 
 test('文档库仅允许公开编号，拒绝角色指令和任意路径',()=>{

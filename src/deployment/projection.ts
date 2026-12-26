@@ -2,7 +2,6 @@ import { withFormationIndex } from '../formations/validate.js';
 import type { FormationTree } from "../formations/model.js";
 import {
   ensureDeploymentDocument,
-  includedNodeIds,
 } from "./deployments.js";
 import {
   cumulativeLossesForDeployment,
@@ -78,8 +77,7 @@ function project<T extends DeploymentStateView>(state: T, options: ProjectionOpt
   const units: Record<string, LegacyUnitLike> = explicitDocument ? {} : { ...(state.units ?? {}) };
   for (const entity of doc.entities) {
     const summary = deploymentStrength(state, entity.id, options);
-    const nodeIds = includedNodeIds(state.formations, doc, entity.id);
-    const losses = cumulativeLossesForDeployment(state, entity.id, nodeIds);
+    const losses = cumulativeLossesForDeployment(state, entity.id, summary.includedNodeIds);
     const existing = state.units?.[entity.id];
     const preserved = existing ? structuredClone(existing) : undefined;
     const derivedSymbol = existing?.symbol ?? unitSymbolForNode(state.formations, entity.formationNodeId);

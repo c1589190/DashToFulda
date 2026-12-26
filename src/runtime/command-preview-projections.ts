@@ -1,6 +1,7 @@
 import type { CampaignState } from "../model/campaign.js";
 import type { GeoPoint, SeatId } from "../model/types.js";
 import { validateSingleOrder } from "../orders/freeze.js";
+import { r2OrderUnit } from './r2-preview.js';
 import type { OrderAction, OrderCandidate } from "../orders/types.js";
 import { toRuntimeError } from "./errors.js";
 import type { RoundWorkFile } from "./work-types.js";
@@ -202,7 +203,7 @@ export function previewOrders(
     }
   }
   for (const unitId of candidateUnits) {
-    const unit = working.units[unitId];
+    const unit = r2 ? r2OrderUnit(working,unitId) : working.units[unitId];
     if (!unit) {
       result.errors.push({
         code: "MISSING_UNIT",

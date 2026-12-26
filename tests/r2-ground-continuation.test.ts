@@ -10,6 +10,7 @@ import { battleReviews } from '../src/review/battle-location.js';
 import { projectR2Receipts } from '../src/review/r2-projection.js';
 import { AwaitingDice,DiceGate,type DiceChoice } from '../src/simulation/interactive-dice.js';
 import { r2CampaignRules } from '../src/simulation/r2-campaign-rules.js';
+import { continuationSegments, pairId } from '../src/simulation/r2-ground-continuation.js';
 import { cumulativeGroundFactor } from '../src/simulation/r2-ground-duration.js';
 import { groundScan } from '../src/simulation/r2-ground-scan.js';
 import { runR2CampaignGround } from '../src/simulation/r2-isolated-round.js';
@@ -33,11 +34,12 @@ function custom(state:CampaignState,blue:OrderAction[],red:OrderAction[]=[{type:
 }
 const attack=(id:string,startHour?:number):OrderAction=>({actionId:`attack-${id}`,type:'attack',targetUnit:id,parameters:active,
   ...(startHour===undefined?{}:{startHour})});
-function sample(radius=5,extras:[string,string,number,number?][]=[],frontage?:number,discoveryKm=20) {
+function sample(radius=5,extras:[string,string,number,number?][]=[],frontage?:number,discoveryKm=20,maxLengthKm?:number) {
   const env=createR2CampaignSample({groundFronts:{radius,durationBands}});
   const selection=env.service.getCombatRules(env.host).selection!;
   const config=r2CampaignRules.parse({...selection.rules.r2Campaign as object,frontage});
   config.groundFronts!.discoveryKm=discoveryKm;
+  if(maxLengthKm) config.groundFronts!.maxLengthKm=maxLengthKm;
   config.lanes.push({...config.lanes.find(l=>l.id==='blue-route-1')!,id:'reinforce',durationSeconds:200,
     from:{lon:9.94,lat:0},to:{lon:10.02,lat:0}});
   const saveDir=makeTempDir('r2-ground-node');
@@ -159,6 +161,103 @@ test('相邻战场不切片，增援抵达只增后段；离线逐秒参考与�
   assert.throws(()=>resolve(merged,custom(merged,[attack(a),attack('flank'),attack('relief')])),/GROUND_LINEAGE_AMBIGUOUS/);
 });
 
+test('同环等分：邻军经过改变几何，不打断已锁实投或把原场重复结算',()=>{
+  const {state,resolve,config}=sample(5,[[a,'spare',9.94]],undefined,20,9);
+  const orders=custom(state,[attack(a),{actionId:'pass',targetUnit:'spare',type:'move',
+    parameters:{routeLaneIds:['reinforce'],engagementAuthorization:'self-defense'}}]);
+  const {receipts,events,candidateState}=resolve(state,orders);
+  assert.equal(events.length,1);assert.equal(receipts.length,1);
+  assert.equal(receipts[0]!.fire.ground!.face.segments,1);
+  assert.equal(receipts[0]!.duration!.seconds,14400);
+  assert.equal(receipts[0]!.duration!.exposures.length,2);
+  const scan=groundScan(candidateState.deployments!.entities,new Map(),0,1,config.groundFronts!);
+  assert.equal(scan.faces.length,2);
+  assert.ok(scan.faces.every(f=>f.pairs.some(p=>p.red===b && p.blue===a)));
+});
+
+test('同环等分：已结对位只在共同最长段接续，等长无依据或异环不猜配',()=>{
+  const {state,resolve,run,config}=sample(5,[[a,'spare',10,0.2]],undefined,20,9);
+  const first=resolve(state), old=first.receipts[0]!;
+  const carried=clone(first.candidateState);
+  carried.deployments!.entities.find(u=>u.id==='spare')!.location.lat=0.03;
+  const scan=groundScan(carried.deployments!.entities,new Map(),0,1,config.groundFronts!);
+  assert.equal(scan.faces.length,2);
+  const pair={red:b,blue:a}, key=pairId(b,a);
+  const length=(face:typeof scan.faces[number])=>face.pairs.find(p=>p.red===b && p.blue===a)!;
+  const [long,short]=[...scan.faces].sort((l,r)=>length(r).length-length(l).length);
+  assert.ok(length(long!).length>length(short!).length && length(short!).length>0);
+  for(const order of [[long!,short!],[short!,long!]]) {
+    assert.equal(continuationSegments(carried,order,[pair]).get(key),long!.id);
+  }
+  const next=run(carried);
+  assert.equal(next.receipts.length,1);assert.equal(next.dice.length,0);
+  const current=next.receipts[0]!;
+  assert.equal(current.fire.ground!.face.id,long!.id);
+  assert.deepEqual(current.dice,old.dice);
+  assert.equal(current.duration!.previous,old.duration!.cumulative);
+  assert.equal(current.duration!.seconds,14400);
+  assert.equal(current.duration!.exposures.length,2);
+  assert.deepEqual(run(clone(carried),freeze(carried),undefined,true),next);
+  const other={...short!,ring:'different'};
+  assert.throws(()=>continuationSegments(carried,[other,long!],[pair]),/GROUND_LINEAGE_AMBIGUOUS/);
+  length(short!).length=length(long!).length;
+  assert.throws(()=>continuationSegments(carried,scan.faces,[pair]),/GROUND_LINEAGE_AMBIGUOUS/);
+  assert.equal(continuationSegments(next.candidateState,scan.faces,[pair]).get(key),long!.id);
+});
+
+test('母体保留旧接触但未实投：新子群对新对手不认领旧骰',()=>{
+  const {state,resolve}=sample(5,[[b,'new-red',10.2]]);
+  const source=state.formations.nodes.find(n=>n.id===a)!;
+  const wing=clone(source);wing.id='wing';wing.parent_id=a;
+  state.formations.nodes.push(wing);
+  const first=resolve(syncUnitProjection(state)),prior=first.receipts[0]!;
+  const next=clone(first.candidateState);
+  next.deployments!.entities.find(d=>d.id==='new-red')!.location.lon=10.05;
+  const attack=freeze(next,{preset:'preserve'}).decisions['blue:fulda']!.actions![0]!;
+  const orders=custom(next,[{...attack,endHour:next.hour+1}],[{actionId:b,type:'hold',targetUnit:b,startHour:next.hour+2}]);
+  const second=resolve(next,orders);
+  assert.equal(second.events.length,1);
+  const fresh=second.receipts[0]!;
+  assert.notEqual(fresh.dice.digest,prior.dice.digest);
+  assert.equal(fresh.duration!.previous,0);
+  assert.deepEqual(fresh.duration!.exposures.map(e=>e.deploymentId).sort(),['dep-wing','new-red']);
+  assert.ok(second.candidateState.r2GroundSeries!.some(s=>s.dice.digest===prior.dice.digest));
+});
+
+test('同轮分出的子群再接敌仍核对冻结事项，直接来源改为子群',()=>{
+  const {state,resolve,run}=sample(5,[[b,'relief-red',10.05]]);
+  const wing=clone(state.formations.nodes.find(n=>n.id===a)!);wing.id='wing';wing.parent_id=a;
+  state.formations.nodes.push(wing);
+  const opening=syncUnitProjection(state);
+  const order=freeze(opening,{preset:'preserve'}).decisions['blue:fulda']!.actions![0]!;
+  const orders=custom(opening,[order],[{actionId:b,targetUnit:b,type:'hold',endHour:state.hour+1},
+    {actionId:'relief',targetUnit:'relief-red',type:'hold',startHour:state.hour+2}]);
+  const result=resolve(opening,orders);
+  assert.equal(result.receipts.length,2);
+  const sources=result.receipts.map(r=>r.fire.ground!.sources.find(s=>s.deploymentId==='dep-wing')!);
+  assert.deepEqual(sources.map(s=>[s.source,s.node]),[[a,a],['dep-wing',a]]);
+  assert.deepEqual(run(clone(opening),orders,undefined,true).receipts,result.receipts);
+});
+
+test('原对手在另一场交火，空闲部署迎战新敌不重复累计原场时钟',()=>{
+  const {state,resolve}=sample(5,[[a,'flank',10.08],[b,'new-red',10.15]]);
+  const opening=resolve(state,custom(state,[attack(a),attack('flank')],[{actionId:b,targetUnit:b,type:'hold'},
+    {actionId:'late',targetUnit:'new-red',type:'hold',startHour:state.hour+3.5}]));
+  const next=clone(opening.candidateState);
+  assert.ok(next.r2GroundContacts!.some(p=>p.red===b&&p.blue==='flank'));
+  const orders=custom(next,[attack(a)],[{actionId:b,targetUnit:b,type:'hold'},
+    {...attack('new-red',next.hour+1),endHour:next.hour+2}]);
+  const result=resolve(next,orders);
+  assert.equal(result.events.length,1);
+  assert.equal(result.receipts.length,2);
+  const [fresh,original]=result.receipts;
+  assert.equal(fresh!.duration!.previous,0);
+  assert.equal(fresh!.duration!.seconds,3600);
+  assert.notEqual(fresh!.dice.digest,original!.dice.digest);
+  assert.equal(original!.dice.digest,opening.receipts[0]!.dice.digest);
+  assert.equal(original!.duration!.seconds,14400);
+});
+
 test('机动增援按实际入界秒加展开时长接续，旧场不因增援行军或准备而停火',()=>{
   const {state,resolve,config}=sample(5,[[a,'relief',9.94]]);
   const orders=custom(state,[attack(a),{actionId:'reinforce',type:'move',targetUnit:'relief',parameters:{...active,routeLaneIds:['reinforce']}}]);
@@ -201,6 +300,28 @@ test('强制撤退不再次触发原场；撞上相邻战场的新对位则待�
   const clear=run(s);
   assert.equal(clear.receipts.length,0);assert.equal(clear.candidateState.r2GroundContacts,undefined);
   assert.equal(clear.candidateState.r2PendingWithdrawals,undefined);
+});
+
+test('退路经过邻场：同秒同对位续战不能另开拦截；释放后或同秒新约仍待裁',()=>{
+  const {state,resolve,run}=sample(5,[[a,'adjacent',10.14],[b,'guard',10.19],[b,'relief',10.20]]);
+  const s=clone(resolve(state).candidateState);
+  s.r2PendingWithdrawals=[{deploymentId:b,actionId:b,atSecond:s.hour*3600,elapsed:0,laneId:'red-route-2',
+    diceDigest:s.r2GroundSeries![0]!.dice.digest}];
+  const at=(seconds:number)=>s.hour+seconds/3600;
+  const orders=(start=0,end=14400)=>custom(s,[attack('adjacent',at(start))],[
+    {type:'hold',actionId:'guard',targetUnit:'guard',endHour:at(end)},
+    {type:'hold',actionId:'relief',targetUnit:'relief',startHour:at(500),endHour:at(end)}]);
+  const result=resolve(s,orders());
+  assert.equal(result.receipts[0]!.duration!.seconds,500);
+  assert.equal(result.receipts.at(-1)!.duration!.cumulative,14400);
+  assert.equal(result.events.length,1);
+  const arrived=result.receipts.flatMap(r=>r.duration!.exposures.filter(x=>x.deploymentId===b));
+  assert.equal(arrived.length,1);
+  assert.ok(arrived[0]!.fromSecond>=at(3600)*3600);
+  assert.equal(result.candidateState.units[b]!.location!.lon,10.12);
+  assert.deepEqual(run(clone(s),orders(),undefined,true).receipts,result.receipts);
+  assert.throws(()=>resolve(s,orders(0,1300)),/GROUND_TRAVEL_CONFLICT/);
+  assert.throws(()=>resolve(s,orders(600)),/GROUND_TRAVEL_CONFLICT/);
 });
 
 test('单向识别过期后不补几何接触时长，开局时长档不能被试算临时替换',()=>{

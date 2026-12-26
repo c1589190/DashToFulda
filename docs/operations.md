@@ -33,7 +33,7 @@ DASHTOFULDA_CONFIG=config/central-fronts-v3.json npm run play
 
 V3 主持入口为 `http://127.0.0.1:4223`。存档、预演和日志分别保存在 `.runtime/central-fronts-v3/` 下的 `game`、`preview`、`logs`。完全包含且实际交火时显示「白刃战」，双方实投人员及装备战损预算默认 ×3；可在开局前设置 `combatRules.rules.r2Campaign.groundFronts.meleeLossMultiplier`。不额外投骰，也不自动封锁退路。
 
-仍在同一场交火的部队沿用首次战果，续段不弹新骰。四小时节点只结算新增有效交火的战损。发布后点「本节点战斗」，从同场各段核对接敌位置、有效时长、累计时长和新增系数。开局前可以调整[试推时长表](combat/ground-fronts.md#v3-节点续战)。
+仍在同一场交火的部队沿用首次战果，续段不弹新骰。四小时节点只结算新增有效交火的战损。发布后在主持工作台点「本节点战斗」，从同场各段核对接敌位置、有效时长、累计时长和新增系数。只读地图逐段展示交战和骰点，隐藏原令与主持专用的同场关联。开局前可以调整[试推时长表](combat/ground-fronts.md#v3-节点续战)。
 
 旧中点线版继续使用 `node scripts/build-central.mjs --ground-fronts-v2`、`config/central-fronts-v2.json`、`.runtime/central-fronts-v2/` 和端口 `4203`；旧周长版继续使用 `--ground-fronts`、`config/central-fronts.json`、`.runtime/central-fronts/` 和端口 `4193`；默认 `config/central.json` 继续使用临时距离规则。旧线请用原配置恢复，不要将新配置指向旧局或待骰目录。
 
@@ -146,6 +146,10 @@ npm run timeline:sample -- .runtime/timeline-practice --serve
 2. `node scripts/fulda-round.mjs --orders <局号>` 以本席已发布回执为依据，自主决定投入和任务。DM 未指定接战原则或战术时，GA 根据该部队的任务和本席已有情报逐项判断，写明理由；保留明确指示和已有配属战术。经逐条预演、DM 整体确认和联合检查后冻结。审核门禁限本入口。
 3. `node scripts/fulda-round.mjs --settle <局号>` 按锁定通路、战备和战术自动试算六维陆战。核对接战、五档概率、RD100 与战损。核实试算后才运行 `node scripts/fulda-round.mjs --publish <局号>` 签署并发布 H+4。
 4. `node scripts/fulda-round.mjs --view <局号>` 打开本机工作台。命令审阅切换「侦察」后点「预演本条」，查看申请、观察上限和已发布覆盖。勿分发含凭据的演练目录。`node scripts/fulda-h0.mjs --controlled` 仅供合成单场交战回归，不调用模型。
+
+分遣后的独立部署可在续轮单独受令。双席脚本的 `authorizedUnitIds` 按阶段提供：侦察填部署编号，正式命令填 `movementOptions[].unitId` 对应的编制节点编号。预演和战报显示实际执行的部署。
+
+自动骰试算失败时，请先核对错误码、试算编号及冻结材料。普通 `--settle` 会返回已有回执。排除故障后，若该轮仍为命令已冻结、末次试算失败且没有已完成试算，可运行 `node scripts/fulda-round.mjs --settle <局号> <期初小时> --retry-failed <失败试算编号>`。新试算保留原失败记录和已锁骰稿，重复指定同一编号不会再试算。核对结果后按原 `--publish` 命令签署。交互待骰按[交互骰流程](combat/interactive-dice.md)恢复。
 
 续推时保留局号，依次运行以上 `--recon`、`--orders`、`--settle`、`--publish`，每条命令在局号后附上正式期初小时数。例如 `node scripts/fulda-round.mjs --recon <局号> 4` 从 H+4 开启下一轮，侦察到 H+4.25，正式行动截至 H+8。`<局号>` 为占位符。不填期初只操作首轮；期初与正式时钟不符时停止，避免重复执行误开下一轮。`--view` 仍只需局号。
 

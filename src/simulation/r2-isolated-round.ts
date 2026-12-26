@@ -4,6 +4,7 @@ import { formationCombatView } from '../deployment/combat-power.js';
 import { groundLossSettlement } from './r2-ground-loss.js';
 import { groundDuration } from './r2-ground-duration.js';
 import { checkGroundSeries, previousGroundSeries, verifyExposedSeries, retainGroundContacts, settleGroundContact } from './r2-ground-continuation.js';
+import { withFormationIndex } from '../formations/validate.js';
 import { COMBAT_DIMENSIONS, loadFormationCombatDefinitions, readFormationEquipmentCatalog } from "../formations/combat-definition.js";
 import { exposedGroundMatchups } from './r2-ground-scheduler.js';
 import { groundBattleMap } from './r2-ground-fronts.js';
@@ -129,7 +130,8 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
   if (movement) movement.queueTravel(working, carryOver);
   const scheduled = verifyContactSequence(encounters, start, end)[Symbol.iterator]();
   for (;;) {
-    const step = movement?.next(working);
+    // 一次机动扫描只变更部署，编制树留到核损时再写，分遣和通路复核可复用同一只读索引。
+    const step = movement && withFormationIndex(working.formations,()=>movement.next(working));
     if (step) working = step.state;
     const planned = movement ? step?.encounter : scheduled.next().value;
     if (!planned) break;
@@ -246,7 +248,7 @@ function computeRound(saveDir: string, opening: CampaignState, frozen: FrozenOrd
         previous = booked;
       }
     };
-    const booked = preview();
+    const booked = withFormationIndex(working.formations, preview);
     if(ground && matchups) ground.matchups=matchups;
     if(bands && ground) verifyExposedSeries(working,ground,prior);
     const a = booked.find(item => item.row.deploymentId === event.a.deploymentId)?.value;

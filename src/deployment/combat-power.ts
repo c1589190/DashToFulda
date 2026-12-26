@@ -8,7 +8,7 @@ import type { EquipmentCatalog } from "../formations/equipment.js";
 import type { CombatRuleRef } from "../model/combat-rules.js";
 import { collectSubtreeNodes } from "../formations/subtree.js";
 import type { FormationDocument, FormationTree } from "../formations/model.js";
-import { withFormationIndex } from "../formations/validate.js";
+import { validateFormationTree, withFormationIndex } from "../formations/validate.js";
 import { attributeCombatLosses } from "./combat-loss-attribution.js";
 import { currentCombatPowerRuling, selectCombatPower, type CombatPowerRulingState } from "./combat-power-ruling.js";
 import { ensureDeploymentDocument, findDeploymentEntity, includedNodeIdsForSubtree } from "./deployments.js";
@@ -44,18 +44,32 @@ export function formationCombatView(state: DeploymentStateView & { formations: F
   return withFormationIndex(tree, () => project(tree, state, id, definitions, options));
 }
 
+// 键仅存活于一次同步只读编制遍历；同次遍历也要区分不同的剧本训练缺省值。
+const trainingIndexes = new WeakMap<ReturnType<typeof validateFormationTree>, {
+  level?: number; progress?: number; values: ReturnType<typeof resolveFormationTraining>;
+}>();
+
 function project(tree: FormationTree, state: DeploymentStateView, id: string,
   definitions: FormationCombatDefinitions, options: CombatViewOptions,
 ): FormationCombatView {
-  const training = resolveFormationTraining(tree, definitions.defaultTraining);
-  const working = new Map(tree.nodes.map(node => [node.id, structuredClone(node)]));
-  const doc = ensureDeploymentDocument(state);
+  const index = validateFormationTree(tree);
+  const { level, progress } = definitions.defaultTraining ?? {};
+  let cached = trainingIndexes.get(index);
+  if (!cached || cached.level !== level || cached.progress !== progress) {
+    cached = { level, progress, values: resolveFormationTraining(tree, definitions.defaultTraining) };
+    trainingIndexes.set(index, cached);
+  }
+  const training = cached.values;
+  const doc = state.deployments ?? ensureDeploymentDocument(state);
   const deployment = options.scope === "deployed" ? findDeploymentEntity(doc, id) : undefined;
   const nodeId = deployment?.formationNodeId ?? id;
   if (options.scope === "deployed") validateDeployments(tree, doc);
   const nodes = options.scope === "deployed" ? includedNodeIdsForSubtree(tree, doc, nodeId)
     : collectSubtreeNodes(tree, nodeId).map(node => node.id);
-  const unresolved = options.scope === "deployed" ? attributeCombatLosses(state, doc, working, options.catalog) : new Map<string, CombatGap[]>();
+  // 聚合损失归属会试扣直属数量，仅此路径需要可写编制副本。
+  const allocate = options.scope === "deployed" && state.lossLedger?.records.some(row => row.allocation === 'aggregate');
+  const working = allocate ? new Map(tree.nodes.map(node => [node.id, structuredClone(node)])) : index;
+  const unresolved = allocate ? attributeCombatLosses(state, doc, working, options.catalog) : new Map<string, CombatGap[]>();
   const contributions = nodes.filter(node => !options.visibleNodeIds || options.visibleNodeIds.has(node)).map(node => {
     const rating = directCombatContribution(working.get(node)!, definitions, {
       ...(options.catalog ? { catalog: options.catalog } : {}),

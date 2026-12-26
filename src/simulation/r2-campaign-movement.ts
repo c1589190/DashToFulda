@@ -1,5 +1,5 @@
 import { ensureDeploymentDocument, findDeploymentEntity } from "../deployment/deployments.js";
-import { moveDeployment } from "../deployment/state-ops.js";
+import { moveDeployments } from "../deployment/state-ops.js";
 import type { CampaignState } from "../model/campaign.js";
 import type { GeoPoint, SeatId } from "../model/types.js";
 import { canCommand, effectiveSeat } from "../formations/assignment.js";
@@ -195,6 +195,7 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
         (action.contactNotes ??= []).push({ second: cursor, reason: result.reason ?? "contact-fire-stopped" });
       }
     }
+    const arrivals: { id: string; location: GeoPoint; readinessAtSecond: number; laneId: string; arrived: boolean }[] = [];
     for (const [id, path] of paths) {
       if (path.fromSecond >= second) continue;
       const action = actions.get(id)!;
@@ -214,8 +215,7 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
         const delta = ended - path.fromSecond;
         const arrived = action.elapsed + delta === lane.durationSeconds;
         const to = arrived ? lane.to : r2PointAt(lanePath(lane, path.fromSecond - action.elapsed), ended);
-        state = moveDeployment(state, id, to, { readinessAtSecond: ended });
-        reassessLane(state, config.lanes, id, lane.id, arrived);
+        arrivals.push({ id, location: to, readinessAtSecond: ended, laneId: lane.id, arrived });
         movements.push({ actionId: action.id, deploymentId: id, from: path.from, to, fromSecond: path.fromSecond, toSecond: ended, laneId: lane.id });
         action.started ??= path.fromSecond;
         action.ended = ended;
@@ -223,6 +223,10 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
         if (arrived) { action.leg++; action.elapsed = 0; }
       }
       if (result.status !== "completed") action.stopped = result.reason ?? "movement-stopped";
+    }
+    if (arrivals.length) {
+      state = moveDeployments(state, arrivals);
+      for (const row of arrivals) reassessLane(state, config.lanes, row.id, row.laneId, row.arrived);
     }
     return travel.advance(state, cursor, second, (leg, from, to) => {
       const action = actions.get(leg.deploymentId);

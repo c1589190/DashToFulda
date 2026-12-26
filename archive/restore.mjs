@@ -1,0 +1,10 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createDecipheriv} from 'node:crypto';
+const [keyPath, output='fulda-H024.zip'] = process.argv.slice(2);
+if (!keyPath) throw Error('Usage: node archive/restore.mjs KEY_FILE [OUTPUT_ZIP]');
+const key = Buffer.from(readFileSync(keyPath,'utf8').trim(),'hex');
+const data = readFileSync(new URL('./fulda-H024.zip.enc',import.meta.url));
+const cipher = createDecipheriv('aes-256-gcm',key,data.subarray(0,12));
+cipher.setAuthTag(data.subarray(-16));
+const zip = Buffer.concat([cipher.update(data.subarray(12,-16)),cipher.final()]);
+writeFileSync(output,zip,{flag:'wx',mode:0o600});

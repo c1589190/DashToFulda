@@ -2,6 +2,8 @@
 /node_modules/
 /dist/
 /.runtime/
+/config/central-fronts.json
+/config/central-fronts-v2.json
 /saves/
 /logs/
 /coverage/

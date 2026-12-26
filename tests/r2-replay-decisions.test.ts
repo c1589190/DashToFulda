@@ -5,14 +5,15 @@ import { join } from "node:path";
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { listenMcpHttpServer } from '../src/mcp/http.js';
+import {campaignReplayDecisions} from '../src/simulation/r2-campaign-replay.js';
 import { R2_RETAINABLE } from '../src/simulation/r2-retention.js';
 import { loadPublishedChain, parseRoundHistory } from "../src/storage/campaign-store.js";
 import { forkFromOpening, upgradeEnv } from "./timeline-helpers.js";
 import { a, b } from "./r2-isolated-helpers.js";
 import { createR2CampaignSample, openR2Round, publishR2Recon, submitR2Order } from "./r2-campaign-helpers.js";
 
-function prepare(redWithdrawal = true) {
-  const env = createR2CampaignSample({ redWithdrawal });
+function prepare(redWithdrawal = true,groundFronts:boolean | {radius:number}=false) {
+  const env = createR2CampaignSample({ redWithdrawal,groundFronts });
   const { service, host, principals } = env;
   openR2Round(service, host, 16);
   for (const seat of env.seatIds) submitR2Order(service, principals[seat]!, seat, 16, "recon");
@@ -34,6 +35,32 @@ function prepare(redWithdrawal = true) {
   assert.equal(replay.review!.r2Engagements![0]!.dice.roll, event.dice.roll);
   return { ...env, original, event, replay };
 }
+
+for(const melee of [false,true]) test(`地面分面${melee?'白刃战':'旧规则'}忠实重推绑定原骰与批次；候选签署不修改原线`,()=>{
+  const {event,original,replay,restart,host,saveDir}=prepare(true,melee?{radius:18}:true);
+  assert.ok(event.fire.ground);
+  assert.equal(event.fire.ground.meleeLossMultiplier,melee?3:undefined);
+  const matcher=campaignReplayDecisions({nodeId:'source',history:original,draftWorkspace:saveDir,actorId:'gm',registeredAt:original.committedAt},undefined,original.frozenOrders);
+  const encounter={id:event.contest,contact:event.contact,scene:'plain' as const,intensity:{intent:'deliberate' as const},
+    a:event.participants!.find(p=>p.side==='a')!,b:event.participants!.find(p=>p.side==='b')!,fire:event.fire};
+  assert.throws(()=>matcher.lookup({...encounter,fire:{...event.fire,ground:{...event.fire.ground!,batch:'other'}}}),/R2_REPLAY_LINEAGE_AMBIGUOUS/);
+  assert.throws(()=>matcher.finish(),/R2_REPLAY_LINEAGE_AMBIGUOUS/);
+  assert.equal(matcher.lookup(encounter).inherited?.record.digest,event.dice.digest);
+  assert.throws(()=>matcher.lookup(encounter),/R2_REPLAY_LINEAGE_AMBIGUOUS/);
+  const pending=replay.pendingItems[0]!;
+  assert.equal(pending.kind,'signature_required');
+  const signed=restart().resumeTimelineReplay(host,{operationId:'approve-front',replayId:replay.replayId,expectedVersion:replay.version,
+    resolution:{action:'sign',trialId:pending.trialId,resultDigest:pending.resultDigest}});
+  const branch=parseRoundHistory(saveDir,signed.steps[0]!.historyPath!);
+  const adopted=branch.r2!.engagements[0]!;
+  assert.equal(adopted.fire.ground?.batch,event.fire.ground.batch);
+  assert.equal(adopted.fire.ground?.meleeLossMultiplier,event.fire.ground.meleeLossMultiplier);
+  assert.deepEqual(adopted.lossInputs,event.lossInputs);
+  assert.equal(adopted.dice.origin?.diceDigest,event.dice.digest);
+  assert.equal(adopted.dice.roll,event.dice.roll);
+  assert.deepEqual(branch.stateAfter.r2GroundContacts?.map(p=>p.contest),[event.contest]);
+  assert.equal(loadPublishedChain(saveDir).rounds[0]!.history.digest,original.digest);
+});
 
 test("GM 在待审分支逐场改判：外骰、无骰、重启重试、来源隔离与互斥", () => {
   const { restart, host, original, event, replay, saveDir } = prepare();

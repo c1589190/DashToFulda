@@ -21,6 +21,8 @@ const sourceSchema = z.object({
   exchange: z.array(z.tuple([dimension, dimension, integer(1, 30)])).max(4).default([]),
   commit: integer(1, 100).optional(),
   reserve: integer(0, 99).optional(),
+  frontWeights: z.strictObject({north:integer(0,100).optional(),south:integer(0,100).optional(),
+    east:integer(0,100).optional(),west:integer(0,100).optional()}).optional(),
   cost: z.object({ supply: integer(1, 100).optional(), organization: integer(1, 100).optional(),
     actionMinutes: integer(1, 1440).optional() }).strict().optional(),
   limit: z.object({ actionMinutes: integer(1, 1440) }).strict().optional(),
@@ -94,6 +96,7 @@ export function compileTactic(value: unknown, rules: TacticCompilerRules) {
     exchange: card.exchange.map(([source, target, percent]) => ({ source, target, ratio: percent / 100 }))
       .sort((a, b) => (a.source < b.source ? -1 : a.source > b.source ? 1 : a.target < b.target ? -1 : a.target > b.target ? 1 : 0)),
     commit: commit / 100, reserve: reserve / 100, when: card.when,
+    ...(card.frontWeights ? {frontWeights:card.frontWeights} : {}),
     ...(card.cost ? { cost: card.cost } : {}), ...(card.limit ? { limit: card.limit } : {}),
     ...(card.focus ? { focus: card.focus } : {}), ...(card.fallback ? { fallback: card.fallback } : {}),
   };

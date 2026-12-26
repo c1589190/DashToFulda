@@ -203,6 +203,7 @@ test('Chromium 候选分支续推：手动、自动、签署回写 H+24，正式
   await b.viewport(420,770);
   await b.evaluate(`q('#dice-auto').click()`);
   await b.waitFor(`q('#dice-publish')`,12000);
+  assert.equal(await b.evaluate(`!q('#timeline-pending') && !q('#tl-pending') && !q('#dice-roll') && !document.title.includes('待掷骰')`),true);
   assert.equal(live.diceStatus(host,20).results[1]!.mode,'auto');
   await b.evaluate(`window.confirm=()=>true;q('#dice-publish').click()`);
   await b.waitFor(`document.querySelector('#current-time')?.textContent==='H+24'`,18000);

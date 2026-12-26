@@ -1,0 +1,242 @@
+import { deploymentStrength } from '../deployment/strength.js';
+import { canCommand } from '../formations/assignment.js';
+import type { CampaignState } from '../model/campaign.js';
+import type { FrozenOrders } from '../orders/types.js';
+import type { EquipmentCatalog } from '../formations/equipment.js';
+import { advanceReadiness } from '../readiness/advance.js';
+import { ReadinessError } from '../readiness/model.js';
+import type { ReadinessRules } from '../readiness/rules.js';
+import { digestOf } from '../storage/digest.js';
+import { campaignContactEvidence, checkCampaignContact } from './r2-campaign-contact.js';
+import type { Action } from './r2-campaign-movement.js';
+import type { R2CampaignRules } from './r2-campaign-rules.js';
+import type { R2TrajectorySegment } from './r2-contacts.js';
+import { groundScan } from './r2-ground-scan.js';
+import { localContact, weightedGroundDistance, groundDistance } from './r2-distance.js';
+import { assignGroundGroups, type GroundGroup } from './r2-ground-allocation.js';
+import type { GroundDisk, GroundFace } from './r2-ground-fronts.js';
+import type { FrontParty, openR2Fronts } from './r2-open-fronts.js';
+
+interface GroundLedger {
+  deploymentId:string; nodeIds:string[]; people:number; equipment:Record<string,number>;
+  supply:import('../readiness/model.js').SupplyStock; location:import('../model/types.js').GeoPoint;
+  actionId:string; seat:string; candidateId:string; version?:number; tacticDigest?:string; lanes:string[];
+}
+export interface GroundLock {
+  face:GroundFace; batch:string; groups:GroundGroup[]; meeting:boolean; latitude:number;
+  meleeLossMultiplier?:number;
+  matchups:{deploymentId:string; opponents:string[]; distance:NonNullable<ReturnType<typeof groundDistance>>}[];
+  distance:NonNullable<ReturnType<typeof groundDistance>>;
+  sources:{deploymentId:string;source:string;node:string;implicit:boolean;support:boolean}[];
+}
+export interface GroundContext {
+  catalog?:EquipmentCatalog;
+  card:(action:Action)=>import('../tactics/compiler.js').CompiledTactic['instructions'];
+  capable:(state:CampaignState,id:string)=>boolean;
+}
+const pairId=(red:string,blue:string)=>JSON.stringify([red,blue]);
+function ruling(code:string):never { throw new ReadinessError('NEEDS_RULING',code); }
+export function groundScheduler(config:R2CampaignRules, rules:ReadinessRules, frozen:FrozenOrders, context:GroundContext,
+  actions:Map<string,Action>, fronts:ReturnType<typeof openR2Fronts>, closing:number) {
+  const settings=config.groundFronts!;
+  const used=new Set<string>(), origins=new Map<string,string>();
+  const records:{second:number;latitude:number;faces:GroundFace[];groups:GroundGroup[];contests:string[];disks:ReturnType<typeof groundScan>['disks'];
+    reserves:string[]; ledger:GroundLedger[]; notes:Record<string,string>;batch?:string}[]=[];
+  function schedule(state:CampaignState, paths:Map<string,R2TrajectorySegment>, second:number, until:number,
+    actor:(id:string,at:number)=>Action|undefined, moving:ReadonlyMap<string,R2TrajectorySegment>) {
+    const units=state.deployments!.entities;
+    const scan=groundScan(units,moving,second,until,settings);
+    retainGroundContacts(state,scan.pairs);
+    const settled=new Set(state.r2GroundContacts?.map(p=>pairId(p.red,p.blue)));
+    const active=new Map<string,Action>();
+    const entity=(id:string)=>units.find(u=>u.id===id)!;
+    const key=(red:string,blue:string)=>pairId(origins.get(red)??red,origins.get(blue)??blue);
+    const present=new Set(scan.pairs.map(p=>key(p.red,p.blue)));
+    for(const old of used) if(!present.has(old)) used.delete(old);
+    const notes:Record<string,string>={};
+    const eligible=scan.pairs.flatMap(p=>{
+      const skip=(reason:string):never[]=>{notes[pairId(p.red,p.blue)]=reason;return [];};
+      if(p.grazing) return skip('GRAZING');
+      if(settled.has(pairId(p.red,p.blue))) return skip('ALREADY_SETTLED');
+      if(used.has(key(p.red,p.blue)) || fronts.held(p.red) || fronts.held(p.blue)) return skip('ALREADY_BOOKED');
+      const red=actor(p.red,second),blue=actor(p.blue,second);
+      if(!red || !blue || !state.units[p.red]?.personnel || !state.units[p.blue]?.personnel) return skip('UNAVAILABLE');
+      const observe=(a:Action,b:Action,local:boolean)=>{
+        if(a.authorization!=='active' || ['withdraw','screen'].includes(a.type)) return;
+        const target=entity(b.deploymentId);
+        if(local) return localContact(key(p.red,p.blue),target.formationNodeId,second);
+        const report=campaignContactEvidence(state,a,target.formationNodeId,second,target.location);
+        const deploy=paths.has(a.deploymentId)||paths.has(b.deploymentId)?config.deploymentSeconds:0;
+        if(!report || !deploy) return report;
+        return campaignContactEvidence(state,a,target.formationNodeId,second+deploy,target.location)?.basisRef===report.basisRef ? report : undefined;
+      };
+      const r=observe(red,blue,p.redSees),b=observe(blue,red,p.blueSees);
+      const evidence=r??b;
+      if(!evidence) return skip(red.authorization==='active'||blue.authorization==='active'?'NO_IDENTIFICATION':'NO_INITIATOR');
+      if(!context.capable(state,p.red) || !context.capable(state,p.blue)) return skip('NO_GROUND_POWER');
+      const [first,other]=r?[red,blue]:[blue,red];
+      const check={second,encounter:true,mode:'direct' as const,durationSeconds:Math.min(config.engagementSeconds,red.until-second,blue.until-second)};
+      if(!checkCampaignContact(state,rules,first,{...check,observation:evidence,resourceRef:first.deploymentId}).direct ||
+        !checkCampaignContact(state,rules,other,{...check,underAttack:true,resourceRef:other.deploymentId,
+          observation:{...evidence,targetRef:first.deploymentId}}).direct) return skip('NOT_READY');
+      if(actions.get(red.deploymentId)!==red || actions.get(blue.deploymentId)!==blue) return ruling('GROUND_TRAVEL_CONFLICT');
+      active.set(p.red,red);active.set(p.blue,blue);
+      return [{...p,attack:r?'red' as const:'blue' as const,meeting:!!r&&!!b,basis:evidence.basisRef}];
+    });
+    for(const p of eligible) if(!scan.faces.some(f=>f.pairs.some(q=>q.red===p.red && q.blue===p.blue))) {
+      // 内含圆可能双方都不贡献并集外弧。只在同一对覆盖群内唯一归面，不能靠遍历顺序猜。
+      const connected=(id:string)=>scan.groups.find(g=>g.includes(id))!;
+      const red=connected(p.red), blue=connected(p.blue);
+      const related=scan.faces.filter(f=>f.pairs.some(q=>red.includes(q.red) && blue.includes(q.blue)));
+      const touching=related.filter(f=>Object.hasOwn(f.contact,p.red)||Object.hasOwn(f.contact,p.blue));
+      const candidates=touching.length ? touching : related;
+      if(candidates.length!==1) return ruling('GROUND_INTERIOR_AMBIGUOUS');
+      const face=candidates[0]!;
+      face.pairs.push({red:p.red,blue:p.blue,length:0});
+      face.contact[p.red]??=0; face.contact[p.blue]??=0;
+    }
+    scan.reserves=scan.reserves.filter(id=>!scan.faces.some(face=>Object.hasOwn(face.contact,id)));
+    const plans=scan.faces.flatMap(face=>{
+      const pairs=eligible.filter(p=>face.pairs.some(q=>q.red===p.red && q.blue===p.blue));
+      if(!pairs.length) return [];
+      const ids=[...new Set(pairs.flatMap(p=>[p.red,p.blue]))].sort();
+      const from=second+(ids.some(id=>paths.has(id))?config.deploymentSeconds:0);
+      const to=Math.min(closing,from+Math.min(900,config.engagementSeconds),...ids.map(id=>active.get(id)!.until));
+      if(from>=to) { notes[face.id]='NO_DEPLOYMENT_WINDOW';return []; }
+      return [{face,pairs,ids,from,to}];
+    });
+    const groups:GroundGroup[]=[], contests:string[]=[];
+    const ledger:GroundLedger[]=[];
+    const record:typeof records[number]={second,latitude:settings.latitude,faces:scan.faces,disks:scan.disks,groups,contests,reserves:scan.reserves,notes,ledger};
+    if(scan.faces.length && (plans.length || records.at(-1)?.second!==second)) records.push(record);
+    if(!plans.length) return {state,boundary:scan.boundary,booked:false};
+    const sources=[...new Set(plans.flatMap(p=>p.ids))].sort();
+    for(const id of sources) {
+      const action=active.get(id)!;
+      const unit=state.deployments!.entities.find(e=>e.id===id)!;
+      const before=unit.readiness!;
+      if(before.settledSecond<second) unit.readiness=advanceReadiness(before,rules,{id:`wait:${digestOf([id,second])}`,
+        fromSecond:before.settledSecond,toSecond:second,activity:'hold'}).state;
+      const card=context.card(action);
+      const center=scan.disks.find(d=>d.id===id)!;
+      const targets=plans.filter(p=>p.ids.includes(id)).map(({face})=>{
+        const dx=face.point.x-center.x,dy=face.point.y-center.y;
+        const direction=Math.abs(dx)>=Math.abs(dy) ? (dx>=0?'east':'west') : (dy>=0?'north':'south');
+        return {id:face.id,length:face.contact[id]!,weight:card.frontWeights?.[direction]??1};
+      });
+      const lane=action.lanes[action.elapsed ? action.leg : action.leg-1];
+      const allocation=assignGroundGroups(state,id,targets,card.commit,second,config,context.catalog,card.priority,
+        lane && {id:lane.id,arrived:!action.elapsed});
+      state=allocation.state;groups.push(...allocation.groups);
+      for(const group of allocation.groups) for(const child of group.deploymentIds) if(child!==id) {
+        const node=state.deployments!.entities.find(e=>e.id===child)!.formationNodeId;
+        if(!action.implicit && !canCommand(state.formations,state.commandAssignments,action.seat,node)) return ruling('GROUND_DETACHMENT_AUTHORITY');
+        origins.set(child,id);
+        actions.set(child,{...action,deploymentId:child,encounters:[],contactNotes:[]});
+      }
+      if(allocation.groups.some(g=>g.deploymentIds.some(child=>child!==id))) action.stopped='ground-reserve';
+    }
+    for(const id of new Set([...sources,...groups.flatMap(g=>g.deploymentIds)])) {
+      const action=actions.get(id)!, unit=state.deployments!.entities.find(e=>e.id===id)!;
+      const strength=deploymentStrength(state,id,{catalog:context.catalog});
+      ledger.push({deploymentId:id,nodeIds:[...strength.includedNodeIds].sort(),people:strength.personnel.knownValue,
+        equipment:Object.fromEntries(Object.entries(strength.equipment).map(([k,v])=>[k,v.knownValue])),
+        supply:structuredClone(unit.readiness!.supply),location:{...unit.location},actionId:action.id,seat:action.seat,
+        candidateId:action.candidateId,version:action.candidateVersion,tacticDigest:action.tacticDigest,lanes:action.lanes.map(l=>l.id)});
+    }
+    const batch=digestOf([settings.version,frozen.turn,second,groups,ledger,plans.map(p=>[p.face.id,p.from,p.to])]);
+    record.batch=batch;
+    const support=new Set<string>();
+    const exclusive=new Set<string>();
+    for(const {face,pairs,from,to} of plans) {
+      for(const p of pairs) used.add(key(p.red,p.blue));
+      const assigned=groups.filter(g=>g.face===face.id && g.deploymentIds.length);
+      const actual=pairs.filter(p=>[p.red,p.blue].every(id=>assigned.some(g=>g.source===id)));
+      const roster=assigned.filter(g=>actual.some(p=>p.red===g.source || p.blue===g.source));
+      const lead=actual[0];
+      if(!lead) { notes[face.id]='NO_OPPOSITION';continue; }
+      notes[face.id]='CONTEST';
+      const meeting=actual.some(p=>p.meeting || p.attack!==lead.attack);
+      const sources=roster.flatMap(g=>g.deploymentIds.map(deploymentId=>{
+        const action=actions.get(deploymentId)!;
+        const ref=JSON.stringify([action.seat,action.id]);
+        const first=!support.has(ref);support.add(ref);
+        return {deploymentId,source:g.source,node:g.node,implicit:!!action.implicit,support:first};
+      }));
+      const matchups=sources.map(({source,deploymentId})=>{
+        const rows=actual.filter(p=>p.red===source || p.blue===source).map(p=>{
+          const enemy=roster.find(g=>g.source===(p.red===source?p.blue:p.red))!;
+          return {distance:p.receipt,weight:enemy.people,enemy};
+        });
+        return {deploymentId,opponents:rows.flatMap(r=>r.enemy.deploymentIds),distance:weightedGroundDistance(rows)};
+      });
+      const lock:GroundLock={batch,face,groups:roster,sources,meeting,latitude:settings.latitude,matchups,distance:lead.receipt};
+      if(settings.version==='ground-fronts-v2' && face.contained) lock.meleeLossMultiplier=settings.meleeLossMultiplier;
+      const basisRef=digestOf([batch,face.id,actual.map(p=>p.basis)]);
+      const id=`r2-${digestOf([batch,face.id,sources.map(s=>[s.source,s.deploymentId,actions.get(s.deploymentId)!.id])]).slice(0,24)}`;
+      // 首位必须是同一条有效接触对的两端；两边各取最小 ID 可能把互不接触者列为主力。
+      const parties=(side:'red'|'blue')=>sources.filter(s=>entity(s.source).side===side)
+        .sort((x,y)=>Number(y.source===lead[side])-Number(x.source===lead[side])).map(({deploymentId}):FrontParty=>{
+        const action=actions.get(deploymentId)!;
+        return {deploymentId,actionId:action.id,seat:action.seat,arrivedSecond:second,readySecond:from,untilSecond:action.until,
+          observedSecond:second,basisRef,priority:action.priority??0,evidence:{observedFireFraction:1}};
+      });
+      const a=parties(lead.attack),b=parties(lead.attack==='red'?'blue':'red');
+      const objectives=config.objectives.flatMap(goal=>{
+        const claimants=(['a','b'] as const).filter(side=>(side==='a'?a:b).some(p=>actions.get(p.deploymentId)?.objectives?.includes(goal.id)));
+        if(!claimants.length) return [];
+        if(exclusive.has(goal.id)) return ruling('GROUND_OBJECTIVE_CONFLICT');
+        exclusive.add(goal.id);
+        return [{...goal,claimants}];
+      });
+      fronts.start({id,contact:{fromSecond:from,toSecond:to},scene:config.scene,intensity:{intent:'deliberate'},objectives,
+        fire:{basisRef,knownSecond:second,series:id,ground:lock},a:a[0]!,b:b[0]!},a[0]!,b[0]!);
+      for(const row of a.slice(1)) fronts.attach(id,'a',row);
+      for(const row of b.slice(1)) fronts.attach(id,'b',row);
+      contests.push(id);
+    }
+    for(const group of groups) for(const id of group.deploymentIds) {
+      if(id!==group.source && !fronts.held(id)) actions.get(id)!.stopped='ground-reserve';
+    }
+    return {state,boundary:scan.boundary,booked:!!contests.length || groups.some(g=>g.deploymentIds.some(id=>id!==g.source))};
+  }
+  function finish(state:CampaignState) {
+    if(state.r2GroundContacts) retainGroundContacts(state,groundScan(state.deployments!.entities,new Map(),closing,closing+1,settings).pairs);
+  }
+  return {schedule,records,finish};
+}
+
+function retainGroundContacts(state:CampaignState,pairs:{red:string;blue:string}[]) {
+  if(!state.r2GroundContacts) return;
+  const present=new Set(pairs.map(p=>pairId(p.red,p.blue)));
+  const retained=state.r2GroundContacts.filter(p=>present.has(pairId(p.red,p.blue)));
+  if(retained.length) state.r2GroundContacts=retained;
+  else delete state.r2GroundContacts;
+}
+
+/** 正面容量与战术回退可能只让部分编组上场。仅按实际对位份额计距离、核销和接战记忆。 */
+export function exposedGroundMatchups(lock:GroundLock, disks:GroundDisk[], shares:Map<string,number>) {
+  const byId=new Map(disks.map(d=>[d.id,d]));
+  const origins=new Map(lock.sources.map(s=>[s.deploymentId,byId.get(s.source)!]));
+  return lock.matchups.flatMap(({deploymentId,opponents})=>{
+    if(!shares.has(deploymentId)) return [];
+    const active=opponents.filter(id=>shares.has(id));
+    if(!active.length) return [];
+    const a=origins.get(deploymentId)!;
+    const rows=active.map(id=>{
+      const b=origins.get(id)!;
+      const d=Math.hypot(a.x-b.x,a.y-b.y), limit=a.radius+b.radius;
+      const distance=groundDistance(a.radius,b.radius,Math.abs(d-limit)<=1e-8 ? limit : d,lock.distance.model);
+      if(!distance) return ruling('GROUND_SOURCE_MISMATCH');
+      return {distance,weight:shares.get(id)!};
+    });
+    return [{deploymentId,opponents:active,distance:weightedGroundDistance(rows)}];
+  });
+}
+
+export function settleGroundContact(state:CampaignState,lock:GroundLock,contest:string,diceDigest:string,settledSecond:number) {
+  const red=new Set(state.deployments!.entities.filter(e=>e.side==='red').map(e=>e.id));
+  for(const m of lock.matchups) if(red.has(m.deploymentId)) for(const blue of m.opponents) {
+    (state.r2GroundContacts??=[]).push({red:m.deploymentId,blue,openingHour:state.hour,contest,face:lock.face.id,batch:lock.batch,diceDigest,settledSecond});
+  }
+}

@@ -1,6 +1,7 @@
 import { installIntel } from './intel.js';
 import { seatName, sideName } from './intel-detail.js';
 import { battleMap, eventsFor, battleCount } from './battle-map.js';
+import { frontView } from './battle-front.js';
 const branch = new URLSearchParams(location.search).get('branch');
 import { battleUnits } from "./battles.js";
 import { workspace } from "./workspace.js";
@@ -37,6 +38,7 @@ let map, battleLayer, intel,
   node,
   selected,
   battleSite,
+  beforeBattle,
   zoom = 1,
   offsetX = 0,
   offsetY = 0;
@@ -93,6 +95,24 @@ function center(item) {
   const [x, y] = map.xy(item.location);
   offsetX = (fullWidth / 2 - x) * ratio * zoom;
   offsetY = (fullHeight / 2 - y) * ratio * zoom;
+  fit();
+}
+function locateBattle(event, detail=false) {
+  beforeBattle ??= { zoom, offsetX, offsetY };
+  battleSite = event.site && { site:event.site, units:battleUnits(node,event) };
+  const front=event.review?.front;
+  if (front?.disks.length) {
+    const view=frontView(front,stage,event.desk ?? el('battle-map'),map,detail && event.site);
+    zoom=view.zoom;offsetX=view.x;offsetY=view.y;
+    fit();
+  } else if (event.site) center({location:event.site});
+  else redraw();
+}
+function clearBattle() {
+  if (!beforeBattle) return;
+  ({zoom,offsetX,offsetY}=beforeBattle);
+  beforeBattle=undefined;
+  battleSite=null;
   fit();
 }
 function focusOn(item, move) {
@@ -173,6 +193,10 @@ function render(index) {
   previewState = null;
   if (battleSite) el("terrain-query").textContent = "点选地图查看高程与坡度";
   battleSite = null;
+  if(beforeBattle) {
+    ({zoom,offsetX,offsetY}=beforeBattle);
+    beforeBattle=undefined;
+  }
   node = projection.nodes[index];
   battleLayer.update(node);
   intel.changeNode(node.kind === 'recon');
@@ -198,7 +222,7 @@ function render(index) {
     ? `第 ${projection.nodes.slice(0, index + 1).filter(n => n.kind === 'commit').length} 轮${branch?'分支结果':'已发布'} · H+${node.trace.from} → ${node.label}`
     : node.kind === 'recon' ? '侦察已发布 · 查看敌情、报告与侦察覆盖' : node.kind === 'correction' ? '同刻更正 · 时钟未推进' : index ? '阶段记录不完整' : '战役开局';
   el("selected-time").textContent = node.label;
-  [...el("timeline").children].forEach((button, i) => {
+  el('timeline').querySelectorAll('button[data-hour]').forEach((button, i) => {
     button.classList.toggle("active", i === index);
     if (i === index) button.scrollIntoView({ inline: 'nearest', block: 'nearest' });
     button.setAttribute("aria-current", i === index ? "step" : "false");
@@ -284,6 +308,11 @@ function controls() {
     focusOn,
     projection.nodes,
     (battle) => {
+      if (battle.review?.front) {
+        el('journal').querySelector('.heading button').click();
+        battleLayer.show(battle);
+        return;
+      }
       focusOn(null);
       if (!layers.units) el("units").click();
       showPanel();
@@ -402,7 +431,10 @@ function controls() {
   canvas.onpointermove = (e) => {
     if (!drag) {
       const rect = canvas.getBoundingClientRect();
-      highlight(map.hit(e.clientX - rect.left, e.clientY - rect.top)?.[0]);
+      const x=e.clientX-rect.left, y=e.clientY-rect.top;
+      const marker=battleLayer.marker(x,y);
+      highlight(marker ? {id:`battle:${marker.x}:${marker.y}`, name:marker.items.length>1 ? `查看 ${marker.items.length} 条接战记录` :
+        marker.items[0].contact ? '查看未交火接触面' : '查看战斗详情'} : map.hit(x,y)?.[0]);
       return;
     }
     const dx = e.clientX - drag[0],
@@ -424,6 +456,11 @@ function controls() {
       y = e.clientY - r.y;
     if (battleLayer.hit(x, y)) return;
     const items = map.hit(x, y);
+    if (battleLayer.focus?.review?.front) {
+      battleLayer.selectSource(items?.[0]?.id);
+      redraw();
+      return;
+    }
     if (items?.length && !items[0].status && canvas.dataset.detail==='side' && !battleSite) {
       changeZoom(2.25/zoom, x-r.width/2, y-r.height/2);
     } else if (items?.length > 1) {
@@ -432,7 +469,11 @@ function controls() {
     } else focusOn(items?.[0]);
     void inspectTerrain(el('terrain-query'), map, projection.terrain.grid, x, y);
   };
-  new ResizeObserver(fit).observe(stage);
+  new ResizeObserver(()=>{
+    const event=battleLayer.focus;
+    if(event?.review?.front) locateBattle(event);
+    else fit();
+  }).observe(stage);
   fit();
 }
 async function get(path) {
@@ -473,10 +514,7 @@ async function init() {
     const chip=make('span',label); chip.style.backgroundColor=color;chip.style.color=ink;legend.append(chip);
   }
   stage.append(legend);
-  battleLayer = battleMap(stage, event => {
-    battleSite = { site: event.site, units: battleUnits(node, event) };
-    center({ location: event.site });
-  });
+  battleLayer = battleMap(stage, locateBattle, clearBattle, unit=>windows.inspect(unit));
   const recons = data.nodes.flatMap((n,index) => n.kind === 'recon' ? [{ hour:n.hour, opening:n.openingHour,
     commit:data.nodes[index+1].nodeId, closing:data.nodes[index+1].hour, open:()=>render(index) }] : []);
   if (recons.length) {
@@ -563,9 +601,17 @@ async function init() {
   el("current-time").textContent = data.currentLabel;
   if (data.timelineDesk && !branch) {
     const {installDice}=await import('/dice.js');
-    installDice(event=>{
+    installDice((event,desk,detail)=>{
+      if(!event?.map) battleLayer.preview(null);
       if (!event) {battleSite=null;fit();return;}
       if (node!==projection.nodes.at(-1)) render(projection.nodes.length-1);
+      if (event.map) {
+        showPanel();
+        const preview={desk,site:event.map.site,review:{front:event.map.front,forces:event.forces}};
+        battleLayer.preview(preview);
+        locateBattle(preview,detail);
+        return;
+      }
       const units=event.forces.map(f=>{
         const u=node.state.units.find(row=>row.id===f.id);
         return u && {...u,location:f.position};
@@ -574,7 +620,7 @@ async function init() {
       const site={lon:midpoint('lon'),lat:midpoint('lat')};
       battleSite={site,units};
       center({location:site});
-    });
+    },id=>projection.nodes.at(-1).state.units.find(u=>u.id===id && !u.hidden && u.visible!==false)?.name);
   }
   el("loading").hidden = true;
 }

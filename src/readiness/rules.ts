@@ -70,7 +70,10 @@ export function validateReadinessBalance(state: OperationalReadiness): void {
   assertReadinessSecond(state?.settledSecond);
   if (state.schemaVersion !== 1 || !/^[a-f0-9]{64}$/.test(state.rulesDigest) ||
       !Number.isFinite(state.organization) || state.organization < 0 || state.organization > 100 ||
-      !supplyStockSchema.safeParse(state.supply).success) {
+      !supplyStockSchema.safeParse(state.supply).success || (state.flowShares!==undefined &&
+        (!state.flowShares || typeof state.flowShares!=='object' || Array.isArray(state.flowShares) ||
+          Object.entries(state.flowShares).some(([item,share])=>!['reserve','fuel','ammunition','general'].includes(item) ||
+            !Number.isFinite(share) || share<0 || share>1+1e-9)))) {
     throw new ReadinessError("INVALID_READINESS", "部署组织度、规则摘要或库存不合法");
   }
 }

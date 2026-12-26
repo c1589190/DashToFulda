@@ -48,6 +48,12 @@ export function splitDeploymentReadiness(source: OperationalReadiness, capacity:
     if (!Number.isFinite(requested) || requested < 0 || requested > original.capacity) {
       throw new ReadinessError("NEEDS_RULING", "分遣携行容量无依据或超过母部署可划拨容量");
     }
+    if (source.flowShares) {
+      const share = source.flowShares[row.item] ?? 1;
+      const allocated = original.capacity ? share * requested / original.capacity : 0;
+      (child.flowShares ??= {})[row.item] = allocated;
+      parent.flowShares![row.item] = share - allocated;
+    }
     const retainedCapacity = original.capacity - requested;
     const proportional = original.capacity === 0 ? 0 : original.balance * (requested / original.capacity);
     const balance = Math.max(original.balance - retainedCapacity, Math.min(requested, original.balance, proportional));
@@ -77,6 +83,11 @@ export function mergeDeploymentReadiness(parent: OperationalReadiness, child: Op
   const result = structuredClone(parent);
   const incoming = supplyAccounts(child);
   for (const [index, row] of supplyAccounts(result).entries()) {
+    if (parent.flowShares || child.flowShares) {
+      const combined = (parent.flowShares?.[row.item] ?? 1) + (child.flowShares?.[row.item] ?? 1);
+      if (combined > 1+1e-9) throw new ReadinessError('NEEDS_RULING','FLOW_SOURCE_CONFLICT');
+      (result.flowShares ??= {})[row.item] = Math.min(1,combined);
+    }
     row.stock.balance += incoming[index]!.stock.balance;
     row.stock.capacity += incoming[index]!.stock.capacity;
   }

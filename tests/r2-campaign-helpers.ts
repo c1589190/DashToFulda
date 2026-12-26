@@ -21,7 +21,7 @@ import { allNoneReconReferee, RECON_RULES, TOKENS } from "./runtime-helpers.js";
 import { buildTimelineRounds, openTimelineRuntime } from "./timeline-helpers.js";
 
 export const playerSeats = ["blue:fulda", "red:fulda"] as const;
-export function createR2CampaignSample(options: { redWithdrawal?: boolean; fuldaH0?: boolean } = {}) {
+export function createR2CampaignSample(options: { redWithdrawal?: boolean; fuldaH0?: boolean; groundFronts?:boolean | {radius:number;meleeLossMultiplier?:number} } = {}) {
   // 保留原有规则算例的公里距离；工作台演练从富尔达附近开局。
   const routePoint = (lon: number) => options.fuldaH0
     ? { lon: 9.64 + (lon - 10) / Math.cos(50.56 * Math.PI / 180), lat: 50.56 }
@@ -43,8 +43,13 @@ export function createR2CampaignSample(options: { redWithdrawal?: boolean; fulda
   const openingRoutes = Object.fromEntries(opening.deployments!.entities.map(row => [row.id, {
     nodeId: "depot", normalCapacity: 2, graph: lanes.find(lane => lane.access.side === row.side)!.access.graph,
   }]));
+  const radii:Record<string,{km:number;source:string}>={};
+  if(typeof options.groundFronts==='object') radii[a]={km:options.groundFronts.radius,source:'estimate'};
   const lockedRules = { readiness, dynamicGround, tactics: fixture("tactics-r2"),
     r2Campaign: { schemaVersion: 1, enabled: true, scene: "plain", engagementSeconds: 120, deploymentSeconds: 20, pointsPerEffectiveSortie: 1, lanes, openingRoutes,
+      ...(options.groundFronts ? {groundFronts:{latitude:0,minimumKm:5,discoveryKm:20,pointWeightKm:0.1,maxLengthKm:2*Math.PI*30,
+        radii,...(options.groundFronts===true ? {version:'ground-fronts-v1'} : {version:'ground-fronts-v2',
+          meleeLossMultiplier:options.groundFronts.meleeLossMultiplier??3})}}:{}),
       objectives: [{ id: "blue-goal", point: routePoint(10.06) }] } };
   opening.combatRules = writeCombatManifest(saveDir, { version: "R2", schemaVersion: 1, synthetic: true, components: components(opening), rules: lockedRules });
   for (const unit of opening.deployments!.entities) if (unit.id === a || unit.id === b) unit.location = location[unit.side];

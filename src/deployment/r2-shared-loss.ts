@@ -23,6 +23,17 @@ function invalid(): never { throw new ReadinessError("NEEDS_RULING", "战损池�
 const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
 const validCount = (value: number) => Number.isSafeInteger(value) && value >= 0;
 
+/** 白刃战只放大本窗的规则预算，既有余量不翻倍。多个直属来源的余量合计可能已足一整份。 */
+export function meleeLossAmount(state:CampaignState, pool:R2SharedLossPool, multiplier:number, catalog?:EquipmentCatalog) {
+  const item=pool.equipmentId===undefined ? 'personnel' : `equipment:${canonicalEquipmentKey(catalog,pool.equipmentId)}`;
+  let exposed=0, carried=0;
+  for(const source of pool.sources) {
+    exposed+=source.exposedCount;
+    carried+=state.lossLedger?.r2Remainders?.[digestOf([source.nodeId,item])]?.remainderUnits ?? 0;
+  }
+  return Math.min(exposed-Math.floor(carried/R2_LOSS_PRECISION),pool.amount*multiplier);
+}
+
 /** 聚合同部署、同类型预算，先兑现整数再把小数归回稳定的直属来源。所有更新只发生在试算副本。 */
 export function applyR2SharedLossBatch(opening: CampaignState, input: {
   atSecond: number; eventId: string; pools: readonly R2SharedLossPool[];

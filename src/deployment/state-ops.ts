@@ -45,6 +45,7 @@ export interface DeployNodeOptions {
   catalog?: EquipmentCatalog;
   validateConsistency?: boolean;
   readinessAtSecond?: number;
+  reattachmentBasis?: string;
 }
 
 function assertReforgerDeployGate(state: DeploymentStateView & { hour?: number }, nodeId: string): void {
@@ -208,6 +209,15 @@ export function reattachFormation<T extends DeploymentStateView & { formations: 
       entities: doc.entities.filter((item) => item.id !== entity.id),
     };
     const parent = effectiveDeploymentForNode(state.formations, nextDoc, entity.formationNodeId)?.deployment;
+    if (entity.metadata?.groundGroup) {
+      const {r2PendingWithdrawals:pending,r2GroundContacts:contacts}=state as Pick<import('../model/campaign.js').CampaignState,'r2PendingWithdrawals'|'r2GroundContacts'>;
+      if(contacts?.some(p=>p.red===entity.id || p.blue===entity.id)) throw new ReadinessError('NEEDS_RULING','GROUND_REATTACHMENT_CONFLICT');
+      if (!parent || !options.reattachmentBasis?.trim() || entity.metadata.groundSource!==parent.id ||
+          parent.location.lon!==entity.location.lon || parent.location.lat!==entity.location.lat ||
+          pending?.some(task=>task.deploymentId===entity.id || task.deploymentId===parent.id)) {
+        throw new ReadinessError('NEEDS_RULING','GROUND_REATTACHMENT_CONFLICT');
+      }
+    }
     if (entity.readiness || parent?.readiness) {
       if (!entity.readiness || !parent?.readiness) throw new ReadinessError("NEEDS_RULING", "归建双方须有明确的部署战备余额");
       const parentPeople = deploymentStrength(state, parent.id, options).personnel;

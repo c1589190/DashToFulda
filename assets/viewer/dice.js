@@ -1,3 +1,4 @@
+import { frontLegend } from './battle-front.js';
 const names=['攻方大胜','攻方小胜','僵持','守方小胜','守方大胜'];
 const outcomes=['a-decisive','a-limited','draw','b-limited','b-decisive'];
 const tactics={balanced:'均衡',preserve:'保全','hold-position':'坚守','fire-cover':'火力掩护','anti-armor-ambush':'反装甲伏击','armor-first':'装甲优先','infantry-first':'步兵优先',breakthrough:'突破',custom:'自定义'};
@@ -14,6 +15,11 @@ async function request(input){
 }
 function scene(root,event){
   const d=event.distance;
+  if(event.front) {
+    const front=event.map?.front;
+    const kind=front?.meleeLossMultiplier!==undefined ? `白刃战 · 双方战损预算 ×${front.meleeLossMultiplier}` : front?.lines?'中点线':'接触边';
+    add(root,'p',`战斗面 ${event.front.segment+1}/${event.front.segments} · ${kind} · ${event.front.length.toFixed(3)} km · 同批投入已锁定`,'d-time');
+  }
   const terrain={plain:'平原',forest:'森林',river:'河流',city:'城市',mountain:'山地'};
   add(root,'p',`${time(event.fromSecond)} — ${time(event.toSecond)} · ${terrain[event.scene]??event.scene}${d?` · ${d.km.toFixed(3)} km · 距离烈度 ${(100*d.intensity).toFixed(1)}%`:''}`,'d-time');
   const pair=add(root,'div','','d-pair');
@@ -36,36 +42,70 @@ function table(root,cells){
     add(row,'span',`${n}%`);start+=n;return {row,end};
   });
 }
-export function installDice(locate){
+// 试算提示只链接主持待骰窗，不赋予正式节点 ID 或可分叉的时刻。
+function pendingLinks(toggle,open,hide){
+  const timeline=document.querySelector('#timeline'), track=timeline.closest('.track');
+  const branch=document.querySelector('#branch-desk'), title=document.title;
+  const step=document.createElement('button'), link=document.createElement('button');
+  step.id='timeline-pending';link.id='tl-pending';
+  for(const button of [step,link,toggle]){
+    button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','dice-desk');
+    button.onclick=()=>{if(branch.open)branch.close();open();};
+  }
+  document.querySelector('#branch-toggle').addEventListener('click',hide);
+  track.addEventListener('click',e=>{if(!step.contains(e.target))hide();});
+  return event=>{
+    if(!event){
+      step.remove();link.remove();document.title=title;
+      document.querySelector('#intel-toggle').before(toggle);
+    }else{
+      const start=time(event.fromSecond).replace(/:00$/,'');
+      const label=`试算 ${start} · 待掷骰`;
+      step.textContent=link.textContent=toggle.textContent=label;
+      document.title=`${label} · ${title}`;
+      document.querySelector('#latest').before(toggle);
+      document.querySelector('#tl-official').after(link);
+      timeline.append(step);
+    }
+    track.hidden=timeline.childElementCount<2;
+    if(event)step.scrollIntoView({block:'nearest',inline:'nearest'});
+  };
+}
+export function installDice(locate,unitName){
   const toggle=document.createElement('button');toggle.id='dice-toggle';toggle.textContent='战斗判定';
   document.querySelector('#intel-toggle').before(toggle);
   const desk=add(document.body,'dialog','');desk.id='dice-desk';desk.setAttribute('aria-label','战斗判定');
   const heading=add(desk,'div','','d-heading');const title=add(heading,'strong','交互式 RD100');
   const close=add(heading,'button','收起');close.onclick=()=>desk.close();
-  const main=add(desk,'div','','d-main');const message=add(desk,'p','','d-message');message.role='status';
+  const main=add(desk,'div','','d-main'), actions=add(desk,'div','','d-actions');
+  const message=add(desk,'p','','d-message');message.role='status';
   let state,busy=false,loading=false,key,seen,epoch=0;
-  function show(){if(!desk.open)desk.show(); if(state?.pending)locate(state.pending);}
-  toggle.onclick=()=>{show();void refresh()};
-  desk.onclose=()=>{if(state?.pending)locate(null)};
+  function show(){if(!desk.open)desk.show(); if(state?.pending)locate(state.pending,desk);}
+  const links=pendingLinks(toggle,()=>{show();void refresh();},()=>{if(state?.pending)desk.close();});
+  desk.onclose=()=>{if(!desk.open && state?.pending)locate(null);};
   async function send(input){
     if(busy)return;
-    busy=true;++epoch;main.inert=true;desk.classList.add('d-busy');
+    busy=true;++epoch;main.inert=actions.inert=true;desk.classList.add('d-busy');
     message.textContent=input.action==='publish'?'正在审签复算并提交，请稍候…':input.action==='submit'?'正在核销战损、继续推演，请稍候…':'正在保存…';
     try{
       const next=await request({...input,openingHour:state.openingHour});
       if(input.action==='publish'){location.reload();return;}
       update(next);show();
     }catch(err){message.textContent=`提交未确认（${err.message}），请刷新核对当前事件。`;key=null;}
-    finally{main.inert=false;desk.classList.remove('d-busy');busy=false;}
+    finally{main.inert=actions.inert=false;desk.classList.remove('d-busy');busy=false;}
   }
   function update(data){
     const next=JSON.stringify([data.hour,data.openingHour,data.phase,data.enabled,data.configurable,data.pending?.eventId,data.completed?.digest]);
     if(next===key)return;
-    key=next;state=data;const event=data.pending;
-    main.replaceChildren();message.textContent='';
+    const event=data.pending;
+    if(state?.pending && !event)locate(null);
+    key=next;state=data;
+    main.replaceChildren();actions.replaceChildren();main.scrollTop=0;message.textContent='';
+    desk.classList.toggle('with-front',!!event?.map);
     toggle.classList.toggle('active',!!event);
-    toggle.textContent=event?`待掷骰 · ${event.number}`:data.completed?.needsRuling?'待裁定':data.completed?'待审签':'战斗判定';
-    title.textContent=event?`等待判定 · 第 ${event.number} 骰`:'交互式 RD100';
+    links(event);
+    if(!event)toggle.textContent=data.completed?.needsRuling?'待裁定':data.completed?'待审签':'战斗判定';
+    title.textContent=event?`试算 ${time(event.fromSecond)} · 第 ${event.number} 骰`:'交互式 RD100';
     if(data.branch){
       const mode=document.querySelector('#mode');mode.dataset.liveBranch=data.branch;mode.textContent=`试验分支 · ${data.branch}`;
       add(main,'small',`试验分支 ${data.branch} · 正式线不变`);
@@ -81,8 +121,17 @@ export function installDice(locate){
     }
     if(event){
       scene(main,event);
+      if(event.map){
+        const info=add(main,'details','','d-results');
+        add(info,'summary','战斗群与接战位置 · 展开单位清单');
+        const label=id=>unitName(id) ?? event.forces.find(f=>f.id===id)?.name ?? id;
+        frontLegend(info,{front:event.map.front,forces:event.forces},label);
+        const controls=add(main,'div','','d-front-controls');
+        add(controls,'button','群界全貌').onclick=()=>locate(event,desk);
+        add(controls,'button','战斗面特写').onclick=()=>locate(event,desk,true);
+      }
       const rows=table(main,event.cells);
-      const form=add(main,'form','');form.id='dice-form';
+      const form=add(actions,'form','');form.id='dice-form';
       form.innerHTML='<label for="dice-roll">RD100</label><input id="dice-roll" inputmode="numeric" autocomplete="off" placeholder="1–100" maxlength="3" required><button id="dice-submit" class="d-primary" disabled>提交骰点</button><button id="dice-auto" type="button">⚄ 自动掷骰</button>';
       const roll=form.querySelector('input'),submit=form.querySelector('#dice-submit');
       function preview(){
@@ -97,7 +146,7 @@ export function installDice(locate){
       form.querySelector('#dice-auto').onclick=()=>void sendRoll({mode:'auto'});
       if(seen!==event.eventId){seen=event.eventId;show();desk.scrollTop=0;}
     }else if(data.completed){
-      locate(null);add(main,'p',`H+${data.targetHour} 试算完成 · 共 ${data.results.length} 次交互判定。尚未发布。`);
+      add(main,'p',`H+${data.targetHour} 试算完成 · 共 ${data.results.length} 次交互判定。尚未发布。`);
       if(data.completed.needsRuling){
         message.textContent=`有 ${data.completed.needsRuling} 个交战窗口待裁定。请核查撤退路线、战备及目标控制，保留原骰，暂缓签署。`;
         show();return;
@@ -109,13 +158,17 @@ export function installDice(locate){
       const label=add(main,'label','');const check=add(label,'input','');check.type='checkbox';check.checked=data.enabled;check.disabled=!data.configurable;
       label.append(' 本轮地面战斗逐次掷骰');
       check.onchange=()=>void send({action:'configure',enabled:check.checked});
-      message.textContent=data.configurable?'首次试算前可调整。等待需要掷骰的战斗时自动弹出。':'请在开轮后、首次试算前设置。';
+      message.textContent=data.openingHour===undefined?`此工作台（${location.host}）尚未开轮，没有待掷骰的战斗。请核对试推地址。`:
+        data.configurable?'首次试算前可调整。等待需要掷骰的战斗时自动弹出。':'请在开轮后、首次试算前设置。';
     }
   }
   async function refresh(){
     if(loading||busy)return;loading=true;const ticket=epoch;
     try{const data=await request();if(ticket===epoch)update(data);}
-    catch(err){if(ticket===epoch){if(err.message==='HOST_REQUIRED'){desk.close();toggle.hidden=true;clearInterval(timer);}else message.textContent='读取失败，正在重试…';}}
+    catch(err){if(ticket===epoch){if(err.message==='HOST_REQUIRED'){
+      if(state?.pending)locate(null);
+      state=undefined;desk.close();links(null);toggle.remove();desk.remove();clearInterval(timer);
+    }else message.textContent='读取失败，正在重试…';}}
     finally{loading=false;}
   }
   const timer=setInterval(()=>{if(!document.hidden)void refresh()},4500);

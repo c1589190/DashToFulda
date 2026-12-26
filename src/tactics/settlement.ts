@@ -20,6 +20,7 @@ export interface TacticSettlementInput {
   actionId: string;
   scope: { engagementId: string; deploymentId: string; fromSecond: number; toSecond: number };
   intensity: ReadinessIntensity;
+  distanceIntensity?:number;
   inactive?: readonly import("../formations/combat-definition.js").CombatDimension[];
   /** 已由部署统一账提供的训练后六维，尚未乘组织度。 */
   pools: readonly (TacticPoolPower & { lossGroups?: readonly string[] })[];
@@ -93,6 +94,7 @@ export function settleTacticWindow(opening: OperationalReadiness, ready: Readine
     // 条件看自带储备，不把路上可能到达的补给预记到账。
     const flows = supplyFlows(opening, ready, { status: "cutoff", withdrawal: "unknown", throughput: 0, allow: [], source: "graph" },
       "engage", input.intensity);
+    if(input.distanceIntensity!==undefined) for(const flow of flows) flow.demand*=input.distanceIntensity;
     const reserve = carryHours(flows);
     return reserve !== undefined && reserve < row.value;
   });

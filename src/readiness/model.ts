@@ -38,6 +38,8 @@ export interface OperationalReadiness {
   settledSecond: number;
   organization: number;
   supply: SupplyStock;
+  /** 分面试推：各物资每小时需求及补入占拆前来源的比例。 */
+  flowShares?: Partial<Record<Material | 'reserve', number>>;
   route?: RouteAccess;
   override?: ReadinessOverride;
   lastOverrideChange?: { atSecond: number; basis: string; action: "set" | "released" };

@@ -136,6 +136,30 @@ main {
 #battle-map {position:absolute; right:12px; top:58px; max-width:calc(100% - 24px); text-align:right; font-size:12px}
 #battle-map > div {background:var(--panel); border:1px solid var(--line); padding:8px; width:min(510px,calc(100vw - 50px)); max-width:100%; box-sizing:border-box; text-align:left}
 #battle-map > div > div {max-height:min(66vh,calc(100vh - 320px)); overflow:auto; line-height:1.5; scrollbar-width:thin}
+#stage {container-type:inline-size}
+#stage:has(#battle-map.inspecting) #counter-key, #battle-map.inspecting > button {display:none}
+#battle-map.inspecting {top:10px;bottom:10px;right:10px;width:clamp(345px,36%,480px)}
+#battle-map.inspecting > div {height:100%;width:100%;border-radius:8px;box-shadow:0 4px 18px #101a1d55}
+#battle-map > div:not([hidden]) {display:grid;grid-template-columns:auto auto auto 1fr;gap:5px;align-items:center}
+#battle-map > div > div {grid-column:1/-1;min-width:0}
+#battle-map.inspecting > div:not([hidden]) {grid-template-rows:auto minmax(0,1fr)}
+#battle-map.inspecting > div > div {max-height:none;height:100%;overscroll-behavior:contain;padding-right:4px}
+#battle-map .battle-close {justify-self:end;font-size:20px;line-height:1;width:32px;height:32px;padding:0;color:var(--gold)}
+.front-key {padding:9px 10px;background:#132124b8;border:1px solid #ffffff24;border-radius:5px;line-height:1.45;font-variant-numeric:tabular-nums}
+.front-key strong {color:#ffdc75;font-size:13px}
+.front-key div, .front-key summary {margin-top:6px;border-top:1px solid #ffffff18;padding-top:5px}
+.front-key summary {cursor:pointer;color:var(--cyan)}
+#battle-map .front-zoom {color:#ffdc75}
+body:has(#battle-map.inspecting > div:not([hidden])) #branch-toggle {display:none}
+.front-key small {color:#c9d6d6}
+.front-key .front-blue {color:#84ceff}
+.front-key .front-red {color:#ffa497}
+.front-key [data-source] > b {display:inline;margin-right:6px}
+.front-key .front-selected {padding:6px;background:#50432b;border-radius:4px;outline:1px solid #ffdc75;scroll-margin:8px}
+.front-key .front-selected button {display:block;float:none;margin-top:5px;color:#ffdc75;border-color:#aa9061}
+@container (max-width: 795px) {
+  #battle-map.inspecting {top:auto;bottom:6px;left:6px;right:6px;width:auto;max-width:none;height:46%}
+}
 .battle-data {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .battle-data h4 {margin:12px 0 5px;color:var(--gold);font-size:14px}
 .battle-data table {margin:12px 0 6px;width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;text-align:center}

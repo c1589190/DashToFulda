@@ -19,12 +19,18 @@ export function supplyFlows(state: OperationalReadiness, rules: ReadinessRules,
   const demand = activity === "engage" && intensity !== undefined ? rules.supply.intensity[intensity] : rules.supply.ordinary;
   const rate = access.status === "normal" || access.status === "limited" ? rules.supply.refill[access.status] : 0;
   const refill = Math.min(rate, access.throughput);
-  if (state.supply.mode === "simplified") return [{ item: "reserve", stock: state.supply.reserve, demand, refill }];
+  function scaled(item: SupplyItem, stock: Stock, need: number, rate: number): Flow {
+    const share = state.flowShares?.[item] ?? 1;
+    if (!Number.isFinite(share) || share < 0 || share > 1+1e-9) throw new ReadinessError('INVALID_READINESS','INVALID_FLOW_SHARE');
+    if (state.flowShares && need > 0 && (!share || !stock.capacity) && activity!=='hold' && activity!=='rest') return {item,stock,demand:need,refill:0};
+    return {item,stock,demand:need*share,refill:rate*share};
+  }
+  if (state.supply.mode === "simplified") return [scaled('reserve',state.supply.reserve,demand,refill)];
   const profile = rules.supply.detailed;
   if (!profile) throw new ReadinessError("NEEDS_RULING", "详细账缺少任务物资口径");
   const material = profile.demand[activity === "engage" ? "engage" : activity === "move" || activity === "forced-march" ? "move" : "hold"];
   const supply = state.supply;
-  return MATERIALS.map(item => ({ item, stock: supply.materials[item], demand: material[item] * demand, refill: profile.refill[item] * refill }));
+  return MATERIALS.map(item => scaled(item,supply.materials[item],material[item]*demand,profile.refill[item]*refill));
 }
 
 /** 任何一种本行动必需物资耗尽便结束现有计划。无限表示在当前速率下不会耗尽。 */

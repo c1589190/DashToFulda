@@ -1,4 +1,4 @@
-import { battleReviews } from './battle-location.js';
+import { battleReviews, unopposedFronts } from './battle-location.js';
 import { PUBLIC_INTENTS } from "../orders/types.js";
 import type { RoundHistoryFile } from "../storage/types.js";
 import type { CampaignState } from "../model/campaign.js";
@@ -33,6 +33,7 @@ export function projectTrace(history: RoundHistoryFile, refereeReview = false) {
   if (!air || !ground || !strike) return null;
   const reviews = battleReviews(history.r2, refereeReview ? history.frozenOrders : undefined);
   return {
+    ...(refereeReview && history.r2?.coverage ? {groundContacts:unopposedFronts(history.r2)}:{}),
     from: history.openingHour,
     ...(history.reconPublication && history.reconPublication.signature.digest === history.reconDigest ?
       { reconHour: history.reconPublication.result.decisionEffectiveHour } : {}),

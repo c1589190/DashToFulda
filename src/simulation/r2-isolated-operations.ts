@@ -40,14 +40,15 @@ export function isolatedOperations(input: unknown, opening: CampaignState, froze
     ground: { movements: [], engagements: [] }, strikes: [], air: { adjudication: air, shares } }, opening,
     { startHour: opening.hour, endHour: closingHour }) : undefined;
   const used = new Set<string>();
-  const execute = (seat: SeatId, entity: DeploymentEntity, actionId: string, contact: R2ContactWindow) => {
+  const execute = (seat: SeatId, entity: DeploymentEntity, actionId: string, contact: R2ContactWindow,
+    origin?:import('./r2-ground-scheduler.js').GroundLock['sources'][number]) => {
     const decision = frozen.decisions[seat];
-    const options = readR2MovementOptions(decision, actionId, entity.formationNodeId);
-    const action = decision.actions!.find(row => row.actionId === actionId)!;
-    const start = Math.max(opening.hour, decision.earliestEffectiveHour ?? opening.hour, action.startHour ?? opening.hour, action.earliestEffectiveHour ?? opening.hour);
+    const options = origin?.implicit ? {engagementAuthorization:'self-defense' as const} : readR2MovementOptions(decision, actionId, origin?.node ?? entity.formationNodeId);
+    const action:import('../orders/types.js').OrderAction = origin?.implicit ? {actionId,type:'hold'} : decision.actions!.find(row => row.actionId === actionId)!;
+    const start = Math.max(opening.hour, origin?.implicit ? opening.hour : decision.earliestEffectiveHour ?? opening.hour, action.startHour ?? opening.hour, action.earliestEffectiveHour ?? opening.hour);
     const end = Math.min(closingHour, action.endHour ?? closingHour);
     if (readinessSecond(start) > contact.fromSecond || readinessSecond(end) < contact.toSecond) return invalid("交火不在冻结事项时窗内");
-    const support = (action.shareIds ?? []).map(id => {
+    const support = (origin && !origin.support ? [] : action.shareIds ?? []).map(id => {
       const share = formal?.shares.get(id) ?? resolved?.shares.find(row => row.shareId === id);
       const points = formal?.config.pointsPerEffectiveSortie ?? air?.pointsPerEffectiveSortie;
       if (!points || !share || share.side !== entity.side || share.theater !== seatRegion(seat) ||

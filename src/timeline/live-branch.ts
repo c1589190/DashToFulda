@@ -7,7 +7,9 @@ import { withFileLock } from '../storage/lock.js';
 import { activeReplayForBranch, branchLineage, nodeStateForView, readTimelineView, writeBranchRecord, writeNodeRecord } from './store.js';
 import { assertSafeId, branchWorkspaceAbs, safeResolve, TIMELINE_LOCK } from './paths.js';
 
-interface LiveBinding { branchId:string; parent:string; hour:number; digest:string; distanceModel?:'range-v1' }
+import type { GroundFrontVersion } from '../simulation/r2-campaign-rules.js';
+
+interface LiveBinding { branchId:string; parent:string; hour:number; digest:string; distanceModel?:'range-v1'; groundVersion?:GroundFrontVersion }
 const marker='live-branch.json';
 function conflict():never { throw Error('BRANCH_HEAD_CHANGED'); }
 function scope(root:string,id:string) {
@@ -52,7 +54,7 @@ export function openLiveBranch(root:string,id:string) {
     };
     materialize('opening.json');
     const historyPaths=lineage.flatMap(n=>n.historyRef?[materialize(n.historyRef)]:[]);
-    const binding:LiveBinding={branchId:id,parent:head.nodeId,hour:state.hour,digest:head.stateDigest,distanceModel:history.r2.distanceModel};
+    const binding:LiveBinding={branchId:id,parent:head.nodeId,hour:state.hour,digest:head.stateDigest,distanceModel:history.r2.distanceModel,groundVersion:history.r2.groundVersion};
     writeJsonAtomic(path,binding);
     writeJsonAtomic(join(dir,'current.json'),{schemaVersion:1,campaignId:state.campaignId,hour:state.hour,statePath:materialize(head.stateRef),historyPaths});
     return dir;
@@ -79,7 +81,7 @@ function appendLocked(root:string,dir:string,binding:LiveBinding){
     const pointer=readCurrentPointer(dir), ref=pointer.historyPaths.at(-1)!;
     const history=parseRoundHistory(dir,ref);
     if(!pointer.lastCommit || pointer.lastCommit.digest!==history.digest || history.signature.digest!==history.digest ||
-      history.closingHour!==pointer.hour || history.r2?.distanceModel!==binding.distanceModel) return conflict();
+      history.closingHour!==pointer.hour || history.r2?.distanceModel!==binding.distanceModel || history.r2?.groundVersion!==binding.groundVersion) return conflict();
     const nodeId=`node-${digestOf([branch.branchId,history.digest]).slice(0,16)}`;
     if(head.nodeId!==nodeId) {
       if(head.nodeId!==binding.parent || head.hour!==history.openingHour || history.openingDigest!==head.stateDigest) return conflict();

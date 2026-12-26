@@ -54,6 +54,7 @@ const STATIC_FILES: Record<string, { file: string; contentType: string }> = {
   "/recon-preview.js": { file: "recon-preview.js", contentType: "text/javascript; charset=utf-8" },
   "/battle-table.js": { file: "battle-table.js", contentType: "text/javascript; charset=utf-8" },
   "/battle-map.js": { file: "battle-map.js", contentType: "text/javascript; charset=utf-8" },
+  "/battle-front.js": { file: "battle-front.js", contentType: "text/javascript; charset=utf-8" },
   "/battles.js": { file: "battles.js", contentType: "text/javascript; charset=utf-8" },
   "/dossier.js": { file: "dossier.js", contentType: "text/javascript; charset=utf-8" },
   "/workspace.js": { file: "workspace.js", contentType: "text/javascript; charset=utf-8" },

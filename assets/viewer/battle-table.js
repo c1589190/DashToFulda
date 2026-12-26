@@ -1,3 +1,4 @@
+import { frontLegend } from './battle-front.js';
 const dimensions = {antiArmor:'反装甲',infantry:'步战',fireSupport:'火力支援',airDefense:'防空',breakthrough:'突破',defense:'防御'};
 const outcomes = ['a-decisive','a-limited','draw','b-limited','b-decisive'];
 const labels = ['攻方大胜','攻方小胜','僵持','守方小胜','守方大胜'];
@@ -31,13 +32,16 @@ function probability(card,r) {
   const source={specified:'指定骰值',independent:'独立重投',outcome:'主持指定战况'}[r.ruling] ?? '规则判定';
   if(r.distance) {
     const d=r.distance, pct=n=>`${(100*n).toFixed(1)}%`;
-    el(card,'small',`临时距离规则 · ${d.km.toFixed(3)} km · 烈度 ${pct(d.intensity)} · 战术后再按距离折算`);
+    if(r.front) {
+      el(card,'small',`主交战对 ${d.km.toFixed(3)} km · 烈度 ${pct(d.intensity)}`);
+    } else el(card,'small',`临时距离规则 · ${d.km.toFixed(3)} km · 烈度 ${pct(d.intensity)} · 战术后再按距离折算`);
     el(card,'small',`反装甲 ${pct(d.factors.antiArmor)} · 步兵 ${pct(d.factors.infantry)} · 火力支援 ${pct(d.factors.fireSupport)} · 突破 ${pct(d.factors.breakthrough)} · 防御 ${pct(d.factors.defense)}`);
   }
   el(card,'small',`${source} · ${rolled<0?'无原骰':`RD100 ${r.roll} → ${labels[rolled]}`} · 有效权重 ${r.weights.map(num).join(' : ')}`);
 }
 export function battleTable(card,r,name) {
   card.classList.add('battle-data');
+  if(r.front) frontLegend(card,r,name);
   probability(card,r);
   if(!r.forces?.length){el(card,'small','时段战术与六维明细请在授权主持工作台查看。');return;}
   const sides=['a','b'].map(key=>r.forces.filter(f=>f.party===key));
@@ -72,13 +76,17 @@ export function battleTable(card,r,name) {
     const v=el(card,'div','','tactic-window');
     el(v,'b',`${time(f.from)}–${time(f.to)} · ${name(f.id)}`);
     el(v,'div',`指定 ${tactics[f.tactic]??'剧本战术'}${f.fallback?` → 回退至${tactics[f.fallback.preset]}（${reasons[f.fallback.reason]??'条件不满足'}）`:' · 按令执行'} · 预留 ${f.reserved} 秒`);
-    const cost=f.consumed.map(c=>`${({reserve:'携行储备',fuel:'燃油',ammunition:'弹药'})[c.item]??c.item} ${num(c.consumed)}`);
+    if(f.matchup) {
+      const {opponents,distance}=f.matchup;
+      el(v,'small',`对位 ${opponents.map(name).join('、')} · ${opponents.length>1?'加权':''}距离 ${num(distance.km)} km · 烈度 ${num(100*distance.intensity)}%`);
+    }
+    const cost=(f.consumed??[]).map(c=>`${({reserve:'携行储备',fuel:'燃油',ammunition:'弹药'})[c.item]??c.item} ${num(c.consumed)}`);
     for(const [k,n] of Object.entries(f.stock)) cost.push(`战术消耗 ${k} ${num(n)}`);
     if(cost.length)el(v,'small',cost.join(' · '));
   }
   for(const m of r.mechanisms??[]) {
     const effect=!m.hasArmorTarget?'无装甲目标':m.matched<m.antiArmor?'金盾生效':'未受装甲削减';
-    el(card,'p',`${time(m.fromSecond)} · ${m.posture==='attack'?'攻方':'守方'} · ${effect} · 反装甲 ${num(m.antiArmor)} → ${num(m.matched)} · 火力观察 ${num(m.observedFireFraction*100)}%`);
+    el(card,'p',`${time(m.fromSecond)} · ${m.posture==='meeting'?'遭遇':m.posture==='attack'?'攻方':'守方'} · ${effect} · 反装甲 ${num(m.antiArmor)} → ${num(m.matched)} · 火力观察 ${num(m.observedFireFraction*100)}%`);
   }
   const details=el(card,'details');el(details,'summary','逐项战损');
   for(const loss of r.losses) el(details,'div',`${name(loss.nodeId)} · ${loss.equipmentId??'人员'} −${loss.whole}`);

@@ -21,6 +21,28 @@
 
 在另一个终端运行 `npm run mcp` 即可接入已初始化的战局。HTTP 客户端以参与者的 Bearer 凭据认证。使用 stdio 时先 `npm run build`，再让客户端以 `DASHTOFULDA_TOKEN` 为连接凭据启动 `node dist/src/mcp/serve.js --stdio`。诊断信息与标准输出分开。模型配置和并发检查见 [LLM 配置](llm-config.md)；`npm run llm:check` 可离线检查生效配置。
 
+### 独立试推地面战斗面
+
+新版在局部交叠处画双方中点线，完全包含时保留整圈。首次试推在仓库根目录执行以下命令（Bash）。生成器会覆盖 `config/central-fronts-v2.json`，自定参数请另存配置。首次启动前确认 `.runtime/central-fronts-v2/game` 尚未使用；已有目录按原档续推。
+
+```bash
+npm run build
+node scripts/build-central.mjs --ground-fronts-v2
+DASHTOFULDA_CONFIG=config/central-fronts-v2.json npm run play
+```
+
+新版主持入口为 `http://127.0.0.1:4203`。存档、预演和日志分别保存在 `.runtime/central-fronts-v2/` 下的 `game`、`preview`、`logs`。完全包含且实际交火时显示「白刃战」，双方实投人员及装备战损预算默认 ×3；可在开局前设置 `combatRules.rules.r2Campaign.groundFronts.meleeLossMultiplier`。不额外投骰，也不自动封锁退路。
+
+旧周长版继续使用 `--ground-fronts`、`config/central-fronts.json`、`.runtime/central-fronts/` 和端口 `4193`；默认 `config/central.json` 继续使用临时距离规则。旧线请用原配置恢复，不要将新配置指向旧局或待骰目录。
+
+选择积极接战并给出可通行路线。双方仅自卫、尚未识别或未能展开时不会自动掷骰。逐面提交 RD100；缺退路请在签署前核对对应群的撤退依据。参数、复算和限制见[地面覆盖试推](combat/ground-fronts.md)。
+
+[交互待骰](combat/interactive-dice.md#等待判定时看战斗面)时，本机主持可点击时间线上的金色「试算时刻 · 待掷骰」核对战斗面并在窗口底部输入骰点，正式时间保持期初。发布后选择轮末节点，点击地图上的交叉剑或「本节点战斗」，同一地点有多条记录时再选一场。眼睛图标表示未交火的接触。
+
+- 分面详情切换到**接战时刻**，暂时隐藏战斗图标和轮末兵牌。红蓝边界是双方战斗群的完整覆盖，金线是本次判定的战斗面；短边和点接触另有指示圈。
+- 接战兵牌沿用地图席位配色、兵种符号和编制级别，下方直接标出单位名称。金色角标表示本面实投，无角标表示仅覆盖。密集处引线指回接战位置。点兵牌可在名单核对来源位置、分遣和实投人数；点「查看 H+… 单位档案」另查该发布节点的人员装备。图层中的「兵牌」可单独开关。
+- 选「战斗面特写」放大当前段，「群界全貌」查看双方完整范围。点击右上角 **×** 关闭详情，恢复之前的视野与图标。旧规则记录沿用原有定位，不使用轮末半径推测历史战斗面。
+
 ### 端口占用与同局复用
 
 `play` 与只读 `viewer` 启动时先绑定端口，成功后再初始化。交互终端遇到冲突可按提示选择，回车取消。脚本环境直接返回错误，无需等待输入。

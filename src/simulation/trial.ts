@@ -214,7 +214,7 @@ export function runTrial(
         working.commandAssignments[decision.transfer.nodeId] = decision.transfer.toSeat;
       }
     }
-    const verdict = selected.r2?.cityControl ? determineControl(working, selected.r2.cityControl, window.endHour)
+    const verdict = selected.r2?.cityControl ? determineControl(working, selected.r2.cityControl, window.endHour, !!selected.r2.groundFronts)
       : determineExit(working,phase3B.outcome.movements);
     if(verdict) working.victory=verdict;
     working.hour = window.endHour;

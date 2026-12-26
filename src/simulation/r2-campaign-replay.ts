@@ -57,8 +57,10 @@ export function campaignReplayDecisions(source: R2CampaignReplaySource, input: R
   function lookup(event: R2IsolatedEncounter): { inherited?: R2OriginalDice; ruling?: R2ContestRuling; retention?: R2RetainedEffects } {
     const pair = pairKey(event.a, event.b);
     const matching = original!.engagements.filter(row => pairKey(row.effects.motion.a, row.effects.motion.b) === pair);
-    const candidates = matching.filter(row => row.contest === event.id ||
+    const candidates = matching.filter(row => event.fire.ground || row.fire.ground ?
+      row.contest===event.id && row.fire.ground?.batch===event.fire.ground?.batch : row.contest === event.id ||
       (row.contact.fromSecond < event.contact.toSecond && event.contact.fromSecond < row.contact.toSecond));
+    if (!matching.length && event.fire.ground && original!.coverage) return conflict('R2_REPLAY_LINEAGE_AMBIGUOUS');
     if (!matching.length) return {};
     if (candidates.length !== 1) return conflict("R2_REPLAY_LINEAGE_AMBIGUOUS");
     const old = candidates[0]!;
@@ -96,6 +98,7 @@ export function campaignReplayDecisions(source: R2CampaignReplaySource, input: R
     return { inherited, ruling, retention };
   }
   function finish() {
+    if (original!.engagements.some(e=>e.fire.ground && !used.has(e.contest))) conflict('R2_REPLAY_LINEAGE_AMBIGUOUS');
     if ([...requested].some(id => !used.has(id))) conflict("R2_REPLAY_SELECTED_EVENT_ABSENT");
   }
   return { lookup, finish, distanceModel: selection.distanceModel, digest: digestOf([source.nodeId, history.digest, selection]) };

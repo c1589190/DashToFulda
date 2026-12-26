@@ -8,9 +8,13 @@ import type {DistanceReceipt} from './r2-distance.js';
 export type DiceChoice = {eventId:string;mode:'manual';roll:number}|{eventId:string;mode:'auto'};
 export interface DiceScene {
   fromSecond:number; toSecond:number; scene:string; distance?:DistanceReceipt;
+  front?:{batch:string;segment:number;segments:number;length:number};
   forces:Array<{party:'a'|'b';side:string;id:string;name:string;position:GeoPoint;tactic:string;shares:number}>;
 }
-export interface DiceEvent extends DiceScene {eventId:string;number:number;weights:number[];cells:number[]}
+export interface DiceEvent extends DiceScene {
+  eventId:string;number:number;weights:number[];cells:number[];
+  map?:ReturnType<typeof import('./r2-ground-fronts.js').groundBattleMap>;
+}
 export interface DiceResult {
   eventId:string;number:number;mode:'manual'|'auto';roll:number;outcome:string;personnel:number;equipment:number;
   organization:number[][];
@@ -24,13 +28,15 @@ export type DiceDraw=(anchor:R2DiceAnchor,table:R2ProbabilityTable)=>number|{rol
 export class DiceGate {
   readonly results:DiceResult[]=[];
   constructor(private scope:string,private actor:string,private at:string,private choice?:DiceChoice){}
-  draw(scene:DiceScene):DiceDraw {
+  draw(scene:DiceScene, preview?:()=>DiceEvent['map']):DiceDraw {
     return (anchor,table)=>{
       const eventId=digestOf([this.scope,anchor,table,scene]);
       const choice=this.choice;
       if(!choice || choice.eventId!==eventId){
         if(choice&&!this.results.some(r=>r.eventId===choice.eventId)) throw Error('DICE_EVENT_CHANGED');
-        throw new AwaitingDice({...scene,eventId,number:this.results.length+1,weights:table.weights,cells:table.cells});
+        // 地图只在等待时投影；不改变原事件身份或旧待骰请求。
+        throw new AwaitingDice({...scene,eventId,number:this.results.length+1,weights:table.weights,cells:table.cells,
+          ...(preview ? {map:preview()} : {})});
       }
       if(this.results.some(r=>r.eventId===choice.eventId)) throw Error('DICE_DUPLICATE');
       return {roll:choice.mode==='auto'?randomInt(1,101):choice.roll,

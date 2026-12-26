@@ -20,8 +20,11 @@ export function priceTacticEnhancement(card: CompiledTactic, rules: TacticRules,
   const enhancements = [];
   const targets = zeroCombatVector();
   const requests = (["supply", "organization", "actionMinutes"] as const).flatMap(kind => {
-    const units = cost?.[kind];
-    if (units === undefined) return [];
+    const amount = cost?.[kind];
+    if (amount === undefined) return [];
+    const item = state.supply.mode==='simplified' ? 'reserve' : rules.priceByKind.get(kind)?.material ?? 'ammunition';
+    const units = kind==='supply' ? amount*(state.flowShares?.[item] ?? 1) : amount;
+    if (!units) return [];
     const plan = rules.priceByKind.get(kind);
     if (!plan) throw new ReadinessError("NEEDS_RULING", "冻结战术缺少剧本价格");
     if (base[plan.target] <= 0) throw new TacticUnavailable("capacity");

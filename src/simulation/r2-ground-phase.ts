@@ -5,7 +5,7 @@ import { liveBinding } from '../timeline/live-branch.js';
 import type { ReconTrialConstraints } from "../reconnaissance/integration.js";
 import type { campaignAdjudications } from "./r2-campaign-adjudication.js";
 import type { campaignReplayDecisions } from "./r2-campaign-replay.js";
-import type { R2CampaignRules } from "./r2-campaign-rules.js";
+import type { GroundFrontVersion, R2CampaignRules } from "./r2-campaign-rules.js";
 import { runR2CampaignGround } from "./r2-isolated-round.js";
 import type { FrozenAirShare, GroundPhaseOutcome, TimeWindow } from "./types.js";
 import type { createR2CampaignMovement } from "./r2-campaign-movement.js";
@@ -17,6 +17,8 @@ export interface R2TrialSummary {
   withdrawals?: Ground["withdrawals"];
   actions: ReturnType<ReturnType<typeof createR2CampaignMovement>["receipts"]>;
   movement: ReturnType<typeof createR2CampaignMovement>["movements"];
+  groundVersion?: GroundFrontVersion;
+  coverage?: ReturnType<typeof createR2CampaignMovement>['coverage'];
   sourceDigest?: string;
   distanceModel?: 'range-v1';
 }
@@ -24,7 +26,10 @@ export interface R2TrialSummary {
 export function groundR2(saveDir: string, opening: CampaignState, frozen: FrozenOrders, window: TimeWindow, config: R2CampaignRules,
   shares: ReadonlyMap<string, FrozenAirShare>, recon: ReconTrialConstraints | undefined, reviewOnly: boolean,
   workspace?: string, replay?: ReturnType<typeof campaignReplayDecisions>, adjudications?: ReturnType<typeof campaignAdjudications>,dice?:import('./interactive-dice.js').DiceGate) {
-  const distanceModel = replay?.distanceModel ?? liveBinding(saveDir)?.distanceModel;
+  const live=liveBinding(saveDir);
+  if(live && live.groundVersion!==config.groundFronts?.version) throw Error('GROUND_VERSION_CONFLICT');
+  const distanceModel = replay?.distanceModel ?? live?.distanceModel;
+  if (distanceModel && config.groundFronts) throw Error('GROUND_VERSION_CONFLICT');
   if (distanceModel) config = { ...config, distanceModel };
   const settled = runR2CampaignGround(saveDir, opening, frozen, window.endHour, config, shares, recon, reviewOnly, workspace, replay, adjudications,dice);
   const { actions, movements } = settled.execution!;
@@ -44,6 +49,6 @@ export function groundR2(saveDir: string, opening: CampaignState, frozen: Frozen
       personnel: loss.equipmentId ? 0 : loss.whole, equipment: loss.equipmentId ? { [loss.equipmentId]: loss.whole } : {} }))),
   };
   const summary: R2TrialSummary = { schemaVersion: 1, engagements: settled.receipts, ...(settled.withdrawals ? { withdrawals: settled.withdrawals } : {}),
-    actions, movement: movements, ...(config.distanceModel ? {distanceModel:config.distanceModel} : {}), ...(replay ? { sourceDigest: replay.digest } : {}) };
+    actions, movement: movements, ...(settled.execution?.coverage ? {coverage:settled.execution.coverage,groundVersion:config.groundFronts?.version} : {}), ...(config.distanceModel ? {distanceModel:config.distanceModel} : {}), ...(replay ? { sourceDigest: replay.digest } : {}) };
   return { outcome: result, summary, state: { ...settled.candidateState, hour: opening.hour } };
 }

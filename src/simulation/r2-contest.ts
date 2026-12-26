@@ -12,7 +12,7 @@ const weightRulingSchema = z.strictObject({ a: weight.optional(), b: weight.opti
   refereeId: z.string().max(200).regex(/\S/), decidedAt: z.iso.datetime() }).refine(row => row.a !== undefined || row.b !== undefined);
 export type R2WeightRuling = z.infer<typeof weightRulingSchema>;
 
-type EvidenceWindow = Omit<R2PowerWindow, "power"> & { receipts: readonly TacticWindowReceipt[]; exposedArmor?: R2PowerWindow["facing"] };
+type EvidenceWindow = Omit<R2PowerWindow, "power"> & { opponents?:readonly string[]; receipts: readonly TacticWindowReceipt[]; exposedArmor?: R2PowerWindow["facing"] };
 type SceneWindow = Parameters<typeof calculateR2SceneWeight>[1];
 type SideWindow = { posture: SceneWindow["posture"]; windows: readonly EvidenceWindow[] };
 
@@ -71,9 +71,12 @@ export function evaluateR2Contest(saveDir: string, rules: { scene: R2SceneRules;
       const enemies = opponent.windows.filter(row => row.fromSecond <= start && start < row.toSecond);
       if (!active.length || !enemies.length) continue;
       exposureSeconds += end - start;
-      const facing = enemies.flatMap(row => row.exposedArmor ?? []);
-      for (const row of active) total += calculateR2SceneWeight(rules.scene, { scene, evidence, fromSecond, toSecond, posture: side.posture,
-        windows: [{ ...row.power, fromSecond: start, toSecond: end, facing }] }).weight;
+      for (const row of active) {
+        const allowed=row.evidence.opponents;
+        const facing=enemies.filter(e=>!allowed || e.receipts.some(r=>allowed.includes(r.scope.deploymentId))).flatMap(e=>e.exposedArmor??[]);
+        total += calculateR2SceneWeight(rules.scene, { scene, evidence, fromSecond, toSecond, posture: side.posture,
+          windows: [{ ...row.power, fromSecond: start, toSecond: end, facing }] }).weight;
+      }
     }
     return { weight: total, exposureSeconds };
   };

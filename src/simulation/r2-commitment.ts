@@ -35,7 +35,7 @@ export function commitmentPlanner(state: CampaignState, definitions: FormationCo
   return (card: CompiledTactic) => {
     const allowed = Math.min(capacity, frontage ?? capacity);
     const { exposure } = allocateR2Frontage({ engagementId, window: scope, pools: bindTacticFrontage(pools, card),
-      steps: (["red", "blue"] as const).map(color => ({ side: color, atSecond: fromSecond, frontage: allowed, admit: capacity })) });
+      steps: (["red", "blue"] as const).map(color => ({ side: color, atSecond: fromSecond, frontage: allowed, admit: allowed })) });
     if (!capacity) return invalid();
     const lossBudget: Record<string, number> = {};
     const losses = new Map<string, { equipmentId?: string; focusGroup: string; sources: Array<R2SharedLossPool["sources"][number]> }>();

@@ -134,7 +134,8 @@ export function installTimeline(campaignId, center, selectFormal, recons = []) {
       const history = await ctx.r2Review(n.nodeId);
       const events = history?.r2Review?.engagements;
       panel.innerHTML = events?.length ? events.map(event => `<details open><summary>${esc(event.contest)} · ${esc(event.effects.outcome)}</summary>
-        ${event.distance ? `<p>临时距离规则 · ${event.distance.km.toFixed(3)} km · 烈度 ${(event.distance.intensity*100).toFixed(1)}%</p>`:''}
+        ${event.distance ? `<p>${event.distance.model==='range-v1'?'临时距离规则':'地面覆盖'} · ${event.distance.km.toFixed(3)} km · 烈度 ${(event.distance.intensity*100).toFixed(1)}%</p>`:''}
+        ${event.fire?.ground?.meleeLossMultiplier!==undefined ? `<p>白刃战 · 双方实投战损预算 ×${esc(event.fire.ground.meleeLossMultiplier)}</p>`:''}
         <p>判定表 ${esc(value(event.dice.table.cells))} · ${event.dice.roll === undefined ? '无骰' : `骰 ${esc(event.dice.roll)}`}
         ${event.dice.ruling ? ` · 裁定 ${esc(event.dice.ruling.basis)}` : ''}</p>
         ${event.dice.origin ? `<p>源轮 ${esc(event.dice.origin.roundDigest.slice(0,16))} · 原稿 ${esc(event.dice.origin.diceDigest.slice(0,16))}</p>` : ''}

@@ -46,10 +46,10 @@ function overlap(a: R2ContactWindow, b: R2ContactWindow): R2ContactWindow | unde
 }
 
 export function r2RangeWindow(a: R2TrajectorySegment, b: R2TrajectorySegment, window: R2ContactWindow,
-  distance: number, inclusive: boolean): R2ContactWindow | undefined {
+  distance: number, inclusive: boolean, latitude?:number): R2ContactWindow | undefined {
   const a0 = r2PointAt(a, window.fromSecond), a1 = r2PointAt(a, window.toSecond);
   const b0 = r2PointAt(b, window.fromSecond), b1 = r2PointAt(b, window.toSecond);
-  const scale = km * Math.cos((a0.lat + b0.lat + a1.lat + b1.lat) * Math.PI / 720);
+  const scale = km * Math.cos(latitude===undefined ? (a0.lat + b0.lat + a1.lat + b1.lat) * Math.PI / 720 : latitude*Math.PI/180);
   const dx = ((a0.lon - b0.lon + 540) % 360 - 180) * scale;
   const dy = (a0.lat - b0.lat) * km;
   const delta = (start: number, end: number) => (end - start + 540) % 360 - 180;

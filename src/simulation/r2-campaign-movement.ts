@@ -26,7 +26,9 @@ const stationary = new Set(["attack", "defend", "hold", "delay", "screen"]);
 const at = (a: GeoPoint, b: GeoPoint) => a.lon === b.lon && a.lat === b.lat;
 function missing(code: string): never { throw new ReadinessError("NEEDS_RULING", code); }
 
-interface Action {
+import { groundScheduler, type GroundContext } from './r2-ground-scheduler.js';
+export interface Action {
+  implicit?:boolean;
   seat: SeatId; id: string; type: string; deploymentId: string; from: number; until: number;
   candidateId: string; candidateVersion?: number; tacticDigest?: string;
   authorization: R2EngagementAuthorization; lanes: Lane[]; leg: number; elapsed: number;
@@ -96,11 +98,17 @@ function actionsFor(state: CampaignState, frozen: FrozenOrders, rules: R2Campaig
       }
     }
   }
+  if (rules.groundFronts) for (const unit of doc.entities) {
+    if (plans.has(unit.id) || unit.status==='destroyed' || !unit.readiness) continue;
+    const seat=effectiveSeat(state.formations,state.commandAssignments,unit.formationNodeId) ?? `${unit.side}:hq`;
+    plans.set(unit.id,{id:`local-defense:${unit.id}`,implicit:true,seat,type:'hold',deploymentId:unit.id,
+      candidateId:'',from:unit.readiness.settledSecond,until:closing,authorization:'self-defense',lanes:[],leg:0,elapsed:0,encounters:[]});
+  }
   return plans;
 }
 
 export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenOrders, config: R2CampaignRules, rules: ReadinessRules,
-  closing: number, recon?: ReconTrialConstraints, resumed?: ReadonlyMap<string, { actionId: string; fromSecond: number; toSecond: number }>) {
+  closing: number, recon?: ReconTrialConstraints, resumed?: ReadonlyMap<string, { actionId: string; fromSecond: number; toSecond: number }>, context?:GroundContext) {
   const actions = actionsFor(opening, frozen, config, closing, recon, resumed);
   const travel = scheduledTravel(config, rules);
   const travelers = new Map<string, Action>();
@@ -119,6 +127,7 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
   const movements: Array<{ actionId: string; deploymentId: string; from: GeoPoint; to: GeoPoint; fromSecond: number; toSecond: number; laneId: string }> = [];
   let cursor = readinessSecond(opening.hour);
   const fronts = openR2Fronts();
+  const ground=config.groundFronts && groundScheduler(config,rules,frozen,context ?? missing('GROUND_CONTEXT_REQUIRED'),actions,fronts,closing);
   const ranged = config.distanceModel === 'range-v1';
   const blocked = new Set<string>();
   const standoffs = new Set<string>();
@@ -246,6 +255,14 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
       });
       const scan = { fromSecond: cursor, toSecond: boundary };
       const segments = new Map(trajectories.map(row => [row.deploymentId, row.segments[0]!]));
+      if (ground) {
+        const batch=ground.schedule(state,paths,cursor,boundary,actor,segments);
+        state=batch.state;
+        if (batch.booked) continue;
+        state=advance(state,paths,batch.boundary);
+        cursor=batch.boundary;
+        continue;
+      }
       const episodes = computeR2ContactEpisodes(trajectories, scan, config.distanceModel);
       const candidates = episodes.flatMap(episode => {
         const pair = pairId(episode.red, episode.blue), last = fought.get(pair);
@@ -371,6 +388,7 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
           claimants: (["a", "b"] as const).filter(side => (side === "a" ? a : b).objectives?.includes(goal.id)) })),
         ...(b.delaySeconds !== undefined ? { delay: { actionId: b.id, secondsRequired: b.delaySeconds } } : {}) }, party(a), party(b));
     }
+    ground?.finish(state);
     return { state };
   }
   function settle(event: R2IsolatedEncounter, state: CampaignState, outcome: string, exposed: ReadonlySet<string>) {
@@ -393,7 +411,7 @@ export function createR2CampaignMovement(opening: CampaignState, frozen: FrozenO
       if (moved || defeated) action.stopped = defeated ? "combat-disengagement" : "combat-movement";
     }
   }
-  return { next, settle, queueTravel, movements, receipts: (state: CampaignState) => [...actions.values()].map(row => {
+  return { next, settle, queueTravel, movements, coverage:ground?.records, receipts: (state: CampaignState) => [...actions.values()].filter(row=>!row.implicit || row.encounters.length).map(row => {
     const location = state.deployments && findDeploymentEntity(state.deployments, row.deploymentId)?.location;
     const objectives = (row.objectives ?? []).map(id => ({ id, reached: !!location && at(location, config.objectives.find(goal => goal.id === id)!.point) }));
     return { seat: row.seat, deploymentId: row.deploymentId,

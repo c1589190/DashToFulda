@@ -2,6 +2,7 @@ import { commandOverlay } from './command-overlay.js';
 import { drawPreviewOverlay } from './command-preview-overlay.js';
 import { theater } from './atlas.js';
 import { battleEmblem } from "./battles.js";
+import { drawFront, frontCounters } from './battle-front.js';
 import { counterIndex } from './counter-index.js';
 import { layoutCounters, panCounters, drawCounters, hitCounter } from "./cartography.js";
 const towns = [
@@ -187,8 +188,10 @@ export async function national(canvas, g, vectors, refresh, render = {}) {
       }
       c.restore();
     }
-    const battle = site && { ...site, point: screen(site.site), units: layers.units ? site.units : [] };
-    const focused = layers.units && selected && index(n.state.units).byId.get(selected);
+    const event = render.battles?.focus;
+    const front = event?.review?.front;
+    const battle = !front && site && { ...site, point: screen(site.site), units: layers.units ? site.units : [] };
+    const focused = !front && layers.units && selected && index(n.state.units).byId.get(selected);
     const units = battle ? battle.units : focused ? [focused] : [];
     const ranges = units.filter((u) => u.combatRadiusKm);
     canvas.removeAttribute("data-radius-km");
@@ -223,7 +226,7 @@ export async function national(canvas, g, vectors, refresh, render = {}) {
     const areaW = Math.max(w, W*scale), areaH = Math.max(h, H*scale);
     const padX = expanded ? (areaW-W*scale)/2 : left, padY = expanded ? (areaH-H*scale)/2 : top;
     const key = [n.state.units, n.state.airbases, layers.units, layers.airports, w, h, zoom, site, expanded, padX, padY];
-    if (!cachedLayout || key.some((value,i) => value !== cachedLayout.key[i])) {
+    if (!front && (!cachedLayout || key.some((value,i) => value !== cachedLayout.key[i]))) {
       const fixedBattle = battle && {...battle, point: battle.point.map((v,i) => v - (i ? top-padY : left-padX))};
       const view = {left:padX, top:padY, scale, w:expanded ? areaW : w, h:expanded ? areaH : h, zoom, battle:fixedBattle, expanded};
       const points = [];
@@ -231,14 +234,16 @@ export async function national(canvas, g, vectors, refresh, render = {}) {
       if (layers.airports) index(n.state.airbases).visible(view,points);
       cachedLayout = {key, groups:layoutCounters(points,render.detail ? 4 : zoom,view.w,view.h,fixedBattle,expanded)};
     }
-    hits = panCounters(cachedLayout.groups,left-padX,top-padY,w,h);
+    // 接战时快照与轮末位置不能叠印；命中检测也同步切换。
+    hits = front ? (layers.units ? frontCounters(canvas.parentElement,screen,event,n.state.units) : [])
+      : panCounters(cachedLayout.groups,left-padX,top-padY,w,h);
     for (const hit of hits) hit.palette = render.palette;
     render.battles?.layout(c,screen,w,h,layers.battles,hits);
-    drawCounters(c,hits,hovered ?? selected,render.battles ? null : battle);
+    if (!front) drawCounters(c,hits,hovered ?? selected,render.battles ? null : battle);
     const groups = n.state.units.some(u=>u.commandGroup);
-    canvas.dataset.detail = expanded ? 'unit' : zoom < 2 ? 'side' : 'seat';
+    canvas.dataset.detail = front || expanded ? 'unit' : zoom < 2 ? 'side' : 'seat';
     canvas.dataset.units = hits.reduce((n,g) => n + (g.items[0].status ? 0 : g.items.length),0);
-    if (groups && expanded) commandOverlay(c,canvas,hits,n.state.units,selected,render.snapshot);
+    if (!front && groups && expanded) commandOverlay(c,canvas,hits,n.state.units,selected,render.snapshot);
     else { canvas.dataset.command=''; canvas.dataset.commandCount='0'; }
     render.onCounters?.(hits);
     canvas.dataset.visibleObjects = hits.reduce((count, group) => count + group.items.length, 0);
@@ -270,6 +275,11 @@ export async function national(canvas, g, vectors, refresh, render = {}) {
         c.fillText(name, x + 5, y + 4);
       }
     }
+    if (front) drawFront(c,screen,event,hits,hovered ?? render.battles.selectedSource);
+    canvas.dataset.frontGroups=String(front?.coverage.length ?? 0);
+    canvas.dataset.frontUnits=String(front?.disks.length ?? 0);
+    canvas.dataset.frontArcs=String(front?.arcs.length ?? 0);
+    canvas.dataset.frontLines=String(front?.lines?.length ?? 0);
     if (render.battles) render.battles.draw(c);
     else if (battle) battleEmblem(c, ...battle.point);
     drawPreviewOverlay(c, preview, screen, scale, w, h, canvas);

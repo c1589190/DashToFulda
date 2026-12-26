@@ -29,8 +29,10 @@ function layout(groups, w, h, point, reserved = [], counterScale = 1) {
     g.scale = u.status || u.posterCode ? 1 : counterScale;
     g.ax = g.x;
     g.ay = g.y;
-    const variants = u.status
-      ? [[9, 9]]
+    // 单场接战使用有名称的独立兵牌，不能因避让退化成无番号的符号。
+    const variants = g.caption
+      ? [[Math.min(w < 510 ? 90 : 116, Math.max(66, g.caption.length * 11 + 6)), 52]]
+      : u.status ? [[9, 9]]
       : g.items.length > 1
         ? [[42, 34]]
         : [
@@ -321,18 +323,19 @@ function paint(c, g, selected) {
       c.fillText(u.commandGroup?.code ?? u.id.replace(/^(NATO|WP)-(AIR-)?/,''),0,1,30);
     }
     if (!hq && sym.arm) drawBranch(c,sym.arm,17,10,ink);
-    function caption(t, dy) {
+    function caption(t, dy, width = 64) {
       c.font = "bold 11px sans-serif";
       c.lineWidth = 3;
       c.strokeStyle = "#fffae9";
       c.fillStyle = "#132532";
-      c.strokeText(t, 0, dy, 64);
-      c.fillText(t, 0, dy, 64);
+      c.strokeText(t, 0, dy, width);
+      c.fillText(t, 0, dy, width);
     }
     caption(ranks[sym.echelon] ?? "", -16);
     if (label) {
       const text = u.posterCode ?? sym.label ?? u.id;
-      caption(text.length > 9 ? u.id.replace(/^(NATO|WP)-/,'') : text, 19);
+      if (g.caption) caption(g.caption, 19, g.width / g.scale - 6);
+      else caption(text.length > 9 ? u.id.replace(/^(NATO|WP)-/,'') : text, 19);
     }
     if (stats && Number.isFinite(u.personnel)) caption(`${u.personnel} P`, 33);
   }
@@ -350,6 +353,28 @@ export function hitCounter(groups, x, y) {
     }
   }
   return closest;
+}
+/** 保持兵牌原尺寸和完整名称，不按视野缩成数量标记。 */
+export function layoutNamedCounters(points, w, h, point) {
+  const groups=points.map(({x,y,item})=>({x,y,items:[item],caption:item.name}));
+  layout(groups,w,h,point);
+  const crowded=groups.some((g,i)=>groups.slice(0,i).some(p=>
+    Math.abs(g.x-p.x)<(g.width+p.width)/2 && Math.abs(g.y-p.y)<(g.height+p.height)/2));
+  if (!crowded) return groups;
+  // 同址过密、附近已没有空位时，每张牌独占一格。留出最靠近接触点的一格。
+  const count=groups.length+1;
+  const cols=Math.max(1,Math.min(count,Math.round(Math.sqrt(count*w*.6/h))));
+  const rows=Math.ceil(count/cols), dx=w/cols, dy=h/rows;
+  const slots=Array.from({length:cols*rows},(_,i)=>({x:(i%cols+.5)*dx,y:(Math.floor(i/cols)+.5)*dy}));
+  const take=(x,y)=>{
+    const distance=p=>(p.x-x)**2+(p.y-y)**2;
+    const best=slots.reduce((a,b)=>distance(a)<=distance(b)?a:b);
+    return slots.splice(slots.indexOf(best),1)[0];
+  };
+  if(point) take(...point);
+  const scale=Math.min(1,dx/72,dy/56);
+  for(const g of groups) Object.assign(g,take(g.ax,g.ay),{scale,width:Math.min(g.width*scale,dx*.96),height:52*scale});
+  return groups;
 }
 export function layoutCounters(points, zoom, w, h, battle, expanded = zoom >= 4) {
   const participants = new Set(battle?.units);

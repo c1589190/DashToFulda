@@ -50,6 +50,30 @@ test('远景分阵营聚合，放大拆分，机场与参战单位始终可单�
   assert.equal(cluster(points, 1, new Set([a])).length, 4);
 });
 
+test('接战兵牌复用席位和军标，分遣按来源实投，密集同址仍逐一命中，不带轮末余额', async () => {
+  const {frontCounters}=await import(pathToFileURL(resolve('assets/viewer/battle-front.js')).href);
+  const {hitCounter}=await import(pathToFileURL(resolve('assets/viewer/cartography.js')).href);
+  const disks=Array.from({length:18},(_,i)=>({id:`u${i}`,side:'red',radius:10,x:0,y:0}));
+  const units=disks.map(({id,side})=>({id,side,name:`测试第${id.slice(1)}装甲师`,symbol:{arm:'armor',echelon:'division'},
+    formation:{seat:'red:test'},personnel:99,location:{lat:51,lon:10}}));
+  const stage={clientWidth:390,clientHeight:700,getBoundingClientRect:()=>({left:0,top:0})};
+  const desk={offsetWidth:370,getBoundingClientRect:()=>({top:330})};
+  const front={disks,latitude:50,groups:[{source:'u0',deployments:['detachment']}]};
+  const review={front,forces:[{id:'detachment',shares:22}]};
+  const hits=frontCounters(stage,()=>[195,165],{review,desk,site:{}},units);
+  assert.equal(hits.length,disks.length);
+  for(const g of hits){
+    const u=hitCounter(hits,g.x,g.y)[0];
+    assert.equal(u.id,g.items[0].id);
+    assert.equal(u.name,g.caption);
+    assert.equal(u.formation.seat,'red:test');
+    assert.equal(u.symbol.arm,'armor');
+    assert.equal(u.committed,u.id==='u0'?22:0);
+    assert.equal(u.personnel,undefined);
+    assert.deepEqual([g.ax,g.ay,u.location.lat,u.location.lon],[195,165,0,0]);
+  }
+});
+
 test('密集点缓存保留全部成员，平移后边界精确裁剪且不重复投影', () => {
   const units = Array.from({ length: 1000 }, (_, i) => unit(`u${i}`, 64 + (i % 32), 80));
   let projected = 0;

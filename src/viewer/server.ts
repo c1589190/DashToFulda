@@ -2,12 +2,16 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { buildViewerProjection } from "../review/projection.js";
+import { loadPublishedRecon } from '../storage/recon-store.js';
+import { reviewerSessions } from './session.js';
+import { workStamp } from '../mcp/external.js';
 import { isIPv4 } from 'node:net';
 import { commandGroups } from './command-groups.js';
 import { intelligenceFrame } from './intelligence.js';
 import { publishedOrbat } from "./orbat.js";
 import { TheaterAtlas } from '../terrain/atlas.js';
 import { TerrainRaster } from "../terrain/raster.js";
+import { WorkStore } from '../runtime/store.js';
 import type { DecisionRuntimeService } from "../runtime/service.js";
 import type { Principal } from "../runtime/types.js";
 import { diceRequest } from './dice.js';
@@ -24,6 +28,8 @@ export interface ViewerServerOptions {
   /** 可选：GM 工作台实时进度与操作接口，与 MCP 共用同一战役应用服务。 */
   runtime?: DecisionRuntimeService;
   readOnly?: boolean;
+  publishedReview?: boolean;
+  privateOrders?: boolean;
   instanceId?: string;
   prepare?: (options: ViewerServerOptions) => void;
 }
@@ -98,6 +104,7 @@ const STATIC_FILES: Record<string, { file: string; contentType: string }> = {
   "/cartography.js": { file: "cartography.js", contentType: "text/javascript; charset=utf-8" },
   '/dice.js': {file:'dice.js',contentType:'text/javascript; charset=utf-8'},
   '/dice.css': {file:'dice.css',contentType:'text/css; charset=utf-8'},
+  '/gm-follow.js': {file:'gm-follow.js',contentType:'text/javascript; charset=utf-8'},
   "/app.js": { file: "app.js", contentType: "text/javascript; charset=utf-8" },
   "/style.css": { file: "style.css", contentType: "text/css; charset=utf-8" },
 };
@@ -121,6 +128,8 @@ function queryNumber(url: URL, key: string): number | undefined {
 
 export function createViewerServer(options: ViewerServerOptions, server = createServer()): Server {
   const saveDir = resolve(options.saveDir);
+  if(options.runtime && resolve(options.runtime.store.saveDir)!==saveDir)throw Error('VIEWER_INSTANCE_MISMATCH');
+  const localStore=options.runtime?.store ?? new WorkStore(saveDir);
   const terrainDir = resolve(options.terrainDir ?? resolve(process.cwd(), "assets", "terrain"));
   const scenarioDir = resolve(options.scenarioDir ?? resolve(process.cwd(), "assets", "scenario"));
   const viewerAssetsDir = resolve(options.viewerAssetsDir ?? resolve(process.cwd(), "assets", "viewer"));
@@ -136,7 +145,8 @@ export function createViewerServer(options: ViewerServerOptions, server = create
   const atlasDir = resolve(options.atlasDir ?? (
     existsSync(resolve('.runtime/atlas/manifest.json')) ? '.runtime/atlas' : 'assets/atlas'
   ));
-  const viewerHost = options.host ?? "127.0.0.1";
+  const viewerHost = options.host ?? '127.0.0.1';
+  const sessions=reviewerSessions();
   const local = (address = '') => {
     const ip = address.replace(/^::ffff:/, '');
     return ip === '::1' || (isIPv4(ip) && ip.startsWith('127.'));
@@ -148,7 +158,13 @@ export function createViewerServer(options: ViewerServerOptions, server = create
     if (hostOnly && (options.readOnly || req.headers['x-fulda-workbench'] !== 'local' ||
         req.headers['sec-fetch-site'] !== 'same-origin' ||
         (req.method === 'POST' && req.headers.origin !== `http://${req.headers.host}`))) return;
-    const appointments = options.runtime?.store.readCampaign()?.appointments ?? [];
+    const campaign=options.runtime?.store.readCampaign();
+    if(campaign?.externalCommand && options.runtime){
+      const reviewer=sessions.resolve(req,options.runtime);
+      if(!reviewer || (hostOnly && reviewer.role!=='host' && req.url!=='/api/runtime/call'))return;
+      return {participantId:reviewer.participantId};
+    }
+    const appointments = campaign?.appointments ?? [];
     const appointment = appointments.find(item => item.status === 'active' && item.role === 'host') ??
       (!hostOnly ? appointments.find(item => item.status === 'active' && item.role === 'gm') : undefined);
     if (appointment) return { participantId: appointment.participantId };
@@ -176,6 +192,20 @@ export function createViewerServer(options: ViewerServerOptions, server = create
     const method = req.method ?? "GET";
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     const pathname = url.pathname;
+    if(options.runtime && (pathname==='/' || pathname==='/index.html' || pathname==='/api/viewer-session') && options.runtime.store.readCampaign()?.externalCommand){
+      if(pathname==='/api/viewer-session'){sessions.login(req,res,options.runtime);return;}
+      if(!localReviewer(req)){sessions.prompt(res);return;}
+    }
+    const fullMap=['/api/projection','/api/intelligence','/api/orbat','/api/host-progress'].includes(pathname);
+    const explicit=req.headers.authorization!==undefined || req.headers['x-dash-to-fulda-token']!==undefined;
+    if(fullMap && (explicit || options.publishedReview===false || (!options.runtime && localStore.readCampaign()?.externalCommand) || (options.runtime?.store.exists() && !localReviewer(req)))) {
+      sendJson(res,403,{errorCode:'MAP_ACCESS_REQUIRED'});return;
+    }
+    if(pathname==='/api/host-progress') {
+      if(method!=='GET'||!options.runtime||!localReviewer(req)) {sendJson(res,403,{errorCode:'HOST_REQUIRED'});return;}
+      try {sendJson(res,200,workStamp(options.runtime));} catch {sendJson(res,503,{errorCode:'WORK_UNAVAILABLE'});}
+      return;
+    }
     if(pathname==='/api/interactive-dice') {
       const host=localReviewer(req,true);
       if(!host || !options.runtime || options.readOnly){sendJson(res,403,{errorCode:'HOST_REQUIRED'});return;}
@@ -186,7 +216,7 @@ export function createViewerServer(options: ViewerServerOptions, server = create
       return;
     }
     if (options.runtime && pathname.startsWith("/api/runtime/")) {
-      if (options.readOnly && (method !== 'GET' || pathname.startsWith('/api/runtime/timeline/') || pathname.startsWith('/api/runtime/operations/'))) {
+      if ((options.privateOrders===false && !explicit) || (options.readOnly && (method !== 'GET' || pathname.startsWith('/api/runtime/timeline/') || pathname.startsWith('/api/runtime/operations/')))) {
         sendJson(res, method === 'GET' ? 403 : 405, { errorCode: 'READ_ONLY', message: '请在正式主持工作台管理时间线' });
         return;
       }
@@ -269,14 +299,18 @@ export function createViewerServer(options: ViewerServerOptions, server = create
     if (pathname === "/api/projection") {
       try {
         const projection = buildViewerProjection({
-          refereeReview: !options.readOnly && Boolean(localReviewer(req)), branchId,
+          refereeReview: Boolean(localReviewer(req)), branchId,
           saveDir,
           terrainDir,
           scenarioDir,
         });
         for (const node of projection.nodes) attachGroups(projection.campaignId, node.state.units);
-        const commandReview = !branchId && Boolean(options.runtime?.store.readCampaign());
-        sendJson(res, 200, { ...projection, counterColors: palette?.campaignId === projection.campaignId ? seats : {}, commandReview, timelineDesk: commandReview && !options.readOnly && Boolean(localReviewer(req)) });
+        const commandReview = !branchId && options.privateOrders!==false && Boolean(localReviewer(req));
+        const follow=!branchId && Boolean(localReviewer(req));
+        const progress=follow && options.runtime ? workStamp(options.runtime) : undefined;
+        const recon=progress?.recon ? loadPublishedRecon(saveDir,progress.hour)?.publication : undefined;
+        const liveReconHour=recon && recon.signature.digest===progress?.recon ? recon.result.decisionEffectiveHour : undefined;
+        sendJson(res, 200, { ...projection, follow, progress, liveReconHour, counterColors: palette?.campaignId === projection.campaignId ? seats : {}, commandReview, timelineDesk: commandReview && !options.readOnly && Boolean(localReviewer(req)) });
       } catch {
         sendJson(res, 503, {
           errorCode: "SAVE_NOT_READY",

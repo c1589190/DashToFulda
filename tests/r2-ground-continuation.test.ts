@@ -161,6 +161,33 @@ test('相邻战场不切片，增援抵达只增后段；离线逐秒参考与�
   assert.throws(()=>resolve(merged,custom(merged,[attack(a),attack('flank'),attack('relief')])),/GROUND_LINEAGE_AMBIGUOUS/);
 });
 
+test('V3 两场共用部署合并：新骰一枚、共用部署只核损一次，复算与续战均不重投',()=>{
+  const {state,resolve,run}=sample(5,[[b,'other',10.04]]);
+  const hold:OrderAction={type:'hold',actionId:a,targetUnit:a};
+  // 分别产生两份有效的旧场接触与原骰，合成共同留场端的期初。
+  const [first,second]=[b,'other'].map(id=>resolve(state,custom(state,[hold],[attack(id)])).candidateState);
+  const s=clone(first!);
+  s.r2GroundSeries!.push(...second!.r2GroundSeries!);
+  s.r2GroundContacts!.push(...second!.r2GroundContacts!);
+  Object.assign(s.lossLedger!.r2BatchDigests!,second!.lossLedger!.r2BatchDigests);
+  const before=clone(s),orders=custom(s,[hold],[attack(b),attack('other')]);
+  const merged=resolve(s,orders),event=merged.receipts[0]!;
+  assert.equal(merged.events.length,1);assert.equal(merged.receipts.length,1);
+  assert.equal(event.duration!.previous,0);assert.equal(event.fire.series,event.contest);
+  assert.equal(event.duration!.exposures.filter(row=>row.deploymentId===a).length,1);
+  assert.equal(event.commitments.filter(row=>row.scope.deploymentId===a).length,1);
+  assert.equal(event.lossInputs.filter(row=>row.deploymentId===a && !row.equipmentId).length,1);
+  assert.deepEqual(event.fire.ground!.mergedFrom,before.r2GroundContacts!.map(p=>p.contest).sort());
+  assert.ok(before.r2GroundSeries!.every(old=>event.dice.digest!==old.dice.digest));
+  assert.deepEqual(s,before);
+  assert.equal(merged.candidateState.r2GroundSeries!.length,1);
+  assert.deepEqual(merged.candidateState.r2GroundContacts!.map(row=>row.contest),[event.contest,event.contest]);
+  assert.deepEqual(run(clone(s),orders,undefined,true).receipts,merged.receipts);
+  const next=clone(merged.candidateState),continued=run(next,custom(next,[hold],[attack(b),attack('other')]));
+  assert.equal(continued.dice.length,0);assert.equal(continued.receipts[0]!.dice.digest,event.dice.digest);
+  assert.equal(continued.receipts[0]!.duration!.previous,event.duration!.cumulative);
+});
+
 test('同环等分：邻军经过改变几何，不打断已锁实投或把原场重复结算',()=>{
   const {state,resolve,config}=sample(5,[[a,'spare',9.94]],undefined,20,9);
   const orders=custom(state,[attack(a),{actionId:'pass',targetUnit:'spare',type:'move',

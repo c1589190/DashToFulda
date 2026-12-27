@@ -2,7 +2,8 @@ import { seatSide, type SeatId } from "../model/types.js";
 import { computeResultDigest, verifySignature } from "../simulation/signing.js";
 import { commitTrial, type CommitOutcome } from "../storage/commit.js";
 import { loadPublishedRecon } from "../storage/recon-store.js";
-import { loadPublishedChain } from "../storage/campaign-store.js";
+import { loadPublishedChain, readCurrentPointer } from "../storage/campaign-store.js";
+import { verifyExternalReview } from './external-review.js';
 import { projectR2Receipts } from "../review/r2-projection.js";
 import { projectR1ForSeat } from "../review/r1-projection.js";
 import { requireFrozenOrders, requireRoundVersion } from "./workflow.js";
@@ -44,6 +45,13 @@ export function publishRound(
   }
   requireRoundVersion(round, input.expectedVersion);
   const signed = round.signed;
+  if (ctx.campaign.externalCommand) {
+    const last=readCurrentPointer(ctx.deps.saveDir).lastCommit;
+    // 已签轮次可能已提交但工作收据丢失。这时只让 commitTrial 核对原摘要、补回收据。
+    if (last?.openingHour!==round.openingHour || last.digest!==signed.digest) {
+      verifyExternalReview(ctx,round,'orders');
+    }
+  }
   requireApproval(ctx,round,signed.trialId,signed.digest);
   if (signed.signerId === "gm-synthetic" || signed.signerParticipantId === "gm-synthetic") {
     throw new RuntimeError("SYNTHETIC_SIGNER_FORBIDDEN", "演示默认签署人不能正式发布");

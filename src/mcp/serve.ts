@@ -7,6 +7,7 @@ import { resolve } from "node:path";
 import { runtimeLogger } from '../logging/runtime.js';
 import { ensureDecisionRuntimeHost, openDecisionRuntime } from "../runtime/service.js";
 import { createDecisionMcpServer } from "./server.js";
+import { writerLease } from './external.js';
 import { listenMcpHttpServer } from "./http.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 
@@ -71,6 +72,7 @@ export async function serveCli(argv: string[]): Promise<void> {
   const logger = runtimeLogger(options.logDir ?? '.runtime/logs', 'mcp');
   const hostToken = options.hostToken?.trim();
   let service = openDecisionRuntime({ saveDir, logger });
+  if(service.store.readCampaign()?.externalCommand) throw Error('外部指挥档请通过 fulda 启动共享服务，禁止独立写入者');
   if (!service.store.exists()) {
     if (!hostToken) {
       throw new Error("工作存档尚未初始化，需要 --host-token 或 DASHTOFULDA_HOST_TOKEN");
@@ -92,11 +94,13 @@ export async function serveCli(argv: string[]): Promise<void> {
     service.setCommandAssessmentModel(createOpenAiCompatibleAssessmentModel(llm!));
   }
   if (options.stdio) {
+    const release=writerLease(saveDir);
     const token = options.token?.trim();
     if (!token) throw new Error("stdio 模式需要 --token 或 DASHTOFULDA_TOKEN");
     service.authenticate(token);
     const server = createDecisionMcpServer(service, token);
     const transport = new StdioServerTransport();
+    server.server.onclose=release;
     await server.connect(transport);
     return;
   }

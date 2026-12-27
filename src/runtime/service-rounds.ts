@@ -1,3 +1,4 @@
+import { checkExternalStage } from './external-review.js';
 import type { Principal } from "./types.js";
 import { RuntimeError } from "./errors.js";
 import {
@@ -60,7 +61,7 @@ export class DecisionRuntimeRoundsService extends DecisionRuntimeServiceBase {
       const candidate = this.store.readRound(hour);
       if (!candidate) continue;
       const replayed = replayReceipt<OpenOutcome>(
-        candidate.receipts,
+        this.deps,candidate.receipts,
         operationId,
         "round_open",
         auth.participant.id,
@@ -78,6 +79,7 @@ export class DecisionRuntimeRoundsService extends DecisionRuntimeServiceBase {
         return replayed;
       }
     }
+    if(state.victory) throw new RuntimeError('INVALID_ROUND_STATE','战役已终局，请查正式历史与战报');
     const openingHour = input.openingHour ?? state.hour;
     if (openingHour !== state.hour) {
       throw new RuntimeError("STALE_OPENING", "开启回合的时钟与正式期初不一致", {
@@ -88,7 +90,7 @@ export class DecisionRuntimeRoundsService extends DecisionRuntimeServiceBase {
     const existing = this.store.readRound(openingHour);
     if (existing) {
       const replayed = replayReceipt<OpenOutcome>(
-        existing.receipts,
+        this.deps,existing.receipts,
         operationId,
         "round_open",
         auth.participant.id,
@@ -187,9 +189,10 @@ export class DecisionRuntimeRoundsService extends DecisionRuntimeServiceBase {
   }
 
   actionConfirm(principal: Principal, input: ActionConfirmInput) {
-    return this.roundOp(principal, this.roundFor(input), "action_confirm", input, (ctx) =>
-      confirmIntakeAction(ctx, input, ctx.round),
-    );
+    return this.roundOp(principal, this.roundFor(input), 'action_confirm', input, ctx => {
+      if(ctx.campaign.externalCommand) throw new RuntimeError('PERMISSION_DENIED','请用 command_intent_confirm 确认审核后的版本与摘要');
+      return confirmIntakeAction(ctx,input,ctx.round);
+    });
   }
 
   actionReturn(principal: Principal, input: ActionReturnInput) {
@@ -226,10 +229,22 @@ export class DecisionRuntimeRoundsService extends DecisionRuntimeServiceBase {
     };
   }
 
+  protected jointReview(principal:Principal,round:RoundWorkFile,stage:'recon'|'orders'):string {
+    throw new RuntimeError('INVALID_ROUND_STATE','请连接具备联合预演的共享服务');
+  }
+
+  private checkFreeze(ctx:import('./core.js').RunContext & {round:RoundWorkFile}, principal:Principal, stage:'recon'|'orders') {
+    if(!ctx.campaign.externalCommand) return;
+    if(!ctx.auth.host) throw new RuntimeError('PERMISSION_DENIED','需要主推权限');
+    checkExternalStage(ctx,ctx.round,stage);
+    (ctx.round.jointReviews??={})[stage]=this.jointReview(principal,ctx.round,stage);
+  }
+
   freezeRecon(principal: Principal, input: FreezeReconInput) {
-    return this.roundOp(principal, this.roundFor(input), "recon_freeze", input, (ctx) =>
-      freezeReconRound(ctx, input, ctx.round),
-    );
+    return this.roundOp(principal, this.roundFor(input), 'recon_freeze', input, ctx=>{
+      this.checkFreeze(ctx,principal,'recon');
+      return freezeReconRound(ctx,input,ctx.round);
+    });
   }
 
   publishRecon(principal: Principal, input: PublishReconInput) {
@@ -239,9 +254,10 @@ export class DecisionRuntimeRoundsService extends DecisionRuntimeServiceBase {
   }
 
   freezeOrders(principal: Principal, input: FreezeOrdersInput) {
-    return this.roundOp(principal, this.roundFor(input), "round_freeze", input, (ctx) =>
-      freezeOrdersRound(ctx, input, ctx.round),
-    );
+    return this.roundOp(principal, this.roundFor(input), 'round_freeze', input, ctx=>{
+      this.checkFreeze(ctx,principal,'orders');
+      return freezeOrdersRound(ctx,input,ctx.round);
+    });
   }
 
 

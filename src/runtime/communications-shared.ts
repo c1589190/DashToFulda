@@ -29,6 +29,28 @@ export function findInquiry(round: RoundWorkFile, inquiryId: unknown): InquiryRe
   return inquiry;
 }
 
+export function communicationHour(round: RoundWorkFile) {
+  if (round.phase === 'published') return round.targetHour;
+  return round.reconPublication ? round.reconConfig.deadlineHour ?? round.openingHour : round.openingHour;
+}
+
+export function directRecipient(ctx: RunContext, seat: SeatId) {
+  const recipients = ctx.campaign.appointments.filter(a => a.role === 'dm' && a.seat === seat &&
+    a.status === 'active' && activeDmForSeat(ctx, seat).includes(a.participantId));
+  if (recipients.length !== 1) throw new RuntimeError('UNAUTHORIZED_RECIPIENT', '请刷新名册并核实唯一在任 DM');
+  return recipients[0]!;
+}
+
+export function guardDirect(ctx: RunContext, round: RoundWorkFile, inquiry: InquiryRecord, hour: number, recipient?: string) {
+  if (!inquiry.target) return;
+  if (!ctx.auth.gm) throw new RuntimeError('PERMISSION_DENIED', '直询仅由主持端答复');
+  if (directRecipient(ctx, inquiry.seat).appointmentId !== inquiry.createdBy.appointmentId ||
+      (recipient !== undefined && recipient !== inquiry.fromParticipantId)) {
+    throw new RuntimeError('UNAUTHORIZED_RECIPIENT', '直询任职已变或收件人不符');
+  }
+  if (hour < inquiry.atHour || hour > communicationHour(round)) throw new RuntimeError('INVALID_RUNTIME_INPUT', '超出当前可见时刻');
+}
+
 export function activeDmForSeat(ctx: RunContext, seat: SeatId): string[] {
   return ctx.auth.activeDmParticipantIds(seat);
 }

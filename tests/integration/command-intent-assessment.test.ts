@@ -6,6 +6,37 @@ import { RuntimeError } from "../../src/runtime/errors.js";
 import { hashFiles } from "../helpers.js";
 import { TOKENS, openOrdersStage, setupRuntime } from "../runtime-helpers.js";
 
+test('外部 GA：纯原话不启动翻译，建议不改目标，异议、采纳及逐版本复审', async()=>{
+  const env=setupRuntime('external-review'), {service:s,host}=openOrdersStage(env);
+  s.store.writeCampaign({...s.store.readCampaign()!,externalCommand:true});
+  const seat='blue:fulda', dm=s.authenticate(env.tokens[seat]!),ga=s.authenticate(TOKENS.ga);
+  s.grantDelegation(host,{operationId:'grant',delegateParticipantId:'ga-1',seats:[seat]});
+  let calls=0;
+  s.setCommandTranslationModel({translate(){calls++;throw Error()}});
+  const original=await s.submitCommandIntent(dm,{operationId:'original',seat,stage:'orders',originalText:'待命'});
+  assert.equal(calls,0);
+  const base={intentId:original.intentId,expectedVersion:1,contentDigest:original.contentDigest};
+  const proposed={...base,operationId:'propose',decision:'question' as const,questions:['确认待命？'],
+    suggestedCandidate:{kind:'hold',units:[]},reasons:[{actionId:'intent',reason:'保持当前位置'}]};
+  assert.throws(()=>s.submitCommandAssessment(dm,proposed));
+  const a=s.submitCommandAssessment(ga,proposed);
+  assert.equal(a.findings.length,2);
+  const adopt={...base,assessmentId:a.assessmentId,operationId:'adopt'};
+  assert.throws(()=>s.adoptCommandIntent(ga,adopt));
+  await s.adoptCommandIntent(dm,adopt);
+  const i=s.store.readRound(0)!.commandInterpretations![original.intentId]!;
+  assert.equal(i.currentVersion,2);
+  const current={intentId:i.intentId,expectedVersion:2,intentVersion:2,contentDigest:i.contentDigest};
+  const confirm={...current,operationId:'confirm'};
+  assert.throws(()=>s.confirmCommandIntent(dm,confirm));
+  const review={...current,operationId:'approve',decision:'approve' as const,reasons:proposed.reasons};
+  assert.throws(()=>s.submitCommandAssessment(ga,{...review,suggestedCandidate:{kind:'command'}}));
+  s.submitCommandAssessment(ga,review);
+  assert.throws(()=>s.confirmCommandIntent(ga,confirm));
+  assert.equal(s.confirmCommandIntent(dm,confirm).status,'confirmed');
+  assert.equal(calls,0);
+});
+
 const terrainDir = resolve(process.cwd(), "assets/terrain");
 const scenarioDir = resolve(process.cwd(), "assets/scenario");
 

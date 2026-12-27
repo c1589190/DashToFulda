@@ -2,6 +2,7 @@ import { AwaitingDice, type DiceChoice } from '../simulation/interactive-dice.js
 import { beginDice } from './dice-session.js';
 import { bindAirOrders } from "./gm-worksheet.js";
 import { checkIntensityOverrides } from './review-intensity.js';
+import { verifyExternalReview } from './external-review.js';
 import { checkTrialIntensity } from '../simulation/r1-intensity.js';
 import { requireJudge, requireApproval, reviewedFile, submitForReview } from './review.js';
 import { checkReplay, checkReplayResult } from './review-replay.js';
@@ -299,6 +300,7 @@ export function signRoundTrial(
     ? completed.find((item) => item.trialId === input.trialId)
     : completed[completed.length - 1];
   if (!record) throw new RuntimeError("TRIAL_NOT_COMPLETED", "没有可签署的已完成试算");
+  verifyExternalReview(ctx,round,'orders');
   requireApproval(ctx,round,record.trialId,record.resultDigest!);
   const draft = round.drafts.find((item) => item.draftId === record.draftId);
   if (record !== completed[completed.length - 1] ||

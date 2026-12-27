@@ -5,6 +5,7 @@ import { isInitializeRequest, type JSONRPCMessage } from "@modelcontextprotocol/
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { DecisionRuntimeService } from "../runtime/service.js";
 import { RuntimeError } from "../runtime/errors.js";
+import { refreshExternalTools, writerLease } from './external.js';
 import { createDecisionMcpServer } from "./server.js";
 
 interface SessionEntry {
@@ -14,6 +15,7 @@ interface SessionEntry {
 }
 
 export interface McpHttpOptions {
+  external?: boolean;
   service: DecisionRuntimeService;
   host?: string;
   port?: number;
@@ -145,6 +147,7 @@ export function createMcpHttpServer(options: McpHttpOptions): Server {
           sendJson(res, 403, { errorCode: "SESSION_TOKEN_MISMATCH", message: "会话与连接凭据不一致" });
           return;
         }
+        refreshExternalTools(session.server);
         await session.transport.handleRequest(req, res, parsedBody);
         return;
       }
@@ -156,7 +159,7 @@ export function createMcpHttpServer(options: McpHttpOptions): Server {
         });
         return;
       }
-      const server = createDecisionMcpServer(service, token);
+      const server = createDecisionMcpServer(service, token, options.external);
       const transport = new StreamableHTTPServerTransport({
         sessionIdGenerator: () => randomUUID(),
         enableJsonResponse: true,
@@ -189,6 +192,9 @@ export function listenMcpHttpServer(options: McpHttpOptions): Promise<RunningMcp
   const host = options.host ?? "127.0.0.1";
   const server = createMcpHttpServer(options);
   return new Promise((resolvePromise, reject) => {
+    const release = writerLease(options.service.store.saveDir);
+    server.once('close',release);
+    server.once('error',release);
     server.once("error", reject);
     server.listen(options.port ?? 8765, host, () => {
       const address = server.address();

@@ -39,6 +39,7 @@ export interface ReconPublicationRef {
 }
 
 export interface InquiryRecord {
+  target?: "gm";
   inquiryId: string;
   campaignId: string;
   openingHour: number;
@@ -322,6 +323,9 @@ export interface SeatLetterRecord {
 }
 
 export interface RoundWorkFile {
+  jointReviews?: Partial<Record<'recon'|'orders',string>>;
+  supplements?: Array<{id:string;seat:SeatId;intentId:string;digest:string;trialId?:string;requestedBy:string;
+    status:'pending'|'keep_frozen';decidedBy?:string;basis?:string}>;
   interactiveDice?: import('./dice-session.js').DiceSession;
   review?: import('./review.js').RoundReview;
   schemaVersion: 1;
@@ -342,6 +346,8 @@ export interface RoundWorkFile {
   reconRefereeInput?: ReconRefereeInput;
   reconPublication?: ReconPublicationRef;
   frozenOrders?: FrozenOrders;
+  gmMail?: import('./service-mail.js').GmMessage[];
+  mailReviews?: import('./service-mail.js').MailReview[];
   inquiries: InquiryRecord[];
   responses: ResponseRecord[];
   escalations: EscalationRecord[];

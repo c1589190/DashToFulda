@@ -27,6 +27,7 @@ import { RuntimeError } from "./errors.js";
 import { intakeCandidates, markIntakeFrozen } from "./intake.js";
 import { markCommandIntentsFrozen } from "./command-intent.js";
 import { verifyConfirmedOrderTactics } from "./order-tactics.js";
+import { verifyExternalReview } from './external-review.js';
 import type { RoundWorkFile } from "./work-types.js";
 
 export function requireRoundVersion(round: RoundWorkFile, expected: unknown): void {
@@ -160,6 +161,7 @@ export function publishReconRound(
     publication = existing.publication;
     status = "recovered";
   } else {
+    verifyExternalReview(ctx,round,'recon');
     const result = runReconnaissance(state, round.frozenRecon, referee, {
       ...(rules ? { rules } : {}),
       ...(availableSorties ? { availableSorties } : {}),

@@ -1,3 +1,4 @@
+import { submitAssessment, type ExternalAssessment } from './external-review.js';
 import { performance } from "node:perf_hooks";
 import type { Principal } from "./types.js";
 import { RuntimeError, toRuntimeError } from "./errors.js";
@@ -45,10 +46,15 @@ function stripCandidateMeta(candidate: Record<string, unknown> | null): unknown 
 }
 
 export class DecisionRuntimeCommandAssessService extends DecisionRuntimeCommandReviewService {
+  submitCommandAssessment(principal:Principal,input:ExternalAssessment) {
+    return this.roundOp(principal,this.roundFor(input),'command_assessment_submit',input,
+      ctx=>submitAssessment(ctx,ctx.round,input));
+  }
   async assessCommandIntent(
     principal: Principal,
     input: CommandIntentAssessInput,
   ) {
+    if(this.store.readCampaign()?.externalCommand) throw new RuntimeError('PERMISSION_DENIED','外部指挥档须由受托 GA 提交审核');
     const started = performance.now();
     let enteredRoundOp = false;
     let campaignId: string | undefined;
@@ -300,6 +306,9 @@ export class DecisionRuntimeCommandAssessService extends DecisionRuntimeCommandR
     }
     if (assessment.status !== "completed") {
       throw new RuntimeError("ASSESSMENT_NOT_COMPLETED", "审核未成功完成，不能采纳");
+    }
+    if ((ctx.campaign.externalCommand || assessment.externalAppointment) && !ctx.auth.dmSeats.has(seat)) {
+      throw new RuntimeError('PERMISSION_DENIED','外部建议由本席 DM 显式采纳');
     }
     const suggestion = assessment.suggestedCandidate;
     if (!suggestion || typeof suggestion !== "object" || Array.isArray(suggestion)) {

@@ -1,4 +1,5 @@
 import test from "node:test";
+import {buildTimeline} from '../src/review/timeline.js';
 import assert from "node:assert/strict";
 import {
   correctBranch,
@@ -270,6 +271,9 @@ test("时间线 3.1：位置、损失、人员装备余额与设施状态更正�
       includeState: true,
     });
     item.verify(node.state!);
+    const delta=buildTimeline(env.saveDir,true,branch.branchId).nodes.at(-1)!.changesFromPrevious!;
+    assert.equal(delta.lossEvidence,'correction');
+    assert.deepEqual(delta.losses,[]);
     assert.equal(node.node.kind, "correction");
     assert.equal(node.node.hour, 16);
   }

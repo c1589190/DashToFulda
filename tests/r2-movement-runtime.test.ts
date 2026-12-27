@@ -112,6 +112,20 @@ test("正式 R2 按已送达威胁选路，多段实际耗时；指定优先、�
   assert.equal(readCurrentPointer(forbidden.saveDir).hour, 16);
 });
 
+test('R2 预演区分接战授权无效与路线错误，提示可用值', async () => {
+  const env = await setupMovementSample();
+  const seat = 'blue:fulda', dm = env.principals[seat]!;
+  const order = await env.service.submitCommandIntent(dm, {
+    operationId: 'invalid-authorization', openingHour: 16, seat, stage: 'orders',
+    candidate: { kind: 'command', units: [a], actions: [march({ destination: env.objective, engagementAuthorization: 'unknown' })] },
+  });
+  const preview = env.service.previewCommand(dm, { intentId: order.intentId, openingHour: 16 });
+  assert.equal(preview.status, 'invalid');
+  const issue = preview.errors.find(e => e.code === 'R2_ENGAGEMENT_AUTHORIZATION_INVALID');
+  assert.match(issue?.message ?? '', /engagementAuthorization.*avoid.*self-defense.*screen.*active/);
+  assert.equal(readCurrentPointer(env.saveDir).hour, 16);
+});
+
 test("正式 R2 的 8 km 检查只结算有依据的有限牵制；对方原令不免费停下", async () => {
   for (const [authorization, profile, fires] of [["screen", true, true], ["screen", false, false], ["active", true, true], ["self-defense", true, false]] as const) {
     const env = await setupMovementSample({ report: "own", profile });
@@ -315,6 +329,8 @@ test("MCP 本席目的地简报、确认后进入试算；R2 授权席位交接�
   assert.doesNotMatch(JSON.stringify(power), /basis|override|depot|red-route|referee|reportRef/);
   assert.equal((await request('seat_combat_power', { seat: 'blue:fulda', deploymentId: b })).isError, true);
   assert.equal((await request('seat_combat_power', { seat: 'red:fulda', deploymentId: b })).isError, true);
+  const rules = await get('rules_query', { seat: 'blue:fulda' });
+  assert.deepEqual(rules.engagementAuthorization, ['avoid', 'self-defense', 'screen', 'active']);
   const own = await get("seat_briefing", { seat: "blue:fulda", stage: "orders" });
   assert.ok(own.movementOptions.find((row: { unitId: string }) => row.unitId === a)?.destinations.some((dest: { lon: number }) => dest.lon === env.objective.lon));
   assert.doesNotMatch(JSON.stringify(own.movementOptions), /opponent-only|red-route/);

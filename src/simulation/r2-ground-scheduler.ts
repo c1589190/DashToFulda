@@ -29,6 +29,7 @@ interface GroundLedger extends Counts {
 export interface GroundLock {
   face:GroundFace; batch:string; groups:GroundGroup[]; meeting:boolean; latitude:number;
   meleeLossMultiplier?:number;
+  mergedFrom?:string[];
   matchups:{deploymentId:string; opponents:string[]; distance:NonNullable<ReturnType<typeof groundDistance>>}[];
   distance:NonNullable<ReturnType<typeof groundDistance>>;
   sources:{deploymentId:string;source:string;node:string;implicit:boolean;support:boolean}[];
@@ -212,7 +213,7 @@ export function groundScheduler(config:R2CampaignRules, rules:ReadinessRules, fr
       // 原对位仍获准接战时先保留其归属，随后按暴露复核。仅一端接替时必须是
       // 实投部署仍在本面，不能因为留守的母体碰到旧对手，就把原骰交给另一段的子群。
       const deployed=new Set(roster.flatMap(g=>g.deploymentIds));
-      const prior=node ? matchGroundSeries(state,face.pairs.filter(p=>{
+      const match=node ? matchGroundSeries(state,face.pairs.filter(p=>{
         const owner=owners?.get(pairId(p.red,p.blue));
         if(owner && owner!==face.id) return false;
         if(actual.some(q=>q.red===p.red && q.blue===p.blue)) return true;
@@ -220,7 +221,8 @@ export function groundScheduler(config:R2CampaignRules, rules:ReadinessRules, fr
         // 对面的空闲部署携带该场原骰与新对手并行结算同一段时间。
         return !fronts.held(p.red) && !fronts.held(p.blue) && !withdrawing(p.red) && !withdrawing(p.blue) &&
           (deployed.has(p.red) || deployed.has(p.blue));
-      }),claimed) : undefined;
+      }),claimed,{actual,deployed,origins,paths,actions}) : undefined;
+      const prior=match && 'dice' in match ? match : undefined;
       // 新到的部署不能只因 ID 排在前面就把原有主力挤出正面。
       const lead=(prior && actual.find(p=>settled.has(pairId(p.red,p.blue)))) || actual[0]!;
       notes[face.id]='CONTEST';
@@ -239,6 +241,7 @@ export function groundScheduler(config:R2CampaignRules, rules:ReadinessRules, fr
         return {deploymentId,opponents:rows.flatMap(r=>r.enemy.deploymentIds),distance:weightedGroundDistance(rows)};
       });
       const lock:GroundLock={batch,face,groups:roster,sources,meeting,latitude:settings.latitude,matchups,distance:lead.receipt};
+      if(match && 'mergedFrom' in match) lock.mergedFrom=match.mergedFrom;
       if(settings.version!=='ground-fronts-v1' && face.contained) lock.meleeLossMultiplier=settings.meleeLossMultiplier;
       const basisRef=digestOf([batch,face.id,actual.map(p=>p.basis)]);
       const id=`r2-${digestOf([batch,face.id,sources.map(s=>[s.source,s.deploymentId,actions.get(s.deploymentId)!.id])]).slice(0,24)}`;

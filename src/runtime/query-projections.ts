@@ -1,3 +1,6 @@
+import { loadCombatManifest } from '../storage/combat-resources.js';
+import { r2CampaignRules } from '../simulation/r2-campaign-rules.js';
+import { r2EngagementAuthorization } from '../simulation/r2-movement-orders.js';
 import type { CampaignState } from "../model/campaign.js";
 import { activeSeats, activeTheaters, isSeatId, seatSide, type GeoPoint, type SeatId, type Side } from "../model/types.js";
 import { effectiveSeat } from "../formations/assignment.js";
@@ -380,11 +383,35 @@ export function queryPlace(
   };
 }
 
-export function queryRules(state: CampaignState, round: RoundWorkFile | null, scope: QuerySeatScope) {
+export function queryRules(state: CampaignState, round: RoundWorkFile | null, scope: QuerySeatScope, saveDir?:string) {
   const rulesVersion = state.r1?.rulesVersion ?? R1_RULES_DEFAULTS.version ?? "R1";
   const rawRecon = round?.reconConfig?.rules;
   const recon = resolveReconRules(rawRecon);
   const { privateGuidance: _private, ...safeRecon } = recon;
+  if(state.combatRules?.version==='R2') {
+    if(!saveDir) throw new RuntimeError('INVALID_ROUND_STATE','请核对锁定规则资源');
+    const manifest=loadCombatManifest(saveDir,state.combatRules);
+    const rules=manifest.rules.r2Campaign ? r2CampaignRules.parse(manifest.rules.r2Campaign) : undefined;
+    const control=rules?.cityControl;
+    return {seat:scope.seat,side:scope.side,rulesVersion:'R2',rulesDigest:state.combatRules.digest,
+      groundFronts:rules?.groundFronts?.version,phase:round?.phase ?? 'waiting',openingHour:state.hour,
+      deadlineHour:round?.reconConfig.deadlineHour,targetHour:round?.targetHour,
+      recon:safeRecon,examples:{recon:{kind:'none'},orders:{kind:'hold',units:[]},
+        ...(rules?.groundFronts?.version==='ground-fronts-v3' ? {
+          source:'从 seat_deployment_page 取本席部署及编制，替换尖括号。正式阶段按 routes.availableRoutes 选非 withdrawalOnly 起步段，或用 routes.destinations 中的坐标作为 destination。',
+          observation:{kind:'recon',method:'point-observation',purpose:'观察本部附近地面活动',force:{unitIds:['<deploymentId>']},
+            area:{kind:'circle',center:'<location>',radiusKm:2},constraints:{startHour:state.hour,endHour:round?.reconConfig.deadlineHour,returnRequired:true}},
+          ...Object.fromEntries(['move','defend'].map(type=>[type,{kind:'command',units:['<formationNodeId>'],actions:[{
+            actionId:'a1',type,targetUnit:'<formationNodeId>',startHour:round?.reconConfig.deadlineHour,endHour:round?.targetHour,
+            parameters:{...(type==='move'?{routeLaneIds:['<availableRoutes.id>'],engagementAuthorization:'avoid'}:{engagementAuthorization:'self-defense'}),
+              tacticSelection:{preset:'balanced'}}}]}])),
+        }:{} )},
+      identifiers:{recon:'deploymentId',orders:'formationNodeId'},
+      engagementAuthorization:[...r2EngagementAuthorization.options],
+      ...(control ? {objectives:{cities:control.cities,radiusKm:control.radiusKm,
+        condition:'正式轮末失守己方目标城则负，同时失守为平局；争夺或无人维持不判占领'}}:{}),
+      counts:{speedTerrains:0,reconMethods:safeRecon.allowedMethods?.length??0,reconPlaces:recon.places?.length??0}};
+  }
   return {
     seat: scope.seat,
     side: scope.side,

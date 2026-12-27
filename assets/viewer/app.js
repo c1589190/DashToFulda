@@ -189,7 +189,7 @@ function row(box, item, subtitle, value) {
   };
   box.append(button);
 }
-function render(index) {
+function render(index, { follow = false } = {}) {
   previewState = null;
   if (battleSite) el("terrain-query").textContent = "点选地图查看高程与坡度";
   battleSite = null;
@@ -199,7 +199,9 @@ function render(index) {
   }
   node = projection.nodes[index];
   battleLayer.update(node);
-  intel.changeNode(node.kind === 'recon');
+  // 自动跟进只更新时间点；主动点选侦察节点才打开情报层并切换审阅阶段。
+  const reviewRecon = node.kind === 'recon' && !follow;
+  intel.changeNode(reviewRecon);
   const reconButton = el('map-recon');
   if (reconButton) {
     const next = projection.nodes[index + 1];
@@ -210,7 +212,7 @@ function render(index) {
       reconButton.onclick = () => render(target);
     }
   }
-  reviewController?.changeNode(node.openingHour ?? node.hour, index === projection.nodes.length - 1, node.kind === 'recon');
+  reviewController?.changeNode(node.openingHour ?? node.hour, index === projection.nodes.length - 1, reviewRecon);
   const { units, airbases } = node.state,
     objects = [...units, ...airbases];
   const get = (id) => objects.find((item) => item.id === id);
@@ -254,8 +256,13 @@ function render(index) {
     for (const m of unitMoves)
       row(diff, get(m.unitId), `${m.from.lon}, ${m.from.lat} → ${m.to.lon}, ${m.to.lat}`, `${m.distanceKm} km`);
     group(diff, `本轮损失 · ${losses.reduce((n, l) => n + l.personnelDelta, 0)} 人`);
-    for (const l of losses)
-      row(diff, get(l.unitId), equipment(l.equipmentDelta) || "无装备损失", `人员 ${l.personnelDelta}`);
+    if (changes.lossEvidence==='legacy-unverified') diff.append(make('p','旧档缺少事件，按部署估算，无法核实。'));
+    for (const l of losses) {
+      const unit=units.find(u=>u.formation.nodeId===l.unitId) ?? get(l.unitId);
+      const detail=equipment(l.equipmentDelta) || '无装备损失';
+      if(unit) row(diff,unit,detail,`人员 ${l.personnelDelta}`);
+      else diff.append(make('p',`${l.name} · 人员 −${l.personnelDelta} · ${detail}`));
+    }
     group(diff, `机场变化 · ${facilityChanges.length}`);
     for (const f of facilityChanges)
       row(
@@ -495,6 +502,11 @@ async function init() {
     return [{ kind: 'recon', label: `H+${hour}`, hour, openingHour: previous.hour,
       state: previous.state, changesFromPrevious: null }, n];
   });
+  const latest=data.nodes.at(-1);
+  if(data.liveReconHour>latest.hour && latest.hour===data.currentHour){
+    data.nodes.push({kind:'recon',label:`H+${data.liveReconHour}`,hour:data.liveReconHour,openingHour:latest.hour,
+      state:latest.state,changesFromPrevious:null});
+  }
   projection = data;
   if (
     ["originPixelX", "originPixelY", "worldPixels", "width", "height"].some(
@@ -516,7 +528,7 @@ async function init() {
   stage.append(legend);
   battleLayer = battleMap(stage, locateBattle, clearBattle, unit=>windows.inspect(unit));
   const recons = data.nodes.flatMap((n,index) => n.kind === 'recon' ? [{ hour:n.hour, opening:n.openingHour,
-    commit:data.nodes[index+1].nodeId, closing:data.nodes[index+1].hour, open:()=>render(index) }] : []);
+    commit:data.nodes[index+1]?.nodeId, closing:data.nodes[index+1]?.hour, open:()=>render(index) }] : []);
   if (recons.length) {
     const button = make('button', '侦察回执');
     button.id = 'map-recon';
@@ -597,14 +609,19 @@ async function init() {
   }
   const selectedNode = new URLSearchParams(location.search).get('node');
   const requestedIndex = branch && selectedNode ? data.nodes.findIndex(n=>n.nodeId===selectedNode) : -1;
-  render(requestedIndex<0 ? data.nodes.length-1 : requestedIndex);
+  render(requestedIndex<0 ? data.nodes.length-1 : requestedIndex, { follow: requestedIndex < 0 });
   el("current-time").textContent = data.currentLabel;
+  if (data.follow && !branch) {
+    const {installFollow}=await import('/gm-follow.js');
+    installFollow(data,()=>node);
+  }
   if (data.timelineDesk && !branch) {
     const {installDice}=await import('/dice.js');
     installDice((event,desk,detail)=>{
       if(!event?.map) battleLayer.preview(null);
       if (!event) {battleSite=null;fit();return;}
-      if (node!==projection.nodes.at(-1)) render(projection.nodes.length-1);
+      if (node!==projection.nodes.at(-1)) render(projection.nodes.length-1, { follow: true });
+      else intel.changeNode(false);
       if (event.map) {
         showPanel();
         const preview={desk,site:event.map.site,review:{front:event.map.front,forces:event.forces}};

@@ -1,3 +1,4 @@
+import { reviewFields } from '../runtime/external-review.js';
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { DecisionRuntimeService } from "../runtime/service.js";
@@ -20,6 +21,9 @@ export function registerCommandTools(
   run: ToolRunner,
   service: DecisionRuntimeService,
 ) {
+  server.registerTool('command_assessment_submit',{description:'受托 GA 按原版本与摘要逐行动审核，无行动用 intent。补全建议由 DM 采纳并复审。',inputSchema:{
+    operationId:z.string(),openingHour:z.number().optional(),intentId:z.string(),expectedVersion:z.number().int(),contentDigest:z.string(),...reviewFields,
+  }},args=>run(p=>service.submitCommandAssessment(p,args)));
   const tacticChoice = z.union([z.strictObject({ preset: z.string() }),
     z.strictObject({ source: jsonObject, sharedWith: z.array(seatSchema).optional() }), z.null()]);
   const tacticBatch = { seat: seatSchema, nodeIds: z.array(z.string()).min(1).max(50), choice: tacticChoice };

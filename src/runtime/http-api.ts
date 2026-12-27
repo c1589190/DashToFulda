@@ -83,6 +83,9 @@ const METHOD_MAP: Record<string, keyof DecisionRuntimeService> = {
   command_preview: "previewCommand",
   command_preview_group: "previewCommandGroup",
   command_intent_assess: "assessCommandIntent",
+  campaign_step:'campaignStep', campaign_control:'campaignControl',
+  command_assessment_submit: 'submitCommandAssessment',
+  gm_seat_resolve:'gmSeatResolve', gm_seat_send:'gmSeatSend', gm_seat_reply:'gmSeatReply', gm_seat_inbox:'gmSeatInbox', gm_seat_ack:'gmSeatAck',
   command_intent_adopt: "adoptCommandIntent",
   timeline_upgrade: "upgradeTimeline",
   timeline_list_nodes: "listTimelineNodes",
@@ -258,6 +261,9 @@ export async function handleRuntimeApi(
     const operations = url.pathname.startsWith('/api/runtime/operations/');
     const workbenchPath = operations || url.pathname.startsWith('/api/runtime/timeline/') ||
       (url.pathname === '/api/runtime/call' && method === 'POST');
+    if(explicit && service.store.readCampaign()?.externalCommand && (!token || !service.authenticateDetail(token).auth.gm)) {
+      throw new RuntimeError('PERMISSION_DENIED','外部席位请使用本身份的 MCP 接入');
+    }
     const principal = token ? service.authenticate(token)
       : !explicit && method === 'GET' && reviewPath ? trustedViewerPrincipal?.()
       : !explicit && workbenchPath && req.headers['x-fulda-workbench'] === 'local' ? trustedViewerPrincipal?.(true) : undefined;
@@ -696,7 +702,7 @@ export async function handleRuntimeApi(
       if (!body || typeof body.method !== "string" || !body.method.trim()) {
         throw new RuntimeError("INVALID_RUNTIME_INPUT", "缺少调用的方法名");
       }
-      if (!explicit && !['chat_channels', 'chat_history', 'activity_status', 'review_get', 'round_status',
+      if (!explicit && !['get_work_context','gm_seat_inbox','gm_seat_send','gm_seat_resolve','gm_seat_ack','response_record','response_deliver','campaign_control','campaign_step','chat_channels', 'chat_history', 'activity_status', 'review_get', 'round_status',
         'review_act', 'participant_assign', 'combat_rules_get', 'combat_rules_preview', 'r2_adjudication_trial'].includes(body.method)) {
         throw new RuntimeError('PERMISSION_DENIED', '该操作不属于本机工作台');
       }

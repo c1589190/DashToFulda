@@ -5,14 +5,16 @@ import { minimalCommandIntentReceipt } from "./command-intent-request.js";
 import type { CommandIntentResult } from "./command-intent-model.js";
 import { preflight, prepareWorksheet } from "./gm-worksheet.js";
 import { RuntimeError } from "./errors.js";
-import { resolveAuth } from "./core.js";
+import { checkReceiptLine, receiptAccess, resolveAuth } from "./core.js";
 import type { Principal } from "./types.js";
 import { buildRoundStatus, buildWorkContext } from "./context.js";
 import { reviewAct, reviewGet, type ReviewInput } from "./review.js";
 import type { RoundWorkFile } from "./work-types.js";
 import type { OperationReceipt } from "./types.js";
 import type { SeatId as ModelSeatId } from "../model/types.js";
-import { DecisionRuntimeTimelineService } from "./service-timeline.js";
+import { DecisionRuntimeHostingService } from './service-hosting.js';
+import { objective } from './hosting.js';
+import { loadOfficialState } from './core.js';
 import {
   type DecisionRuntimeOptions,
   type BootstrapHostInput,
@@ -28,7 +30,7 @@ function validateReviewHour(hour: number | undefined) {
   }
 }
 
-export class DecisionRuntimeService extends DecisionRuntimeTimelineService {
+export class DecisionRuntimeService extends DecisionRuntimeHostingService {
   reviewGet(principal: Principal, input: { openingHour?: number } = {}) {
     validateReviewHour(input.openingHour);
     const campaign = this.store.readCampaign();
@@ -69,7 +71,7 @@ export class DecisionRuntimeService extends DecisionRuntimeTimelineService {
     return prepareWorksheet(ctx, round);
   }
 
-  getWorkContext(principal: Principal, input: { openingHour?: number } = {}) {
+  getWorkContext(principal: Principal, input: { openingHour?: number } = {}): import('./work-types.js').WorkContext & ReturnType<typeof objective> {
     const campaign = this.store.readCampaign();
     if (!campaign) throw new RuntimeError("WORK_NOT_INITIALIZED", "DM–GM 工作存档尚未初始化");
     const auth = this.ordinaryAuth(campaign, principal);
@@ -77,13 +79,15 @@ export class DecisionRuntimeService extends DecisionRuntimeTimelineService {
     const officialHour = this.officialHour();
     const round = this.resolveVisibleRound(input.openingHour ?? officialHour, officialHour);
     const context = buildWorkContext(campaign, auth, officialHour, round);
+    const outcome=objective(loadOfficialState(this.store.saveDir));
+    if(outcome.ended) context.todos=[];
     const scope = toolScope(principal);
     if (scope) {
       const seats = [...scope].filter(seat => auth.canReadSeat(seat));
       if (!seats.length) throw new RuntimeError("PERMISSION_DENIED", "当前任务没有可读取的席位");
       return {
         campaignId: context.campaignId,
-        officialHour,
+        ...outcome,officialHour,
         round: round ? { openingHour: round.openingHour, targetHour: round.targetHour, phase: round.phase } : null,
         counts: { visibleSeats: seats.length },
         todos: context.todos.filter(todo => todo.seat && seats.includes(todo.seat)),
@@ -109,7 +113,7 @@ export class DecisionRuntimeService extends DecisionRuntimeTimelineService {
         phaseSet: context.round ? 1 : 0,
       },
     });
-    return context;
+    return {...context,...outcome};
   }
 
   getRoundStatus(principal: Principal, input: { openingHour?: number } = {}) {
@@ -127,7 +131,8 @@ export class DecisionRuntimeService extends DecisionRuntimeTimelineService {
       gameHour: officialHour,
       counts: { blockers: status.blockers.length, todos: status.todos.length },
     });
-    return status;
+    const outcome=objective(loadOfficialState(this.store.saveDir));
+    return {...status,...outcome,...(outcome.ended ? {todos:[],blockers:[]}:{})};
   }
 
   private resolveVisibleRound(openingHour: number, officialHour: number): RoundWorkFile | null {
@@ -166,6 +171,8 @@ export class DecisionRuntimeService extends DecisionRuntimeTimelineService {
     }
     if (receipt?.method !== 'review_act') this.ordinaryAuth(campaign, principal);
     if (!receipt) throw new RuntimeError("UNKNOWN_RECEIPT", "操作收据不存在");
+    checkReceiptLine(this.deps,receipt);
+    if (!auth.host && receipt.accessScope && receiptAccess(auth)!==receipt.accessScope) throw new RuntimeError('PERMISSION_DENIED','原收据对应任职已变化');
     if (receipt.actorParticipantId !== auth.participant.id && (!auth.host || receipt.method === "review_act")) {
       throw new RuntimeError("PERMISSION_DENIED", "当前身份无权读取该操作收据");
     }

@@ -103,6 +103,8 @@ export interface ActorSnapshot {
 }
 
 export interface OperationReceipt<T = unknown> {
+  accessScope?: string;
+  instanceLine?: string;
   operationId: string;
   method: string;
   actorParticipantId: string;
@@ -129,6 +131,8 @@ export interface DecisionMemoryRecord {
 }
 
 export interface CampaignWorkFile {
+  externalCommand?: boolean;
+  hosting?: import('./service-hosting.js').HostingControl;
   schemaVersion: 1;
   campaignId: string;
   version: number;

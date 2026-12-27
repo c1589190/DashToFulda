@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { digestOf } from '../storage/digest.js';
+import { RuntimeError } from './errors.js';
 import { publicDocuments } from './agent-library.js';
 import type { DecisionRuntimeService } from "./service.js";
 import type { Principal } from "./types.js";
@@ -44,8 +46,8 @@ export const SHARED_TOOL_DEFINITIONS: readonly SharedToolDefinition[] = [
   })),
   {name:'deployment_power',domain:'formation',access:'read',roles:['dm','ga','gm','host'],description:'按席位部署编号查询本方六维战力与战备',
     input:{seat:seatSchema,deploymentId:z.string().min(1)},execute:(service,principal,args)=>service.getSeatCombatPower(principal,{seat:args.seat as never,deploymentId:String(args.deploymentId)})},
-  {name:'tactic_query',domain:'rules',access:'read',roles:['dm','ga','gm','host'],description:'查询本席可用战术与继承',input:{seat:seatSchema},
-    execute:(service,principal,args)=>service.getCommandTactics(principal,{seat:args.seat as never})},
+  {name:'tactic_query',domain:'rules',access:'read',roles:['dm','ga','gm','host'],description:'只读查询本席战术预设、受令部署与继承摘要，不含源卡',input:{seat:seatSchema},
+    execute:(service,principal,args)=>service.getDeployedTactics(principal,{seat:args.seat as never})},
   {
     name: "get_work_context",
     domain: "context",
@@ -85,7 +87,7 @@ export const SHARED_TOOL_DEFINITIONS: readonly SharedToolDefinition[] = [
     access: "read",
     roles: ["host", "gm", "ga", "dm"],
     description:
-      "读取本轮已发布且本席有权获知的侦察报告、任务回执、实际覆盖与资源消耗；不包含敌方消耗或私有目标关联。",
+      "读取本席已发布的侦察报告、任务回执、实际覆盖与资源消耗。当前轮省略 openingHour；历史轮填期初正式钟。查询时点用 atHour，默认侦察生效时刻。",
     input: {
       openingHour: z.number().optional(),
       atHour: z.number().optional(),
@@ -113,6 +115,21 @@ export const SHARED_TOOL_DEFINITIONS: readonly SharedToolDefinition[] = [
         seat: args.seat as never,
         atHour: args.atHour as number,
       }),
+  },
+  {
+    name: 'seat_deployment_page',domain:'formation',access:'read',roles:['host','gm','dm','ga'],
+    description:'分页查授权部署和正式受令节点，后续页须带 baseline；路线及情报按本席简报读取。',
+    input:{seat:seatSchema,offset:z.number().int().min(0).optional(),limit:z.number().int().min(1).max(100).optional(),baseline:z.string().optional()},
+    execute(service,principal,args){
+      const b=service.getSeatBriefing(principal,{seat:args.seat as never});
+      const baseline=digestOf([b.campaignId,b.seat,b.atHour,b.stage,b.reconnaissance,b.commandableUnits,b.movementOptions,b.readiness,b.intelligence]);
+      const offset=Number(args.offset??0),limit=Number(args.limit??50);
+      if((offset || args.baseline!==undefined) && args.baseline!==baseline) throw new RuntimeError('VERSION_CONFLICT','请从第一页刷新部署基线');
+      const total=b.commandableUnits.length;
+      return {baseline,total,offset,items:b.commandableUnits.slice(offset,offset+limit).map(u=>({...u,deploymentId:u.id,
+        readiness:b.readiness?.find(r=>r.deploymentId===u.id),routes:b.movementOptions?.find(r=>r.unitId===u.formationNodeId)})),
+        ...(offset+limit<total ? {nextOffset:offset+limit}:{})};
+    },
   },
   {
     name: "formation_query",

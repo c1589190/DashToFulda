@@ -1,3 +1,4 @@
+import { objective } from './hosting.js';
 import type { SeatId, Side } from "../model/types.js";
 import { reinforcementOverview } from '../simulation/reinforcement-entry.js';
 import { seatRegion, seatSide } from "../model/types.js";
@@ -191,7 +192,7 @@ export function buildSeatBriefing(
     ? loadStateForRoundTime(ctx.deps, round, atHour)
     : loadStateAtTime(ctx.deps, atHour, null);
   const intelligence = queryIntelligence(state, { side, seat, atHour });
-  const commandableUnits = commandableUnitsForSeat(state, seat);
+  const commandableUnits = state.victory ? [] : commandableUnitsForSeat(state, seat);
   const readiness = (() => {
     if (state.combatRules?.version !== "R2") return {};
     try {
@@ -272,6 +273,7 @@ export function buildSeatBriefing(
       canCommand: commandableUnits.map((unit) => unit.id),
       communicationScope: "同阵营总部与友邻战区；敌对阵营默认隔离",
     },
+    ...objective(state),
     commandableUnits,
     ...(movementOptions ? { movementOptions } : {}),
     ...readiness,

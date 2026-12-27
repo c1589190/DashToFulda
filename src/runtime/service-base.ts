@@ -18,7 +18,7 @@ import type { RunContext, ServiceDeps } from "./core.js";
 import { getHostCombatRules, previewHostCombatRules } from "./host-combat-rules.js";
 import { WorkStore } from "./store.js";
 import { seatR2Power } from "./r2-power-projection.js";
-import { orderTacticCatalog, previewOrderTactics, setOrderTactic, setOrderTacticBatch, type SetOrderTacticInput,
+import { deployedTactics, orderTacticCatalog, previewOrderTactics, setOrderTactic, setOrderTacticBatch, type SetOrderTacticInput,
   type PreviewOrderTacticInput, type SetOrderTacticBatchInput } from "./order-tactics.js";
 import type { SeatId } from "../model/types.js";
 import type { CampaignWorkFile, OperationReceipt, Principal } from "./types.js";
@@ -39,6 +39,7 @@ import type { ReconRules } from "../reconnaissance/types.js";
 import type { Side } from "../model/types.js";
 
 export interface DecisionRuntimeOptions {
+  externalCommand?: boolean;
   saveDir: string;
   authorityRoot?: string;
   logger?: Logger;
@@ -67,10 +68,18 @@ export interface OpenRoundInput {
 export class DecisionRuntimeServiceBase {
   readonly deps: ServiceDeps;
   readonly store: WorkStore;
+  private readonly externalCommand: boolean;
 
   constructor(options: DecisionRuntimeOptions) {
     const store = new WorkStore(options.saveDir,{authorityRoot:options.authorityRoot});
     this.store = store;
+    const stored=store.readCampaign();
+    this.externalCommand = options.externalCommand ?? stored?.externalCommand ?? false;
+    if(stored?.externalCommand && !this.externalCommand)throw new RuntimeError('INVALID_ROUND_STATE','外部指挥档不能切回普通指挥入口');
+    if(this.externalCommand && (options.translationModel || options.assessmentModel))throw new RuntimeError('PERMISSION_DENIED','外部指挥档禁止内置模型');
+    if (this.externalCommand && stored && !stored.externalCommand) {
+      throw new RuntimeError('INVALID_ROUND_STATE','旧局请使用原入口恢复，外部双席请另开新局');
+    }
     this.deps = {
       saveDir: options.saveDir,
       store,
@@ -87,6 +96,7 @@ export class DecisionRuntimeServiceBase {
   setCommandTranslationModel(
     model: import("./command-translation.js").CommandTranslationModel,
   ): void {
+    if(this.externalCommand)throw new RuntimeError('PERMISSION_DENIED','外部指挥档禁止内置模型');
     this.deps.translationModel = model;
   }
 
@@ -99,6 +109,7 @@ export class DecisionRuntimeServiceBase {
   setCommandAssessmentModel(
     model: import("./command-assessment.js").CommandAssessmentModel,
   ): void {
+    if(this.externalCommand)throw new RuntimeError('PERMISSION_DENIED','外部指挥档禁止内置模型');
     this.deps.assessmentModel = model;
   }
 
@@ -167,6 +178,7 @@ export class DecisionRuntimeServiceBase {
       throw new RuntimeError("INVALID_RUNTIME_INPUT", "连接凭据长度不足");
     }
     const campaign: CampaignWorkFile = {
+      ...(this.externalCommand ? {externalCommand:true} : {}),
       schemaVersion: 1,
       campaignId: state.campaignId,
       version: 1,
@@ -265,6 +277,10 @@ export class DecisionRuntimeServiceBase {
 
   getSeatCombatPower(principal: Principal, input: { seat: SeatId; deploymentId: string }) {
     return seatR2Power(this.tacticContext(principal), input);
+  }
+
+  getDeployedTactics(principal: Principal, input: { seat: SeatId }) {
+    return deployedTactics(this.tacticContext(principal), input.seat);
   }
 
   getCommandTactics(principal: Principal, input: { seat: SeatId }) {

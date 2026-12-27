@@ -1,6 +1,7 @@
 import { performance } from "node:perf_hooks";
 import type { Principal } from "./types.js";
 import {
+  receiptAccess,
   inputDigest,
   replayReceipt,
   requireOperationId,
@@ -39,11 +40,13 @@ export function replayCommandIntent<T>(
   for (const hour of deps.store.listRoundHours().reverse()) {
     const round = deps.store.readRound(hour);
     if (!round?.receipts[operationId]) continue;
+    const scope=round.receipts[operationId]!.accessScope;
+    if(scope && scope!==receiptAccess(auth)) throw new RuntimeError('PERMISSION_DENIED','原审核任职或委托已变化');
     if (authorize) {
       authorize({ deps, auth, campaign }, round);
     }
     const replayed = replayReceipt<T>(
-      round.receipts,
+      deps,round.receipts,
       operationId,
       method,
       auth.participant.id,

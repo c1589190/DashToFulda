@@ -3,7 +3,7 @@ import type { RunContext } from "./core.js";
 import { requireSeatId } from "./core.js";
 import { RuntimeError } from "./errors.js";
 import {
-  activeDmForSeat,
+  activeDmForSeat, communicationHour, directRecipient,
   findInquiry,
   nextSeq,
   snapshot,
@@ -14,6 +14,7 @@ export interface InquiryRecordInput {
   operationId: string;
   openingHour?: number;
   seat: SeatId;
+  target?: 'gm';
   fromParticipantId?: string;
   atHour?: number;
   text: string;
@@ -32,6 +33,9 @@ export function recordInquiry(ctx: RunContext, input: InquiryRecordInput, round:
   if (typeof atHour !== "number" || !Number.isFinite(atHour) || atHour < 0) {
     throw new RuntimeError("INVALID_RUNTIME_INPUT", "询问时点无效");
   }
+  if (input.target !== undefined && (input.target !== 'gm' || input.fromParticipantId !== undefined ||
+      !ctx.auth.dmSeats.has(seat) || directRecipient(ctx, seat).participantId !== ctx.auth.participant.id ||
+      atHour > communicationHour(round))) throw new RuntimeError('PERMISSION_DENIED', '请由当前 DM 本人按已发布时刻直询');
   const activeDms = activeDmForSeat(ctx, seat);
   if (activeDms.length === 0) {
     throw new RuntimeError("UNAUTHORIZED_RECIPIENT", "该席位没有在任 DM");
@@ -51,6 +55,7 @@ export function recordInquiry(ctx: RunContext, input: InquiryRecordInput, round:
   const id = `inquiry-${nextSeq(ctx, round)}`;
   const inquiry: InquiryRecord = {
     inquiryId: id,
+    ...(input.target ? {target: input.target} : {}),
     campaignId: round.campaignId,
     openingHour: round.openingHour,
     seat,
@@ -76,7 +81,7 @@ export function recordInquiry(ctx: RunContext, input: InquiryRecordInput, round:
     atHour,
     status: inquiry.status,
     createdAt: now,
-    counts: { inquiries: round.inquiries.length },
+    counts: { inquiries: round.inquiries.filter(i => i.seat === seat && i.target === input.target).length },
   };
 }
 
@@ -90,6 +95,7 @@ export interface InquiryEscalateInput {
 export function escalateInquiry(ctx: RunContext, input: InquiryEscalateInput, round: RoundWorkFile) {
   const inquiry = findInquiry(round, input.inquiryId);
   ctx.auth.require("inquiry.escalate", { seat: inquiry.seat });
+  if (inquiry.target && !ctx.auth.gm) throw new RuntimeError('PERMISSION_DENIED', '直询已交主持端');
   if (inquiry.status === "delivered") {
     throw new RuntimeError("INQUIRY_ALREADY_DELIVERED", "已送达询问不能再转交");
   }

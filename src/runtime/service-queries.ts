@@ -121,7 +121,7 @@ export class DecisionRuntimeQueryService extends DecisionRuntimeBriefingService 
     const started = performance.now();
     const { campaign, round, scope, state } = prepareQueryContext(this, principal, input);
     if (input.seat !== undefined) authRequireSeat(this, principal, input.seat);
-    const result = queryRules(state, round, scope);
+    const result = queryRules(state, round, scope, this.deps.saveDir);
     this.deps.logger?.info("runtime.rules_query", {
       operation: "runtime",
       result: "ok",

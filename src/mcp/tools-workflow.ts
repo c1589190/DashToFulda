@@ -174,6 +174,7 @@ export function registerWorkflowTools(server: McpServer, run: ToolRunner, servic
         operationId: z.string(),
         openingHour: z.number().optional(),
         seat: seatSchema,
+        target: z.literal('gm').optional(),
         fromParticipantId: z.string().optional(),
         atHour: z.number().optional(),
         text: z.string(),

@@ -5,7 +5,7 @@ import {r2CampaignRules,type R2CampaignRules} from '../simulation/r2-campaign-ru
 import {bindCampaignRoute,r2Destination,validWithdrawalDestination} from '../simulation/r2-campaign-route.js';
 import {pendingRetreat} from '../simulation/r2-retreat.js';
 import {r2PointAt} from '../simulation/r2-contacts.js';
-import {movementOptions} from '../simulation/r2-movement-orders.js';
+import {movementOptions,r2EngagementAuthorization} from '../simulation/r2-movement-orders.js';
 import {haversineKm} from '../intelligence/contact.js';
 import type {MovementPreviewOptions,MovementPreviewOutcome} from './command-preview-movement.js';
 
@@ -28,7 +28,15 @@ export function previewR2(options:MovementPreviewOptions,seat:SeatId,config:R2Ca
     const before=unit.location;
     const stationary=['attack','defend','hold','delay','screen'].includes(action.type);
     if(!stationary&&!['move','advance','march','withdraw','redeploy'].includes(action.type))return fail;
-    const {engagementAuthorization:authorization,routeLaneIds,withdrawalDestination}=movementOptions.parse(parameters);
+    const parsed=movementOptions.safeParse(parameters);
+    if(!parsed.success){
+      if(parsed.error.issues.some(issue=>issue.path[0]==='engagementAuthorization')){
+        return {kind:'error',code:'R2_ENGAGEMENT_AUTHORIZATION_INVALID',
+          message:`parameters.engagementAuthorization 只接受 ${r2EngagementAuthorization.options.join('、')}`};
+      }
+      return fail;
+    }
+    const {engagementAuthorization:authorization,routeLaneIds,withdrawalDestination}=parsed.data;
     if(withdrawalDestination && !validWithdrawalDestination(config,unit.side,withdrawalDestination))return fail;
     const targets=[parameters.destination,parameters.to,parameters.targetPosition].filter(t=>t!==undefined);
     if(targets.length>1 || (stationary&&(routeLaneIds||targets.length)) || action.conditions?.length || action.dependencies?.length)return fail;

@@ -14,7 +14,7 @@ import {makeTempDir} from './helpers.js';
 import {findChromium,launchChromium} from './browser-helpers.js';
 import {listenViewerServer} from '../src/viewer/index.js';
 import {openR2Round,submitR2Order,publishR2Recon} from './r2-campaign-helpers.js';
-import {buildTimeline} from '../src/review/timeline.js';
+import {eventLosses,buildTimeline} from '../src/review/timeline.js';
 import {randomUUID} from 'node:crypto';
 import {resumeLanes} from '../src/simulation/r2-campaign-route.js';
 import {publicDocuments} from '../src/runtime/agent-library.js';
@@ -38,6 +38,16 @@ test('中央战区：半途续行只用原通路剩余时长，战术不可执�
     const error=asTrialError(new ReadinessError('NEEDS_RULING',reason),'3B');
     assert.deepEqual(error.missing,[reason.includes('文本')?'NEEDS_RULING':reason]);
   }
+});
+
+test('分遣、归建只计直属损失事件；同骰续段不去重',()=>{
+  const history=(losses:unknown[][])=>({stateAfter:{formations:{nodes:[{id:'child',side:'red',name:'分遣队'}]}},
+    r2:{engagements:losses.map(rows=>({dice:{digest:'same'},losses:rows}))}} as unknown as Parameters<typeof eventLosses>[0]);
+  const loss={nodeId:'child',whole:2};
+  assert.equal(eventLosses(history([[loss]]))![0]!.personnelDelta,2);
+  assert.deepEqual(eventLosses(history([])),[]);
+  const rows=eventLosses(history([[loss],[loss,{...loss,equipmentId:'model'}]]))!;
+  assert.equal(rows[0]!.personnelDelta,4);assert.deepEqual(rows[0]!.equipmentDelta,{model:2});
 });
 
 test('文档库仅允许公开编号，拒绝角色指令和任意路径',()=>{
@@ -235,8 +245,36 @@ for(const fronts of [undefined,'ground-fronts-v1','ground-fronts-v2','ground-fro
   assert.equal(result.combatAdjudication?.synthetic,false);
   service.signTrial(host,{operationId:'sign'});
   service.publishRound(host,{operationId:'publish'});
+  if(node){
+    const options={saveDir,runtime:service,port:0,atlasDir:'assets/atlas'};
+    const writable=await listenViewerServer(options),readonly=await listenViewerServer({...options,readOnly:true});
+    const denied=await listenViewerServer({...options,publishedReview:false});
+    try {
+      const projection=async(url:string)=>(await (await fetch(new URL('/api/projection',url))).json()) as {nodes:ReturnType<typeof buildTimeline>['nodes'];timelineDesk:boolean};
+      const [a,b]=await Promise.all([projection(writable.url),projection(readonly.url)]);
+      assert.equal(b.timelineDesk,false);
+      assert.ok(b.nodes.at(-1)?.trace?.engagements[0]?.review?.front);
+      assert.deepEqual(a.nodes.at(-1)?.trace,b.nodes.at(-1)?.trace);
+      assert.equal((await fetch(new URL('/api/projection',denied.url))).status,403);
+      assert.equal((await fetch(new URL('/api/projection?branch=other',readonly.url))).status,403);
+      assert.equal((await fetch(new URL('/api/runtime/call',readonly.url),{method:'POST'})).status,405);
+    } finally {await Promise.all([writable.close(),readonly.close(),denied.close()])}
+  }
   assert.equal(openGame(config,saveDir).hour,4);
-  const review=buildTimeline(saveDir).nodes.at(-1)?.trace?.engagements[0]?.review;
+  const published=buildTimeline(saveDir).nodes.at(-1)!;
+  const changes=published.changesFromPrevious!;
+  assert.equal(changes.lossEvidence,'events');
+  const totals=(rows:{personnel:number;equipment:Record<string,number>}[])=>{
+    const count:Record<string,number>={personnel:0};
+    for(const r of rows){
+      count.personnel!+=r.personnel;
+      for(const [id,n] of Object.entries(r.equipment))if(n)count[id]=(count[id]??0)+n;
+    }
+    return count;
+  };
+  const ledger=result.candidateState.lossLedger!.records.filter(r=>r.source?.startsWith('r2-'));
+  assert.deepEqual(totals(changes.losses.map(l=>({personnel:l.personnelDelta,equipment:l.equipmentDelta}))),totals(ledger));
+  const review=published.trace?.engagements[0]?.review;
   assert.equal(review?.cells.reduce((a,b)=>a+b,0),100);
   assert.equal(review?.forces,undefined);
   assert.equal(review?.front,undefined);
@@ -260,7 +298,7 @@ for(const fronts of [undefined,'ground-fronts-v1','ground-fronts-v2','ground-fro
       try {
         await browser.evaluate(`location.href=${JSON.stringify(viewer.url)}`);
         await browser.waitFor(`document.querySelector('#timeline button[data-hour="4"]')`);
-        await browser.evaluate(`document.querySelector('#timeline button[data-hour="4"]').click()`);
+        await browser.evaluate(`window.failureSites=[];window.addEventListener('error',e=>failureSites.push([new URL(e.filename).pathname,e.lineno,e.colno,e.error?.name]));document.querySelector('#timeline button[data-hour="4"]').click()`);
         for(const width of [1366,390]) {
           await browser.viewport(width,800);
           // CSS 视口先变，画布在 ResizeObserver 后才更新；必须在同一画布尺寸下对比开关前后的视野。
@@ -305,6 +343,8 @@ for(const fronts of [undefined,'ground-fronts-v1','ground-fronts-v2','ground-fro
             q('#battle-map [aria-label="关闭战斗详情"]').click();
             return [...shown,zoomed,restored,data.view===before,data.battleMarkers===markers,data.frontGroups,data.frontArcs,q('#battle-map > div').hidden];
           })()`);
+          assert.deepEqual(await browser.evaluate('window.failureSites'),[]);
+          assert.deepEqual(browser.getExceptions(),[]);
           assert.deepEqual(view,[true,true,'0','2',String(front.disks.length),String(front.arcs.length),String(front.disks.length),true,front.disks.length,true,
             true,true,true,true,'0','0',true]);
         }

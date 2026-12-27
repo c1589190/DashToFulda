@@ -54,7 +54,7 @@ export function prefetchCommandContextFor(
       intelligence: briefing.intelligence,
     };
     const scope: QuerySeatScope = { seat, full: false, side: seatSide(seat) };
-    context.rules = queryRules(state, round, scope);
+    context.rules = queryRules(state, round, scope, deps.saveDir);
     const formation = withFormationIndex(state.formations, () => queryFormation(state, round, scope, {}));
     const formationNodes = (formation as { nodes?: Array<{ id: string }> }).nodes ?? [];
     context.formations = "nodes" in formation

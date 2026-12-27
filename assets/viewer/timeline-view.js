@@ -56,11 +56,17 @@ export function drawTree(ctx) {
   }
   // 侦察发布只供复盘，不冒充可编辑或分叉的正式存档节点。
   const reconAt = new Map();
+  let latestRecon;
   const formal = lanes.find(lane => lane.branch.isFormal)?.path ?? [];
   for (const [index, recon] of (ctx.recons ?? []).entries()) {
     const commit = formal.find((item,i) => item.hour === recon.closing && item.kind !== 'correction' &&
       (!recon.commit || item.nodeId === recon.commit) && formal[i-1]?.hour === recon.opening);
-    if (!commit) continue;
+    if (!commit) {
+      if(recon.closing===undefined && formal.at(-1)?.hour===recon.opening){
+        widths.set(recon.hour,1);latestRecon={index,hour:recon.hour};
+      }
+      continue;
+    }
     widths.set(recon.hour,1);
     reconAt.set(commit.nodeId,{index,hour:recon.hour});
   }
@@ -70,7 +76,7 @@ export function drawTree(ctx) {
     let offset = 0, last = 0;
     const forkIndex = branch.isFormal || retired(branch) ? -1 : path.findIndex(i => i.nodeId === branch.forkNodeId ||
       (!ctx.history && i.hour === data.map.get(branch.forkNodeId)?.hour));
-    const nodes = path.map((item,i) => {
+    let nodes = path.map((item,i) => {
       offset = path[i-1]?.hour === item.hour ? offset + 1 : 0;
       const recon = branch.isFormal && reconAt.get(item.nodeId);
       let receipt = '';
@@ -86,6 +92,10 @@ export function drawTree(ctx) {
         style="grid-column:${col};--gap:${gap}" class="${i < forkIndex ? 'tl-shared' : ''} ${fork ? 'tl-fork' : ''}"
         title="${esc(label(item))}" aria-pressed="${branch === b && item === n}"><strong>${hour(item.hour)}</strong><i></i><small>${text}</small></button>`;
     }).join('');
+    if(branch.isFormal && latestRecon){
+      const col=cols.get(latestRecon.hour);
+      nodes+=`<button type="button" data-recon-index="${latestRecon.index}" style="grid-column:${col};--gap:${col-last}"><strong>${hour(latestRecon.hour)}</strong><i></i><small>侦察回执</small></button>`;
+    }
     const trial = ctx.trials.has(branch.branchId) && !branch.activeReplayId;
     const style = branch.isFormal ? 'tl-live' : retired(branch) ? 'tl-retired' : trial ? 'tl-trial' : '';
     return `<div class="tl-lane ${style}"><button type="button" data-branch="${esc(branch.branchId)}" title="${esc(name(branch))}" aria-pressed="${branch === b}">

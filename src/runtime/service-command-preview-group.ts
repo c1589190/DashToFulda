@@ -1,3 +1,4 @@
+import { reviewBinding } from './external-review.js';
 import { loadPublishedRecon } from "../storage/recon-store.js";
 import { performance } from "node:perf_hooks";
 import type { Principal } from "./types.js";
@@ -92,6 +93,17 @@ function groupCacheKey(input: {
 }
 
 export class DecisionRuntimeCommandPreviewGroupService extends DecisionRuntimeCommandAssessService {
+  protected override jointReview(principal:Principal,round:RoundWorkFile,stage:IntakeStage) {
+    const joint=this.previewCommandGroup(principal,{openingHour:round.openingHour,stage,scope:'campaign'});
+    const pending=new Set(['refereeInput','air.adjudication','ground.movements','ground.engagements','strikes','RECON_PENDING_RULING']);
+    const active=Object.values(round.commandInterpretations??{}).filter(i=>i.stage===stage&&i.status!=='withdrawn');
+    if(joint.errors.length || joint.conflicts.length || joint.missing.some(k=>!pending.has(k)) ||
+      active.some(i=>!joint.members.some(m=>m.intentId===i.intentId && m.intentVersion===i.currentVersion && m.contentDigest===i.contentDigest))) {
+      throw new RuntimeError('INVALID_ROUND_STATE','联合预演存在冲突或缺项，请复核全部候选');
+    }
+    return reviewBinding(round,stage);
+  }
+
   previewCommandGroup(principal: Principal, input: CommandPreviewGroupInput = {}) {
     const started = performance.now();
     try {

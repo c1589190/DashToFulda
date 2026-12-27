@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { canCommand } from "../formations/assignment.js";
 import { effectiveCommandRelation } from "../formations/command-links.js";
+import { withFormationIndex } from "../formations/validate.js";
 import type { CampaignState } from "../model/campaign.js";
 import { activeSeats, SEAT_IDS, seatSide, type SeatId } from "../model/types.js";
 import type { OrderCandidate } from "../orders/types.js";
@@ -123,14 +124,17 @@ function tacticAuthority(ctx: RunContext, seat: SeatId) {
   ctx.auth.require("action.confirm", { seat });
   const appointment = ctx.auth.appointmentFor("dm", seat);
   if (!appointment) throw new RuntimeError("PERMISSION_DENIED", "只有在任指挥席可以维护战术选择");
+  return { ...tacticBaseline(ctx), appointment };
+}
+
+function tacticBaseline(ctx: RunContext) {
   const state = loadOfficialState(ctx.deps.saveDir);
   const config = configuration(ctx.deps.saveDir, state);
   if (!config) throw new RuntimeError("INVALID_TACTIC", "剧本未启用战术卡");
-  return { state, config, appointment };
+  return { state, config };
 }
 
-export function orderTacticCatalog(ctx: RunContext, seat: SeatId) {
-  const { state, config, appointment } = tacticAuthority(ctx, seat);
+function inheritanceView(ctx: RunContext, seat: SeatId, { state, config }: ReturnType<typeof tacticBaseline>) {
   const access = { campaignId: state.campaignId, seat };
   const summarize = (choice: AuthorizedTacticChoice | undefined) => {
     if (!choice) return undefined;
@@ -140,15 +144,43 @@ export function orderTacticCatalog(ctx: RunContext, seat: SeatId) {
       return { cardId: compiled.instructions.id, version: compiled.instructions.version };
     } catch { return { unavailable: true }; }
   };
-  const nodes = state.formations.nodes.filter(node => canCommand(state.formations, state.commandAssignments, seat, node.id)).map(node => {
-    const inherited = choicesFor(ctx.campaign, state, node.id, config);
+  return (id: string) => {
+    const inherited = choicesFor(ctx.campaign, state, id, config);
+    return { mandatory: summarize(inherited.mandatory), superior: summarize(inherited.superior),
+      formation: summarize(inherited.formation), allowExplicit: inherited.allowExplicit };
+  };
+}
+
+/** 席位规则查询只列受令部署与继承摘要，不授予编辑权或返回私有源卡。 */
+export function deployedTactics(ctx: RunContext, seat: SeatId) {
+  ctx.auth.require('context.read', { seat });
+  ctx.auth.require('intel.query.seat', { seat });
+  const baseline = tacticBaseline(ctx);
+  const { state, config } = baseline;
+  const inheritance = inheritanceView(ctx, seat, baseline);
+  const nodes = withFormationIndex(state.formations, () => Object.values(state.units).flatMap(row => {
+    const id = row.formationNodeId;
+    if (row.side !== seatSide(seat) || !canCommand(state.formations, state.commandAssignments, seat, id)) return [];
+    return [{ id, deploymentId: row.id, ...inheritance(id) }];
+  }));
+  return { rulesDigest: config.rules.compiler.digest, nodes,
+    presets: [...config.rules.presets.values()].map(card => card.instructions) };
+}
+
+export function orderTacticCatalog(ctx: RunContext, seat: SeatId) {
+  const authority = tacticAuthority(ctx, seat);
+  const { state, config, appointment } = authority;
+  const access = { campaignId: state.campaignId, seat };
+  const inheritance = inheritanceView(ctx, seat, authority);
+  // 目录只读遍历整棵编制树；权限与继承链查询共用本次校验的索引。
+  const nodes = withFormationIndex(state.formations, () => state.formations.nodes.flatMap(node => {
+    if (!canCommand(state.formations, state.commandAssignments, seat, node.id)) return [];
     const saved = ctx.campaign.commandTactics?.[node.id];
     const own = saved?.seat === seat && saved.appointmentId === appointment.appointmentId ? saved.selection : undefined;
     const editable = own && "card" in own ? readAuthorizedTactic(ctx.deps.saveDir, own.card, config.rules, access).source : undefined;
-    return { id: node.id, name: node.name, deploymentId: state.deployments?.entities.find(row => row.formationNodeId === node.id)?.id,
-      mandatory: summarize(inherited.mandatory), superior: summarize(inherited.superior),
-      formation: summarize(inherited.formation), allowExplicit: inherited.allowExplicit, own, editable };
-  });
+    return [{ id: node.id, name: node.name, deploymentId: state.deployments?.entities.find(row => row.formationNodeId === node.id)?.id,
+      ...inheritance(node.id), own, editable }];
+  }));
   const peers = activeSeats(state.formations).filter(other => other !== seat && seatSide(other) === seatSide(seat));
   const shared = new Map<string, { owner: SeatId; id: string; version: number; source: unknown }>();
   // 只列友席当前有效且确实授权给本席的版本，不暴露应用部队、其他收件人或私有资源路径。

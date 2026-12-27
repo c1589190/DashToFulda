@@ -153,6 +153,28 @@ test("两次收单：全席侦察冻结发布、正式命令冻结与发布版�
   assert.equal(readFileSync(join(env.saveDir, "current.json"), "utf8").includes('"hour": 0'), true);
 });
 
+test('直询绑定 DM 任职，无 GA 仍可答复，重新委托后也不披露', () => {
+  const env = setupRuntime('direct-inquiry');
+  const s = env.getService(), host = s.authenticate(TOKENS.host), gm = s.authenticate(TOKENS.gm);
+  const seat = 'blue:fulda', dm = s.authenticate(seatToken(seat));
+  s.openRound(host,{operationId:'open',reconRules:RECON_RULES});
+  const {inquiryId} = s.recordInquiry(dm,{operationId:'ask',target:'gm',seat,text:'direct-only'});
+  assert.equal(s.getWorkContext(gm).inquiries?.[0]?.text,'direct-only');
+  s.recordResponse(gm,{operationId:'draft',inquiryId,text:'answer-only'});
+  assert.deepEqual(s.getWorkContext(dm).responses,[]);
+  s.grantDelegation(host,{operationId:'grant',delegateParticipantId:'ga-1',seats:[seat]});
+  const ga = s.authenticate(TOKENS.ga);
+  assert.throws(()=>s.deliverResponse(ga,{operationId:'bad',inquiryId}));
+  s.deliverResponse(gm,{operationId:'deliver',inquiryId});
+  assert.equal(s.getWorkContext(dm).responses?.[0]?.text,'answer-only');
+  for(const p of [ga,s.authenticate(seatToken('red:fulda'))]) {
+    const c = s.getWorkContext(p);
+    assert.equal(c.counts.inquiries,0);
+    assert.deepEqual(c.responses,[]);
+    assert.ok(!JSON.stringify(c).includes(inquiryId));
+  }
+});
+
 test("答疑、情报披露与授权核对", () => {
   const env = setupRuntime("dm-gm-inquiry", { withIntel: true });
   const service = env.getService();

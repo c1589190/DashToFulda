@@ -39,7 +39,20 @@ export function inputDigest(method: string, input: unknown): string {
   return digestOf({ method, input: rest });
 }
 
+export function lineStamp(saveDir:string) {
+  const p=readCurrentPointer(saveDir),dir=statSync(saveDir);
+  return digestOf([realpathSync(saveDir),dir.dev,dir.ino,dir.birthtimeMs,p.formalBranchId,p.activeWorkspace,p.lastActivation?.operationId]);
+}
+export function checkReceiptLine(deps:ServiceDeps,receipt:OperationReceipt){
+  if(receipt.instanceLine && receipt.instanceLine!==lineStamp(deps.saveDir))
+    throw new RuntimeError('VERSION_CONFLICT','原操作属于其他实例或正式线，请重新核对');
+}
+export function receiptAccess(auth:AuthContext) {
+  return digestOf([auth.participant.id,auth.appointments.map(a=>a.appointmentId),auth.delegations.map(d=>d.delegationId)]);
+}
+
 export function replayReceipt<T>(
+  deps:ServiceDeps,
   receipts: Record<string, OperationReceipt>,
   operationId: string,
   method: string,
@@ -48,6 +61,7 @@ export function replayReceipt<T>(
 ): T | undefined {
   const existing = receipts[operationId];
   if (!existing) return undefined;
+  checkReceiptLine(deps,existing);
   if (
     existing.method !== method ||
     existing.actorParticipantId !== actorParticipantId ||
@@ -77,6 +91,7 @@ export function makeReceipt<T>(
     actorParticipantId,
     campaignId,
     ...(openingHour !== undefined ? { openingHour } : {}),
+    ...(method.startsWith('gm_seat_') || deps.store.readCampaign()?.externalCommand ? {instanceLine:lineStamp(deps.saveDir)} : {}),
     requestDigest,
     createdAt: deps.now(),
     result,
@@ -189,7 +204,7 @@ export function executeCampaignOp<T>(
   }
   try {
     const replayed = replayReceipt<T>(
-      campaign.receipts,
+      deps,campaign.receipts,
       operationId,
       method,
       auth.participant.id,
@@ -258,7 +273,7 @@ export function executeCampaignOp<T>(
   }
 }
 
-import { openSync, closeSync, unlinkSync, mkdirSync } from 'node:fs';
+import { openSync, closeSync, unlinkSync, mkdirSync, realpathSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 export function executeRoundOp<T>(
@@ -319,8 +334,10 @@ function runLockedRoundOp<T>(
     if (!round || round.campaignId !== campaign.campaignId) {
       throw new RuntimeError("INVALID_ROUND_STATE", "本轮工作记录尚未开启");
     }
+    const accessScope=round.receipts[operationId]?.accessScope;
+    if(accessScope && accessScope!==receiptAccess(auth)) throw new RuntimeError('PERMISSION_DENIED','原收据对应的任职或委托已变化');
     const replayed = replayReceipt<T>(
-      round.receipts,
+      deps,round.receipts,
       operationId,
       method,
       auth.participant.id,
@@ -336,6 +353,13 @@ function runLockedRoundOp<T>(
         counts: { replayed: 1, officialStateChanged: false },
       });
       return replayed;
+    }
+    if(round.supplements?.some(e=>e.status==='pending') && ['trial_run','trial_sign','round_publish'].includes(method)) {
+      throw new RuntimeError('INVALID_ROUND_STATE','冻结后追加决定尚待主推裁定');
+    }
+    if(campaign.externalCommand && /^(action_(record|confirm|withdraw|return)|command_intent_(submit|update|confirm|adopt|return)|command_assessment_submit|recon_freeze|round_freeze)$/.test(method)) {
+      const pointer=readCurrentPointer(deps.saveDir);
+      if(pointer.hour!==round.openingHour || round.phase==='published') throw new RuntimeError('INVALID_ROUND_STATE','仅当前正式收单阶段可写入');
     }
     const result = handler({ deps, auth, campaign, round });
     officialStateChanged = method === "round_publish" && round.published?.clockAdvanced === true;
@@ -357,6 +381,8 @@ function runLockedRoundOp<T>(
         round.openingHour,
       ),
     };
+    if((campaign.externalCommand && !auth.host) || method.startsWith('gm_seat_') || method==='command_assessment_submit' ||
+      (method==='inquiry_record' && (input as {target?:string}).target==='gm')) updatedRound.receipts[operationId]!.accessScope=receiptAccess(auth);
     fencedWrite(operationId,requestDigest,false,()=>deps.store.writeRound(updatedRound));
     const counts = safeCounts(result);
     deps.logger?.info(`runtime.${method}`, {

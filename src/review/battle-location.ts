@@ -2,9 +2,9 @@ import type { R2TrialSummary } from '../simulation/r2-ground-phase.js';
 import { groundBattleMap, groundFrontView } from '../simulation/r2-ground-fronts.js';
 
 /** 只使用接战时已发生的位移。战后发生撤退时，不能用撤退终点补开战坐标。 */
-export function battleReviews(summary?: R2TrialSummary, orders?: import('../orders/types.js').FrozenOrders) {
+export function battleReviews(summary?: R2TrialSummary, orders?: import('../orders/types.js').FrozenOrders, publishedFacts=Boolean(orders)) {
   const reviews = new Map<string, ReturnType<typeof review>>();
-  if (summary) for (const event of summary.engagements) reviews.set(event.contest, review(summary, event, orders));
+  if (summary) for (const event of summary.engagements) reviews.set(event.contest, review(summary, event, orders, publishedFacts));
   return reviews;
 }
 
@@ -23,7 +23,7 @@ export function unopposedFronts(summary:R2TrialSummary) {
   }));
 }
 
-function review(summary: R2TrialSummary, event: R2TrialSummary['engagements'][number], orders?: import('../orders/types.js').FrozenOrders) {
+function review(summary: R2TrialSummary, event: R2TrialSummary['engagements'][number], orders: import('../orders/types.js').FrozenOrders | undefined, publishedFacts:boolean) {
   const { a, b } = event.effects.motion;
   const second = event.contact.fromSecond;
   const points = event.strengths?.slice(0,2).map(row=>row.position) ?? [a, b].flatMap(side => {
@@ -31,7 +31,7 @@ function review(summary: R2TrialSummary, event: R2TrialSummary['engagements'][nu
     const point = last?.to ?? (!side.legs?.length ? side.position : undefined);
     return point ? [point] : [];
   });
-  const ground=orders && event.fire.ground;
+  const ground=publishedFacts ? event.fire.ground : undefined;
   const scale=6371*Math.PI/180;
   const snapshot=ground && summary.coverage?.find(row=>row.batch===ground.batch && row.contests.includes(event.contest));
   const map=ground && snapshot && groundBattleMap(snapshot,ground);
@@ -44,7 +44,7 @@ function review(summary: R2TrialSummary, event: R2TrialSummary['engagements'][nu
     ...(site ? { site } : {}),
     review: {
       outcome: event.effects.outcome, weights: event.dice.table.weights, cells: event.dice.table.cells,
-      ...(orders ? {
+      ...(publishedFacts ? {
         ...(map ? {front:map.front} : {}),
         ...(event.duration ? {duration:{continued:event.fire.series!==event.contest,seconds:event.duration.seconds,
           cumulative:event.duration.cumulative,factor:event.duration.factor}} : {}),
@@ -53,7 +53,7 @@ function review(summary: R2TrialSummary, event: R2TrialSummary['engagements'][nu
         forces: event.commitments.map((entry, index) => {
           const id = entry.scope.deploymentId;
           const action = summary.actions.find(row=>row.deploymentId===id && row.encounters.includes(event.contest));
-          const order = action && orders.decisions[action.seat]?.actions?.find(a=>a.actionId===action.actionId);
+          const order = action && orders?.decisions[action.seat]?.actions?.find(a=>a.actionId===action.actionId);
           const binding = order?.parameters?.tacticBinding as {preset?:string;card?:unknown} | undefined;
           const motion = [a,b,...(event.effects.reinforcementMotion ?? [])].find(m=>m.deploymentId===id);
           const pools = event.lossInputs.filter(p=>p.deploymentId===id);
@@ -63,7 +63,7 @@ function review(summary: R2TrialSummary, event: R2TrialSummary['engagements'][nu
             from: entry.scope.fromSecond, to: entry.scope.toSecond, base:entry.base, result:entry.result,
             ...(ground ? { matchup:ground.matchups.find(m=>m.deploymentId===id) } : {}),
             strength:event.strengths?.[index], shares:entry.exposedShares, reserved:entry.reservedSeconds,
-            order:order?.type, tactic: binding?.preset ?? (binding?.card?'custom':'balanced'), fallback:entry.fallback,
+            order:order?.type, tactic: binding?.preset ?? (binding?.card?'custom':order?'balanced':'未记录'), fallback:entry.fallback,
             status:motion?.status, mode:motion?.mode, stock:entry.stock,
             consumed:event.supply.engagement[index]?.map(({item,consumed})=>({item,consumed})),
             personnel:losses.filter(l=>!l.equipmentId).reduce((n,l)=>n+l.whole,0),

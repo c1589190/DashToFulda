@@ -1,3 +1,4 @@
+import { requireApproval } from './external-review.js';
 import type { RunContext } from "./core.js";
 import { RuntimeError } from "./errors.js";
 import { actorSnapshot } from "./intake-build.js";
@@ -60,6 +61,11 @@ export function confirmCommandIntent(
       intentVersion: input.intentVersion,
       currentVersion: current.version,
     });
+  }
+  let assessmentId:string|undefined;
+  if(ctx.campaign.externalCommand) {
+    if(input.contentDigest!==current.contentDigest || input.intentVersion!==current.version) throw new RuntimeError('VERSION_CONFLICT','请确认当前版本及摘要');
+    assessmentId=requireApproval(ctx,round,intent).assessmentId;
   }
   if (input.contentDigest !== undefined && input.contentDigest !== current.contentDigest) {
     throw new RuntimeError("STALE_CONFIRMATION", "确认绑定的意图摘要不一致");
@@ -124,6 +130,7 @@ export function confirmCommandIntent(
   const confirmation: CommandIntentConfirmation = {
     intentVersion: current.version,
     contentDigest: current.contentDigest,
+    ...(assessmentId ? {assessmentId}:{}),
     confirmedBy: { id: ctx.auth.participant.id, role: "dm", seat },
     confirmedAt: now,
     participantId: ctx.auth.participant.id,

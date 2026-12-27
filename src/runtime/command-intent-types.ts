@@ -88,6 +88,7 @@ export interface CommandInterpretationVersion {
 }
 
 export interface CommandIntentConfirmation {
+  assessmentId?: string;
   intentVersion: number;
   contentDigest: string;
   confirmedBy: { id: string; role: "dm"; seat: SeatId };
@@ -161,6 +162,8 @@ export interface CommandIntentFinding {
 }
 
 export interface CommandIntentAssessment {
+  externalAppointment?: string;
+  externalReadGrants?: {context:string;intel:string};
   assessmentId: string;
   intentId: string;
   version: number;

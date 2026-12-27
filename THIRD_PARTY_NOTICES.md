@@ -7,6 +7,7 @@
 | 直接运行依赖 | 用途 | 许可证 |
 | --- | --- | --- |
 | [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) | MCP 服务与传输 | MIT |
+| [@napi-rs/canvas](https://github.com/Brooooooklyn/canvas) | 服务端分席图像渲染，含按平台安装的原生组件 | MIT，打包时保留组件及所含 Skia 等的许可声明 |
 | [milsymbol](https://github.com/spatialillusions/milsymbol) | 编制军标 | MIT |
 | [Zod](https://github.com/colinhacks/zod) | 输入与配置校验 | MIT |
 

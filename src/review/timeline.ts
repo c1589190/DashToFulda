@@ -5,6 +5,9 @@ import { branchLineage, nodeStateForView, readTimelineView } from "../timeline/s
 import { reinforcementOverview } from '../simulation/reinforcement-entry.js';
 import { publicReforgerSites } from '../reforger/projection.js';
 
+import { cityPresence } from '../simulation/victory.js';
+import { loadCombatManifest } from '../storage/combat-resources.js';
+import { r2CampaignRules } from '../simulation/r2-campaign-rules.js';
 import { withFormationIndex } from '../formations/validate.js';
 import { projectTrace, unitDetails } from "./details.js";
 export interface PublicUnit {
@@ -37,6 +40,7 @@ export interface PublicAirbase {
 
 export interface PublicState {
   victory?: NonNullable<CampaignState["victory"]>;
+  cityControl?: ReturnType<typeof cityPresence>;
   campaignId: string;
   hour: number;
   units: PublicUnit[];
@@ -60,6 +64,7 @@ export interface UnitLossChange {
   personnelDelta: number;
   equipmentDelta: Record<string, number>;
   totalPersonnelLosses: number;
+  side?: Side;
 }
 
 export interface FacilityChange {
@@ -76,6 +81,7 @@ export interface NodeChanges {
   toHour: number;
   unitMoves: UnitMoveChange[];
   losses: UnitLossChange[];
+  lossEvidence?: 'events'|'legacy-unverified'|'correction';
   facilityChanges: FacilityChange[];
 }
 
@@ -189,6 +195,38 @@ function diffUnitLosses(
   };
 }
 
+export function eventLosses(history:import('../storage/types.js').RoundHistoryFile) {
+  if(!history.r2) return undefined;
+  const nodes=new Map(history.stateAfter.formations.nodes.map(n=>[n.id,n]));
+  const rows=new Map<string,UnitLossChange>();
+  // 每次核销以当段直属编制为准；续战可能共用同一个原骰。
+  for(const e of history.r2.engagements) for(const l of e.losses) {
+    if(l.whole<=0) continue;
+    const n=nodes.get(l.nodeId);
+    const row:UnitLossChange=rows.get(l.nodeId)??{unitId:l.nodeId,name:n?.name??l.nodeId,side:n?.side,
+      personnelDelta:0,totalPersonnelLosses:0,equipmentDelta:{}};
+    if(l.equipmentId) row.equipmentDelta[l.equipmentId]=(row.equipmentDelta[l.equipmentId]??0)+l.whole;
+    else row.personnelDelta+=l.whole;
+    rows.set(l.nodeId,row);
+  }
+  return [...rows.values()];
+}
+
+function applyLossEvidence(nodes:TimelineNode[],index:number,history?:import('../storage/types.js').RoundHistoryFile){
+  const changes=nodes[index]?.changesFromPrevious;
+  if(!changes) return;
+  const facts=history && eventLosses(history);
+  if(!facts){
+    changes.lossEvidence=history?'legacy-unverified':'correction';
+    if(!history) changes.losses=[];
+    return;
+  }
+  changes.lossEvidence='events';
+  for(const row of facts) row.totalPersonnelLosses=row.personnelDelta+nodes.slice(0,index).reduce((sum,n)=>sum+
+    (n.changesFromPrevious?.lossEvidence==='events' ? n.changesFromPrevious.losses.find(l=>l.unitId===row.unitId)?.personnelDelta??0:0),0);
+  changes.losses=facts;
+}
+
 export function computeNodeChanges(from: PublicState, to: PublicState): NodeChanges {
   const fromUnits = new Map(from.units.map((unit) => [unit.id, unit]));
   const unitMoves: UnitMoveChange[] = [];
@@ -252,14 +290,28 @@ function normalizeAirbase(airbase: AirbaseState): AirbaseState {
 
 export function buildTimeline(saveDir: string, refereeReview = false, branchId?: string): Timeline {
   const pointer = readCurrentPointer(saveDir);
+  const cache=new Map<string,import('../simulation/r2-campaign-rules.js').R2CampaignRules>();
+  function project(state:CampaignState){
+    const result=projectPublicState(state), ref=state.combatRules;
+    if(ref?.version==='R2' && refereeReview){
+      if(!cache.has(ref.digest)) {
+        const raw=loadCombatManifest(saveDir,ref).rules.r2Campaign;
+        if(raw) cache.set(ref.digest,r2CampaignRules.parse(raw));
+      }
+      const rules=cache.get(ref.digest);
+      if(rules?.cityControl) result.cityControl=cityPresence(state,rules.cityControl,!!rules.groundFronts);
+    }
+    return result;
+  }
   if (branchId && (!refereeReview || pointer.schemaVersion !== 2)) throw Error('BRANCH_UNAVAILABLE');
   if (pointer.schemaVersion === 2) {
     const view = readTimelineView(saveDir);
     const nodes: TimelineNode[] = [];
     const branch = branchId ? view.branches.get(branchId) : view.formalBranch;
     if (!branch) throw Error('BRANCH_UNAVAILABLE');
-    for (const item of branchLineage(view, branch)) {
-      const state = projectPublicState(nodeStateForView(saveDir, view, item));
+    const lineage=branchLineage(view,branch);
+    for (const item of lineage) {
+      const state = project(nodeStateForView(saveDir, view, item));
       const history = item.historyRef ? parseRoundHistory(saveDir, item.historyRef) : undefined;
       nodes.push({
         hour: state.hour,
@@ -281,6 +333,8 @@ export function buildTimeline(saveDir: string, refereeReview = false, branchId?:
       const current = nodes[index];
       if (previous && current) {
         current.changesFromPrevious = computeNodeChanges(previous.state, current.state);
+        const ref=lineage[index]?.historyRef;
+        applyLossEvidence(nodes,index,ref ? parseRoundHistory(saveDir,ref):undefined);
       }
     }
     return {
@@ -292,7 +346,7 @@ export function buildTimeline(saveDir: string, refereeReview = false, branchId?:
   }
   const chain = loadPublishedChain(saveDir);
   const nodes: TimelineNode[] = [];
-  const openingState = projectPublicState(chain.openingState);
+  const openingState = project(chain.openingState);
   nodes.push({
     hour: openingState.hour,
     label: formatHour(openingState.hour),
@@ -301,7 +355,7 @@ export function buildTimeline(saveDir: string, refereeReview = false, branchId?:
     changesFromPrevious: null,
   });
   for (const round of chain.rounds) {
-    const state = projectPublicState(round.history.stateAfter);
+    const state = project(round.history.stateAfter);
     nodes.push({
       hour: state.hour,
       label: formatHour(state.hour),
@@ -318,6 +372,7 @@ export function buildTimeline(saveDir: string, refereeReview = false, branchId?:
     const current = nodes[index];
     if (previous && current) {
       current.changesFromPrevious = computeNodeChanges(previous.state, current.state);
+      applyLossEvidence(nodes,index,chain.rounds[index-1]?.history);
     }
   }
   return {

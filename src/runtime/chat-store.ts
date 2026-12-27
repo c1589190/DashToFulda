@@ -162,7 +162,7 @@ export function executeChatOp<T>(
     }
     const chat = readChatRound(deps.store, campaign.campaignId, openingHour, deps.now());
     const replayed = replayReceipt<T>(
-      chat.receipts,
+      deps,chat.receipts,
       operationId,
       method,
       auth.participant.id,

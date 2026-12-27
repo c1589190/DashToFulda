@@ -6,7 +6,7 @@ import { requireSeatId } from "./core.js";
 import { loadStateForRoundTime } from "./intel-state.js";
 import { RuntimeError } from "./errors.js";
 import {
-  activeDmForSeat,
+  activeDmForSeat, guardDirect,
   findInquiry,
   nextSeq,
   snapshot,
@@ -28,6 +28,7 @@ export interface ResponseRecordInput {
 export function recordResponseDraft(ctx: RunContext, input: ResponseRecordInput, round: RoundWorkFile) {
   const inquiry = findInquiry(round, input.inquiryId);
   ctx.auth.require("inquiry.answer", { seat: inquiry.seat });
+  guardDirect(ctx, round, inquiry, input.atHour ?? inquiry.atHour);
   if (inquiry.status === "delivered") {
     throw new RuntimeError("INQUIRY_ALREADY_DELIVERED", "询问已送达，不能修改答复");
   }
@@ -110,7 +111,7 @@ export function recordResponseDraft(ctx: RunContext, input: ResponseRecordInput,
     version,
     contentDigest: versionRecord.contentDigest,
     citedReports: cited,
-    counts: { responses: round.responses.length, citedReports: cited.length },
+    counts: { responses: round.responses.filter(r => r.seat === inquiry.seat && (ctx.auth.gm || !findInquiry(round, r.inquiryId).target)).length, citedReports: cited.length },
   };
 }
 
@@ -127,6 +128,7 @@ export interface ResponseDeliverInput {
 export function deliverResponse(ctx: RunContext, input: ResponseDeliverInput, round: RoundWorkFile) {
   const inquiry = findInquiry(round, input.inquiryId);
   ctx.auth.require("inquiry.answer", { seat: inquiry.seat });
+  guardDirect(ctx, round, inquiry, input.deliveredAtHour ?? inquiry.atHour, input.recipientParticipantId);
   const response = round.responses.find((item) => item.inquiryId === inquiry.inquiryId);
   if (!response) throw new RuntimeError("UNKNOWN_RESPONSE", "答复草稿不存在");
   if (response.status === "delivered") {

@@ -97,12 +97,12 @@ function journal(box, n, locate) {
   }
   battles(box, t, name, time, locate);
   const summary = add(box, "details", "");
-  add(summary, "summary", "全轮损失合计");
+  add(summary, 'summary', n.changesFromPrevious.lossEvidence==='legacy-unverified' ? '旧档损失估计 · 缺少事件，无法核实' : n.changesFromPrevious.lossEvidence==='correction' ? '更正节点 · 未计为战损' : '全轮损失合计');
   for (const l of n.changesFromPrevious.losses)
     add(
       summary,
       "p",
-      `${name(l.unitId)}　人员 −${l.personnelDelta}　${Object.entries(l.equipmentDelta)
+      `${l.name??name(l.unitId)}　人员 −${l.personnelDelta}（累计 ${l.totalPersonnelLosses}）　${Object.entries(l.equipmentDelta)
         .map(([k, v]) => `${k} −${v}`)
         .join(" ")}`,
     );

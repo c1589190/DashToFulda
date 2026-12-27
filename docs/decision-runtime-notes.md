@@ -1,6 +1,63 @@
 # DM–GM 文游工作流与 Pi、DSH 共享 MCP
 
-先做 [A · DM Agent 两次先行研判与席间通信](dm-agent-deliberation.md)，随后推进 [B · 旧版剧本全量整理与迁移](legacy-scenario-migration.md)。
+## 外部工作区与恢复
+
+首次启动前按[主推登录说明](operations.md#富尔达外部双席-v3-测试入口)在服务端注入主推凭据。用 `npm run fulda -- <独立目录>` 启动唯一工作台及同进程 MCP，连接 `http://127.0.0.1:8815/mcp`（以独立目录 startup.json 的 mcp.port 为准）。不要再启动另一个 stdio 或 HTTP 写入者。启动后先读 `work_stamp`，核实 instanceLine、branch、head、hour、phase；每次写入附最新 expectedWork，冲突先查收据，不盲重试。断开后重连同一任职，按上次游标补读。切线、接管、换任、撤权后停止旧会话。主推在受控端轮换凭据，撤销旧委托；新任从空工作区连接。退出关闭客户端，再停止服务；意外中断遗留存档目录同级的 `<存档目录名>.writer.lock` 时必须先核实无进程持有该目录，备份后再人工清理。
+
+仓库外每个受限身份一份配置，示意（占位值由主推分配，不含凭据）：
+
+```json
+{"workspace":"<外部根>/<实例>/<线>/<席位>/<角色>/<任职>","profile":"<主推指定>","mcp":"<本身份专用转发端点>/mcp","tools":["seat-mcp"],"storage":["work","session","cache","memory","tmp","config"]}
+```
+
+分别建立红蓝 DM 和红蓝 GA 四个受限身份，使用不同低权限账户或等效沙箱。只允许本身份模型和席位端点，凭据由身份专属通道注入；不得挂载宿主仓库、战局目录、宿主历史、其他会话、管理端口或代理。`python3 scripts/check-seat.py` 在临时目录内以四个无凭据进程做 Linux Landlock、seccomp 负向检查（所有网络均禁止），不会配置真实 DSH。再逐一以实际身份核实本席端点可用、跨身份文件及链接、历史、全图和管理端均不可达；任何一项未验证，禁止真实试推。按[分角色协议](../assets/agents/external.md)复核权限。
+
+### 项目配置 DSH 模型
+
+主推在受控端用[配置转换工具](../scripts/fulda-dsh.mjs)为每个任职生成独立的 `headless` 覆盖层。默认来源 `.runtime/dm/llm.json`，可用 `--llm <本地配置文件>` 指定另一份。DM 沿用 `profiles_file` 中本席模型，GA 用来源默认模型；读取接口格式和上下文窗口，调用参数、会话及重试由 DSH 管理。生成时不读取密钥文件、不复制原席位凭据、不调用模型、不修改用户全局配置。
+
+```bash
+npm run build
+# 以下变量为占位值：本任职专用的受控模型转发地址、席位 MCP 地址和仓库外空目录。
+node scripts/fulda-dsh.mjs --seat blue:fulda --role dm \
+  --gateway "$MODEL_GATEWAY" --mcp "$SEAT_MCP" --output "$SEAT_DIR/seat.yml"
+```
+
+`--gateway` 仅替换模型基地址（例如本席转发器的回环地址）；原来源使用 HTTPS 时可省略。模型和 MCP 均只接受 HTTPS 或隔离环境内的回环 HTTP，地址中不得夹带认证信息。公网 HTTP 会暴露密钥和推演内容，须先配置有加密上行的可信转发。输出文件以 `0600` 新建，拒绝覆盖。分别替换为 `red:fulda`、`blue:fulda` 和 `dm`、`ga`，每个身份单独生成，勿把主推工作区挂进席位。
+
+通过专用通道向每个受限进程注入各自的 `FULDA_DSH_LLM_KEY` 和 `FULDA_SEAT_TOKEN`。共用中转站时由受控转发端保管上游密钥，给每个身份独立的调用凭据。为该身份设置独占 `HOME`、`DSH_HOME`、临时目录与工作目录，清除无关环境和历史配置。完成上述隔离检查后，在该身份内执行（`SEAT_DIR` 指隔离环境内本席目录）：
+
+```bash
+dsh headless --patch "$SEAT_DIR/seat.yml" --permission-mode read-only --approval-policy never -
+```
+
+从标准输入交任务。首轮只查 `work_stamp` 和本席角色；核对实例、任职与阶段，模型侧应只见 `mcp__fulda__` 前缀工具。插件未激活、任一凭据缺失或发现额外工具时停止；不能仅凭 DSH 退出码判成功。阶段变化后重连，续用会话时仅传本任职的 `--session-id <会话号>`。模型费用由中转站计量。配置层不提供操作系统沙箱，不能替代四身份访问验证。
+
+### DM 情报图与局部放大
+
+为支持图像输入的 DM 生成覆盖层时，在上面的 `node scripts/fulda-dsh.mjs` 命令后加 `--vision`，选择新的输出文件，重连时指定该文件。默认纯文本；GA 不接受该选项。先用无战局内容的图片核对模型，再按隔离要求实测 DSH 附件和模型请求。若模型或客户端无法识图，切回文字配置，继续查询 `seat_briefing` 和 `recon_receipt`。
+
+外部 V3 局的 DM 先调用 `intelligence_map`，如 `{"seat":"blue:fulda"}`。整幅图集额外传 `theater:true`。放大示例（`baseline` 为占位值，替换为当前地图返回值）：
+
+```json
+{"seat":"blue:fulda","baseline":"<当前地图基线>","focus":"F1","widthKm":36}
+```
+
+`focus` 可换成 `"center":{"lon":9.67,"lat":50.55}`。局部宽 5–500 km，默认 60 km。图集 4096×5376，按窗口选取原始块并在 1440×1080 PNG 上重绘矢量标记、比例和图例。编号对照返回视窗内前 100 个标记，密集区按需再次放大或查询部署页。坐标为经纬度；目标城控制圈仅示范围。底图使用[森林和道路](theater-atlas.md)作定位参考，通路和战术以本席规则查询为准。
+
+图像按任职和时点重新生成，服务不共享或持久化分席图。DSH 将图片保存到本任职私有附件库；已收到的图片是历史资料，换任不得复用。服务需要 `npm ci` 安装当前平台对应的 `@napi-rs/canvas` 原生组件和可用的系统拉丁字体。出图失败可继续查文字。长会话反复带图会增加请求体，注意网关大小限制，分阶段使用新会话。
+
+## 独立客户端通信
+
+以下用合成局 H+0 举例。每个写入都用本局唯一 `operationId`，示例中的编号和版本换成上次返回值。先查 `get_work_context` 确认轮次。下列示例只列业务字段；外部模式写操作还须加上最新 `work_stamp` 返回的 `expectedWork`。
+
+- DM 调 `inquiry_record {"operationId":"q1","target":"gm","seat":"blue:fulda","text":"何时进入正式阶段？"}`。GM 从工作上下文取 `inquiryId`，调 `response_record {"operationId":"a1","inquiryId":"inquiry-1","text":"侦察发布后。"}`，核对可见性后 `response_deliver {"operationId":"d1","inquiryId":"inquiry-1","responseVersion":1}`。DM 补取上下文。省略 target 保持委托问答。
+- 主持端先读 `gm_seat_inbox {}`，用 rosterVersion 调 `gm_seat_send {"operationId":"n1","openingHour":0,"expectedRosterVersion":3,"toSeat":"blue:fulda","kind":"reply_required","text":"请核对执行时窗。"}`。普通提醒改用 `notice`。仅可引用已送达该席的 `citedReportVersions`，自由文本由主持人复核。
+- DM 调 `gm_seat_wait {"timeoutMs":5000}`，核对后 `gm_seat_ack {"openingHour":0,"operationId":"k1","messageId":"gm-0-2"}`，再 `gm_seat_reply {"openingHour":0,"operationId":"r1","replyTo":"gm-0-2","text":"已核对。"}`。已读用原消息轮次，回复用当前轮次。回复只完成催复，待裁另走正式流程。断线用同一身份和筛选条件传 `cursor`（上一页 nextCursor），失效时从头按消息号去重。先用 `operation_receipt` 查写入结果，未命中才原样同号重试。
+
+- 催复期间换任，GM 从 `gm_seat_inbox` 取 `needsReview` 和最新 `rosterVersion`。用 `gm_seat_resolve` 提交 `messageId`、`openingHour`、`expectedRosterVersion`、`basis` 和 `action: close`；需新任回答则改用 `action: reissue` 并给出重新核定的 `text`。新任收到新线程，不继承原文和引用。复核前暂停自动推进。
+
+以下兼容入口与历史方案见 [DM Agent 两次先行研判与席间通信](dm-agent-deliberation.md)。富尔达外部双席按上方接入步骤运行，使用独立的[主持流程](operations.md#富尔达外部双席-v3-测试入口)。
 
 ## 已定方向
 

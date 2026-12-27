@@ -40,7 +40,11 @@ class AgentJobs {
     return new JobStore(this.service.store.rootDir, this.config?.now);
   }
 
+  private requireInternal(){
+    if(this.service.store.readCampaign()?.externalCommand)throw new RuntimeError('PERMISSION_DENIED','外部指挥档禁止内置执行器');
+  }
   configure(config: JobConfig) {
+    this.requireInternal();
     if (this.busy) throw new RuntimeError('AGENT_BUSY', '已有任务运行中');
     this.config = { ...config, retryDelaysMs: retryPolicy(config.retryDelaysMs) };
     clearInterval(this.timer);
@@ -191,6 +195,7 @@ class AgentJobs {
     return this.status(principal, id);
   }
   start(principal: Principal, input: StartInput, retry = false) {
+    this.requireInternal();
     const auth = this.authorize(principal);
     const digest = digestOf({ input, retry });
     const store = this.store();

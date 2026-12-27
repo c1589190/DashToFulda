@@ -1,3 +1,7 @@
+#gm-inbox { width:min(36rem,88vw); max-height:80vh; color:#ebede5; background:#17272d; border:1px solid #9b9579; overflow:auto; overflow-wrap:anywhere }
+#gm-inbox button, #gm-inbox select { margin:.25rem; padding:.5rem; }
+#gm-inbox textarea { display:block; width:95%; min-height:5rem; margin:.5rem 0; }
+#gm-inbox::backdrop { background:#06141999; }
 aside,
 .floating {
   position: absolute;

@@ -96,6 +96,8 @@ export class DecisionRuntimeCommandService extends DecisionRuntimeCommandActionS
           openQuestions: explicitQuestions,
           translation: { status: "skipped" },
         };
+      } else if(campaign.externalCommand) {
+        prepared={openQuestions:explicitQuestions,translation:{status:'skipped'}};
       } else {
         prepared = await prepareIntentTranslation({
           model: this.getCommandTranslationModel(),
@@ -228,7 +230,7 @@ export class DecisionRuntimeCommandService extends DecisionRuntimeCommandActionS
       } else if (textPatch !== undefined && textPatch !== null) {
         authorize(ctx, round);
         resolveCommandIntentSubmitter(ctx, seat);
-        prepared = await prepareIntentTranslation({
+        prepared = campaign.externalCommand ? {openQuestions:explicitQuestions??[],translation:{status:'skipped'}} : await prepareIntentTranslation({
           model: this.getCommandTranslationModel(),
           logger: this.deps.logger,
           ctx,

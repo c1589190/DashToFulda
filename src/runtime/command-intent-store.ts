@@ -193,6 +193,9 @@ function normalizeAssessment(raw: unknown, assessmentId: string): CommandIntentA
     assessmentId,
     intentId: record.intentId,
     version: record.version,
+    ...(typeof record.externalAppointment==='string' ? {externalAppointment:record.externalAppointment}:{}),
+    ...(typeof record.externalReadGrants?.context==='string' && typeof record.externalReadGrants.intel==='string'
+      ? {externalReadGrants:{context:record.externalReadGrants.context,intel:record.externalReadGrants.intel}} : {}),
     contentDigest: record.contentDigest,
     status: record.status,
     findings: findings as CommandIntentFinding[],

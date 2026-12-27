@@ -37,7 +37,7 @@ const rules: Array<[RegExp, string]> = [
     'replayId targetBranchId sourceBranchId targetNodeId sourceHeadNodeId startNodeId status version createdAt updatedAt createdBy steps pendingItems sourceCorrections manualResolutions completedAt cancelledAt errorCode',
   ],
   [/^timeline\/receipts\/[\w.-]+$/, 'operationId method actorParticipantId requestDigest createdAt result'],
-  [/^work\/campaign$/, 'version createdAt updatedAt participants appointments delegations memories commandTactics nextSequence receipts'],
+  [/^work\/campaign$/, 'version createdAt updatedAt externalCommand hosting participants appointments delegations memories commandTactics nextSequence receipts'],
   [/^work\/chat\/H\d+$/, 'openingHour channels cursors receipts updatedAt'],
   [
     /^work\/agent-runs\/[a-f0-9]{64}$/,
@@ -45,7 +45,7 @@ const rules: Array<[RegExp, string]> = [
   ],
   [
     /^work\/rounds\/H\d+$/,
-    'review openingHour targetHour phase version createdAt updatedAt reconConfig intake commandInterpretations commandAssessments frozenRecon reconRefereeInput reconPublication frozenOrders inquiries responses escalations disclosures tasks drafts trials interactiveDice signed published reportDeliveries deliberations deliberationControl letters nextSequence receipts',
+    'review openingHour targetHour phase version createdAt updatedAt reconConfig intake commandInterpretations commandAssessments frozenRecon reconRefereeInput reconPublication frozenOrders supplements jointReviews gmMail inquiries responses escalations disclosures tasks drafts trials interactiveDice signed published reportDeliveries deliberations deliberationControl letters nextSequence receipts',
   ],
   [/^work\/rounds\/H\d+\/trials\/[\w-]+$/, 'openingHour trialId frozenOrdersDigest refereeInput result'],
 ];

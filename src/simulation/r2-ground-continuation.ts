@@ -85,13 +85,61 @@ export function continuationSegments(state:CampaignState,faces:GroundFace[],elig
   return owners;
 }
 
+interface GroundTurnover {
+  actual:readonly Pair[];
+  deployed:ReadonlySet<string>;
+  paths:{has(id:string):boolean};
+  actions:ReadonlyMap<string,{encounters:readonly string[];stopped?:string}>;
+  origins:ReadonlyMap<string,string>;
+}
+
+type PriorPair=Pair & {contest:string};
+
+/** 两个原场必须通过同一实际部署相连；同一几何面或同一母体不够。 */
+function merger(pairs:PriorPair[]) {
+  const ids=[...new Set(pairs.map(p=>p.contest))].sort();
+  if(ids.length!==2 || !pairs.some(p=>pairs.some(q=>p.contest!==q.contest && (p.red===q.red || p.blue===q.blue)))) return ambiguous();
+  return {mergedFrom:ids};
+}
+
+/** 先排除已续行或因战果退出的旧对手，再区分独立新敌、复战与合并。 */
+function resolveTurnover(old:PriorPair[],{actual,deployed,paths,actions,origins}:GroundTurnover) {
+  const retained=new Set<string>(), withdrawn=new Set<string>();
+  const resumed=old.filter(p=>deployed.has(p.red) && deployed.has(p.blue));
+  for(const {red,blue} of old) {
+    if(deployed.has(red) && deployed.has(blue)) continue;
+    if(!deployed.has(red) && !deployed.has(blue)) return ambiguous();
+    const [stay,leave]=deployed.has(red)?[red,blue]:[blue,red];
+    const action=actions.get(leave);
+    if(!action?.encounters.length || !(paths.has(leave) || action.stopped==='combat-disengagement' || action.stopped==='combat-movement')) return ambiguous();
+    retained.add(stay);withdrawn.add(leave);
+  }
+  if(retained.size>1 || deployed.size<2) return ambiguous();
+  if(resumed.some(p=>!actual.some(q=>q.red===p.red && q.blue===p.blue))) return ambiguous();
+  const source=(id:string)=>{
+    while(origins.has(id)) id=origins.get(id)!;
+    return id;
+  };
+  const former=new Set([...withdrawn].map(source));
+  if([...deployed].some(id=>former.has(source(id)))) return ambiguous();
+  if(new Set(resumed.map(p=>p.contest)).size>1) return merger(resumed);
+  if(resumed.some(p=>!retained.has(p.red) && !retained.has(p.blue))) return ambiguous();
+  return resumed[0]?.contest;
+}
+
 /** 不靠几何面编号、命令编号或数组次序找原骰。一个来源不能同时交给两个面。 */
-export function matchGroundSeries(state:CampaignState,pairs:Pair[],claimed:Set<string>) {
+export function matchGroundSeries(state:CampaignState,pairs:Pair[],claimed:Set<string>,turnover?:GroundTurnover) {
   const keys=new Set(pairs.map(p=>pairId(p.red,p.blue)));
   const old=state.r2GroundContacts?.filter(p=>keys.has(pairId(p.red,p.blue))) ?? [];
   if(!old.length) return;
-  const id=old[0]!.contest;
-  if(claimed.has(id) || old.some(p=>p.contest!==id)) return ambiguous();
+  if(old.some(p=>claimed.has(p.contest))) return ambiguous();
+  const id=old.every(p=>p.contest===old[0]!.contest) ? old[0]!.contest :
+    turnover ? resolveTurnover(old,turnover) : ambiguous();
+  if(id===undefined) return;
+  if(typeof id!=='string') {
+    for(const source of id.mergedFrom) claimed.add(source);
+    return id;
+  }
   claimed.add(id);
   return state.r2GroundSeries?.find(s=>root(s)===id) ?? conflict();
 }
@@ -110,6 +158,13 @@ function actualPairs(state:CampaignState,lock:GroundLock) {
 
 export function verifyExposedSeries(state:CampaignState,lock:GroundLock,prior:GroundSeries|undefined) {
   const actual=actualPairs(state,lock);
+  if(lock.mergedFrom) {
+    // 正面上限或战术回退可能排除一端。再次核对来源，缺场不能按合并取骰。
+    const exposed=new Set(actual.map(p=>pairId(p.red,p.blue)));
+    const old=state.r2GroundContacts?.filter(p=>exposed.has(pairId(p.red,p.blue))) ?? [];
+    if(prior || digestOf(merger(old).mergedFrom)!==digestOf(lock.mergedFrom)) ambiguous();
+    return;
+  }
   const exact=matchGroundSeries(state,actual,new Set());
   if(exact===prior) return;
   // 正面接替时旧接触对可能已不上场。只有仍在同面且有一端实际接续才能沿用，不能复制到新分遣面。
@@ -128,6 +183,13 @@ export function settleGroundContact(state:CampaignState,lock:GroundLock,dice:R2D
   }
   if(!node) return;
   const all=state.r2GroundSeries??=[];
+  // 仅迁移本段实投对位。其余仍有接触的原场保留原骰、已付记录和累计时钟。
+  for(const id of lock.mergedFrom ?? []) {
+    const index=all.findIndex(s=>root(s)===id);
+    if(index<0 || id===contest) return conflict();
+    if(!links(state,id).length) all.splice(index,1);
+    else all[index]!.digest=checksum(state,all[index]!);
+  }
   const existing=all.find(s=>root(s)===contest);
   const paid=existing?.paid ?? [];
   for(const {scope:{deploymentId},effectiveDigest} of node.commitments) {

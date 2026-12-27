@@ -32,11 +32,41 @@ export function buildWorkContext(
         intake[id] = { ...record, status: "awaiting_confirmation" };
       }
     }
-    round = { ...round, intake };
+    const inquiries = round.inquiries.filter(i => !i.target || auth.gm ||
+      (auth.dmSeats.has(i.seat) && auth.appointmentFor('dm', i.seat)?.appointmentId === i.createdBy.appointmentId));
+    const visible = new Map(inquiries.map(i => [i.inquiryId, i]));
+    round = { ...round, intake, inquiries,
+      responses: round.responses.filter(r => visible.has(r.inquiryId) &&
+        (!visible.get(r.inquiryId)?.target || auth.gm || r.status === 'delivered')),
+      disclosures: round.disclosures.filter(d => visible.has(d.inquiryId)),
+      escalations: round.escalations.filter(e => visible.has(e.inquiryId) && (!visible.get(e.inquiryId)?.target || auth.gm)),
+    };
   }
   const seats = viewerSeats(auth);
   const seatSummaries = seats.map((seat) => seatSummary(round, seat));
   const todos = todosFor(auth, round, seats);
+  if (round && auth.gm) {
+    const mail = round.gmMail ?? [];
+    for (const m of mail) {
+      if (m.kind === 'reply_required') {
+        if(mail.some(r=>r.replyTo===m.messageId)||round.mailReviews?.some(r=>r.messageId===m.messageId))continue;
+        if(!campaign.appointments.some(a=>a.appointmentId===m.appointmentId&&a.status==='active')){
+          todos.push({kind:'ruling_required',id:m.messageId,seat:m.seat,status:'open',summary:'催复对象任职已变，请复核关闭或重发'});
+          continue;
+        }
+      }
+      if (m.kind === 'reply' && m.readBy.includes(auth.participant.id)) continue;
+      todos.push({kind: `gm_${m.kind}`, id:m.messageId, seat:m.seat,
+        status:m.kind === 'reply_required' ? 'pending' : 'delivered',
+        summary:m.kind === 'reply_required' ? '等待本席答复' : m.kind === 'reply' ? '收到本席回复' : '通知已送达'});
+    }
+    for (const e of round.supplements ?? []) if(e.status==='pending') {
+      todos.push({kind:'ruling_required',id:e.id,seat:e.seat,status:'open',summary:'冻结后追加决定待裁'});
+    }
+    for (const e of round.escalations.filter(e=>e.status === 'open')) {
+      todos.push({kind:'ruling_required', id:e.escalationId,seat:e.seat,status:'open',summary:'主持待裁'});
+    }
+  }
   const seatSet = new Set(seats);
   const isHostOrGm = auth.host || auth.roles.has("gm");
   const canSeeAllInquiries = auth.host || auth.roles.has("gm");
@@ -86,6 +116,7 @@ export function buildWorkContext(
         inquiryId: item.inquiryId,
         seat: item.seat,
         side: item.side,
+        ...(item.target ? {target: item.target} : {}),
         fromParticipantId: item.fromParticipantId,
         atHour: item.atHour,
         status: item.status,

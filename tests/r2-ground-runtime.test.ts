@@ -79,7 +79,7 @@ test('节点续战：主持地图显示本段有效时长、累计时长和原�
   t.after(()=>viewer.close());
   const browser=await launchChromium();t.after(()=>browser.close());
   await browser.evaluate(`location.href=${JSON.stringify(viewer.url)}`);
-  await browser.waitFor(`document.querySelector('#timeline button[data-hour="8"]')`,20000);
+  await browser.waitFor(`document.querySelector('#loading')?.hidden && document.querySelector('#timeline button[data-hour="8"]')`,20000);
   await browser.evaluate(`document.querySelector('#timeline button[data-hour="8"]').click()`);
   await browser.waitFor(`document.querySelector('#map').dataset.battleMarkers==='1'`);
   await browser.evaluate(`document.querySelector('#battle-count').click()`);
@@ -92,7 +92,13 @@ test('节点续战：主持地图显示本段有效时长、累计时长和原�
         !row.textContent.includes('新增战损系数 0.9375') || !row.textContent.includes('累计 7:30:00'))return false;
       row.scrollIntoView({block:'center'});
       const p=row.getBoundingClientRect();return p.height>0 && document.elementFromPoint(p.x+p.width/2,p.y+p.height/2)===row;
-    })()`);
+    })()`).catch(async error=>{
+      t.diagnostic(JSON.stringify(await browser.evaluate(`(()=>{
+        const c=document.querySelector('#map'),p=document.querySelector('#battle-map .front-key strong')?.getBoundingClientRect();
+        return [innerWidth,c.width,c.clientWidth,p?.toJSON(),p && document.elementFromPoint(p.x+p.width/2,p.y+p.height/2)?.tagName];
+      })()`)));
+      throw error;
+    });
   }
   assert.deepEqual(browser.getExceptions(),[]);
 });

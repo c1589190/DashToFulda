@@ -45,6 +45,8 @@ export function groundScheduler(config:R2CampaignRules, rules:ReadinessRules, fr
   const settings=config.groundFronts!;
   const node=settings.version==='ground-fronts-v3';
   const used=new Set<string>(), origins=new Map<string,string>();
+  // 预约后轨迹暂时变成静止；以本次占位为界记住续行，释放后重新判断。
+  const intercepted=new WeakSet<NonNullable<ReturnType<typeof fronts.held>>>();
   // 只沿本轮由冻结事项实际分出的授权链传递。跨轮独立部署须用本轮自己的受令节点。
   const orderNodes=new Map<string,string>();
   let bookedAt=-1;
@@ -82,6 +84,8 @@ export function groundScheduler(config:R2CampaignRules, rules:ReadinessRules, fr
       if(existing && !node) return skip('ALREADY_SETTLED');
       const left=fronts.held(p.red),right=fronts.held(p.blue);
       if(used.has(key(p.red,p.blue)) || (left || right) && (!node || left?.id===right?.id)) return skip('ALREADY_BOOKED');
+      // 两端都已另有交战，续行时保留的旧接触并未恢复实投。新对位仍须检查跨场冲突。
+      if(existing && left && right && (intercepted.has(left) || intercepted.has(right))) return skip('MOVING');
       const red=actor(p.red,second),blue=actor(p.blue,second);
       if(!red || !blue || !state.units[p.red]?.personnel || !state.units[p.blue]?.personnel) return skip('UNAVAILABLE');
       // 首次拦截已用去评估时间；执行获准的剩余路线时不把几何接触计作驻战。
@@ -265,6 +269,10 @@ export function groundScheduler(config:R2CampaignRules, rules:ReadinessRules, fr
         fire:{basisRef,knownSecond:second,series:prior?.dice.contest.engagementId ?? id,ground:lock},a:a[0]!,b:b[0]!},a[0]!,b[0]!);
       for(const row of a.slice(1)) fronts.attach(id,'a',row);
       for(const row of b.slice(1)) fronts.attach(id,'b',row);
+      if(node) for(const {deploymentId} of sources) {
+        const held=fronts.held(deploymentId);
+        if(held && paths.has(deploymentId) && actions.get(deploymentId)!.encounters.length) intercepted.add(held);
+      }
       contests.push(id);
     }
     checkContinuingInterceptors(state,fronts,second,interceptors);

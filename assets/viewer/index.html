@@ -50,6 +50,7 @@
         </div>
     </div>
     <div id="toggles" hidden></div>
+    <div id="gm-status" hidden aria-live="polite"></div>
     <main>
       <section id="stage" aria-label="战役地图">
         <canvas id="map" style="width: 100%; height: 100%" aria-label="德国战区，可拖移和滚轮缩放"></canvas>
@@ -122,6 +123,7 @@
         <button hidden id="tl-history" title="展开或折叠旧线与同刻修正前的节点"></button><button id="tl-refresh">刷新</button><button id="tl-close" aria-label="收起时间线">收起 ↓</button>
       </div>
       <div role="status" id="tl-message"></div>
+      <div id="gm-review"></div>
       <div id="tl-body" hidden></div>
     </dialog>
     <script type="module" src="/chat-desk.js"></script>

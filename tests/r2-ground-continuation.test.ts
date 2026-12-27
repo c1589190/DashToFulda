@@ -285,6 +285,21 @@ test('原对手在另一场交火，空闲部署迎战新敌不重复累计原�
   assert.equal(original!.duration!.seconds,14400);
 });
 
+test('续行时被新敌拦截，展开和交火期间的旧接触不重复占用邻场',()=>{
+  const {state,resolve,run}=sample(5,[[a,'flank',9.98],[b,'new-red',10.10]]);
+  const at=(seconds:number)=>state.hour+seconds/3600;
+  const orders=custom(state,[{actionId:'advance',targetUnit:a,type:'move',endHour:at(3000),
+    parameters:{...active,routeLaneIds:['blue-route-1']}},attack('flank',at(500))],
+    [{actionId:b,targetUnit:b,type:'hold'},{actionId:'late',targetUnit:'new-red',type:'hold',startHour:at(1200)}]);
+  const {receipts}=resolve(state,orders);
+  const occupied=receipts.filter(r=>r.duration!.exposures.some(e=>e.deploymentId===a));
+  assert.equal(occupied.length,2);
+  assert.ok(occupied[0]!.contact.toSecond<occupied[1]!.contact.fromSecond);
+  assert.ok(occupied[1]!.duration!.exposures.some(e=>e.deploymentId==='new-red'));
+  assert.ok(!occupied[1]!.duration!.exposures.some(e=>e.deploymentId===b));
+  assert.deepEqual(run(clone(state),orders,undefined,true).receipts,receipts);
+});
+
 test('机动增援按实际入界秒加展开时长接续，旧场不因增援行军或准备而停火',()=>{
   const {state,resolve,config}=sample(5,[[a,'relief',9.94]]);
   const orders=custom(state,[attack(a),{actionId:'reinforce',type:'move',targetUnit:'relief',parameters:{...active,routeLaneIds:['reinforce']}}]);

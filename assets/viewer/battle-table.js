@@ -42,6 +42,8 @@ function probability(card,r) {
 export function battleTable(card,r,name) {
   card.classList.add('battle-data');
   if(r.front) frontLegend(card,r,name);
+  if(r.mergedFrom?.length)el(card,'p',`合并另取骰 · 原场 ${r.mergedFrom.join('、')}`);
+  else if(r.duration?.continued)el(card,'p',`复战沿用原骰 · 原场 ${r.series}`);
   probability(card,r);
   if(!r.forces?.length){el(card,'small','时段战术与六维明细请在授权主持工作台查看。');return;}
   const sides=['a','b'].map(key=>r.forces.filter(f=>f.party===key));
@@ -50,7 +52,8 @@ export function battleTable(card,r,name) {
   const table=el(card,'table');
   const line=(title,fn)=>row(table,[title,...values(fn)]);
   row(table,['本场投入','攻方','守方'],'th');
-  line('行动',side=>side.map(f=>actions[f.order]??'按原令').join('、'));
+  line('原令',side=>side.map(f=>actions[f.order]??f.order??'未记录').join('、'));
+  line('实际执行',side=>side.map(f=>[f.execution??'未记录',f.reason].filter(Boolean).join(' · ')).join('、'));
   line('执行战术',side=>side.map(f=>tactics[f.fallback?.preset??f.tactic]??'剧本战术').join('、'));
   if(r.forces.every(f=>f.strength)) {
     line('人员 · 实投 / 在列',side=>`${num(total(side,f=>f.shares))} / ${num(total(side,f=>f.strength.personnel))}`);

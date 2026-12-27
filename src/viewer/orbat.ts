@@ -9,7 +9,7 @@ import { buildOrbatViewData } from '../orbat/view-data.js';
 
 function publishedState(saveDir: string, hour: number, nodeId?: string) {
   if (nodeId) {
-    const view = readTimelineView(saveDir);
+    const view = readTimelineView(saveDir,'project');
     // 公开编制只允许按当前正式链查找，不能借节点 ID 读取候选分支。
     const node = branchLineage(view, view.formalBranch).find(n => n.nodeId === nodeId && n.hour === hour);
     return node && nodeStateForView(saveDir, view, node);

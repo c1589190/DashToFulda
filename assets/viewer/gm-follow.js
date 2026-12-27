@@ -8,7 +8,7 @@ async function call(method,input={}){
   if(!res.ok) throw Error('请刷新权限和名册');
   return (await res.json()).result;
 }
-export function installFollow(data,selected){
+export function installFollow(data,selected,review){
   const button=document.getElementById('gm-follow');button.hidden=false;
   const panel=add(document.body,'dialog','');panel.id='gm-inbox';
   const close=add(panel,'button','关闭');close.onclick=()=>panel.close();
@@ -20,6 +20,8 @@ export function installFollow(data,selected){
   function summary(){
     overview.replaceChildren();const node=selected();
     if(!node) return;
+    const candidate=node.kind==='candidate';
+    if(candidate)add(overview,'strong','候选推算 · 尚未正式发布');
     const v=node.state.victory;
     add(overview,'h3',`${node.label} · ${v?`${sides[v.winner]}${v.winner==='draw'?'':'胜'} H+${v.hour} ${(v.cities??[]).join('、')}`:'战役进行中'}`);
     for(const {city,present} of node.state.cityControl??[]){
@@ -28,7 +30,9 @@ export function installFollow(data,selected){
     }
     for(const side of ['red','blue']){
       const eq=new Map();let n=0,unknown=false;
-      for(const entry of data.nodes.slice(0,data.nodes.indexOf(node)+1)){
+      const end=data.nodes.indexOf(node);
+      const scope=end<0?data.nodes.filter(n=>n.hour<=node.openingHour):data.nodes.slice(0,end+1);
+      for(const entry of scope){
         const delta=entry.changesFromPrevious;if(!delta) continue;
         if(delta.lossEvidence!=='events'){unknown=true;continue}
         for(const l of delta.losses){
@@ -45,7 +49,7 @@ export function installFollow(data,selected){
   const composer=add(mail,'section',''),list=add(mail,'section','');
   let generation=0;
   async function inbox(changed=false){
-    if(!data.timelineDesk)return;
+    if(!data.capabilities?.communication)return;
     try {
       const request=++generation;
       const [context,page]=await Promise.all([call('get_work_context'),call('gm_seat_inbox',{limit:100})]);
@@ -99,14 +103,23 @@ export function installFollow(data,selected){
     if(busy)return;busy=true;
     try{
       const res=await fetch('/api/host-progress',{cache:'no-store'});
-      if(res.status===403){document.body.replaceChildren('查看权限已撤销，请重新连接。');clearInterval(timer);return}
+      if([401,403].includes(res.status)){document.body.replaceChildren('会话失效或权限已撤销，请刷新重新登录。');clearInterval(timer);return}
       if(!res.ok)throw Error();
       const next=await res.json();
-      if(stamp && stamp.instanceLine!==next.instanceLine){document.body.replaceChildren();location.reload();return}
+      if(stamp && (stamp.instanceLine!==next.instanceLine || stamp.scope!==next.scope)){
+        document.body.replaceChildren();location.reload();return;
+      }
       dirty=next.hour!==data.currentHour || Boolean(data.progress && (next.head!==data.progress.head || next.revision!==data.progress.revision || next.recon!==data.progress.recon));
       if(panel.open && stamp?.expectedWork!==next.expectedWork)await inbox(true);
-      const history=selected()!==data.nodes.at(-1);
-      if(dirty&&!paused&&!history&&!panel.open){location.reload();return}
+      const history=!review.following;
+      const editing=document.querySelector('dialog[open],input:focus,textarea:focus,select:focus');
+      if(dirty&&!paused&&!history&&!editing){location.reload();return}
+      if(dirty){
+        if(!paused)document.getElementById('current-time').textContent=`H+${next.hour}`;
+        const back=document.getElementById('latest');back.hidden=false;back.textContent='有新节点 · 返回最新';back.onclick=()=>location.reload();
+      }
+      if(next.version!==stamp?.version)await review.refresh(next);
+      if(!document.getElementById('gm-status'))return;
       const state=stageNames[next.phase]??'正式节点';
       button.textContent=dirty?'有新节点 · 返回最新':`主持 · ${state}`;
       status.textContent=`正式 H+${next.hour} · ${state}${history||paused?' · 回看中':''}`;

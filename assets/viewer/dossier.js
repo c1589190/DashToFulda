@@ -22,12 +22,13 @@ function link(box, u, select, text = u.name) {
   return b;
 }
 function confirmation(n, seat) {
+  if(n.trace && n.trace.seats===undefined)return '确认明细受限';
   const entry = n.trace?.confirmations.find((c) => c.seat === seat);
   return entry?.dm ? "DM 已确认" : entry ? "DM 确认未核实" : "无确认记录";
 }
 export function directory(box, n, select) {
   box.replaceChildren();
-  add(box, "p", n.trace ? `H+${n.trace.from} → ${n.label}　冻结 ${n.trace.seats} 席` : "本节点无已发布收单记录");
+  add(box, "p", n.trace ? `H+${n.trace.from} → ${n.label}　${n.trace.seats===undefined?'确认明细受限':`冻结 ${n.trace.seats} 席`}` : "本节点无已发布收单记录");
   const commands = n.state.units.filter(hq);
   for (const u of commands) {
     const b = link(box, u, select);

@@ -76,8 +76,8 @@ function journal(box, n, locate) {
   };
   const line = (text) => add(box, "p", text);
   section(
-    `H+${t.from} → H+${t.to} · ${t.seats} 席冻结`,
-    `${t.trial} · ${t.signed ? "签署摘要匹配" : "签署摘要异常"}`,
+    `H+${t.from} → H+${t.to} · ${t.seats===undefined?'确认明细受限':t.seats+' 席冻结'}`,
+    `${t.trial} · ${t.signed ? "签署摘要匹配" : n.kind==='candidate'?'未核验签署':'签署摘要异常'}`,
   );
   section("3A　制空与航空份额", "合成输入提供制空与总量。有效架次按期初机场系数折算，向下取整。");
   line(`富尔达 ${side[t.superiority.fulda]}　北德 ${side[t.superiority.northag]}` +
@@ -90,7 +90,7 @@ function journal(box, n, locate) {
     );
     add(p, "small", `${s.shareId} · ${s.consumedPhase ? "核销于 " + s.consumedPhase : "未交后续阶段核销"}`);
   }
-  section("3B　机动与交战", "起止时间、终点与战损取自已发布结果。程序核对时间窗和支援份额，扣减库存。");
+  section("3B　机动与交战", n.kind==='candidate'?'候选轮末 · 尚未计入正式战果。':'起止时间、终点与战损取自已发布结果。');
   for (const m of t.moves) {
     const diff = n.changesFromPrevious.unitMoves.find((x) => x.unitId === m.unitId);
     line(`${time(m)}　${name(m.unitId)} 位移 ${diff?.distanceKm ?? 0} km`);
@@ -102,7 +102,7 @@ function journal(box, n, locate) {
     add(
       summary,
       "p",
-      `${l.name??name(l.unitId)}　人员 −${l.personnelDelta}（累计 ${l.totalPersonnelLosses}）　${Object.entries(l.equipmentDelta)
+      `${l.name??name(l.unitId)}　人员 −${l.personnelDelta}${n.kind==='candidate'?'（候选本轮）':`（累计 ${l.totalPersonnelLosses}）`}　${Object.entries(l.equipmentDelta)
         .map(([k, v]) => `${k} −${v}`)
         .join(" ")}`,
     );
@@ -120,7 +120,7 @@ function journal(box, n, locate) {
 }
 export function workspace(select, nodes, locate, visit) {
   const log = create("journal", "推演日志"),
-    command = create("command", "决策席位 · 已发布记录"),
+    command = create("command", "决策席位 · 所选记录"),
     review = create("review", "命令审阅"),
     detail = create("detail", "单位档案");
   const formation = formationWindow(create("formation", "单位总表"), nodes);

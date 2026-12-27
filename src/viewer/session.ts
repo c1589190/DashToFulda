@@ -7,10 +7,13 @@ import { lineStamp } from '../runtime/service-mail.js';
 // 外部席位不得以“同机”取得主持权限。仅在内存保存短期会话与任职绑定。
 export function reviewerSessions(){
   const key='fulda_'+randomUUID();
-  const sessions=new Map<string,{id:string;appointment:string;issued:string;expires:number;line:string}>();
-  function resolve(req:IncomingMessage,s:DecisionRuntimeService){
+  const sessions=new Map<string,{id:string;appointment:string;issued:string;expires:number;line:string;scope:string}>();
+  function session(req:IncomingMessage){
     const id=req.headers.cookie?.split(';').map(v=>v.trim()).find(v=>v.startsWith(key+'='))?.slice(key.length+1);
-    const entry=id && sessions.get(id);
+    return id ? sessions.get(id) : undefined;
+  }
+  function resolve(req:IncomingMessage,s:DecisionRuntimeService){
+    const entry=session(req);
     if(!entry || entry.expires<Date.now() || entry.line!==lineStamp(s.store.saveDir))return;
     const c=s.store.readCampaign(), p=c?.participants[entry.id];
     if(!c || !p || p.status!=='active' || p.credentialIssuedAt!==entry.issued) return;
@@ -26,10 +29,12 @@ export function reviewerSessions(){
       const {auth}=s.authenticateDetail(req.headers.authorization?.replace(/^Bearer /,'')??'');
       const a=auth.appointmentFor('host')??auth.appointmentFor('gm');
       if(!a || !auth.gm)throw Error();
+      const current=s.store.readRound(readCurrentPointer(s.store.saveDir).hour);
+      if(current?.review?.reviewerId===a.participantId && current.phase!=='published')throw Error();
       for(const [id,x] of sessions) if(x.expires<Date.now())sessions.delete(id);
       if(sessions.size>=64)throw Error();
       const id=randomUUID();
-      sessions.set(id,{id:a.participantId,appointment:a.appointmentId,issued:auth.participant.credentialIssuedAt,
+      sessions.set(id,{id:a.participantId,scope:randomUUID(),appointment:a.appointmentId,issued:auth.participant.credentialIssuedAt,
         expires:Date.now()+8*3600_000,line:lineStamp(s.store.saveDir)});
       res.writeHead(204,{'Set-Cookie':`${key}=${id}; HttpOnly; SameSite=Strict; Path=/`,'Cache-Control':'no-store'});
     }catch{res.writeHead(403)}
@@ -42,5 +47,5 @@ export function reviewerSessions(){
       const request=fetch('/api/viewer-session',{method:'POST',headers:{Authorization:'Bearer '+input.value}});input.value='';
       try{if((await request).ok){location.reload();return}}catch{}document.querySelector('output').textContent='请核对主持权限和连接';};</script></html>`);
   }
-  return {login,resolve,prompt};
+  return {login,resolve,prompt,scope:(req:IncomingMessage)=>session(req)?.scope};
 }

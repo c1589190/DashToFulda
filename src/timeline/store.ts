@@ -79,7 +79,7 @@ function validateNodeRecord(node: TimelineNodeRecord, campaignId: string): void 
   }
 }
 
-export function readTimelineView(saveDir: string, readOnly = false): TimelineView {
+export function readTimelineView(saveDir: string, readOnly: boolean | 'project' = false): TimelineView {
   const pointer = readCurrentPointer(saveDir);
   if (pointer.schemaVersion === 1) {
     const mapped = mapLegacyTimeline(saveDir);
@@ -167,7 +167,7 @@ export function readTimelineView(saveDir: string, readOnly = false): TimelineVie
     storedFormal.headNodeId !== formalNodeId ||
     storedFormal.revision !== expectedRevision
   ) {
-    if (readOnly) throw new RuntimeError('TIMELINE_STORAGE_ERROR','正式分支头待恢复');
+    if (readOnly === true) throw new RuntimeError('TIMELINE_STORAGE_ERROR','正式分支头待恢复');
     formalBranch = {
       ...storedFormal,
       headNodeId: formalNodeId,
@@ -175,7 +175,8 @@ export function readTimelineView(saveDir: string, readOnly = false): TimelineVie
     };
     branches.set(formalBranchId, formalBranch);
     // 正式指针是唯一提交入口；修复崩溃导致的派生分支头滞后。
-    writeJsonAtomic(timelineBranchPath(saveDir, formalBranchId), formalBranch);
+    // 查看投影仅在内存跟随已提交指针，不代替恢复操作。
+    if (!readOnly) writeJsonAtomic(timelineBranchPath(saveDir, formalBranchId), formalBranch);
   }
   return {
     upgraded: true,

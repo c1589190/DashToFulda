@@ -18,7 +18,7 @@ export function unopposedFronts(summary:R2TrialSummary) {
     const reason=row.notes[face.id]??reasons.find(r=>r && !['ALREADY_SETTLED','ALREADY_BOOKED'].includes(r));
     if(!reason) return [];
     seen.add(face.id);
-    return [{reason,second:row.second,front:groundFrontView(row,face),
+    return [{id:face.id,reason,second:row.second,front:groundFrontView(row,face),
       site:{name:'未交火接触面',lon:face.point.x/(scale*Math.cos(row.latitude*Math.PI/180)),lat:face.point.y/scale}}];
   }));
 }
@@ -48,7 +48,7 @@ function review(summary: R2TrialSummary, event: R2TrialSummary['engagements'][nu
         ...(map ? {front:map.front} : {}),
         ...(event.duration ? {duration:{continued:event.fire.series!==event.contest,seconds:event.duration.seconds,
           cumulative:event.duration.cumulative,factor:event.duration.factor}} : {}),
-        distance: event.distance, series:event.fire.series, scene: event.scene, mechanisms: event.sceneEvidence, intensity: event.intensity.level,
+        mergedFrom:ground?.mergedFrom, distance: event.distance, series:event.fire.series, scene: event.scene, mechanisms: event.sceneEvidence, intensity: event.intensity.level,
         ruling: event.dice.ruling?.mode, rulingBasis: event.dice.ruling?.basis, originalWeights: event.weightSelection?.rules,
         forces: event.commitments.map((entry, index) => {
           const id = entry.scope.deploymentId;
@@ -63,7 +63,7 @@ function review(summary: R2TrialSummary, event: R2TrialSummary['engagements'][nu
             from: entry.scope.fromSecond, to: entry.scope.toSecond, base:entry.base, result:entry.result,
             ...(ground ? { matchup:ground.matchups.find(m=>m.deploymentId===id) } : {}),
             strength:event.strengths?.[index], shares:entry.exposedShares, reserved:entry.reservedSeconds,
-            order:order?.type, tactic: binding?.preset ?? (binding?.card?'custom':order?'balanced':'未记录'), fallback:entry.fallback,
+            execution:action?.status, reason:action?.reason, order:order?.type, tactic: binding?.preset ?? (binding?.card?'custom':order?'balanced':'未记录'), fallback:entry.fallback,
             status:motion?.status, mode:motion?.mode, stock:entry.stock,
             consumed:event.supply.engagement[index]?.map(({item,consumed})=>({item,consumed})),
             personnel:losses.filter(l=>!l.equipmentId).reduce((n,l)=>n+l.whole,0),

@@ -1,4 +1,4 @@
-import { loadPublishedChain, parseRoundHistory } from "../storage/campaign-store.js";
+import { loadPublishedChain, parseRoundHistory, readCurrentPointer } from "../storage/campaign-store.js";
 import { branchLineage, nodeStateForView, readTimelineView } from '../timeline/store.js';
 import { loadPublishedRecon } from "../storage/recon-store.js";
 import { digestOf } from "../storage/digest.js";
@@ -18,8 +18,8 @@ interface Frame {
 function publishedFrames(saveDir: string, branchId?:string) {
   const frames: Frame[] = [];
   let current:CampaignState;
-  function snapshot(candidates?: Frame["candidates"]) {
-    frames.push({ key: String(current.hour), hour: current.hour, state: current, candidates });
+  function snapshot(candidates?: Frame["candidates"],key=String(current.hour)) {
+    frames.push({ key, hour: current.hour, state: current, candidates });
   }
   function checkpoint(publication?: ReconPublication) {
     if (!publication) return;
@@ -38,16 +38,16 @@ function publishedFrames(saveDir: string, branchId?:string) {
       recon: publication,
     });
   }
-  if (branchId) {
-    const timeline=readTimelineView(saveDir), branch=timeline.branches.get(branchId);
+  if (branchId || readCurrentPointer(saveDir).schemaVersion===2) {
+    const timeline=readTimelineView(saveDir,'project'), branch=branchId?timeline.branches.get(branchId):timeline.formalBranch;
     if (!branch) throw Error('BRANCH_UNAVAILABLE');
     for (const node of branchLineage(timeline,branch)) {
       const history=node.historyRef ? parseRoundHistory(saveDir,node.historyRef) : undefined;
       checkpoint(history?.reconPublication);
       current=nodeStateForView(saveDir,timeline,node);
-      if (frames.at(-1)?.key===String(current.hour)) frames.pop();
-      snapshot(history?.phases.find(p=>p.phase==='3B')?.outcome.contactCandidates);
+      snapshot(history?.phases.find(p=>p.phase==='3B')?.outcome.contactCandidates,node.nodeId);
     }
+    if(!branchId) checkpoint(loadPublishedRecon(saveDir,timeline.pointer.hour)?.publication);
     return frames;
   }
   const { openingState, rounds, pointer } = loadPublishedChain(saveDir);
@@ -75,7 +75,7 @@ export function intelligenceReader(saveDir: string) {
 function projectFrame(frames: Frame[], key: string, view: string) {
   const gm = view === "gm";
   if (!gm && view !== "red" && view !== "blue" && !isSeatId(view)) return null;
-  const frame = frames.find((f) => f.key === key);
+  const frame = frames.find((f) => f.key === key) ?? [...frames].reverse().find(f=>!f.recon && String(f.hour)===key);
   if (!frame) return null;
   const { state, hour, recon } = frame;
   const seats = activeSeats(state.formations).filter((s) => gm || view === s || seatSide(s) === view);

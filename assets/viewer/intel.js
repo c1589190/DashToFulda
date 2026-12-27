@@ -158,7 +158,7 @@ export function installIntel(grid, vectors, selectedKey, south, branch) {
     $("note").textContent =
       data.view === "gm"
         ? `本页草稿 ${editor.count()} 次操作 · 刷新浏览器前请导出，含裁判私有信息。`
-        : "授权预览 · 只展示已发布记录，不包含本页草稿。";
+        : `当前查看${$('view').selectedOptions[0]?.textContent}当时所见 · 生效 ${time(data.hour)} · 关闭返回主持视角`;
     showDetail($("detail"), tab === "contacts" && data.contacts.find((c) => keyOf(c) === selected), data, editor);
     list();
     map.set(data, selected);
@@ -171,11 +171,16 @@ export function installIntel(grid, vectors, selectedKey, south, branch) {
     $("search").value = "";
     editor.close();
     selected = null;
+    $('detail').replaceChildren();$('list').replaceChildren();
+    if(!sample && node===null){
+      $('node').replaceChildren();$('mode').textContent='尚无发布资料';$('note').textContent='当前为轮内记录，请返回时间线选择已发布的侦察或正式节点。';return;
+    }
     try {
       const res = await fetch(
         sample ? "/intel-sample.json" : `/api/intelligence?${new URLSearchParams({ node, view, ...(branch?{branch}:{}) })}`,
         branch && !sample ? {headers:{'x-fulda-workbench':'local'}} : undefined,
       );
+      if ([401,403].includes(res.status)){document.body.replaceChildren('查看权限已变化，请刷新重新登录。');return;}
       if (!res.ok) throw Error();
       const frame = await res.json();
       if (ticket !== request) return;
@@ -304,6 +309,6 @@ export function installIntel(grid, vectors, selectedKey, south, branch) {
   for (const c of dialog.querySelectorAll("[data-layer]")) c.onchange = () => map.layer(c.dataset.layer, c.checked);
   return { changeNode(recon) {
     if (recon) void open(true);
-    else if (dialog.open && dialog.classList.contains('i-inline')) close();
+    else if (dialog.open) close();
   } };
 }

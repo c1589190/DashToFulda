@@ -17,7 +17,7 @@ export function eventsFor(node) {
 }
 
 const time = e => `H+${Number(e.startHour.toFixed(3))} → H+${Number(e.endHour.toFixed(3))}`;
-export function battleMap(stage, locate, clear, inspect) {
+export function battleMap(stage, locate, clear, inspect, reviewFocus) {
   const root = document.createElement('section');
   root.id = 'battle-map';
   root.innerHTML = '<button id="battle-count"></button><div hidden><button>上一场</button><button>下一场</button><button>全部</button><button aria-label="关闭战斗详情" title="关闭战斗详情" class="battle-close">×</button><div></div></div>';
@@ -53,9 +53,11 @@ export function battleMap(stage, locate, clear, inspect) {
   function release() {
     current = -1;
     root.classList.remove('inspecting');
+    reviewFocus?.(null);
     clear();
   }
   function show(e) {
+    reviewFocus?.(e);
     panel.hidden = false;
     current = events.indexOf(e);
     root.classList.add('inspecting');
@@ -66,6 +68,7 @@ export function battleMap(stage, locate, clear, inspect) {
     } else if (e.strike) {
       body.textContent = `${time(e)} · ${e.side === 'red' ? '红' : '蓝'}方独立打击 · ${e.site?.name ?? '地点未留档'} · 有效架次 ${e.effectiveSorties}`;
     } else battles(body, { ...node.trace, engagements: [e] }, name, time, locate);
+    if(!e.review && !e.combatants)body.append(' · 未记录分段实际扣账，仅有轮末核销');
     body.scrollTop = 0;
     locate(e);
   }
@@ -98,6 +101,7 @@ export function battleMap(stage, locate, clear, inspect) {
   prev.onclick = () => show(events[current < 1 ? events.length - 1 : current - 1]);
   return {
     show,
+    get events(){return events},
     get focus() { return pending ?? events[current]; },
     get selectedSource() { return selectedRow()?.dataset.source; },
     selectSource,
@@ -120,7 +124,7 @@ export function battleMap(stage, locate, clear, inspect) {
       const total = battleCount(events);
       count.textContent = `本节点战斗：${total} 场${events.length>total?` · ${events.length} 段`:''}`;
       const contacts=node.trace?.groundContacts??[];
-      for(const row of contacts) events.push({contact:true,reason:row.reason,site:row.site,startHour:row.second/3600,endHour:row.second/3600,
+      for(const row of contacts) events.push({id:row.id,contact:true,reason:row.reason,site:row.site,startHour:row.second/3600,endHour:row.second/3600,
         review:{front:row.front,participants:row.front.disks.map(d=>d.id)}});
       if(contacts.length) count.textContent+=` · 未交火 ${contacts.length} 面`;
       count.disabled = !events.length;

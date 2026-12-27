@@ -71,7 +71,7 @@ function pendingLinks(toggle,open,hide){
     if(event)step.scrollIntoView({block:'nearest',inline:'nearest'});
   };
 }
-export function installDice(locate,unitName){
+export function installDice(locate,unitName,following=()=>true){
   const toggle=document.createElement('button');toggle.id='dice-toggle';toggle.textContent='战斗判定';
   document.querySelector('#intel-toggle').before(toggle);
   const desk=add(document.body,'dialog','');desk.id='dice-desk';desk.setAttribute('aria-label','战斗判定');
@@ -144,16 +144,16 @@ export function installDice(locate,unitName){
       const sendRoll=choice=>send({action:'submit',choice:{eventId:event.eventId,...choice}});
       form.onsubmit=e=>{e.preventDefault();preview();if(!submit.disabled)void sendRoll({mode:'manual',roll:Number(roll.value)});};
       form.querySelector('#dice-auto').onclick=()=>void sendRoll({mode:'auto'});
-      if(seen!==event.eventId){seen=event.eventId;show();desk.scrollTop=0;}
+      if(seen!==event.eventId){seen=event.eventId;if(following())show();desk.scrollTop=0;}
     }else if(data.completed){
       add(main,'p',`H+${data.targetHour} 试算完成 · 共 ${data.results.length} 次交互判定。尚未发布。`);
       if(data.completed.needsRuling){
         message.textContent=`有 ${data.completed.needsRuling} 个交战窗口待裁定。请核查撤退路线、战备及目标控制，保留原骰，暂缓签署。`;
-        show();return;
+        if(following())show();return;
       }
       const button=add(main,'button',`签署并发布至 H+${data.targetHour}`,'d-primary');button.id='dice-publish';
       button.onclick=()=>{if(confirm(`确认签署并提交至${data.branch?'本分支':'正式线'} H+${data.targetHour}？`))void send({action:'publish',digest:data.completed.digest});};
-      show();
+      if(following())show();
     }else{
       const label=add(main,'label','');const check=add(label,'input','');check.type='checkbox';check.checked=data.enabled;check.disabled=!data.configurable;
       label.append(' 本轮地面战斗逐次掷骰');

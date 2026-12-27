@@ -9,6 +9,8 @@ import { cityPresence } from '../simulation/victory.js';
 import { loadCombatManifest } from '../storage/combat-resources.js';
 import { r2CampaignRules } from '../simulation/r2-campaign-rules.js';
 import { withFormationIndex } from '../formations/validate.js';
+import { digestOf } from '../storage/digest.js';
+import { legacyNodeId } from '../timeline/legacy.js';
 import { projectTrace, unitDetails } from "./details.js";
 export interface PublicUnit {
   combatRadiusKm?: number;
@@ -195,19 +197,25 @@ function diffUnitLosses(
   };
 }
 
-export function eventLosses(history:import('../storage/types.js').RoundHistoryFile) {
+export function eventLosses(history:Pick<import('../storage/types.js').RoundHistoryFile,'stateAfter'|'r2'>) {
   if(!history.r2) return undefined;
   const nodes=new Map(history.stateAfter.formations.nodes.map(n=>[n.id,n]));
   const rows=new Map<string,UnitLossChange>();
   // 每次核销以当段直属编制为准；续战可能共用同一个原骰。
-  for(const e of history.r2.engagements) for(const l of e.losses) {
-    if(l.whole<=0) continue;
-    const n=nodes.get(l.nodeId);
-    const row:UnitLossChange=rows.get(l.nodeId)??{unitId:l.nodeId,name:n?.name??l.nodeId,side:n?.side,
-      personnelDelta:0,totalPersonnelLosses:0,equipmentDelta:{}};
-    if(l.equipmentId) row.equipmentDelta[l.equipmentId]=(row.equipmentDelta[l.equipmentId]??0)+l.whole;
-    else row.personnelDelta+=l.whole;
-    rows.set(l.nodeId,row);
+  const seen=new Set<string>();
+  for(const e of history.r2.engagements) {
+    const id=e.duration?.lossEvent ?? e.contest;
+    if(id && seen.has(id)) continue;
+    if(id) seen.add(id);
+    for(const l of e.losses) {
+      if(l.whole<=0) continue;
+      const n=nodes.get(l.nodeId);
+      const row:UnitLossChange=rows.get(l.nodeId)??{unitId:l.nodeId,name:n?.name??l.nodeId,side:n?.side,
+        personnelDelta:0,totalPersonnelLosses:0,equipmentDelta:{}};
+      if(l.equipmentId) row.equipmentDelta[l.equipmentId]=(row.equipmentDelta[l.equipmentId]??0)+l.whole;
+      else row.personnelDelta+=l.whole;
+      rows.set(l.nodeId,row);
+    }
   }
   return [...rows.values()];
 }
@@ -288,24 +296,31 @@ function normalizeAirbase(airbase: AirbaseState): AirbaseState {
   return { ...airbase, location: airbase.location && { ...airbase.location } };
 }
 
-export function buildTimeline(saveDir: string, refereeReview = false, branchId?: string): Timeline {
-  const pointer = readCurrentPointer(saveDir);
+export function stateProjector(saveDir:string, refereeReview:boolean) {
   const cache=new Map<string,import('../simulation/r2-campaign-rules.js').R2CampaignRules>();
   function project(state:CampaignState){
     const result=projectPublicState(state), ref=state.combatRules;
     if(ref?.version==='R2' && refereeReview){
       if(!cache.has(ref.digest)) {
-        const raw=loadCombatManifest(saveDir,ref).rules.r2Campaign;
-        if(raw) cache.set(ref.digest,r2CampaignRules.parse(raw));
+        try {
+          const raw=loadCombatManifest(saveDir,ref).rules.r2Campaign;
+          if(raw) cache.set(ref.digest,r2CampaignRules.parse(raw));
+        } catch { return {...result,controlUnavailable:true}; }
       }
       const rules=cache.get(ref.digest);
       if(rules?.cityControl) result.cityControl=cityPresence(state,rules.cityControl,!!rules.groundFronts);
     }
     return result;
   }
+  return project;
+}
+
+export function buildTimeline(saveDir: string, refereeReview = false, branchId?: string, privateOrders=refereeReview): Timeline {
+  const pointer = readCurrentPointer(saveDir);
+  const project=stateProjector(saveDir,refereeReview);
   if (branchId && (!refereeReview || pointer.schemaVersion !== 2)) throw Error('BRANCH_UNAVAILABLE');
   if (pointer.schemaVersion === 2) {
-    const view = readTimelineView(saveDir);
+    const view = readTimelineView(saveDir,'project');
     const nodes: TimelineNode[] = [];
     const branch = branchId ? view.branches.get(branchId) : view.formalBranch;
     if (!branch) throw Error('BRANCH_UNAVAILABLE');
@@ -320,7 +335,7 @@ export function buildTimeline(saveDir: string, refereeReview = false, branchId?:
             ? `${formatHour(item.hour)} 修正`
             : item.label ?? formatHour(state.hour),
         kind: item.kind === "opening" ? "opening" : item.kind === "correction" ? "correction" : "commit",
-        ...(history ? { trace: projectTrace(history, refereeReview) } : {}),
+        ...(history ? { trace: projectTrace(history, refereeReview, privateOrders) } : {}),
         digest: history?.digest ?? item.stateDigest,
         nodeId: item.nodeId,
         parentId: item.parentId,
@@ -351,6 +366,7 @@ export function buildTimeline(saveDir: string, refereeReview = false, branchId?:
     hour: openingState.hour,
     label: formatHour(openingState.hour),
     kind: "opening",
+    ...(refereeReview ? {nodeId:legacyNodeId(chain.pointer.campaignId,'opening',null,openingState.hour,digestOf(chain.openingState))}:{}),
     state: openingState,
     changesFromPrevious: null,
   });
@@ -360,7 +376,8 @@ export function buildTimeline(saveDir: string, refereeReview = false, branchId?:
       hour: state.hour,
       label: formatHour(state.hour),
       kind: "commit",
-      trace: projectTrace(round.history, refereeReview),
+      ...(refereeReview ? {nodeId:legacyNodeId(chain.pointer.campaignId,'round',nodes.at(-1)!.nodeId!,state.hour,digestOf(round.history.stateAfter),round.history.digest)}:{}),
+      trace: projectTrace(round.history, refereeReview, privateOrders),
       digest: round.history.digest,
       state,
       changesFromPrevious: null,

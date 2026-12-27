@@ -29,6 +29,7 @@ export interface ViewerProjection {
 export interface BuildProjectionOptions {
   saveDir: string;
   refereeReview?: boolean;
+  privateOrders?: boolean;
   branchId?: string;
   terrainDir?: string;
   scenarioDir?: string;
@@ -60,7 +61,7 @@ export function buildViewerProjection(
   const metadata = JSON.parse(
     readFileSync(resolve(terrainDir, "metadata.json"), "utf8"),
   ) as TerrainMetadata;
-  const timeline = buildTimeline(options.saveDir, options.refereeReview, options.branchId);
+  const timeline = buildTimeline(options.saveDir, options.refereeReview, options.branchId, options.privateOrders);
   const scenario = readScenario(options.scenarioDir, timeline.campaignId);
   const notice = options.notice ?? scenario?.notice ?? DEFAULT_SYNTHETIC_NOTICE;
   // Display metadata can be revised without rewriting signed campaign history.

@@ -26,21 +26,22 @@ export function unitDetails(state: CampaignState, nodeId: string) {
 }
 
 // Expose only the numeric and identifying fields required by the referee review.
-export function projectTrace(history: RoundHistoryFile, refereeReview = false) {
+type ReviewSource = Pick<RoundHistoryFile, 'phases'|'openingHour'|'closingHour'|'trialId'|'stateAfter'|'frozenOrders'|'r1'|'r2'|'reconPublication'|'reconDigest'|'digest'> & Partial<Pick<RoundHistoryFile,'signature'>>;
+export function projectTrace(history: ReviewSource, refereeReview = false, privateOrders = refereeReview) {
   const air = history.phases.find((p) => p.phase === "3A")?.outcome;
   const ground = history.phases.find((p) => p.phase === "3B")?.outcome;
   const strike = history.phases.find((p) => p.phase === "3C")?.outcome;
   if (!air || !ground || !strike) return null;
-  const reviews = battleReviews(history.r2, refereeReview ? history.frozenOrders : undefined);
+  const reviews = battleReviews(history.r2, privateOrders ? history.frozenOrders : undefined, refereeReview);
   return {
     ...(refereeReview && history.r2?.coverage ? {groundContacts:unopposedFronts(history.r2)}:{}),
     from: history.openingHour,
     ...(history.reconPublication && history.reconPublication.signature.digest === history.reconDigest ?
-      { reconHour: history.reconPublication.result.decisionEffectiveHour } : {}),
+      { reconHour: history.reconPublication.result.decisionEffectiveHour, ...(refereeReview ? {reconRef:history.reconDigest}:{}) } : {}),
     to: history.closingHour,
     trial: history.trialId,
-    seats: Object.keys(history.frozenOrders.decisions).length,
-    confirmations: Object.values(history.frozenOrders.decisions).map(
+    seats: refereeReview && !privateOrders ? undefined : Object.keys(history.frozenOrders.decisions).length,
+    confirmations: refereeReview && !privateOrders ? [] : Object.values(history.frozenOrders.decisions).map(
       ({ seat, confirmedBy, kind, units, publicIntent }) => ({
         kind,
         units: units.filter((id) => Object.hasOwn(history.stateAfter.units, id)),
@@ -49,8 +50,8 @@ export function projectTrace(history: RoundHistoryFile, refereeReview = false) {
         dm: confirmedBy.role === "dm" && confirmedBy.seat === seat,
       }),
     ),
-    gm: history.signature.role === "gm",
-    signed: history.signature.digest === history.digest,
+    gm: history.signature?.role === "gm",
+    signed: history.signature?.digest === history.digest,
     superiority: { ...air.superiority },
     budgets: (["blue", "red"] as const).map((side) => ({
       side,
@@ -70,7 +71,10 @@ export function projectTrace(history: RoundHistoryFile, refereeReview = false) {
         consumedPhase,
       }),
     ),
-    moves: ground.movements.map(({ unitId, startHour, endHour }) => ({ unitId, startHour, endHour })),
+    moves: ground.movements.map(({ unitId, startHour, endHour, actualPosition }) => ({ unitId, startHour, endHour,
+      ...(refereeReview && actualPosition ? {position:{lon:actualPosition.lon,lat:actualPosition.lat}} : {}) })),
+    ...(refereeReview && history.r2 ? {tracks:history.r2.movement.map(({deploymentId,from,to,fromSecond,toSecond})=>
+      ({deploymentId,from,to,fromSecond,toSecond}))} : {}),
     engagements: ground.engagements.map(
       ({ id, theater, attackerUnit, defenderUnit, startHour, endHour, shareIds, site, combatants }) => ({
         ...reviews.get(id),

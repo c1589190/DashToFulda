@@ -184,7 +184,7 @@ export function listNodes(
   deps: TimelineDeps,
   input: ListNodesInput = {},
 ): ListNodesResult {
-  const view = readTimelineView(deps.saveDir);
+  const view = readTimelineView(deps.saveDir,'project');
   checkCampaign(view, input.campaignId);
   const limit = input.limit ?? 50;
   if (!Number.isInteger(limit) || limit < 1 || limit > 200) {
@@ -273,7 +273,7 @@ export function getNode(
   input: GetNodeInput,
 ): GetNodeResult {
   const nodeId = assertSafeId(input.nodeId, "节点编号");
-  const view = readTimelineView(deps.saveDir);
+  const view = readTimelineView(deps.saveDir,'project');
   const node = view.nodes.get(nodeId);
   if (!node) {
     throw new RuntimeError("UNKNOWN_NODE", "节点不存在", { nodeId });

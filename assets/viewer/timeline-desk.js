@@ -2,7 +2,7 @@ import { drawTree, showSummary, lineage, label, hour, short, esc, value, retired
 import { showEditor } from './timeline-editor.js';
 import { showStart, showCompare, showReplay } from './timeline-operations.js';
 
-export function installTimeline(campaignId, center, selectFormal, recons = []) {
+export function installTimeline(campaignId, center, selectFormal, recons, review, manage) {
   const $ = id => document.getElementById(id);
   const dialog = $('branch-desk'), toggle = $('branch-toggle'), body = $('tl-body');
   const refreshBtn = $('tl-refresh'), message = $('tl-message');
@@ -19,7 +19,8 @@ export function installTimeline(campaignId, center, selectFormal, recons = []) {
   toggle.onclick = () => {
     if (dialog.open) return;
     dialog.show(); toggle.setAttribute('aria-expanded','true');
-    run(() => refresh());
+    if(manage)run(() => refresh(undefined,review.target));
+    else void review.refresh();
   };
   $('tl-close').onclick = () => dialog.close();
   function clear() {
@@ -28,7 +29,8 @@ export function installTimeline(campaignId, center, selectFormal, recons = []) {
     toggle.setAttribute('aria-expanded','false');
     $('tl-history').hidden = body.hidden = true;
     body.replaceChildren(); body.inert = refreshBtn.disabled = false;
-    message.textContent = $('tl-official').textContent = '';
+    message.textContent = '';
+    if(manage)$('tl-official').textContent='';
     dialog.removeAttribute('aria-busy');
     returnToDesk();
   }
@@ -68,7 +70,8 @@ export function installTimeline(campaignId, center, selectFormal, recons = []) {
     } catch (error) {
       if (session !== active || !dialog.open) return;
       if ([401,403].includes(error.status)) {
-        clear(); toggle.setAttribute('aria-expanded','true'); notify('请从本机主持工作台打开时间线。',true); return;
+        clear(); toggle.setAttribute('aria-expanded','true');
+        notify(error.status===401?'会话已失效，请重新登录。':'分支管理需要主推权限。',true);return;
       }
       if (error.status === 409 && /CONFLICT|STALE|ACTIVE_CANDIDATES/.test(error.code)) {
         notify(`${error.message}。请刷新并重新核对节点。`,true);
@@ -107,6 +110,7 @@ export function installTimeline(campaignId, center, selectFormal, recons = []) {
       powerView:(id, deploymentId) => request(`nodes/${encodeURIComponent(id)}?includeState=editor&combatPowerId=${encodeURIComponent(deploymentId)}`),
       r2Review:id => request(`nodes/${encodeURIComponent(id)}?includeR2Review=true`).then(value => value.history)});
     if (b.isFormal && !ctx.refreshing) selectFormal(n.nodeId, n.hour);
+    if(!b.isFormal)dialog.classList.remove('gm-virtual');
     ctx.recons = recons;
     drawTree(ctx);
     for (const button of body.querySelectorAll('[data-recon-index]')) {
@@ -231,5 +235,15 @@ export function installTimeline(campaignId, center, selectFormal, recons = []) {
     ctx.refreshing = false;
     notify(text);
   }
-  refreshBtn.onclick = () => run(() => refresh(ctx?.b?.branchId));
+  refreshBtn.onclick = () => {
+    void review.refresh();
+    if(manage)run(() => refresh(ctx?.b?.branchId,ctx?.b?.isFormal?review.target:undefined));
+  };
+  dialog.addEventListener('gm-node',()=>{
+    if(!dialog.open || busy || !ctx || !review.target)return;
+    const formal=ctx.data.branches.find(b=>b.isFormal);
+    if(ctx.n.nodeId===review.target && ctx.b===formal)return;
+    ctx.refreshing=true;
+    try{select(formal.branchId,review.target)}finally{ctx.refreshing=false}
+  });
 }

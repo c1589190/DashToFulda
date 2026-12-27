@@ -244,6 +244,35 @@ for(const fronts of [undefined,'ground-fronts-v1','ground-fronts-v2','ground-fro
   assert.ok(result.r2.engagements.every(e=>e.distance?.direct && (node || e.contact.toSecond-e.contact.fromSecond<=900)));
   assert.equal(result.combatAdjudication?.synthetic,false);
   service.signTrial(host,{operationId:'sign'});
+  if(node){
+    const {viewerAccess,timelineQuery}=await import('../src/viewer/gm-timeline.js');
+    const access=viewerAccess(service,host,{saveDir,readOnly:true});
+    const index=timelineQuery(service,access,new URLSearchParams());
+    assert.ok(index.entries);
+    const candidate=index.entries.at(-1)!;
+    assert.equal(candidate.title,'H+4 · 已签署待发布');
+    const detail=timelineQuery(service,access,new URLSearchParams({version:index.version,key:candidate.key}));
+    assert.ok('node' in detail && detail.node.trace?.engagements[0]?.review?.front);
+    assert.equal(detail.node.trace.engagements.length,result.r2.engagements.length);
+    assert.ok(detail.node.state.cityControl);
+    await t.test('V3 待发布盘面：在同一时间线选择复战段，不重复取骰或核销',async t=>{
+      if(!findChromium() || typeof WebSocket==='undefined')return t.skip('需 Chromium 及 WebSocket');
+      const viewer=await listenViewerServer({saveDir,runtime:service,port:0,readOnly:true});
+      t.after(()=>viewer.close());
+      const browser=await launchChromium();t.after(()=>browser.close());
+      await browser.viewport(390,800);
+      await browser.evaluate(`location.href=${JSON.stringify(viewer.url)}`);
+      await browser.waitFor(`document.querySelector('#timeline [data-review-key]')`,20000);
+      await browser.evaluate(`window.q=s=>document.querySelector(s);q('#branch-toggle').click();q('[data-kind=candidate]').click()`);
+      await browser.waitFor(`q('#gm-evidence').textContent.includes('已签署待发布')`,20000);
+      await browser.evaluate(`[...document.querySelectorAll('#gm-review [data-event]')].find(b=>b.textContent.includes('复战')).click()`);
+      await browser.waitFor(`q('#map').dataset.frontGroups==='2' && q('#battle-map').textContent.includes('沿用原骰')`);
+      assert.equal(await browser.evaluate(`q('#current-time').textContent==='H+0' && q('#gm-status').textContent.includes('接战快照') && !q('#dice-toggle')`),true);
+      assert.deepEqual(browser.getExceptions(),[]);
+      assert.equal(service.store.readRound(0)?.phase,'signed');
+      assert.equal(service.diceStatus(host,0).results.length,1);
+    });
+  }
   service.publishRound(host,{operationId:'publish'});
   if(node){
     const options={saveDir,runtime:service,port:0,atlasDir:'assets/atlas'};
